@@ -192,3 +192,33 @@ This project is an educational implementation of trustworthy-AI guardrail concep
 ## License
 
 Add a license file if you intend to distribute the project publicly. Do not claim a license until one has been selected and included.
+
+
+## Assignment Deliverables
+
+The following links provide direct access to the key deliverables for the Trustworthy AI Guardrails assignment.
+
+| Deliverable | Description | Link |
+|---|---|---|
+| Runnable Application | Interactive Streamlit application demonstrating input and output guardrails | [View `app.py`](app.py) |
+| Input Guardrails | PII detection and redaction, prompt-injection detection, and sensitive-topic classification | [View `input_guardrails.py`](guardrails/input_guardrails.py) |
+| Output Guardrails | Structured output validation, groundedness checks, and sensitive-information detection | [View `output_guardrails.py`](guardrails/output_guardrails.py) |
+| Guardrail Pipeline | Integration of input and output validation into the processing pipeline | [View `pipeline.py`](guardrails/pipeline.py) |
+| Test Suite | Automated unit and integration tests for guardrail behavior | [View all tests](tests/) |
+| Evaluation Dataset | Labeled prompt-injection examples used to evaluate detection performance | [View evaluation dataset](data/prompt_injection_eval.json) |
+| Adversarial Evaluation Dataset | Additional prompt-injection challenge cases | [View challenge dataset](data/prompt_injection_challenge.json) |
+| Evaluation Script | Script for computing prompt-injection detection metrics | [View evaluation script](scripts/evaluate_prompt_injection.py) |
+| Evaluation Results | Measured detection performance, including true positives, true negatives, false positives, and false negatives | [View standard evaluation results](reports/prompt_injection_metrics.json) · [View challenge results](reports/prompt_injection_challenge_metrics.json) |
+| Architecture Documentation | System architecture, processing flow, implementation decisions, and limitations | [View `ARCHITECTURE.md`](ARCHITECTURE.md) |
+| Setup and Usage Instructions | Installation, execution, testing, evaluation, and project limitations | [View README documentation](README.md) |
+
+### Running and Verifying the Project
+
+- **Install dependencies:** `pip install -r requirements.txt`
+- **Run the application:** `streamlit run app.py`
+- **Run the automated tests:** `python -m pytest -v`
+- **Run the prompt-injection evaluation:** `python evaluate.py`
+
+### Evaluation Scope and Deployment Considerations
+
+The project combines automated tests with labeled prompt-injection evaluation datasets. The reported prompt-injection metrics apply to the included evaluation examples and should not be interpreted as proof of production-level security. The implementation uses rule-based detection and heuristic groundedness checks, so further adversarial testing, broader evaluation datasets, and stronger semantic verification are recommended before deployment in high-risk environments.
