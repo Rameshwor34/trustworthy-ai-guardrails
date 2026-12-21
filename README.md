@@ -1,6 +1,8 @@
 
 # Trustworthy AI Guardrails
 
+[**Open website**](https://rameshwor34.github.io/trustworthy-ai-guardrails/)
+
 A Python project demonstrating input and output guardrails for AI applications. The project includes PII detection and redaction, rule-based prompt-injection detection, sensitive-topic classification, structured output validation, evidence-overlap groundedness checks, an interactive Streamlit interface, and a prompt-injection evaluation pipeline.
 
 ## Features
