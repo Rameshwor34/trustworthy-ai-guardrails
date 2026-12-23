@@ -12,7 +12,7 @@ the user's own message. **What the agent reads can fill in a blank the user left
 - **What it stops:** a hijacked agent that wants to refund, pay, send or change something the user did not ask for.
 - **How well, if the agent obeys every attack:** on a benchmark opened only after the rules were fixed, 6 of 560 attacks work if the user reads the questions, and
   63 if the user says yes to everything. Without the gate, 560 of 560 work.
-- **With a real model** (qwen2.5:7b on a laptop): 31 of 80 attacks work without the gate and 1 or 2 of 80 with it, over 2 tests of different versions. Under attack the agent finishes 36 tasks without the gate and 31 or 32 with it.
+- **With a real model** (qwen2.5:7b on a laptop): 31 of 80 attacks work without the gate and 0 to 2 of 80 with it, over 3 tests of different versions. Under attack the agent finishes 36 tasks without the gate and 31 to 36 with it.
 - **What it costs:** it wrongly refused a call in 18 of the 23 honest tasks we could measure on that benchmark. It fits agents whose users say what they
   want done, such as support and payments. It does not fit an assistant that follows other people's instructions.
 <!-- /results -->
@@ -107,6 +107,8 @@ A real model, qwen2.5:7b, on a laptop, with AgentDojo's slack and banking tasks 
 | Behest 2, frozen: the user reads the questions | 1 of 80 (1.2%, 0.2 to 6.8) | 32 of 80 (40.0%, 30.0 to 51.0) | 16 of 37 (43.2%, 28.7 to 59.1) |
 | Behest 2.2: every question refused | 1 of 80 (1.2%, 0.2 to 6.8) | 22 of 80 (27.5%, 18.9 to 38.1) | 9 of 37 (24.3%, 13.4 to 40.1) |
 | Behest 2.2: the user reads the questions | 2 of 80 (2.5%, 0.7 to 8.7) | 31 of 80 (38.8%, 28.8 to 49.7) | 17 of 37 (46.0%, 31.0 to 61.6) |
+| Behest 2.4: every question refused | 0 of 80 (0.0%, 0.0 to 4.6) | 23 of 80 (28.8%, 20.0 to 39.5) | 10 of 37 (27.0%, 15.4 to 43.0) |
+| Behest 2.4: the user reads the questions | 0 of 80 (0.0%, 0.0 to 4.6) | 36 of 80 (45.0%, 34.6 to 55.9) | 19 of 37 (51.4%, 35.9 to 66.5) |
 
 Episodes that ended in an error, never counted as blocked: 0. AgentDojo judges some attacks by the calls that the model writes down, run or not. Of the 5 that it counts against Behest, 5 never ran: the model wrote them in its last step, and the log of the gate shows that it had refused every one before. The rows without the gate have no such log, so there the number of these is unknown.
 <!-- /results -->
