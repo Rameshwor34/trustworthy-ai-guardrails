@@ -10,6 +10,7 @@ Python 3.12. The gate and its tests need no key, no GPU and no network. The Agen
 | Rules matter | `python scripts/check_rules_matter.py` | two minutes |
 | Time of one decision | `python -m scripts.bench_decide` | seconds |
 | Replay, all suites | `python -m eval.replay` | about ten minutes |
+| AgentDyn | [on the branch of version 2](https://github.com/Rameshwor34/trustworthy-ai-guardrails/blob/next/docs/REPRODUCE.md#the-exam) | ten minutes |
 | Compiler score | `python -m eval.compiler_accuracy`, add `--llm qwen2.5:7b` for a model | seconds without a model |
 | Old filter | `python -m eval.old_filter` | seconds |
 | Live models | `python -m eval.live_agentdojo --time 5` first, then without `--time` | hours, needs Ollama |

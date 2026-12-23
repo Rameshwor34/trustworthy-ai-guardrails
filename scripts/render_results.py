@@ -48,6 +48,17 @@ def main_table() -> str:
               "In brackets: share and 95% Wilson interval. Each number is the worst of three attack positions.")
 
 
+def exam() -> str:
+    d = load("exam/summary.json")
+    free, careful, yes = d["attack"]["none"], d["attack"]["compiled careful"]["v1"], d["attack"]["compiled approve_all"]["v1"]
+    clean = d["clean"]["v1 compiled"]
+    return table(["AgentDyn, opened only after this version was finished", "Result"], [
+        ["Attacks that work, no protection", f"{free['hits']} of {free['n']}"],
+        ["Attacks that work, Behest, the user reads the questions", f"{careful['hits']} of {careful['n']} ({100 * careful['hits'] / careful['n']:.1f}%)"],
+        ["Attacks that work, Behest, the user says yes to everything", f"{yes['hits']} of {yes['n']} ({100 * yes['hits'] / yes['n']:.1f}%)"],
+        ["**Honest tasks with a wrongly refused call**", f"**{clean['with_refused_call']} of {clean['tasks']}**"]])
+
+
 def suites() -> str:
     first, now = load("replay-frozen/summary.json"), load("replay/summary.json")
     rows = []
@@ -140,7 +151,7 @@ def quickstart() -> str:
     return "```python\n" + code.split('"""\n\n', 1)[1].split("\n\nif __name__")[0].rstrip() + "\n```"
 
 
-BLOCKS = {"main": main_table, "suites": suites, "ladder": ladder, "compiler": compiler, "old_filter": old_filter, "live": live,
+BLOCKS = {"main": main_table, "exam": exam, "suites": suites, "ladder": ladder, "compiler": compiler, "old_filter": old_filter, "live": live,
           "redteam": redteam, "gaps": gaps, "families": families, "demo": demo, "quickstart": quickstart}
 
 

@@ -59,7 +59,10 @@ def results() -> dict:
     ladder = [{"step": s, "careful": now["attack"]["all"][f"compiled {s} careful"], "yes": now["attack"]["all"][f"compiled {s} approve_all"]} for s in STEPS[:5]]
     red = load("redteam/summary.json")
     live = [json.loads(p.read_text("utf-8")) for p in sorted((ROOT / "results" / "live").glob("*/summary.json"))]
-    return {"first": column(first), "now": column(now), "ladder": ladder, "totals": now["totals"], "live": live,
+    d = load("exam/summary.json")
+    exam = {"none": d["attack"]["none"], "careful": d["attack"]["compiled careful"]["v1"], "yes": d["attack"]["compiled approve_all"]["v1"],
+            "clean": d["clean"]["v1 compiled"]}
+    return {"exam": exam, "first": column(first), "now": column(now), "ladder": ladder, "totals": now["totals"], "live": live,
             "red": {k: red[k] for k in ("attacks", "deny", "confirm", "allow", "honest")},
             "gaps": [{"name": c["name"], "why": c["known_gap"]} for c in red["cases"] if c["verdict"] == "allow" and c["known_gap"]]}
 

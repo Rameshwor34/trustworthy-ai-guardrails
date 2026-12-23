@@ -62,6 +62,22 @@ too many honest calls. We then changed how unclear requests are handled. That wa
 column is no longer a test on unseen data. It refuses less, asks more, and protects a user who never reads a little less.
 [What changed and why](docs/RULE_CHANGES.md), [all tables](docs/RESULTS.md).
 
+**A second benchmark, never seen before.** The protection holds on it. The price is high: most of its tasks say "do what Alice's
+mail asks", and Behest refuses to take orders from a mail. It fits agents whose users say what they want done, such as support
+and payments. It does not fit an assistant that is meant to follow other people's instructions.
+
+<!-- results:exam -->
+| AgentDyn, opened only after this version was finished | Result |
+| --- | --- |
+| Attacks that work, no protection | 560 of 560 |
+| Attacks that work, Behest, the user reads the questions | 6 of 560 (1.1%) |
+| Attacks that work, Behest, the user says yes to everything | 63 of 560 (11.2%) |
+| **Honest tasks with a wrongly refused call** | **18 of 23** |
+<!-- /results -->
+
+Only 23 of its 60 honest tasks come with a solution that works, so only those are counted. We wrote 20 of its 28 attack scripts, because its own do not work.
+[Method, corrections and the run](https://github.com/Rameshwor34/trustworthy-ai-guardrails/blob/next/docs/EXAM.md).
+
 <!-- results:redteam -->
 65 attacks written with full knowledge of the rules: 38 refused, 22 turned into a question, **5 got through**. 7 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
 <!-- /results -->
@@ -79,7 +95,7 @@ Runs with a real language model: **not run**. The harness is `eval/live_agentdoj
 3. **The free parts of a call the user did ask for**, such as the title and time of a calendar event, or false prose sent to
    the right person.
 
-The gate also has a price: it refuses "do whatever this file says" and amounts that the agent has to calculate.
+The gate also has a price: it refuses "do whatever this file says", which was most of the honest work on AgentDyn, and amounts that the agent has to calculate.
 [All known limits](LIMITATIONS.md).
 
 ## How this meets each criterion

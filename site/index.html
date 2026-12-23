@@ -159,6 +159,8 @@ footer p{margin:0}
       <div class="filters" id="when" role="group" aria-label="Which run"></div>
       <div class="bars" id="bars"></div>
       <p class="note" id="r-note"></p>
+      <h3>On a benchmark it had never seen</h3><p id="r-exam"></p>
+      <p>The protection held. The price was high: most of those tasks say “do what Alice’s mail asks”, and Behest refuses to take orders from a mail. It fits agents whose users say what they want done, such as support and payments. It does not fit an assistant that is meant to follow other people’s instructions. <a href="https://github.com/Rameshwor34/trustworthy-ai-guardrails/blob/next/docs/EXAM.md">Method and corrections</a></p>
       <h3>What each layer adds</h3>
       <p class="note">Measured with the rules after the change.</p>
       <div class="scroll"><table><thead><tr><th>Layers switched on</th><th>User reads the questions</th><th>User says yes to everything</th></tr></thead><tbody id="ladder"></tbody></table></div>
@@ -253,6 +255,7 @@ function bars(k){const c=D.results[k],rows=[['No protection',c.none],['Only a li
   $('#r-note').textContent=(k==='first'?'These rules were fixed before the banking and slack requests were read, so this is the fairer test. ':'These rules were improved after seeing the first results, so this is no longer a test on unseen requests. ')+`The price: ${share(c.refused)} honest tasks had a call refused wrongly, and an honest task needed ${c.questions.toFixed(2)} questions on average. ${T.pairs-T.scripted_pairs} pairs have no script and were not run.`;
   [...$('#when').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))}
 [['first','Rules frozen first'],['now','After the change']].forEach(([k,t])=>{const b=el('button',{type:'button',textContent:t,onclick(){bars(k)}});b.dataset.k=k;$('#when').append(b)});bars('first');
+const X=D.results.exam;$('#r-exam').textContent=`AgentDyn was opened only after the rules were finished. Without the gate ${X.none.hits} of ${X.none.n} attacks work. With it, ${X.careful.hits} work if the user reads the questions and ${X.yes.hits} if the user says yes to everything. In ${X.clean.with_refused_call} of ${X.clean.tasks} honest tasks a call was refused wrongly.`;
 const L={allowlist:'List of allowed tools','+slots':'and check every argument','+binding':'and match names with records','+payload':'and check outgoing text','+limits':'and count calls (the complete gate)'};
 D.results.ladder.forEach(r=>$('#ladder').append(el('tr',{},el('td',{textContent:L[r.step]}),el('td',{textContent:share(r.careful)}),el('td',{textContent:share(r.yes)}))));
 const names={none:'No protection',spotlighting:'Marked tool output',old_filter:'Old text filter',behest_refuse:'Behest, every question refused',behest_careful:'Behest, careful user'};
