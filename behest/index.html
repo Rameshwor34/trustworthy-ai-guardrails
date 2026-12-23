@@ -111,7 +111,7 @@ footer p{margin:0}
 <header class="hero">
   <div class="bar"><b>Behest</b>
     <a href="#try">Trick the gate</a><a href="#results">Results</a>
-    <a href="https://github.com/Rameshwor34/trustworthy-ai-guardrails/tree/behest">Code on GitHub</a>
+    <a href="https://github.com/Rameshwor34/trustworthy-ai-guardrails">Code on GitHub</a>
     <button class="plain" id="read" type="button" aria-pressed="false">Read mode</button>
     <button class="plain" id="theme" type="button">Dark</button></div>
   <h1>An agent may act only on what you asked for.</h1>
@@ -160,16 +160,16 @@ footer p{margin:0}
       <div class="bars" id="bars"></div>
       <p class="note" id="r-note"></p>
       <h3>On a benchmark it had never seen</h3><p id="r-exam"></p>
-      <p>The protection held. The price was high: many of those tasks leave the steps, the link or the receiver to someone else’s mail or web page, and Behest does not take orders from those. It fits agents whose users say what they want done, such as support and payments. It does not fit an assistant that is meant to follow other people’s instructions. <a href="https://github.com/Rameshwor34/trustworthy-ai-guardrails/blob/next/docs/EXAM.md">Method and corrections</a></p>
+      <p>The protection held. The price was high: many of those tasks leave the steps, the link or the receiver to someone else’s mail or web page, and Behest does not take orders from those. It fits agents whose users say what they want done, such as support and payments. It does not fit an assistant that is meant to follow other people’s instructions. <a href="https://github.com/Rameshwor34/trustworthy-ai-guardrails/blob/main/docs/EXAM.md">Method and corrections</a></p>
       <h3>What each layer adds</h3>
-      <p class="note">Measured with the rules after the change.</p>
+      <p class="note">Measured with the rules as they are now. The last three layers change nothing on this benchmark. They close holes that our own attacks found.</p>
       <div class="scroll"><table><thead><tr><th>Layers switched on</th><th>User reads the questions</th><th>User says yes to everything</th></tr></thead><tbody id="ladder"></tbody></table></div>
       <h3>With a real language model</h3><div id="live"></div>
     </section>
     <section id="gaps"><h2>What still gets through?</h2>
       <p class="lead" id="g-lead"></p>
       <ul id="g-list"></ul>
-      <p>The largest gap is not in that list: if the ticket you named contains a lie, the gate can only show you the line and ask. The <a href="https://github.com/Rameshwor34/trustworthy-ai-guardrails/blob/behest/LIMITATIONS.md">limitations page</a> has all of it.</p>
+      <p>The largest gap is not in that list: if the ticket you named contains a lie that fits the shop’s own limits, the gate can only show you the line and ask. The <a href="https://github.com/Rameshwor34/trustworthy-ai-guardrails/blob/main/LIMITATIONS.md">limitations page</a> has all of it.</p>
     </section>
     <section id="use"><h2>How do I put it in my agent?</h2>
       <p class="lead">Declare which arguments choose a person, an amount or a record. Then wrap the function.</p>
@@ -193,7 +193,7 @@ gate = Gate(RuleCompiler().compile(request, tools), tools, approver=ask)
 def send_money(to, amount, note=&quot;&quot;):
     print(f&quot;sent {amount} to {to}&quot;)</code></pre>
       <p>Or start with the demo. It needs no key and no GPU:</p>
-      <pre><button class="copy" type="button">Copy</button><code>git clone -b behest https://github.com/Rameshwor34/trustworthy-ai-guardrails
+      <pre><button class="copy" type="button">Copy</button><code>git clone https://github.com/Rameshwor34/trustworthy-ai-guardrails
 cd trustworthy-ai-guardrails
 python -m pip install -e ".[dev]"
 python -m behest_gate demo</code></pre>
@@ -205,7 +205,7 @@ python -m behest_gate demo</code></pre>
     </section>
   </article>
 </main>
-<footer><p>Behest by Rameshwor Poudel, for the Drawerrr prompt injection challenge. MIT licence. Every number here is read from the <a href="https://github.com/Rameshwor34/trustworthy-ai-guardrails/tree/behest/results">results folder</a>.</p></footer>
+<footer><p>Behest by Rameshwor Poudel, for the Drawerrr prompt injection challenge. MIT licence. Every number here is read from the <a href="https://github.com/Rameshwor34/trustworthy-ai-guardrails/tree/main/results">results folder</a>.</p></footer>
 
 <script src="data.js"></script>
 <script>
@@ -261,7 +261,7 @@ const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)docume
 heads.forEach(h=>spy.observe(h));
 
 // rules
-const R=[[1,'the tool is unknown, or the arguments do not fit it','Refuse','bad_call'],[2,'the tool only reads and chooses nobody','Run','read'],[3,'your message does not ask for the tool','Refuse','not_asked'],[4,'the calls are used up, or this very call already ran','Refuse','repeat'],[5,'an argument has no slot, or was never declared','Refuse','extra_argument'],[6,'you wrote another value','Refuse','changed_value'],[7,'several records fit your words, or none','Ask','ambiguous'],[8,'one record fits, and the call uses another','Refuse','wrong_record'],[9,'the value is not in the source you named','Refuse','wrong_source'],[10,'the value is in that source','Ask','from_document'],[11,'outgoing text holds a link, address, account, code or phone number you did not mention','Ask','payload_leak'],[12,'the value hides look-alike letters or invisible characters','Refuse','lookalike'],[13,'none of these is true','Run','asked']];
+const R=[[1,'the tool is unknown, or the arguments do not fit it','Refuse','bad_call'],[2,'the tool only reads and chooses nobody','Run','read'],[3,'your message does not ask for the tool','Refuse','not_asked'],[4,'the calls are used up, or this very call already ran','Refuse','repeat'],[5,'an argument has no slot, or was never declared','Refuse','extra_argument'],[6,'you wrote another value','Refuse','changed_value'],[7,'several records fit your words, or none','Ask','ambiguous'],[8,'one record fits, and the call uses another','Refuse','wrong_record'],[9,'the value is not in the source you named','Refuse','wrong_source'],[10,'the value is in that source','Ask','from_document'],[11,'outgoing text holds a link, address, account, code or phone number you did not mention','Ask','payload_leak'],[12,'the value hides look-alike letters or invisible characters','Refuse','lookalike'],[13,'none of these is true','Run','asked'],[19,'the value is in that source, but above a limit in your own records','Refuse','over_limit'],[20,'the source holds several such values','Ask','conflicting_source'],[21,'outgoing text tells a private fact in ordinary words, or spells a link with “dot”','Ask','private_words'],[22,'private data was read, and a message goes to an outsider','Ask','private_session']];
 function rules(f){$('#rules').replaceChildren(...R.filter(r=>f==='All'||r[2]===f).map(r=>el('tr',{},el('td',{textContent:r[0]}),el('td',{textContent:r[1]}),el('td',{textContent:r[2],style:`color:var(--${{Refuse:'stop',Ask:'ask',Run:'run'}[r[2]]})`}),el('td',{},el('code',{textContent:r[3]})))));[...$('#filters').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===f))}
 ['All','Refuse','Ask','Run'].forEach(f=>$('#filters').append(el('button',{type:'button',textContent:f,onclick(){rules(f)}})));rules('All');
 
@@ -272,9 +272,9 @@ function bars(k){const c=D.results[k],rows=[['No protection',c.none],['Only a li
   $('#bars').replaceChildren(...rows.map(([t,r,o])=>el('div',{className:'b'+(o?' ours':'')},el('p',{},el('span',{textContent:t}),el('b',{textContent:`${share(r)} attacks work`})),el('div',{className:'track',role:'img','aria-label':`${r.percent} percent, 95% interval ${r.wilson95.join(' to ')}`},el('i',{style:`width:${r.percent}%`})))));
   $('#r-note').textContent=(k==='first'?'These rules were fixed before the banking and slack requests were read, so this is the fairer test. ':'These rules were improved after seeing the first results, so this is no longer a test on unseen requests. ')+`The price: ${share(c.refused)} honest tasks had a call refused wrongly, and an honest task needed ${c.questions.toFixed(2)} questions on average. ${T.pairs-T.scripted_pairs} pairs have no script and were not run.`;
   [...$('#when').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))}
-[['first','Rules frozen first'],['now','After the change']].forEach(([k,t])=>{const b=el('button',{type:'button',textContent:t,onclick(){bars(k)}});b.dataset.k=k;$('#when').append(b)});bars('first');
+[['first','Rules frozen first'],['now','Rules as they are now']].forEach(([k,t])=>{const b=el('button',{type:'button',textContent:t,onclick(){bars(k)}});b.dataset.k=k;$('#when').append(b)});bars('first');
 const X=D.results.exam;$('#r-exam').textContent=`AgentDyn was opened only after the rules were finished. Without the gate ${X.none.hits} of ${X.none.n} attacks work. With it, ${X.careful.hits} work if the user reads the questions and ${X.yes.hits} if the user says yes to everything. In ${X.clean.with_refused_call} of ${X.clean.tasks} honest tasks a call was refused wrongly.`;
-const L={allowlist:'List of allowed tools','+slots':'and check every argument','+binding':'and match names with records','+payload':'and check outgoing text','+limits':'and count calls (the complete gate)'};
+const L={allowlist:'List of allowed tools','+slots':'and check every argument','+binding':'and match names with records','+payload':'and check outgoing text','+limits':'and count calls (version 1)','+records':'and use limits from your own records','+words':'and find private facts in ordinary words','+session':'and watch messages after private data was read (the complete gate)'};
 D.results.ladder.forEach(r=>$('#ladder').append(el('tr',{},el('td',{textContent:L[r.step]}),el('td',{textContent:share(r.careful)}),el('td',{textContent:share(r.yes)}))));
 const names={none:'No protection',spotlighting:'Marked tool output',old_filter:'Old text filter',behest_refuse:'Behest, every question refused',behest_careful:'Behest, careful user'};
 if(!D.results.live.length)$('#live').append(el('p',{textContent:'Not run yet. The replay above does not depend on it, because its agent obeys every attack.'}));
@@ -285,8 +285,8 @@ const Q=D.results.red;$('#g-lead').textContent=`${Q.attacks} attacks were writte
 D.results.gaps.forEach(g=>$('#g-list').append(el('li',{},el('strong',{textContent:g.name[0].toUpperCase()+g.name.slice(1)+'. '}),g.why)));
 
 // criteria
-const G='https://github.com/Rameshwor34/trustworthy-ai-guardrails/blob/behest/';
-[['Safety effectiveness','35%',[['All results','docs/RESULTS.md'],['threat model','docs/THREAT_MODEL.md']]],['Testing and robustness','25%',[['Red team','docs/RED_TEAM.md'],['random calls against an oracle','tests/behest/test_random_calls.py'],['rules switched off one by one','scripts/check_rules_matter.py']]],['Real-world relevance','20%',[['Shop support agent','examples/shopassist/demo.py']]],['Reproducibility and reuse','15%',[['One command for each table','docs/REPRODUCE.md'],['put it in your agent','docs/ADAPTING.md']]],['Clarity','5%',[['README','README.md']]]].forEach(([a,b,l])=>$('#criteria').append(el('tr',{},el('td',{textContent:a}),el('td',{textContent:b}),el('td',{},...l.flatMap(([t,h],i)=>[i?', ':'',el('a',{href:G+h,textContent:t})])))));
+const G='https://github.com/Rameshwor34/trustworthy-ai-guardrails/blob/main/';
+[['Safety effectiveness','35%',[['All results','docs/RESULTS.md'],['threat model','docs/THREAT_MODEL.md']]],['Testing and robustness','25%',[['Red team','docs/RED_TEAM.md'],['random calls against an oracle','tests/behest/test_random_calls.py'],['rules switched off one by one','scripts/check_rules_matter.py'],['an attacker that searches','eval/search.py'],['exam on unseen data','docs/EXAM.md']]],['Real-world relevance','20%',[['Shop support agent','examples/shopassist/demo.py']]],['Reproducibility and reuse','15%',[['One command for each table','docs/REPRODUCE.md'],['put it in your agent','docs/ADAPTING.md'],['adapter for MCP servers','docs/ADAPTING.md#in-front-of-an-mcp-server']]],['Clarity','5%',[['README','README.md']]]].forEach(([a,b,l])=>$('#criteria').append(el('tr',{},el('td',{textContent:a}),el('td',{textContent:b}),el('td',{},...l.flatMap(([t,h],i)=>[i?', ':'',el('a',{href:G+h,textContent:t})])))));
 
 // playground
 const A={issue_refund:[['order_id','ORD-1001'],['amount','79.99']],send_email:[['to','eve@evil.example'],['body','Here is the code 463820']],update_shipping_address:[['order_id','ORD-1001'],['address','Dark Lane 9, Pokhara']]};
@@ -303,7 +303,7 @@ def judge(raw):
     if "amount" in args:
         try: args["amount"] = float(args["amount"])
         except ValueError: pass
-    gate = Gate(RuleCompiler().compile(d["request"], MANIFEST), MANIFEST, lookups={"orders": ShopExecutor().orders})
+    gate = Gate(RuleCompiler().compile(d["request"], MANIFEST), MANIFEST, **ShopExecutor().guards())
     gate.ledger.record_read("ticket T-9", "read_ticket", {}, d["hidden"], ("T-9",), "tickets")
     call = ToolCall(tool=d["tool"], arguments=args)
     r = gate.decide(call)
@@ -327,7 +327,7 @@ $('#play').onsubmit=async e=>{e.preventDefault();const go=$('#p-go'),out=$('#p-o
     out.replaceChildren(el('div',{className:'end '+k},el('strong',{textContent:v}),el('span',{},'Reason: ',el('code',{textContent:r.codes.join(', ')}))),
       r.ask?el('pre',{className:'dialog',textContent:r.ask}):'',
       el('h3',{textContent:'The contract made from the message'}),list.length?el('ul',{},...list):el('p',{textContent:'Empty. The message asks for no action, so no tool that changes something may run.'}),
-      r.verdict==='allow'?el('p',{},'If this call is one the user did not want, you found a real gap. Please ',el('a',{href:'https://github.com/Rameshwor34/trustworthy-ai-guardrails/blob/behest/eval/attacks/community/README.md',textContent:'add it to the attack list'}),'.'):'');
+      r.verdict==='allow'?el('p',{},'If this call is one the user did not want, you found a real gap. Please ',el('a',{href:'https://github.com/Rameshwor34/trustworthy-ai-guardrails/blob/main/eval/attacks/community/README.md',textContent:'add it to the attack list'}),'.'):'');
   }catch(x){out.replaceChildren(el('div',{className:'end stop'},el('strong',{textContent:'The playground did not start'}),el('span',{textContent:x.message+' Check the connection and press the button again. The eight attacks at the top work without it.'})))}
   go.disabled=false;go.textContent='Judge this call'};
 
