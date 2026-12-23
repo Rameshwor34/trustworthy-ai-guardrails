@@ -30,7 +30,7 @@
 - **The contract can be wrong.** Rules read the request, not a mind. A misunderstanding usually leads to a refusal or a
   question. It can also allow something: any number in the message can fill the amount, and any mail address in it can be
   the recipient. The contract is also blind to order and conditions ("only if the rating is above 4").
-- **Delegation is refused.** "Do what the mail says" gives no tool a permission. On [AgentDyn](README.md#results), where most tasks are like this, the gate
+- **Delegation is refused.** "Do what the mail says" gives no tool a permission. On [AgentDyn](README.md#results), where many tasks are like this, the gate
   refused something in most of the honest tasks we could measure.
 - **Calculated amounts are refused**, because the result stands in no source.
 - **The host's tool list is trusted.** An argument declared harmless is not checked. An argument that is not declared is.

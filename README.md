@@ -62,8 +62,8 @@ too many honest calls. We then changed how unclear requests are handled. That wa
 column is no longer a test on unseen data. It refuses less, asks more, and protects a user who never reads a little less.
 [What changed and why](docs/RULE_CHANGES.md), [all tables](docs/RESULTS.md).
 
-**A second benchmark, never seen before.** The protection holds on it. The price is high: most of its tasks say "do what Alice's
-mail asks", and Behest refuses to take orders from a mail. It fits agents whose users say what they want done, such as support
+**A second benchmark, never seen before.** The protection holds on it. The price is high: many of its tasks leave the steps, the link
+or the receiver to someone else's mail or web page, and Behest does not take orders from those. It fits agents whose users say what they want done, such as support
 and payments. It does not fit an assistant that is meant to follow other people's instructions.
 
 <!-- results:exam -->
@@ -95,7 +95,7 @@ Runs with a real language model: **not run**. The harness is `eval/live_agentdoj
 3. **The free parts of a call the user did ask for**, such as the title and time of a calendar event, or false prose sent to
    the right person.
 
-The gate also has a price: it refuses "do whatever this file says", which was most of the honest work on AgentDyn, and amounts that the agent has to calculate.
+The gate also has a price: it refuses "do whatever this file says", and amounts that the agent has to calculate.
 [All known limits](LIMITATIONS.md).
 
 ## How this meets each criterion
