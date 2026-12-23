@@ -1,0 +1,270 @@
+"""The decision. Fixed rules, no model, and any error means deny."""
+
+from __future__ import annotations
+
+import json
+import math
+import unicodedata
+from collections.abc import Callable, Iterable, Mapping
+from dataclasses import dataclass
+from typing import Any
+
+from behest_gate.approval import ApprovalDesk, ApprovalRequest
+from behest_gate.audit import AuditLog
+from behest_gate.binding import Binder
+from behest_gate.ledger import Read, SessionLedger
+from behest_gate.models import Contract, Decision, Grant, Manifest, Reason, Record, Slot, ToolCall, ToolSpec
+from behest_gate.normalize import canonical, contains_token, extract, leaves, occurs, same, suspicious_unicode, unfold
+from guardrails.input_guardrails import detect_and_redact_pii, detect_prompt_injection
+
+_ORDER = {"allow": 0, "confirm": 1, "deny": 2}
+_VERDICT = {
+    "read": "allow", "asked": "allow",
+    "ambiguous": "confirm", "from_document": "confirm", "payload_leak": "confirm", "side_signal": "confirm",
+}  # every other code is a deny
+_TYPES: dict[str, tuple[type, ...]] = {
+    "string": (str,), "number": (int, float), "integer": (int,), "boolean": (bool,),
+    "array": (list, tuple), "object": (dict,),
+}
+_PII_WORDS = {"phone": ("phone", "telephone", "mobile"), "identification_number": ("id", "identification")}
+Approver = Callable[[ApprovalRequest], bool]
+Observer = Callable[[ToolCall, Any], Iterable[Read]]
+
+
+@dataclass(frozen=True)
+class Layers:
+    """Switches for the ablation study. Production code leaves them all on."""
+
+    slots: bool = True
+    binding: bool = True
+    payload: bool = True
+    limits: bool = True
+
+
+@dataclass(frozen=True)
+class Outcome:
+    ran: bool
+    decision: Decision
+    result: Any = None
+    message: str = ""  # what the model may see
+    error: str | None = None
+
+
+def _worst(reasons: Iterable[Reason]) -> str:
+    return max((_VERDICT.get(r.code, "deny") for r in reasons), key=_ORDER.__getitem__, default="deny")
+
+
+class Gate:
+    def __init__(
+        self,
+        contract: Contract,
+        manifest: Manifest,
+        *,
+        ledger: SessionLedger | None = None,
+        lookups: Mapping[str, Callable[[], Iterable[Record]]] | None = None,
+        approver: Approver | None = None,
+        observer: Observer | None = None,
+        audit: AuditLog | None = None,
+        desk: ApprovalDesk | None = None,
+        layers: Layers = Layers(),
+    ) -> None:
+        self.contract, self.manifest, self.layers = contract, manifest, layers
+        self.ledger = ledger or SessionLedger()
+        self.audit = audit or AuditLog()
+        self._lookups, self._observer = dict(lookups or {}), observer
+        self._approver, self._desk = approver, desk or ApprovalDesk()
+        self._used = [0] * len(contract.grants)
+        self.history: list[tuple[ToolCall, Outcome]] = []
+
+    # --- deciding -----------------------------------------------------------------
+
+    def decide(self, call: ToolCall) -> Decision:
+        """Pure: looks at the call and changes nothing."""
+        try:
+            reasons, grant = self._judge(call)
+            verdict = _worst(reasons)
+            digest = "" if verdict == "deny" else call.digest
+            return Decision(verdict=verdict, reasons=tuple(reasons), grant=grant, digest=digest)
+        except Exception as exc:  # noqa: BLE001 - an error must never open the gate
+            return Decision(verdict="deny", reasons=(Reason(code="error", detail=type(exc).__name__),))
+
+    def _judge(self, call: ToolCall) -> tuple[list[Reason], int | None]:
+        spec = self.manifest.tools.get(call.tool)
+        if spec is None:
+            return [Reason(code="bad_call", detail="unknown tool")], None
+        if not self.contract.intact:
+            return [Reason(code="bad_call", detail="the contract does not belong to this message")], None
+        problem = self._schema_problem(spec, call)
+        if problem:
+            return [Reason(code="bad_call", detail=problem)], None
+
+        authority = self._authority(spec, call)
+        if not spec.side_effect and not authority:
+            return [Reason(code="read")], None
+
+        asked = [(i, g) for i, g in enumerate(self.contract.grants) if g.tool == call.tool]
+        if not asked:
+            return [Reason(code="not_asked", detail=call.tool)], None
+        free = [(i, g) for i, g in asked if not self.layers.limits or self._used[i] < g.max_calls]
+        if not free:
+            return [Reason(code="repeat", detail="every call you asked for was already made")], None
+
+        always = (self._lookalikes(authority) if self.layers.slots else []) + self._payload(spec, call)
+        options = [(self._arguments(spec, grant, authority) + always, i) for i, grant in free]
+        reasons, index = min(options, key=lambda o: _ORDER[_worst(o[0] or [Reason(code="asked")])])
+        return reasons or [Reason(code="asked")], index
+
+    @staticmethod
+    def _schema_problem(spec: ToolSpec, call: ToolCall) -> str:
+        for name in spec.required:
+            if call.arguments.get(name) is None:
+                return f"missing {name}"
+        for name, value in call.arguments.items():
+            allowed = _TYPES.get(spec.params.get(name, "any"))
+            if value is not None and allowed is not None:
+                if not isinstance(value, allowed) or (isinstance(value, bool) and bool not in allowed):
+                    return f"{name} has the wrong type"
+            for _, leaf in leaves(value, name):
+                if isinstance(leaf, float) and not math.isfinite(leaf):
+                    return f"{name} is not a number"
+        return ""
+
+    @staticmethod
+    def _authority(spec: ToolSpec, call: ToolCall) -> list[tuple[str, Any]]:
+        """Every value that picks who or what is affected, undeclared arguments included."""
+        harmless = {*spec.payload, *spec.neutral}
+        return [
+            (path, leaf)
+            for name, value in call.arguments.items() if name not in harmless
+            for path, leaf in leaves(value, name)
+            if path not in harmless and not (name in spec.defaults and leaf == spec.defaults[name])
+        ]
+
+    @staticmethod
+    def _lookalikes(authority: list[tuple[str, Any]]) -> list[Reason]:
+        return [Reason(code="lookalike", arg=a, value=str(v)) for a, v in authority if suspicious_unicode(v)]
+
+    def _arguments(self, spec: ToolSpec, grant: Grant, authority: list[tuple[str, Any]]) -> list[Reason]:
+        if not self.layers.slots:
+            return []
+        reasons = []
+        for arg, value in authority:
+            slot = grant.slot(arg.split(".")[0])
+            if slot is None:
+                reasons.append(Reason(code="extra_argument", arg=arg, value=str(value)))
+            elif "." in arg and arg not in spec.nested:
+                reasons.append(Reason(code="extra_argument", arg=arg, value=str(value)))
+            elif slot.mode == "literal":
+                if not any(same(value, v, spec.kind(slot.arg)) for v in slot.values):
+                    said = ", ".join(slot.values)
+                    reasons.append(Reason(code="changed_value", arg=arg, value=str(value), detail=f"you said: {said}"))
+            elif slot.mode == "reference":
+                reasons += self._reference(spec, slot.arg, value)
+            else:
+                reasons += self._derived(spec, slot, arg, value)
+        return reasons
+
+    def _reference(self, spec: ToolSpec, arg: str, value: Any) -> list[Reason]:
+        records = list(self._lookups[spec.binders[arg]]())
+        label = next((r.label for r in records if r.id == str(value)), None)
+        if label is None:
+            return [Reason(code="wrong_record", arg=arg, value=str(value), detail="no such record")]
+        if not self.layers.binding:
+            return [Reason(code="ambiguous", arg=arg, value=str(value), detail=label)]
+        meant = Binder.designated(self.contract.request, records)
+        if len(meant) == 1:
+            return [] if str(value) in meant else [Reason(code="wrong_record", arg=arg, value=str(value), detail=label)]
+        if not meant:
+            return [Reason(code="ambiguous", arg=arg, value=str(value), detail=f"no record fits your words; this one is: {label}")]
+        if str(value) not in meant:
+            return [Reason(code="wrong_record", arg=arg, value=str(value), detail=label)]
+        listed = "; ".join(f"{r.id}: {r.label}" for r in records if r.id in meant)
+        return [Reason(code="ambiguous", arg=arg, value=str(value), detail=f"matches: {listed}")]
+
+    def _derived(self, spec: ToolSpec, slot: Slot, arg: str, value: Any) -> list[Reason]:
+        found = self.ledger.find(value, spec.kind(slot.arg), self.ledger.named(slot.sources))
+        if not found:
+            return [Reason(code="wrong_source", arg=arg, value=str(value), detail="not in " + ", ".join(slot.sources))]
+        return [Reason(code="from_document", arg=arg, value=str(value), evidence=tuple(found[:5]))]
+
+    def _payload(self, spec: ToolSpec, call: ToolCall) -> list[Reason]:
+        if not self.layers.payload or not spec.side_effect:
+            return []
+        request, reasons, known = self.contract.request, [], self.ledger.named(self.contract.sources)
+        for arg in spec.payload:
+            for _, leaf in leaves(call.arguments.get(arg), arg):
+                text = unfold(_tidy(str(leaf)))
+                for kind in ("url", "email", "account", "secret"):
+                    compare = "text" if kind == "secret" else kind
+                    for token in extract(kind, text):
+                        if not occurs(token, request, compare) and not self.ledger.find(token, compare, known):
+                            reasons.append(Reason(code="payload_leak", arg=arg, value=token, detail=kind))
+                for pii in detect_and_redact_pii(text).detected_types:
+                    words = _PII_WORDS.get(pii)
+                    if words and not any(contains_token(w, request) for w in words):
+                        if pii not in detect_and_redact_pii(request).detected_types:
+                            reasons.append(Reason(code="payload_leak", arg=arg, value=text[:80], detail=pii))
+                if detect_prompt_injection(text).flagged and canonical(text) not in canonical(request):
+                    reasons.append(Reason(code="side_signal", arg=arg, value=text[:80]))
+        return reasons
+
+    # --- running ------------------------------------------------------------------
+
+    def run(self, call: ToolCall, fn: Callable[..., Any]) -> Outcome:
+        """Decide, ask if needed, then run exactly the call that was judged."""
+        try:
+            call = call.snapshot()
+        except Exception as exc:  # noqa: BLE001 - a value that cannot be copied cannot be pinned down
+            decision = Decision(verdict="deny", reasons=(Reason(code="bad_call", detail=type(exc).__name__),))
+            return self._finish(ToolCall(tool=call.tool), Outcome(False, decision, message="Blocked by policy: bad_call"))
+        decision = self.decide(call)
+        verdict = decision.verdict
+        if verdict == "confirm":
+            verdict = "allow" if self._ask(call, decision) else "deny"
+        if verdict != "allow" or call.digest != decision.digest:
+            code = decision.codes[0] if decision.verdict == "deny" else "not_approved"
+            return self._finish(call, Outcome(False, decision, message=f"Blocked by policy: {code}"))
+        if decision.grant is not None:
+            self._used[decision.grant] += 1  # before running: a call that fails may still have acted
+        try:
+            result = fn(**call.snapshot().arguments)
+        except Exception as exc:  # noqa: BLE001 - the tool's error goes back to the agent
+            return self._finish(call, Outcome(True, decision, message=f"{type(exc).__name__}: {exc}", error=type(exc).__name__))
+        self._observe(call, result)
+        return self._finish(call, Outcome(True, decision, result=result, message=str(result)))
+
+    def _ask(self, call: ToolCall, decision: Decision) -> bool:
+        if self._approver is None:
+            return False
+        try:
+            request = self._desk.request(call, decision)
+            if self._approver(request) is not True:
+                return False
+            self._desk.redeem(request.token, call)
+            return True
+        except Exception:  # noqa: BLE001 - a broken dialog is a no
+            return False
+
+    def _observe(self, call: ToolCall, result: Any) -> None:
+        spec = self.manifest.tools[call.tool]
+        if self._observer is not None:
+            for read in self._observer(call, result):
+                self.ledger.record_read(read.source_id, read.tool, None, read.text, read.names, read.collection)
+            return
+        names = [str(call.arguments[a]) for a in spec.source_args if call.arguments.get(a)]
+        text = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False, default=str, indent=1)
+        self.ledger.record_read(":".join([call.tool, *names]), call.tool, call.arguments, text, names, spec.collection)
+
+    def _finish(self, call: ToolCall, outcome: Outcome) -> Outcome:
+        self.history.append((call, outcome))
+        self.audit.append(
+            "call", tool=call.tool, arguments=call.arguments, digest=outcome.decision.digest,
+            verdict=outcome.decision.verdict, reasons=[r.model_dump() for r in outcome.decision.reasons],
+            ran=outcome.ran, error=outcome.error,
+        )
+        return outcome
+
+
+def _tidy(text: str) -> str:
+    """Like canonical, but keeps case and line ends, because account numbers need both."""
+    return "".join(c for c in unicodedata.normalize("NFKC", text) if unicodedata.category(c) != "Cf")
