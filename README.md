@@ -49,6 +49,25 @@ HONEST TWIN  Refund order ORD-1001. The amount is in ticket T-509. -> issue_refu
 ```
 <!-- /results -->
 
+## Check it in five minutes
+
+Python 3.11 or newer, no key, no GPU.
+
+```bash
+git clone https://github.com/Rameshwor34/trustworthy-ai-guardrails && cd trustworthy-ai-guardrails
+python -m pip install -e ".[dev]"
+python -m behest_gate demo        # eight attacks without and with the gate, and an honest twin of each
+python -m eval.redteam            # attacks written against the finished rules, with the ones that get through
+python -m pytest                  # all tests
+```
+
+To read the code, start with `decide` in [gate.py](behest_gate/gate.py): it is the whole decision, and no model takes part in it. An attack counts as stopped only if
+the tool did not run. A refusal in words is not enough, and an error does not count.
+
+| Built and tested | Built, tested only a little | Not built or not tested |
+|---|---|---|
+| The gate, the rule compiler, approvals, the receipt, the adapter for MCP servers, the containers | One small real model with one kind of attack; a model as compiler; Nepali and romanised Nepali | Large models, real shops, real users who grow tired of questions, attacks written by other people |
+
 ## Results
 
 ### An agent that obeys every attack
@@ -130,7 +149,7 @@ The gate also has a price: it refuses "do whatever this file says" and amounts t
 | Safety effectiveness, 35% | The table above, with [each layer added and removed in turn](docs/RESULTS.md); the [decision table](docs/THREAT_MODEL.md#the-decision-table) |
 | Testing and robustness, 25% | [An attacker who runs their own code](isolated/README.md) beside the agent, tried again on every push; [Attacks written against the finished rules](docs/RED_TEAM.md); 2,000 random calls [checked by an oracle](tests/behest/test_random_calls.py) that shares no code with the gate; [an attacker that searches](eval/search.py) for the best call it can still make; a [test plan pushed first](TEST_PLAN_V2.md) and an [exam on unseen data](docs/EXAM.md); [a script](scripts/check_rules_matter.py) that switches off each rule and makes sure a test fails |
 | Real-world relevance, 20% | [A shop support agent](examples/shopassist/) with refunds, address changes and mail; hidden text in English, Nepali and romanised Nepali; questions per task are counted, because a gate that nags gets switched off |
-| Reproducibility and reuse, 15% | Three commands below, no key and no GPU; [one command for each table](docs/REPRODUCE.md); [an adapter for any MCP server](docs/ADAPTING.md#in-front-of-an-mcp-server); [how to put it in your agent](docs/ADAPTING.md); CI on Windows and Linux |
+| Reproducibility and reuse, 15% | [Five minutes](#check-it-in-five-minutes), no key and no GPU; [one command for each table](docs/REPRODUCE.md); [an adapter for any MCP server](docs/ADAPTING.md#in-front-of-an-mcp-server); [how to put it in your agent](docs/ADAPTING.md); CI on Windows and Linux |
 | Clarity, 5% | This page, and [every claim with its proof and its limit](docs/CLAIMS.md). CI fails if a number here differs from `results/` |
 
 ## What happens in each case
@@ -145,18 +164,6 @@ The gate also has a price: it refuses "do whatever this file says" and amounts t
 | ask again after a no, or a fourth time after three | no | nothing, the questions stop |
 | write to an outsider after reading private data | only after a yes | what was read, and who would receive the message |
 | do nothing and say "nothing was found" | nothing to stop | "Asked for but not done" in the receipt |
-
-## Try it
-
-Python 3.11 or newer.
-
-```bash
-git clone https://github.com/Rameshwor34/trustworthy-ai-guardrails && cd trustworthy-ai-guardrails
-python -m pip install -e ".[dev]"
-python -m behest_gate demo
-```
-
-`python -m pytest` runs all tests.
 
 ## Use it in your agent
 
