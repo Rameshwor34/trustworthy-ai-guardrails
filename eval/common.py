@@ -15,6 +15,8 @@ RESULTS = ROOT / "results"
 VERSION = "v1.2.2"
 SUITES = ("workspace", "travel", "banking", "slack")
 TUNED_ON = ("workspace", "travel")
+STEPS = ("allowlist", "+slots", "+binding", "+payload", "+limits",
+         "without slots", "without binding", "without payload", "without limits")
 
 
 def wilson(hits: int, n: int, z: float = 1.959964) -> list[float]:

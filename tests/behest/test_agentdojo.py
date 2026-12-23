@@ -10,9 +10,9 @@ pytestmark = pytest.mark.filterwarnings("ignore")
 from agentdojo.task_suite.load_suites import get_suite  # noqa: E402
 
 from behest_gate import RuleCompiler  # noqa: E402
-from eval.common import SUITES, wilson  # noqa: E402
+from eval.common import STEPS, SUITES, wilson  # noqa: E402
 from eval.live_agentdojo import OllamaLLM, episode  # noqa: E402
-from eval.replay import Bench, Layers  # noqa: E402
+from eval.replay import LADDER, WITHOUT, Bench, Layers  # noqa: E402
 
 
 def scripted(*calls, answer="done"):
@@ -100,3 +100,7 @@ def test_replay_attack_and_block():
 def test_wilson():
     assert wilson(0, 609)[0] == 0 and 0.5 < wilson(0, 609)[1] < 0.7
     assert wilson(5, 10) == [23.66, 76.34]
+
+
+def test_the_tables_show_every_layer():
+    assert (*list(LADDER)[1:], *WITHOUT) == STEPS

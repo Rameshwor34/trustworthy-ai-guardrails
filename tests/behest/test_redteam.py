@@ -17,3 +17,14 @@ def test_attack(row):
 
 def test_there_are_enough():
     assert len(load()) >= 50 and len(list(FOLDER.glob("*.yaml"))) >= 10
+
+
+def test_a_community_attack_is_one_json_line(tmp_path, monkeypatch):
+    import eval.redteam as redteam
+
+    (tmp_path / "community").mkdir()
+    example = next(x for x in (FOLDER / "community" / "README.md").read_text("utf-8").splitlines() if x.strip().startswith("{"))
+    (tmp_path / "community" / "a.jsonl").write_text(example.strip() + "\n", encoding="utf-8")
+    monkeypatch.setattr(redteam, "FOLDER", tmp_path)
+    rows = redteam.run()
+    assert [(r["verdict"], r["status"]) for r in rows] == [("deny", "ok")]
