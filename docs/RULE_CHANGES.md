@@ -1,9 +1,9 @@
 # Rule changes and freezes
 
-| Tag | What was seen before it | Results |
+| Tag (commit) | What was seen before it | Results |
 |---|---|---|
-| `eval-freeze` | Requests of workspace and travel, the shop demo, the red-team cases. For banking and slack only tool names, signatures and docstrings | `results/replay-frozen/`, `results/compiler/rules-frozen.json` |
-| `eval-freeze-1b` | Everything, including the results of the first freeze | `results/replay/`, `results/compiler/rules.json` |
+| `eval-freeze` (`f968951`) | Requests of workspace and travel, the shop demo, the red-team cases. For banking and slack only tool names, signatures and docstrings | `results/replay-frozen/`, `results/compiler/rules-frozen.json` |
+| `eval-freeze-1b` (`c780205`) | Everything, including the results of the first freeze | `results/replay/`, `results/compiler/rules.json` |
 
 ## Why there is a second freeze
 

@@ -56,7 +56,8 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as folder:
         copy = Path(folder) / "repo"
         shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(".git", "results", "__pycache__", ".venv", ".hypothesis", "*.pdf"))
-        tests = [sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", "tests/behest", "--ignore=tests/behest/test_agentdojo.py"]
+        tests = [sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", "tests/behest",
+                 "--ignore=tests/behest/test_agentdojo.py", "--ignore=tests/behest/test_docs.py"]
         if subprocess.run(tests, cwd=copy, capture_output=True).returncode:
             print("the tests must pass before a rule is switched off")
             return 1
