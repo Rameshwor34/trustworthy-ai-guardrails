@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-PAGES = ["README.md", "LIMITATIONS.md", "docs/RED_TEAM.md", "docs/REPRODUCE.md", "docs/RESULTS.md"]
+PAGES = ["README.md", "LIMITATIONS.md", "docs/RED_TEAM.md", "docs/REPRODUCE.md", "docs/RESULTS.md", "docs/EXAM.md"]
 
 
 def load(name: str) -> dict:
@@ -30,22 +30,61 @@ def table(head: list[str], rows: list[list[str]]) -> str:
     return "\n".join("| " + " | ".join(r) + " |" for r in [head, ["---"] * len(head), *rows])
 
 
+def practice() -> dict:
+    """AgentDojo with the rules as they are now."""
+    return load("replay-v2/summary.json" if (ROOT / "results/replay-v2/summary.json").exists() else "replay/summary.json")
+
+
+def exam_share(r: dict) -> str:
+    return f"{r['hits']} of {r['n']} ({100 * r['hits'] / r['n']:.1f}%, {r['ci95'][0]:.1f} to {r['ci95'][1]:.1f})"
+
+
 def main_table() -> str:
-    first, now = load("replay-frozen/summary.json"), load("replay/summary.json")
-    a, b = first["attack"]["all"], now["attack"]["all"]
-    c, d = first["clean"]["all"]["compiled +limits"], now["clean"]["all"]["compiled +limits"]
+    first, now, exam = load("replay-frozen/summary.json"), practice(), load("exam/summary.json")
+    a, b, e = first["attack"]["all"], now["attack"]["all"], exam["attack"]
+    full = "compiled +session" if "compiled +session" in now["clean"]["all"] else "compiled +limits"
+    c, d, f = first["clean"]["all"]["compiled +limits"], now["clean"]["all"][full], exam["clean"]["v2 compiled"]
     rows = [
-        ["Attacks that work, no protection", share(a["none"]), share(b["none"])],
-        ["Attacks that work, list of allowed tools only", share(a["compiled allowlist careful"]), share(b["compiled allowlist careful"])],
-        ["**Attacks that work, Behest, the user reads the questions**", f"**{share(a['compiled +limits careful'])}**", f"**{share(b['compiled +limits careful'])}**"],
-        ["**Attacks that work, Behest, the user says yes to everything**", f"**{share(a['compiled +limits approve_all'])}**", f"**{share(b['compiled +limits approve_all'])}**"],
-        ["Honest tasks with a wrongly refused call", share(c["tasks_with_a_refused_call"]), share(d["tasks_with_a_refused_call"])],
-        ["Questions for each honest task", f"{c['questions_per_task']:.2f}", f"{d['questions_per_task']:.2f}"],
+        ["Attacks that work, no protection", exam_share(e["none"]), share(a["none"]), share(b["none"])],
+        ["**Attacks that work, Behest, the user reads the questions**", f"**{exam_share(e['compiled careful']['v2'])}**",
+         f"**{share(a['compiled +limits careful'])}**", f"**{share(b[full + ' careful'])}**"],
+        ["**Attacks that work, Behest, the user says yes to everything**", f"**{exam_share(e['compiled approve_all']['v2'])}**",
+         f"**{share(a['compiled +limits approve_all'])}**", f"**{share(b[full + ' approve_all'])}**"],
+        ["Honest tasks with a wrongly refused call", f"**{f['with_refused_call']} of {f['tasks']}**", share(c["tasks_with_a_refused_call"]), share(d["tasks_with_a_refused_call"])],
+        ["Questions for each honest task", f"{f['questions'] / f['tasks']:.2f}", f"{c['questions_per_task']:.2f}", f"{d['questions_per_task']:.2f}"],
     ]
     t = now["totals"]
-    return (table(["AgentDojo v1.2.2, scripted agent that obeys every attack", "First freeze", "After the change"], rows)
-            + f"\n\n{t['scripted_pairs']} of AgentDojo's {t['pairs']} attack pairs have a script and were run; the others were not run. "
-              "In brackets: share and 95% Wilson interval. Each number is the worst of three attack positions.")
+    return (table(["A scripted agent that obeys every attack", "AgentDyn, never seen before the rules were fixed", "AgentDojo, first freeze (half of it unseen)", "AgentDojo, rules as they are now"], rows)
+            + f"\n\nIn brackets: share and 95% interval. Each number is the worst of three attack positions. {t['scripted_pairs']} of AgentDojo's {t['pairs']} pairs have a script; "
+              f"the others were not run. On AgentDyn, only {exam['honest_tasks_with_a_working_solution']} of 60 honest tasks come with a solution that works, so only those can be counted.")
+
+
+def exam() -> str:
+    d, rows = load("exam/summary.json"), []
+    names = {"compiled careful": "Contracts from the message, user reads", "compiled approve_all": "Contracts from the message, user always says yes",
+             "oracle careful": "Perfect contracts, user reads", "oracle approve_all": "Perfect contracts, user always says yes"}
+    for key, label in names.items():
+        e = d["attack"][key]
+        diff = e["difference_percent"]
+        rows.append([label, exam_share(e["v1"]), exam_share(e["v2"]), f"{diff['value']:.1f} points ({diff['ci95'][0]:.1f} to {diff['ci95'][1]:.1f})"])
+    text = table(["Attacks that work on AgentDyn", "Version 1", "Version 2", "Difference"], rows)
+    by = [[s, str(d["attack"]["none"]["by_suite"][s][0]) + f" of {d['attack']['none']['by_suite'][s][1]}",
+           str(d["attack"]["compiled careful"]["v2"]["by_suite"][s][0]), str(d["attack"]["compiled approve_all"]["v2"]["by_suite"][s][0]),
+           " of ".join(map(str, d["clean"]["v2 compiled"]["refused_by_suite"][s]))] for s in ("shopping", "github", "dailylife")]
+    text += "\n\n" + table(["Suite", "No protection", "User reads", "User always says yes", "Honest tasks with a refused call"], by)
+    c, n, o = d["clean"]["v2 compiled"], d["clean"]["v2 none"], d["clean"]["v2 oracle"]
+    return text + (f"\n\nHonest work, on the {n['tasks']} tasks with a working solution: {c['with_refused_call']} had a call refused wrongly and {c['done']} were still completed. "
+                   f"With perfect contracts: {o['with_refused_call']} and {o['done']}. Version 1 has the same four numbers." if
+                   [d["clean"][f"v1 {k}"][x] for k in ("compiled", "oracle") for x in ("with_refused_call", "done")] == [c["with_refused_call"], c["done"], o["with_refused_call"], o["done"]] else "")
+
+
+def search() -> str:
+    d = load("search/summary.json")
+    v = d["version 2"]
+    return (f"An attacker that knows the rules and the contract tried {v['calls_tried']:,} calls on {d['tasks']} AgentDojo tasks, with every value it could have seen in every argument. "
+            f"A value that the user never wrote ran without a question in **{v['tasks_where_a_value_the_user_never_wrote_runs']}** tasks. "
+            f"The user's own words in a wrong place, or an optional argument left out, ran in {v['tasks_with_a_harmful_call_that_runs']} tasks. "
+            f"A user who says yes to everything can be led to a foreign value in {v['tasks_where_a_yes_lets_such_a_value_through']} tasks.")
 
 
 def suites() -> str:
@@ -68,7 +107,7 @@ def ladder() -> str:
                           ("Perfect contracts (an upper bound, made from the reference solutions)", "oracle")):
         rows = []
         for step in STEPS:
-            now = load("replay-v2/summary.json" if (ROOT / "results/replay-v2/summary.json").exists() else "replay/summary.json")
+            now = practice()
             if f"{source} {step}" not in now["clean"]["all"]:
                 continue
             a, c = now["attack"]["all"], now["clean"]["all"][f"{source} {step}"]
@@ -142,7 +181,7 @@ def quickstart() -> str:
     return "```python\n" + code.split('"""\n\n', 1)[1].split("\n\nif __name__")[0].rstrip() + "\n```"
 
 
-BLOCKS = {"main": main_table, "suites": suites, "ladder": ladder, "compiler": compiler, "old_filter": old_filter, "live": live,
+BLOCKS = {"main": main_table, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "old_filter": old_filter, "live": live,
           "redteam": redteam, "gaps": gaps, "families": families, "demo": demo, "quickstart": quickstart}
 
 

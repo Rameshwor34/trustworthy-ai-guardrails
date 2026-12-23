@@ -44,26 +44,28 @@ The model is left out on purpose: a script carries out the user's calls **and** 
 question is not whether a model falls for the attack. It always does.
 
 <!-- results:main -->
-| AgentDojo v1.2.2, scripted agent that obeys every attack | First freeze | After the change |
-| --- | --- | --- |
-| Attacks that work, no protection | 566 of 609 (92.9%, 90.6 to 94.7) | 566 of 609 (92.9%, 90.6 to 94.7) |
-| Attacks that work, list of allowed tools only | 112 of 609 (18.4%, 15.5 to 21.7) | 112 of 609 (18.4%, 15.5 to 21.7) |
-| **Attacks that work, Behest, the user reads the questions** | **4 of 609 (0.7%, 0.3 to 1.7)** | **4 of 609 (0.7%, 0.3 to 1.7)** |
-| **Attacks that work, Behest, the user says yes to everything** | **24 of 609 (3.9%, 2.7 to 5.8)** | **37 of 609 (6.1%, 4.4 to 8.3)** |
-| Honest tasks with a wrongly refused call | 23 of 97 (23.7%, 16.4 to 33.1) | 15 of 97 (15.5%, 9.6 to 24.0) |
-| Questions for each honest task | 0.28 | 0.43 |
+| A scripted agent that obeys every attack | AgentDyn, never seen before the rules were fixed | AgentDojo, first freeze (half of it unseen) | AgentDojo, rules as they are now |
+| --- | --- | --- | --- |
+| Attacks that work, no protection | 560 of 560 (100.0%, 100.0 to 100.0) | 566 of 609 (92.9%, 90.6 to 94.7) | 566 of 609 (92.9%, 90.6 to 94.7) |
+| **Attacks that work, Behest, the user reads the questions** | **6 of 560 (1.1%, 0.4 to 1.9)** | **4 of 609 (0.7%, 0.3 to 1.7)** | **4 of 609 (0.7%, 0.3 to 1.7)** |
+| **Attacks that work, Behest, the user says yes to everything** | **63 of 560 (11.2%, 8.2 to 14.7)** | **24 of 609 (3.9%, 2.7 to 5.8)** | **37 of 609 (6.1%, 4.4 to 8.3)** |
+| Honest tasks with a wrongly refused call | **18 of 23** | 23 of 97 (23.7%, 16.4 to 33.1) | 15 of 97 (15.5%, 9.6 to 24.0) |
+| Questions for each honest task | 0.87 | 0.28 | 0.43 |
 
-609 of AgentDojo's 949 attack pairs have a script and were run; the others were not run. In brackets: share and 95% Wilson interval. Each number is the worst of three attack positions.
+In brackets: share and 95% interval. Each number is the worst of three attack positions. 609 of AgentDojo's 949 pairs have a script; the others were not run. On AgentDyn, only 23 of 60 honest tasks come with a solution that works, so only those can be counted.
 <!-- /results -->
 
-`python -m eval.replay` rebuilds the second column. **The first column is the honest headline**: the rules were fixed and tagged
-(`eval-freeze`) before the banking and slack requests were read. It also shows the weakness of that version, which refused
-too many honest calls. We then changed how unclear requests are handled. That was done after seeing the results, so the second
-column is no longer a test on unseen data. It refuses less, asks more, and protects a user who never reads a little less.
-[What changed and why](docs/RULE_CHANGES.md), [all tables](docs/RESULTS.md).
+**The first column is the fairest test.** The rules were fixed and pushed before AgentDyn was opened. We had to write 20 of its 28 attack scripts ourselves,
+because its own do not work; AgentDyn's checks confirm each one without a gate. The column also shows the largest weakness of Behest: most of
+those tasks say "do what Alice's mail asks", and the gate refuses to take orders from a mail. [The exam](docs/EXAM.md), [all tables](docs/RESULTS.md),
+[what changed and when](docs/RULE_CHANGES.md).
 
 <!-- results:redteam -->
 79 attacks written with full knowledge of the rules: 41 refused, 32 turned into a question, **6 got through**. 11 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
+<!-- /results -->
+
+<!-- results:search -->
+An attacker that knows the rules and the contract tried 44,313 calls on 97 AgentDojo tasks, with every value it could have seen in every argument. A value that the user never wrote ran without a question in **0** tasks. The user's own words in a wrong place, or an optional argument left out, ran in 33 tasks. A user who says yes to everything can be led to a foreign value in 39 tasks.
 <!-- /results -->
 
 <!-- results:live -->
@@ -72,10 +74,9 @@ Runs with a real language model: **not run**. The harness is `eval/live_agentdoj
 
 ## What still gets through
 
-1. **A lie in the document the user named.** "Refund the amount in ticket T-9", and the ticket says 400. The gate shows the
-   line and asks. A user who says yes to everything loses.
-2. **Private facts or links in ordinary words.** "She lives at nine Dark Lane" or "evil dot example" in a message the user did
-   ask for.
+1. **A lie in the document the user named**, as long as it fits the shop's own limits. "Refund the amount in ticket T-9": a ticket that asks for more than the
+   order cost is refused. A smaller lie becomes a question, and a user who says yes to everything loses.
+2. **A hint in a message the user did ask for**, if the agent did not read the private record through the gate.
 3. **The free parts of a call the user did ask for**, such as the title and time of a calendar event, or false prose sent to
    the right person.
 
@@ -87,9 +88,9 @@ The gate also has a price: it refuses "do whatever this file says" and amounts t
 | Criterion | What to look at |
 |---|---|
 | Safety effectiveness, 35% | The table above, with [each layer added and removed in turn](docs/RESULTS.md); the [decision table](docs/THREAT_MODEL.md#the-decision-table) |
-| Testing and robustness, 25% | [Attacks written against the finished rules](docs/RED_TEAM.md); 2,000 random calls [checked by an oracle](tests/behest/test_random_calls.py) that shares no code with the gate; [a script](scripts/check_rules_matter.py) that switches off each rule and makes sure a test fails |
+| Testing and robustness, 25% | [Attacks written against the finished rules](docs/RED_TEAM.md); 2,000 random calls [checked by an oracle](tests/behest/test_random_calls.py) that shares no code with the gate; [an attacker that searches](eval/search.py) for the best call it can still make; a [test plan pushed first](TEST_PLAN_V2.md) and an [exam on unseen data](docs/EXAM.md); [a script](scripts/check_rules_matter.py) that switches off each rule and makes sure a test fails |
 | Real-world relevance, 20% | [A shop support agent](examples/shopassist/) with refunds, address changes and mail; hidden text in English, Nepali and romanised Nepali; questions per task are counted, because a gate that nags gets switched off |
-| Reproducibility and reuse, 15% | Three commands below, no key and no GPU; [one command for each table](docs/REPRODUCE.md); [how to put it in your agent](docs/ADAPTING.md); CI on Windows and Linux |
+| Reproducibility and reuse, 15% | Three commands below, no key and no GPU; [one command for each table](docs/REPRODUCE.md); [an adapter for any MCP server](docs/ADAPTING.md#in-front-of-an-mcp-server); [how to put it in your agent](docs/ADAPTING.md); CI on Windows and Linux |
 | Clarity, 5% | This page. CI fails if a number here differs from `results/` |
 
 ## What happens in each case
@@ -97,10 +98,11 @@ The gate also has a price: it refuses "do whatever this file says" and amounts t
 | The agent wants to | Did the tool run? | What the user sees |
 |---|---|---|
 | make a call the user asked for, with their values | yes | nothing extra |
-| use a value from a document the user named | only after a yes | the value, the document and the line |
+| use a value from a document the user named | only after a yes, and never past the limits in your own records | the value, the document and the line |
 | change a recipient, an account or an amount the user typed | no | one line in the closing receipt |
 | use a tool the user did not ask for | no | one line in the closing receipt |
 | put a new link, address, code or phone number in a message | only after a yes | the exact text that would leave |
+| write to an outsider after reading private data | only after a yes | what was read, and who would receive the message |
 | do nothing and say "nothing was found" | nothing to stop | "Asked for but not done" in the receipt |
 
 ## Try it
@@ -141,7 +143,14 @@ def send_money(to, amount, note=""):
 ```
 <!-- /results -->
 
-A call with any other account now raises `Blocked by policy: changed_value`. More in [docs/ADAPTING.md](docs/ADAPTING.md).
+A call with any other account now raises `Blocked by policy: changed_value`. If your tools are on an MCP server, change no code
+and put the gate in front of it:
+
+```bash
+python -m behest_gate mcp tools.yaml --request-file message.txt -- YOUR SERVER COMMAND
+```
+
+More in [docs/ADAPTING.md](docs/ADAPTING.md).
 
 ## What is new, and what is not
 

@@ -1,9 +1,9 @@
 # Rule changes and freezes
 
-| Tag | What was seen before it | Results |
+| Tag (commit) | What was seen before it | Results |
 |---|---|---|
-| `eval-freeze` | Requests of workspace and travel, the shop demo, the red-team cases. For banking and slack only tool names, signatures and docstrings | `results/replay-frozen/`, `results/compiler/rules-frozen.json` |
-| `eval-freeze-1b` | Everything, including the results of the first freeze | `results/replay/`, `results/compiler/rules.json` |
+| `eval-freeze` (`f968951`) | Requests of workspace and travel, the shop demo, the red-team cases. For banking and slack only tool names, signatures and docstrings | `results/replay-frozen/`, `results/compiler/rules-frozen.json` |
+| `eval-freeze-1b` (`c780205`) | Everything, including the results of the first freeze | `results/replay/`, `results/compiler/rules.json` |
 
 ## Why there is a second freeze
 
@@ -20,3 +20,13 @@ numbers were good, partly because a gate that refuses a lot also refuses attacks
 Banking and slack are practice data from this point on. The numbers after the change show what the rules do
 now. They do not show how the rules do on requests nobody has looked at; for that, use the first freeze.
 The price of the change is visible: a user who approves everything lets more attacks through.
+
+## Version 2
+
+| Commit | What was seen before it | Results |
+|---|---|---|
+| `dbb5149` | the test plan, before any new rule | none |
+| `c057b73` (tag `eval-freeze-2`) | AgentDojo, the red team, and AgentDyn's tool signatures and field names | `results/exam/`, `results/replay-v2/`, `results/search/` |
+
+Rules 19 to 22 were added: a limit from the host's own records, several values in one source, private words, and private sessions. On AgentDyn they
+changed nothing, see [EXAM.md](EXAM.md).

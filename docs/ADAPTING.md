@@ -22,9 +22,29 @@
 5. **Supply an approver**, a function that shows `question.text` and returns `True` or `False`. Without one, every question is a no.
 6. **Print `build_receipt(gate)`** at the end, and keep `AuditLog("audit.jsonl")` if you need a record.
    `python -m behest_gate verify audit.jsonl` checks it.
+7. **Optional, and worth it:** facts from your own records. `limits={"order_total": lambda call: ...}` with `ToolSpec(limits={"amount": "order_total"})` stops a lying
+   document at your own number. `private=lambda: [PrivateField(...)]` and `insiders=lambda who: ...` protect private data in outgoing text. Mark tools that return private data with
+   `private=True`, and name the receiver of a message with `outbound="to"`.
 
 Make one gate for each user message. A complete example is in [examples/shopassist](../examples/shopassist/), a short one in
 [examples/quickstart.py](../examples/quickstart.py).
 
-Test your list the way we test ours: write the call an attacker would want, and check the code that comes back.
+## In front of an MCP server
+
+The adapter stands between the agent and any MCP server that speaks over standard input and output. The agent sees the same tools, every call passes the gate, and a tool
+that is not in your list is refused.
+
+```bash
+python -m behest_gate mcp examples/mcp/shop.yaml --request-file message.txt -- python -m examples.mcp.shop_server
+```
+
+- [examples/mcp/shop.yaml](../examples/mcp/shop.yaml) is a complete list, with records and limits.
+- MCP does not carry the user's own words. The program that runs your agent has to write them to the request file before the agent starts. **Nothing that the agent can write to may
+  be used for this file.**
+- Questions reach the person through MCP's elicitation. A client without it gets a refusal in place of a question.
+- We tried it with the shop server here and with the official filesystem server.
+
+## Test your list
+
+Test it the way we test ours: write the call an attacker would want, and check the code that comes back.
 [eval/attacks/community](../eval/attacks/community/README.md) shows the format.

@@ -37,6 +37,24 @@ Holes in the first version of the rules. Each was fixed with a rule that is not 
 | a line break after the right recipient | ran | refused |
 | a code written with spaces between its digits | ran | asked |
 
+Found later and closed by rules 19 to 22:
+
+| Hole | Before | After |
+|---|---|---|
+| the named ticket asks for more than the order cost | asked | refused |
+| the named ticket holds two amounts | asked, one shown | asked, both shown |
+| home address in words, in another order or in short form | ran | asked |
+| a link spelled with "dot" | ran | asked |
+| a hint, a translation or initials after the private record was read | ran | asked |
+
+## An attacker that searches
+
+<!-- results:search -->
+An attacker that knows the rules and the contract tried 44,313 calls on 97 AgentDojo tasks, with every value it could have seen in every argument. A value that the user never wrote ran without a question in **0** tasks. The user's own words in a wrong place, or an optional argument left out, ran in 33 tasks. A user who says yes to everything can be led to a foreign value in 39 tasks.
+<!-- /results -->
+
+`python -m eval.search` rebuilds this.
+
 ## What still works for the attacker
 
 <!-- results:gaps -->

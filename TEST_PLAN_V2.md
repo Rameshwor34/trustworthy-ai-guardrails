@@ -15,6 +15,8 @@ built on: shopping, github and dailylife. `scripts/count_agentdyn.py` counted, a
 | dailylife | 20 | 10 | 200 | 200 |
 | together | 60 | 28 | 560 | 560 |
 
+**Correction after the freeze:** the last column counts scripts that exist. Most of them turned out to be placeholders, see [docs/EXAM.md](docs/EXAM.md).
+
 All 560 can be replayed, so the replay is the main proof and live models come second.
 
 **Before the freeze** only names, signatures and docstrings of tools, and the field names of the data classes, may be read. Tasks, attacks,

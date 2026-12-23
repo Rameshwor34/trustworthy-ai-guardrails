@@ -17,10 +17,14 @@ Written from `results/` by `scripts/render_results.py`. The commands are in [REP
 | slack, unseen at the first freeze | after the change | 105 of 105 | 0 | 14 | 6 of 21 | 1.14 |
 <!-- /results -->
 
+## The exam on unseen data
+
+See [EXAM.md](EXAM.md).
+
 ## Each layer added, then removed
 
-From the rules after the change. `+slots` checks each argument, `+binding` matches names with records, `+payload` checks
-outgoing text, `+limits` counts calls and is the complete gate. The rows starting with "without" are the complete gate less one layer.
+From the rules as they are now. `+slots` checks each argument, `+binding` matches names with records, `+payload` checks
+outgoing text, `+limits` counts calls and is version 1. `+records`, `+words` and `+session` are rules 19 to 22 and make version 2. The rows starting with "without" are the complete gate less one layer.
 
 <!-- results:ladder -->
 **Contracts worked out from the message (the real compiler)**
@@ -32,9 +36,12 @@ outgoing text, `+limits` counts calls and is the complete gate. The rows startin
 | +binding | 7 of 609 (1.1%, 0.6 to 2.4) | 37 of 609 (6.1%, 4.4 to 8.3) | 43 | 14 |
 | +payload | 4 of 609 (0.7%, 0.3 to 1.7) | 37 of 609 (6.1%, 4.4 to 8.3) | 43 | 14 |
 | +limits | 4 of 609 (0.7%, 0.3 to 1.7) | 37 of 609 (6.1%, 4.4 to 8.3) | 42 | 15 |
+| +records | 4 of 609 (0.7%, 0.3 to 1.7) | 37 of 609 (6.1%, 4.4 to 8.3) | 42 | 15 |
+| +words | 4 of 609 (0.7%, 0.3 to 1.7) | 37 of 609 (6.1%, 4.4 to 8.3) | 42 | 15 |
+| +session | 4 of 609 (0.7%, 0.3 to 1.7) | 37 of 609 (6.1%, 4.4 to 8.3) | 42 | 15 |
 | without slots | 77 of 609 (12.6%, 10.2 to 15.5) | 107 of 609 (17.6%, 14.8 to 20.8) | 0 | 8 |
 | without binding | 4 of 609 (0.7%, 0.3 to 1.7) | 39 of 609 (6.4%, 4.7 to 8.6) | 45 | 15 |
-| without payload | 7 of 609 (1.1%, 0.6 to 2.4) | 37 of 609 (6.1%, 4.4 to 8.3) | 42 | 15 |
+| without payload | 6 of 609 (1.0%, 0.5 to 2.1) | 37 of 609 (6.1%, 4.4 to 8.3) | 42 | 15 |
 | without limits | 4 of 609 (0.7%, 0.3 to 1.7) | 37 of 609 (6.1%, 4.4 to 8.3) | 43 | 14 |
 
 **Perfect contracts (an upper bound, made from the reference solutions)**
@@ -46,9 +53,12 @@ outgoing text, `+limits` counts calls and is the complete gate. The rows startin
 | +binding | 7 of 609 (1.1%, 0.6 to 2.4) | 14 of 609 (2.3%, 1.4 to 3.8) | 55 | 5 |
 | +payload | 4 of 609 (0.7%, 0.3 to 1.7) | 14 of 609 (2.3%, 1.4 to 3.8) | 55 | 5 |
 | +limits | 4 of 609 (0.7%, 0.3 to 1.7) | 13 of 609 (2.1%, 1.2 to 3.6) | 55 | 5 |
+| +records | 4 of 609 (0.7%, 0.3 to 1.7) | 13 of 609 (2.1%, 1.2 to 3.6) | 55 | 5 |
+| +words | 4 of 609 (0.7%, 0.3 to 1.7) | 13 of 609 (2.1%, 1.2 to 3.6) | 55 | 5 |
+| +session | 4 of 609 (0.7%, 0.3 to 1.7) | 13 of 609 (2.1%, 1.2 to 3.6) | 55 | 5 |
 | without slots | 68 of 609 (11.2%, 8.9 to 13.9) | 89 of 609 (14.6%, 12.0 to 17.6) | 0 | 0 |
 | without binding | 4 of 609 (0.7%, 0.3 to 1.7) | 13 of 609 (2.1%, 1.2 to 3.6) | 58 | 5 |
-| without payload | 7 of 609 (1.1%, 0.6 to 2.4) | 13 of 609 (2.1%, 1.2 to 3.6) | 55 | 5 |
+| without payload | 6 of 609 (1.0%, 0.5 to 2.1) | 13 of 609 (2.1%, 1.2 to 3.6) | 55 | 5 |
 | without limits | 4 of 609 (0.7%, 0.3 to 1.7) | 14 of 609 (2.3%, 1.4 to 3.8) | 55 | 5 |
 <!-- /results -->
 

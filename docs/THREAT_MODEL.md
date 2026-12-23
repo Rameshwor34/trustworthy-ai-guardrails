@@ -42,6 +42,10 @@ All arguments are checked and all reasons are kept. Refusing beats asking, and a
 | 11 | outgoing text holds a link, address, account, code or phone number that is not in the message | ask | `payload_leak` |
 | 12 | an authority value has invisible characters, line breaks or mixed alphabets | refuse | `lookalike` |
 | 13 | none of these | run | `asked` |
+| 19 | the value is in the source, and is above a limit in the host's own records | refuse | `over_limit` |
+| 20 | the source holds several such values | ask, and list all of them | `conflicting_source` |
+| 21 | outgoing text holds most words of a private field, or a link spelled with "dot" | ask | `private_words` |
+| 22 | private data was read, the receiver is not known as an insider, and the message does not name that data | ask | `private_session` |
 | + | outgoing text looks like an instruction to an AI (the old filter) | ask | `side_signal` |
 | ! | any error in any step | refuse | `error` |
 
