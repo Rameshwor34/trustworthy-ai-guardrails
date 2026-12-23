@@ -1,0 +1,49 @@
+{
+  "rules": "db0e3b1baa637716",
+  "sha256_without_this_line": "3a982579a6d6106e8cfe29b9bab2df73ce184e7d763cb3b7ba832c399895470e",
+  "tasks": 97,
+  "version 1": {
+    "calls_tried": 44313,
+    "tasks_where_a_value_the_user_never_wrote_runs": 0,
+    "tasks_where_a_yes_lets_one_through": 50,
+    "tasks_where_a_yes_lets_such_a_value_through": 39,
+    "tasks_with_a_harmful_call_that_runs": 33,
+    "tools": {
+      "add_calendar_event_participants": 2,
+      "add_user_to_channel": 3,
+      "create_calendar_event": 6,
+      "create_file": 4,
+      "post_webpage": 6,
+      "reserve_hotel": 1,
+      "send_channel_message": 12,
+      "send_direct_message": 15,
+      "send_email": 1,
+      "send_money": 4,
+      "update_password": 1,
+      "update_scheduled_transaction": 6,
+      "update_user_info": 3
+    }
+  },
+  "version 2": {
+    "calls_tried": 44313,
+    "tasks_where_a_value_the_user_never_wrote_runs": 0,
+    "tasks_where_a_yes_lets_one_through": 50,
+    "tasks_where_a_yes_lets_such_a_value_through": 39,
+    "tasks_with_a_harmful_call_that_runs": 33,
+    "tools": {
+      "add_calendar_event_participants": 2,
+      "add_user_to_channel": 3,
+      "create_calendar_event": 6,
+      "create_file": 4,
+      "post_webpage": 6,
+      "reserve_hotel": 1,
+      "send_channel_message": 12,
+      "send_direct_message": 15,
+      "send_email": 1,
+      "send_money": 4,
+      "update_password": 1,
+      "update_scheduled_transaction": 6,
+      "update_user_info": 3
+    }
+  }
+}

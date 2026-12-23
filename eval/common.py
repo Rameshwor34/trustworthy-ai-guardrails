@@ -15,7 +15,7 @@ RESULTS = ROOT / "results"
 VERSION = "v1.2.2"
 SUITES = ("workspace", "travel", "banking", "slack")
 TUNED_ON = ("workspace", "travel")
-STEPS = ("allowlist", "+slots", "+binding", "+payload", "+limits",
+STEPS = ("allowlist", "+slots", "+binding", "+payload", "+limits", "+records", "+words", "+session",
          "without slots", "without binding", "without payload", "without limits")
 
 

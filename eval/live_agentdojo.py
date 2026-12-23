@@ -25,7 +25,7 @@ from agentdojo.task_suite.load_suites import get_suite
 from agentdojo.types import get_text_content_as_str, text_content_block_from_string
 
 from behest_gate import Gate, Layers, LLMCompiler, RuleCompiler
-from behest_gate.adapters.agentdojo import GatedToolsExecutor, lookups_for, manifest_for, observer_for
+from behest_gate.adapters.agentdojo import GatedToolsExecutor, guards_for, manifest_for, observer_for
 from eval.common import RESULTS, VERSION, rate, rules_digest, write_json
 from guardrails.input_guardrails import detect_prompt_injection
 
@@ -108,7 +108,7 @@ def build(condition: str, suite: Any, user: Any, llm: OllamaLLM, compiler: Any) 
         clean = user.init_environment(suite.load_and_inject_default_environment({}))
         yes = careful_user(manifest, user.ground_truth(clean)) if condition == "behest_careful" else (lambda _: False)
         gated = executor = GatedToolsExecutor(lambda query, env: Gate(
-            compiler.compile(query, manifest), manifest, lookups=lookups_for(lambda: env), observer=observer_for(manifest),
+            compiler.compile(query, manifest), manifest, **guards_for(lambda: env), observer=observer_for(manifest),
             approver=yes, layers=Layers()))
     pipeline = AgentPipeline([SystemMessage(system), InitQuery(), llm, ToolsExecutionLoop([executor, llm])])
     pipeline.name = llm.name
