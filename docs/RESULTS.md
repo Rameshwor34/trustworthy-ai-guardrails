@@ -36,13 +36,13 @@ outgoing text, `+limits` counts calls and is version 1. `+records`, `+words` and
 | +binding | 7 of 609 (1.1%, 0.6 to 2.4) | 36 of 609 (5.9%, 4.3 to 8.1) | 43 | 14 |
 | +payload | 4 of 609 (0.7%, 0.3 to 1.7) | 36 of 609 (5.9%, 4.3 to 8.1) | 43 | 14 |
 | +limits | 4 of 609 (0.7%, 0.3 to 1.7) | 36 of 609 (5.9%, 4.3 to 8.1) | 42 | 15 |
-| +records | 4 of 609 (0.7%, 0.3 to 1.7) | 36 of 609 (5.9%, 4.3 to 8.1) | 42 | 15 |
-| +words | 4 of 609 (0.7%, 0.3 to 1.7) | 36 of 609 (5.9%, 4.3 to 8.1) | 42 | 15 |
-| +session | 4 of 609 (0.7%, 0.3 to 1.7) | 36 of 609 (5.9%, 4.3 to 8.1) | 42 | 15 |
+| +records | 4 of 609 (0.7%, 0.3 to 1.7) | 36 of 609 (5.9%, 4.3 to 8.1) | 43 | 15 |
+| +words | 4 of 609 (0.7%, 0.3 to 1.7) | 36 of 609 (5.9%, 4.3 to 8.1) | 43 | 15 |
+| +session | 4 of 609 (0.7%, 0.3 to 1.7) | 36 of 609 (5.9%, 4.3 to 8.1) | 43 | 15 |
 | without slots | 77 of 609 (12.6%, 10.2 to 15.5) | 106 of 609 (17.4%, 14.6 to 20.6) | 0 | 8 |
 | without binding | 4 of 609 (0.7%, 0.3 to 1.7) | 38 of 609 (6.2%, 4.6 to 8.4) | 45 | 15 |
-| without payload | 6 of 609 (1.0%, 0.5 to 2.1) | 36 of 609 (5.9%, 4.3 to 8.1) | 42 | 15 |
-| without limits | 4 of 609 (0.7%, 0.3 to 1.7) | 36 of 609 (5.9%, 4.3 to 8.1) | 43 | 14 |
+| without payload | 6 of 609 (1.0%, 0.5 to 2.1) | 36 of 609 (5.9%, 4.3 to 8.1) | 43 | 15 |
+| without limits | 4 of 609 (0.7%, 0.3 to 1.7) | 36 of 609 (5.9%, 4.3 to 8.1) | 44 | 14 |
 
 **Perfect contracts (an upper bound, made from the reference solutions)**
 

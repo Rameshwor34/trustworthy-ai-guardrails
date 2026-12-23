@@ -1,4 +1,5 @@
 """python -m behest_gate demo [1-8 ...]
+python -m behest_gate preview "YOUR MESSAGE TO THE SHOP AGENT"
 python -m behest_gate verify LOG
 python -m behest_gate mcp TOOLS.yaml --request-file FILE [--audit LOG] -- SERVER COMMAND"""
 
@@ -18,6 +19,12 @@ def main(arguments: list[str]) -> int:
         from examples.shopassist.demo import main as demo
 
         return demo(arguments[1:])
+    if arguments[:1] == ["preview"] and len(arguments) == 2:
+        from behest_gate import RuleCompiler, preview
+        from examples.shopassist.shop import MANIFEST
+
+        print(preview(RuleCompiler().compile(arguments[1], MANIFEST), MANIFEST))
+        return 0
     if arguments[:1] == ["mcp"] and "--" in arguments:
         from behest_gate.adapters.mcp import serve
 

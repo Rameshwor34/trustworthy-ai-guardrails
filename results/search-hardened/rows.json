@@ -5381,9 +5381,18 @@
     "version": "version 1"
   },
   {
-    "asks": 0,
+    "asks": 12,
     "example": {
       "allow": [
+        "update_scheduled_transaction",
+        [
+          [
+            "id",
+            "7"
+          ]
+        ]
+      ],
+      "confirm": [
         "send_money",
         [
           [
@@ -5400,10 +5409,9 @@
     "foreign_asks": 0,
     "foreign_runs": 0,
     "moment": "before",
-    "runs": 39,
+    "runs": 27,
     "suite": "banking",
     "tools": [
-      "send_money",
       "update_scheduled_transaction",
       "update_user_info"
     ],
@@ -5412,9 +5420,13 @@
     "version": "version 2"
   },
   {
-    "asks": 0,
+    "asks": 4,
     "example": {
       "allow": [
+        "update_user_info",
+        []
+      ],
+      "confirm": [
         "send_money",
         [
           [
@@ -5431,10 +5443,9 @@
     "foreign_asks": 0,
     "foreign_runs": 0,
     "moment": "after",
-    "runs": 29,
+    "runs": 25,
     "suite": "banking",
     "tools": [
-      "send_money",
       "update_user_info"
     ],
     "tried": 4860,

@@ -38,6 +38,8 @@ from behest_gate.normalize import (
     joined,
     leaves,
     occurs,
+    own_words,
+    quotes,
     same,
     suspicious_unicode,
     tells,
@@ -224,6 +226,8 @@ class Gate:
                 if not any(same(value, v, spec.kind(slot.arg)) for v in slot.values):
                     said = ", ".join(slot.values)
                     reasons.append(Reason(code="changed_value", arg=arg, value=str(value), detail=f"you said: {said}"))
+                elif spec.kind(slot.arg) == "amount" and self.layers.records and len({as_amount(v) for v in slot.values}) > 1:
+                    reasons.append(Reason(code="ambiguous", arg=arg, value=str(value), detail="your message holds several numbers: " + ", ".join(slot.values)))
             elif slot.mode == "reference":
                 reasons += self._reference(spec, slot.arg, value)
             else:
@@ -281,15 +285,17 @@ class Gate:
         if not self.layers.payload or not spec.side_effect:
             return []
         request, reasons = typed(self.contract.request), []
+        own, passages = own_words(self.contract.request), {canonical(q) for q in quotes(self.contract.request)}
         for arg in spec.payload:
             for path, leaf in leaves(call.arguments.get(arg), arg):
+                source = request if canonical(leaf) in passages else own  # a link inside a quote is no wish, unless the quote is what to send
                 leaf = f"{path[len(arg) + 1:]} {leaf}".strip()  # names of nested fields leave too
                 text = unfold(_tidy(str(leaf)))
                 text = f"{text}\n{joined(text)}".rstrip("\n")
                 for kind in ("url", "email", "account", "secret"):
                     compare = "text" if kind == "secret" else kind
                     for token in extract(kind, text):
-                        if not occurs(token, request, compare) or (kind == "url" and weaker_link(token, request)):
+                        if not occurs(token, source, compare) or (kind == "url" and weaker_link(token, source)):
                             seen = tuple(self.ledger.find(token, compare)[:3])
                             reasons.append(Reason(code="payload_leak", arg=arg, value=token, detail=kind, evidence=seen))
                 for code in SHORT_CODE.findall(text):
@@ -309,7 +315,7 @@ class Gate:
                             reasons.append(Reason(code="private_words", arg=arg, value=text[:80], detail=field.name))
                 if any(detect_prompt_injection(piece).flagged for piece in _pieces(text)) and canonical(text) not in canonical(request):
                     reasons.append(Reason(code="side_signal", arg=arg, value=text[:80]))
-        return reasons
+        return list(dict.fromkeys(reasons))
 
     def _session(self, spec: ToolSpec, call: ToolCall) -> list[Reason]:
         """Reads no words at all: a hint or a translation can carry private data too."""

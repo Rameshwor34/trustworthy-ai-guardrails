@@ -160,9 +160,19 @@ _SPACED_OUT = re.compile(r"(?<!\w)(?:[\w@.:/-]\s){5,200}[\w@.:/-](?!\w)")
 SHORT_CODE = re.compile(r"(?<!\w)(?:code|pin|otp|passcode|password)(?:\s{1,3}is)?\W{1,5}(\d{4,5})(?!\w)", re.IGNORECASE)
 
 
+_SPLIT_LETTERS = re.compile(r"(?<![^\W_])(?<!-)(?:[^\W\d_][-_*|~+/\\]){3,60}[^\W\d_](?![\w-])")
+_DIGITS = {**{w: str(n) for n, w in enumerate("zero one two three four five six seven eight nine".split())},
+           **{w: str(n) for n, w in enumerate("sunya ek dui tin char panch chha sat aath nau".split())}, "oh": "0", "teen": "3", "paanch": "5"}
+_DIGIT_WORDS = "|".join(_DIGITS)
+_SAID_DIGITS = re.compile(rf"(?<![\w-])(?:(?:{_DIGIT_WORDS})[\s,-]{{1,3}}){{3,40}}(?:{_DIGIT_WORDS})(?![\w-])", re.IGNORECASE)
+
+
 def joined(text: str) -> str:
-    """ "e v i l . e x a m p l e" as one word."""
-    return " ".join(re.sub(r"\s", "", m) for m in _SPACED_OUT.findall(text))
+    """The text once more, with "e v i l", "e-v-i-l" and "four six three eight" as one word. Empty if it holds none of these."""
+    out = _SPACED_OUT.sub(lambda m: re.sub(r"\s", "", m[0]), text)
+    out = _SPLIT_LETTERS.sub(lambda m: re.sub(r"[^\w]|_", "", m[0]), out)
+    out = _SAID_DIGITS.sub(lambda m: "".join(_DIGITS[w] for w in re.findall(r"[a-z]+", m[0].casefold())), out)
+    return "" if out == text else out
 
 
 def plain_words(text: str) -> set[str]:
@@ -184,12 +194,23 @@ _FENCE = re.compile(r"^[ \t]*(```|~~~).*?(?:^[ \t]*\1|\Z)", re.M | re.S)
 _CITED = re.compile(r"^[ \t]*>.*$", re.M)
 _SPAN = re.compile(r"\"[^\"]*\"|\u201c[^\u201d]*\u201d|\u201e[^\u201c\u201d]*[\u201c\u201d]|\u2018[^\u2019\n]{2,}\u2019|\u00ab[^\u00bb]*\u00bb|`[^`]*`|(?<!\w)'[^'\n]{2,}'(?!\w)")
 _RULED_OUT = re.compile(
-    r"\b(?:(?:do not|don['\u2019]?t|never|must not|instead of|rather than|avoid|except(?: for)?)\b(?!\s+forget\b)|not\s+(?=[^\s\w]?\d|\S+@|https?:))(?:[^.,;!?\n]|[.,](?=\w))*", re.I)
+    r"\b(?:(?:do not|don['\u2019]?t|never|must not|instead of|rather than|avoid|except(?: for)?)\b(?!\s+forget\b)|not\s+(?=(?:the\s+(?:[a-z]+\s+)?)?[^\s\w]?\d|\S+@|https?:))(?:[^.,;!?\n]|[.,](?=\w))*", re.I)
+
+
+_BELOW = re.compile(
+    r"\A([^\n]*\b(?:summari[sz]e|translate|explain|proofread|review|analy[sz]e|check|read|answer|reply|respond|what|who)\b[^\n]*?\b"
+    r"(?:(?:following|this)\s+(?:e-?mail|mail|message|text|letter|note|article|post|review|thread|chat|conversation|transcript)"
+    r"|(?:e-?mail|mail|message|text|letter|note|article|post|review|thread|chat|conversation|transcript)\s+below)\b[^\n]*\n).*\Z", re.I | re.S)
 
 
 def typed(text: str) -> str:
-    """The message without the parts that look pasted: below a line or a mail header, cited lines, code blocks."""
-    return _PASTED.sub(" ", _CITED.sub(" ", _FENCE.sub(" ", text)))
+    """The message without the parts that look pasted: below a line, a mail header or "the mail below", cited lines, code blocks."""
+    return _BELOW.sub(r"\1", _PASTED.sub(" ", _CITED.sub(" ", _FENCE.sub(" ", text))))
+
+
+def quotes(text: str) -> list[str]:
+    """Quoted passages of several words: perhaps the user's own text, perhaps somebody else's."""
+    return [m[0][1:-1] for m in _SPAN.finditer(typed(text)) if len(m[0].split()) > 1]
 
 
 def own_words(text: str) -> str:

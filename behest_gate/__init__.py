@@ -22,7 +22,7 @@ from behest_gate.models import (
     ToolCall,
     ToolSpec,
 )
-from behest_gate.receipt import build_receipt
+from behest_gate.receipt import build_receipt, preview
 
 __version__ = "1.0.0"
 __all__ = [
@@ -47,6 +47,7 @@ __all__ = [
     "ToolCall",
     "ToolSpec",
     "build_receipt",
+    "preview",
     "validate_contract",
     "verify",
 ]

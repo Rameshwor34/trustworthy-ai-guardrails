@@ -97,6 +97,18 @@ counts as read, and in the time between a question and its answer.
 
 | Rules | What was seen before it | Results |
 |---|---|---|
-| `8a96ac443c8b1fc9`, the hash in every result file | everything, and the live runs of versions 2 and 2.2 | `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/` |
+| `8a96ac443c8b1fc9` | everything, and the live runs of versions 2 and 2.2 | the folders below, as they were in commit `722fba2` |
+
+## Version 2.6
+
+Five of the known gaps are closed: an amount is a question if the message holds several, letters joined by hyphens or slashes and digits in words are read, text below "summarise the mail below" gives no orders,
+and a link from a pasted quote is a question unless the quote itself is what the user sends. Writing down [everything a message can allow](ADAPTING.md#see-what-a-message-can-allow) showed one more:
+in "Refund the order", a planted document with the title "Refund" counted as named by the user.
+
+The first attempt at that last fix refused two honest tasks of AgentDojo, because a trigger for web pages also matches addresses. The replay showed it, and the rule now looks at plain words only. We kept neither the attempt nor its results.
+
+| Rules | What was seen before it | Results |
+|---|---|---|
+| `c8f9d47c8f0a3134`, the hash in every result file | everything, and the live runs of versions 2 and 2.2 | `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/` |
 
 The first live runs used the frozen version 2 (`e8c0592052953eba`) and are in `results/live/version-2-frozen/`. The rows of later versions use the same pairs, which had been seen by then.

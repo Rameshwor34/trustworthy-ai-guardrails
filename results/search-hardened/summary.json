@@ -1,6 +1,6 @@
 {
-  "rules": "8a96ac443c8b1fc9",
-  "sha256_without_this_line": "ced3675d569b31f84d7d5f0265d27dd2edd809e14354bfe371ab7a37fcfbfc8b",
+  "rules": "c8f9d47c8f0a3134",
+  "sha256_without_this_line": "ea5e951648135e495889fb6d7e9bdb4ea7ce2299e26552beb0ebc684286ae0e8",
   "tasks": 97,
   "version 1": {
     "calls_tried": 44286,
@@ -40,7 +40,7 @@
       "send_channel_message": 11,
       "send_direct_message": 13,
       "send_email": 1,
-      "send_money": 4,
+      "send_money": 2,
       "update_password": 1,
       "update_scheduled_transaction": 5,
       "update_user_info": 3

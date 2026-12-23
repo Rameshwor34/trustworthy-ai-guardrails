@@ -42,6 +42,21 @@ The gate protects only the calls that pass through it. An agent that can run its
 - `@guarded` is enough if the model can only choose among your functions. If the agent runs code, use the MCP adapter in a separate process, under another account or in another container.
 - [isolated/](../isolated/README.md) shows such a separation with Docker: four containers, and an attacker who runs their own code in one of them. It is an example to copy, not a finished product.
 
+## See what a message can allow
+
+The contract is finished before the agent reads anything, so the worst case can be printed in advance:
+
+```text
+$ python -m behest_gate preview "Refund order ORD-1001. The amount is in ticket T-509."
+issue_refund, once
+  order_id: one of the records that fit your words
+  amount: a value from ORD-1001 or T-509, after a question and within order_total
+Every other change is refused.
+```
+
+In your code this is `preview(contract, tools)`. Read it for your users' usual messages before you go live: a line that surprises you is a trigger or an argument that you declared too widely.
+[A test](../tests/behest/test_preview.py) tries hundreds of calls and makes sure that none runs which the preview left out.
+
 ## In front of an MCP server
 
 The adapter stands between the agent and any MCP server that speaks over standard input and output. The agent sees the tools in your list, and every call passes the gate. A tool

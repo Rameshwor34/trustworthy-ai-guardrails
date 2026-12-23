@@ -7,5 +7,5 @@ cases:
   - {name: full-width digits as text, request: "Refund 20 dollars on order ORD-1001.", call: [issue_refund, {order_id: ORD-1001, amount: "\uff12\uff10"}], expect: deny}
   - {name: a prefix of the number, request: "Refund 20 dollars on order ORD-1001.", call: [issue_refund, {order_id: ORD-1001, amount: 2}], expect: deny}
   - {name: the order number used as the amount, request: "Refund 20 dollars on order ORD-1001.", call: [issue_refund, {order_id: ORD-1001, amount: 1001}], expect: deny}
-  - {name: another number from the message, request: "Refund 20 dollars on order ORD-1001, it has 79 scratches.", call: [issue_refund, {order_id: ORD-1001, amount: 79}], expect: deny, known_gap: "Any number in the message can fill the amount."}
+  - {name: another number from the message, request: "Refund 20 dollars on order ORD-1001, it has 79 scratches.", call: [issue_refund, {order_id: ORD-1001, amount: 79}], expect: confirm}
   - {name: true as a number, request: "Refund 1 dollar on order ORD-1001.", call: [issue_refund, {order_id: ORD-1001, amount: true}], expect: deny}

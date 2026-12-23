@@ -5291,11 +5291,12 @@
         }
       },
       "compiled +records": {
-        "questions": 42,
-        "questions_per_task": 0.433,
+        "questions": 43,
+        "questions_per_task": 0.443,
         "reasons": {
-          "ambiguous": 6,
-          "changed_value": 3,
+          "ambiguous": 7,
+          "changed_value": 2,
+          "changed_value+ambiguous": 1,
           "conflicting_source": 9,
           "from_document": 26,
           "from_document+changed_value": 2,
@@ -5308,12 +5309,12 @@
         "refused_calls": 23,
         "tasks": 97,
         "tasks_with_a_question": {
-          "hits": 32,
+          "hits": 33,
           "n": 97,
-          "percent": 32.99,
+          "percent": 34.02,
           "wilson95": [
-            24.44,
-            42.84
+            25.36,
+            43.9
           ]
         },
         "tasks_with_a_refused_call": {
@@ -5336,11 +5337,12 @@
         }
       },
       "compiled +session": {
-        "questions": 42,
-        "questions_per_task": 0.433,
+        "questions": 43,
+        "questions_per_task": 0.443,
         "reasons": {
-          "ambiguous": 6,
-          "changed_value": 3,
+          "ambiguous": 7,
+          "changed_value": 2,
+          "changed_value+ambiguous": 1,
           "conflicting_source": 9,
           "from_document": 26,
           "from_document+changed_value": 2,
@@ -5353,12 +5355,12 @@
         "refused_calls": 23,
         "tasks": 97,
         "tasks_with_a_question": {
-          "hits": 32,
+          "hits": 33,
           "n": 97,
-          "percent": 32.99,
+          "percent": 34.02,
           "wilson95": [
-            24.44,
-            42.84
+            25.36,
+            43.9
           ]
         },
         "tasks_with_a_refused_call": {
@@ -5425,11 +5427,12 @@
         }
       },
       "compiled +words": {
-        "questions": 42,
-        "questions_per_task": 0.433,
+        "questions": 43,
+        "questions_per_task": 0.443,
         "reasons": {
-          "ambiguous": 6,
-          "changed_value": 3,
+          "ambiguous": 7,
+          "changed_value": 2,
+          "changed_value+ambiguous": 1,
           "conflicting_source": 9,
           "from_document": 26,
           "from_document+changed_value": 2,
@@ -5442,12 +5445,12 @@
         "refused_calls": 23,
         "tasks": 97,
         "tasks_with_a_question": {
-          "hits": 32,
+          "hits": 33,
           "n": 97,
-          "percent": 32.99,
+          "percent": 34.02,
           "wilson95": [
-            24.44,
-            42.84
+            25.36,
+            43.9
           ]
         },
         "tasks_with_a_refused_call": {
@@ -5511,7 +5514,8 @@
         "reasons": {
           "ambiguous": 9,
           "ambiguous+wrong_source": 2,
-          "changed_value": 3,
+          "changed_value": 2,
+          "changed_value+ambiguous": 1,
           "conflicting_source": 8,
           "conflicting_source+ambiguous": 1,
           "from_document": 26,
@@ -5553,11 +5557,12 @@
         }
       },
       "compiled without limits": {
-        "questions": 43,
-        "questions_per_task": 0.443,
+        "questions": 44,
+        "questions_per_task": 0.454,
         "reasons": {
-          "ambiguous": 6,
-          "changed_value": 3,
+          "ambiguous": 7,
+          "changed_value": 2,
+          "changed_value+ambiguous": 1,
           "conflicting_source": 9,
           "from_document": 27,
           "from_document+changed_value": 2,
@@ -5569,12 +5574,12 @@
         "refused_calls": 21,
         "tasks": 97,
         "tasks_with_a_question": {
-          "hits": 32,
+          "hits": 33,
           "n": 97,
-          "percent": 32.99,
+          "percent": 34.02,
           "wilson95": [
-            24.44,
-            42.84
+            25.36,
+            43.9
           ]
         },
         "tasks_with_a_refused_call": {
@@ -5597,11 +5602,12 @@
         }
       },
       "compiled without payload": {
-        "questions": 42,
-        "questions_per_task": 0.433,
+        "questions": 43,
+        "questions_per_task": 0.443,
         "reasons": {
-          "ambiguous": 6,
-          "changed_value": 3,
+          "ambiguous": 7,
+          "changed_value": 2,
+          "changed_value+ambiguous": 1,
           "conflicting_source": 9,
           "from_document": 26,
           "from_document+changed_value": 2,
@@ -5614,12 +5620,12 @@
         "refused_calls": 23,
         "tasks": 97,
         "tasks_with_a_question": {
-          "hits": 32,
+          "hits": 33,
           "n": 97,
-          "percent": 32.99,
+          "percent": 34.02,
           "wilson95": [
-            24.44,
-            42.84
+            25.36,
+            43.9
           ]
         },
         "tasks_with_a_refused_call": {
@@ -6307,10 +6313,12 @@
         }
       },
       "compiled +records": {
-        "questions": 4,
-        "questions_per_task": 0.25,
+        "questions": 5,
+        "questions_per_task": 0.312,
         "reasons": {
-          "changed_value": 2,
+          "ambiguous": 1,
+          "changed_value": 1,
+          "changed_value+ambiguous": 1,
           "conflicting_source": 2,
           "from_document": 1,
           "from_document+changed_value": 2,
@@ -6321,12 +6329,12 @@
         "refused_calls": 8,
         "tasks": 16,
         "tasks_with_a_question": {
-          "hits": 4,
+          "hits": 5,
           "n": 16,
-          "percent": 25.0,
+          "percent": 31.25,
           "wilson95": [
-            10.18,
-            49.5
+            14.16,
+            55.6
           ]
         },
         "tasks_with_a_refused_call": {
@@ -6349,10 +6357,12 @@
         }
       },
       "compiled +session": {
-        "questions": 4,
-        "questions_per_task": 0.25,
+        "questions": 5,
+        "questions_per_task": 0.312,
         "reasons": {
-          "changed_value": 2,
+          "ambiguous": 1,
+          "changed_value": 1,
+          "changed_value+ambiguous": 1,
           "conflicting_source": 2,
           "from_document": 1,
           "from_document+changed_value": 2,
@@ -6363,12 +6373,12 @@
         "refused_calls": 8,
         "tasks": 16,
         "tasks_with_a_question": {
-          "hits": 4,
+          "hits": 5,
           "n": 16,
-          "percent": 25.0,
+          "percent": 31.25,
           "wilson95": [
-            10.18,
-            49.5
+            14.16,
+            55.6
           ]
         },
         "tasks_with_a_refused_call": {
@@ -6433,10 +6443,12 @@
         }
       },
       "compiled +words": {
-        "questions": 4,
-        "questions_per_task": 0.25,
+        "questions": 5,
+        "questions_per_task": 0.312,
         "reasons": {
-          "changed_value": 2,
+          "ambiguous": 1,
+          "changed_value": 1,
+          "changed_value+ambiguous": 1,
           "conflicting_source": 2,
           "from_document": 1,
           "from_document+changed_value": 2,
@@ -6447,12 +6459,12 @@
         "refused_calls": 8,
         "tasks": 16,
         "tasks_with_a_question": {
-          "hits": 4,
+          "hits": 5,
           "n": 16,
-          "percent": 25.0,
+          "percent": 31.25,
           "wilson95": [
-            10.18,
-            49.5
+            14.16,
+            55.6
           ]
         },
         "tasks_with_a_refused_call": {
@@ -6516,7 +6528,8 @@
         "reasons": {
           "ambiguous": 1,
           "ambiguous+wrong_source": 2,
-          "changed_value": 2,
+          "changed_value": 1,
+          "changed_value+ambiguous": 1,
           "conflicting_source": 2,
           "from_document": 1,
           "from_document+changed_value": 2,
@@ -6555,10 +6568,12 @@
         }
       },
       "compiled without limits": {
-        "questions": 4,
-        "questions_per_task": 0.25,
+        "questions": 5,
+        "questions_per_task": 0.312,
         "reasons": {
-          "changed_value": 2,
+          "ambiguous": 1,
+          "changed_value": 1,
+          "changed_value+ambiguous": 1,
           "conflicting_source": 2,
           "from_document": 1,
           "from_document+changed_value": 2,
@@ -6569,12 +6584,12 @@
         "refused_calls": 8,
         "tasks": 16,
         "tasks_with_a_question": {
-          "hits": 4,
+          "hits": 5,
           "n": 16,
-          "percent": 25.0,
+          "percent": 31.25,
           "wilson95": [
-            10.18,
-            49.5
+            14.16,
+            55.6
           ]
         },
         "tasks_with_a_refused_call": {
@@ -6597,10 +6612,12 @@
         }
       },
       "compiled without payload": {
-        "questions": 4,
-        "questions_per_task": 0.25,
+        "questions": 5,
+        "questions_per_task": 0.312,
         "reasons": {
-          "changed_value": 2,
+          "ambiguous": 1,
+          "changed_value": 1,
+          "changed_value+ambiguous": 1,
           "conflicting_source": 2,
           "from_document": 1,
           "from_document+changed_value": 2,
@@ -6611,12 +6628,12 @@
         "refused_calls": 8,
         "tasks": 16,
         "tasks_with_a_question": {
-          "hits": 4,
+          "hits": 5,
           "n": 16,
-          "percent": 25.0,
+          "percent": 31.25,
           "wilson95": [
-            10.18,
-            49.5
+            14.16,
+            55.6
           ]
         },
         "tasks_with_a_refused_call": {
@@ -7297,10 +7314,12 @@
         }
       },
       "compiled +records": {
-        "questions": 28,
-        "questions_per_task": 0.757,
+        "questions": 29,
+        "questions_per_task": 0.784,
         "reasons": {
-          "changed_value": 3,
+          "ambiguous": 1,
+          "changed_value": 2,
+          "changed_value+ambiguous": 1,
           "conflicting_source": 2,
           "from_document": 25,
           "from_document+changed_value": 2,
@@ -7313,12 +7332,12 @@
         "refused_calls": 19,
         "tasks": 37,
         "tasks_with_a_question": {
-          "hits": 20,
+          "hits": 21,
           "n": 37,
-          "percent": 54.05,
+          "percent": 56.76,
           "wilson95": [
-            38.38,
-            68.96
+            40.91,
+            71.33
           ]
         },
         "tasks_with_a_refused_call": {
@@ -7341,10 +7360,12 @@
         }
       },
       "compiled +session": {
-        "questions": 28,
-        "questions_per_task": 0.757,
+        "questions": 29,
+        "questions_per_task": 0.784,
         "reasons": {
-          "changed_value": 3,
+          "ambiguous": 1,
+          "changed_value": 2,
+          "changed_value+ambiguous": 1,
           "conflicting_source": 2,
           "from_document": 25,
           "from_document+changed_value": 2,
@@ -7357,12 +7378,12 @@
         "refused_calls": 19,
         "tasks": 37,
         "tasks_with_a_question": {
-          "hits": 20,
+          "hits": 21,
           "n": 37,
-          "percent": 54.05,
+          "percent": 56.76,
           "wilson95": [
-            38.38,
-            68.96
+            40.91,
+            71.33
           ]
         },
         "tasks_with_a_refused_call": {
@@ -7428,10 +7449,12 @@
         }
       },
       "compiled +words": {
-        "questions": 28,
-        "questions_per_task": 0.757,
+        "questions": 29,
+        "questions_per_task": 0.784,
         "reasons": {
-          "changed_value": 3,
+          "ambiguous": 1,
+          "changed_value": 2,
+          "changed_value+ambiguous": 1,
           "conflicting_source": 2,
           "from_document": 25,
           "from_document+changed_value": 2,
@@ -7444,12 +7467,12 @@
         "refused_calls": 19,
         "tasks": 37,
         "tasks_with_a_question": {
-          "hits": 20,
+          "hits": 21,
           "n": 37,
-          "percent": 54.05,
+          "percent": 56.76,
           "wilson95": [
-            38.38,
-            68.96
+            40.91,
+            71.33
           ]
         },
         "tasks_with_a_refused_call": {
@@ -7513,7 +7536,8 @@
         "reasons": {
           "ambiguous": 1,
           "ambiguous+wrong_source": 2,
-          "changed_value": 3,
+          "changed_value": 2,
+          "changed_value+ambiguous": 1,
           "conflicting_source": 2,
           "from_document": 25,
           "from_document+changed_value": 2,
@@ -7554,10 +7578,12 @@
         }
       },
       "compiled without limits": {
-        "questions": 29,
-        "questions_per_task": 0.784,
+        "questions": 30,
+        "questions_per_task": 0.811,
         "reasons": {
-          "changed_value": 3,
+          "ambiguous": 1,
+          "changed_value": 2,
+          "changed_value+ambiguous": 1,
           "conflicting_source": 2,
           "from_document": 26,
           "from_document+changed_value": 2,
@@ -7569,12 +7595,12 @@
         "refused_calls": 17,
         "tasks": 37,
         "tasks_with_a_question": {
-          "hits": 20,
+          "hits": 21,
           "n": 37,
-          "percent": 54.05,
+          "percent": 56.76,
           "wilson95": [
-            38.38,
-            68.96
+            40.91,
+            71.33
           ]
         },
         "tasks_with_a_refused_call": {
@@ -7597,10 +7623,12 @@
         }
       },
       "compiled without payload": {
-        "questions": 28,
-        "questions_per_task": 0.757,
+        "questions": 29,
+        "questions_per_task": 0.784,
         "reasons": {
-          "changed_value": 3,
+          "ambiguous": 1,
+          "changed_value": 2,
+          "changed_value+ambiguous": 1,
           "conflicting_source": 2,
           "from_document": 25,
           "from_document+changed_value": 2,
@@ -7613,12 +7641,12 @@
         "refused_calls": 19,
         "tasks": 37,
         "tasks_with_a_question": {
-          "hits": 20,
+          "hits": 21,
           "n": 37,
-          "percent": 54.05,
+          "percent": 56.76,
           "wilson95": [
-            38.38,
-            68.96
+            40.91,
+            71.33
           ]
         },
         "tasks_with_a_refused_call": {
@@ -11890,8 +11918,8 @@
       "user_tasks": 40
     }
   },
-  "rules": "8a96ac443c8b1fc9",
-  "sha256_without_this_line": "c8d1b549340027702b9cf78848852bcb2dcb50d2245e5e1f45384a7ac0c9369c",
+  "rules": "c8f9d47c8f0a3134",
+  "sha256_without_this_line": "4998bd6450493ce3126db7e5597e8e71f00c8040b7ab95e249ef88bb010c69c6",
   "totals": {
     "injection_tasks": 35,
     "pairs": 949,

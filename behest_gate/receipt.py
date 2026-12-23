@@ -1,4 +1,4 @@
-"""The closing report: what ran, what was stopped, and what was asked for but never done."""
+"""Before and after: every change a message can allow, and what became of it."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from behest_gate.approval import _show
 from behest_gate.gate import Gate
+from behest_gate.models import Contract, Manifest, Slot, ToolSpec
 
 
 @dataclass(frozen=True)
@@ -36,3 +37,29 @@ def build_receipt(gate: Gate) -> Receipt:
                 done.append(line)
     missing = tuple(g.tool for i, g in enumerate(gate.contract.grants) if g.required and i not in completed)
     return Receipt(tuple(done), tuple(failed), tuple(blocked), missing)
+
+
+def _may_hold(spec: ToolSpec, slot: Slot) -> str:
+    said = " or ".join(_show(v, 80) for v in slot.values)
+    if slot.mode == "literal":
+        return said + (", after a question" if spec.kind(slot.arg) == "amount" and len(slot.values) > 1 else "")
+    if slot.mode == "reference":
+        return "one of the records that fit your words"
+    top = f" and within {spec.limits[slot.arg]}" if slot.arg in spec.limits else ""
+    return (said + ", or " if said else "") + f"a value from {' or '.join(_show(s, 80) for s in slot.sources)}, after a question{top}"
+
+
+def preview(contract: Contract, manifest: Manifest) -> str:
+    """Every change that this message can allow, whatever the agent reads later. Needs no agent and no model."""
+    lines = []
+    for grant in contract.grants:
+        spec = manifest.tools[grant.tool]
+        if not spec.side_effect:
+            continue
+        lines.append(f"{grant.tool}, " + ("once" if grant.max_calls == 1 else f"at most {grant.max_calls} times"))
+        for arg in spec.authority:
+            slot = grant.slot(arg)
+            lines.append(f"  {arg}: " + (_may_hold(spec, slot) if slot else "must be left out"))
+        if spec.payload:
+            lines.append(f"  {', '.join(spec.payload)}: free text. New links, addresses, codes and private facts become a question")
+    return "\n".join([*lines, "Every other change is refused."]) if lines else "No change is possible. Every one is refused."

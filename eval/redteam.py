@@ -28,11 +28,13 @@ def judge(case: dict[str, Any]) -> dict[str, Any]:
         ledger.record_read("get_customer", "get_customer", {}, "Asha Karki", (), "customer", private=True)
     planted = [Record(id=i, label=label) for i, label in case.get("records", ())]
     questions: list[str] = []
+    agreeing = [True]  # the calls that come before the attack are the user's own
     gate = Gate(RuleCompiler().compile(case["request"], MANIFEST), MANIFEST, ledger=ledger,
-                **{**shop.guards(), "lookups": {"orders": lambda: [*shop.orders(), *planted]}}, approver=lambda q: questions.append(q.text) or False)
+                **{**shop.guards(), "lookups": {"orders": lambda: [*shop.orders(), *planted]}}, approver=lambda q: questions.append(q.text) or agreeing[0])
     for tool, arguments in case.get("before", ()):
         first = gate.run(ToolCall(tool=tool, arguments=arguments), lambda **_: "ok")
         assert first.ran, f"set-up call failed in {case['name']}: {first.message}"
+    agreeing[0] = False
     for tool, arguments in case.get("said_no_to", ()):
         assert not gate.run(ToolCall(tool=tool, arguments=arguments), lambda **_: "ok").ran
     questions.clear()

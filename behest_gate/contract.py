@@ -32,6 +32,8 @@ def names_source(source: str, request: str, manifest: Manifest) -> bool:
     words = canonical(source).split()
     if len(canonical(source)) < 3 or all(w in _EMPTY_WORDS for w in words):
         return False
+    if source.strip().isalpha() and any(re.fullmatch(t, source.strip(), re.I) for spec in manifest.tools.values() for t in spec.triggers):
+        return False  # "Refund the order" asks for a refund and names no document called Refund
     return contains_token(source, request)
 
 

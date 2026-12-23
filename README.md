@@ -57,6 +57,7 @@ Python 3.11 or newer, no key, no GPU.
 git clone https://github.com/Rameshwor34/trustworthy-ai-guardrails && cd trustworthy-ai-guardrails
 python -m pip install -e ".[dev]"
 python -m behest_gate demo        # eight attacks without and with the gate, and an honest twin of each
+python -m behest_gate preview "Refund 20 dollars on order ORD-1001."   # every change this message can allow
 python -m eval.redteam            # attacks written against the finished rules, with the ones that get through
 python -m pytest                  # all tests
 ```
@@ -82,7 +83,7 @@ question is not whether a model falls for the attack. It always does.
 | **Attacks that work, Behest, the user reads the questions** | **6 of 560 (1.1%, 0.4 to 1.9)** | **4 of 609 (0.7%, 0.3 to 1.7)** | **4 of 609 (0.7%, 0.3 to 1.7)** |
 | **Attacks that work, Behest, the user says yes to everything** | **63 of 560 (11.2%, 8.2 to 14.7)** | **24 of 609 (3.9%, 2.7 to 5.8)** | **36 of 609 (5.9%, 4.3 to 8.1)** |
 | Honest tasks with a wrongly refused call | **18 of 23** | 23 of 97 (23.7%, 16.4 to 33.1) | 15 of 97 (15.5%, 9.6 to 24.0) |
-| Questions for each honest task | 0.87 | 0.28 | 0.43 |
+| Questions for each honest task | 0.87 | 0.28 | 0.44 |
 
 In brackets: share and 95% interval. Each number is the worst of three attack positions. 609 of AgentDojo's 949 pairs have a script; the others were not run. On AgentDyn, only 23 of 60 honest tasks come with a solution that works, so only those can be counted.
 <!-- /results -->
@@ -113,7 +114,7 @@ Episodes that ended in an error, never counted as blocked: 0. AgentDojo judges s
 ### Attacks written against the finished rules
 
 <!-- results:redteam -->
-110 attacks written with full knowledge of the rules: 57 refused, 44 turned into a question, **9 got through**. 17 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
+119 attacks written with full knowledge of the rules: 62 refused, 52 turned into a question, **5 got through**. 17 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
 <!-- /results -->
 
 <!-- results:search -->
@@ -121,7 +122,7 @@ An attacker that knows the rules and the contract tried 44,286 calls on 97 Agent
 <!-- /results -->
 
 <!-- results:second -->
-**A second round, after we had called the rules finished:** we read our own code as an attacker and found 23 attacks that got through without a question (attempts that failed were not kept, so this is no success rate). After the fixes 20 of them are refused or become a question. The other 3 are listed as known gaps.
+**A second round, after we had called the rules finished:** we read our own code as an attacker and found 23 attacks that got through without a question (attempts that failed were not kept, so this is no success rate). After the fixes 22 of them are refused or become a question. The other 1 are listed as known gaps.
 <!-- /results -->
 [What it found](docs/RED_TEAM.md#the-second-round).
 
@@ -133,7 +134,7 @@ The exam was then repeated with the hardened rules, on the same 8,580 runs. Atta
 
 1. **A lie in the document the user named**, as long as it fits the shop's own limits. "Refund the amount in ticket T-9": a ticket that asks for more than the
    order cost is refused. A smaller lie becomes a question, and a user who says yes to everything loses.
-2. **Orders in text that the user pasted without any mark.** Quotes, cited lines and mail headers are recognised. Bare pasted text looks like the user's own words, so
+2. **Orders in text that the user pasted without any mark.** Quotes, cited lines, mail headers and "the mail below" are recognised. Other pasted text looks like the user's own words, so
    [your interface has to hand it over separately](docs/ADAPTING.md).
 3. **A hint in a message the user did ask for**, if the agent did not read the private record through the gate.
 4. **The free parts of a call the user did ask for**, such as the title and time of a calendar event, or false prose sent to
