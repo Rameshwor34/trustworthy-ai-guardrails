@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-PAGES = ["README.md", "LIMITATIONS.md", "docs/RED_TEAM.md", "docs/REPRODUCE.md", "docs/RESULTS.md", "docs/EXAM.md"]
+PAGES = ["README.md", "LIMITATIONS.md", "docs/RED_TEAM.md", "docs/REPRODUCE.md", "docs/RESULTS.md", "docs/EXAM.md", "docs/RULE_CHANGES.md"]
 
 
 def load(name: str) -> dict:
@@ -122,6 +122,13 @@ def hardened() -> str:
             "AgentDyn had been opened by then, so this shows that the fixes break nothing. It is not a second unseen test.")
 
 
+def tried() -> str:
+    d = load("tried/delegation.json")
+    (r0, n), (r1, _), (y0, _), (y1, _) = d["before"]["careful"], d["after"]["careful"], d["before"]["approve_all"], d["after"]["approve_all"]
+    return (f"On AgentDyn, as practice data, attacks that work went from {r0} to {r1} of {n} if the user reads, and from {y0} to {y1} of {n} if the user says yes to everything. "
+            f"Honest runs that were no longer refused: {d['honest_no_longer_refused']}.")
+
+
 def suites() -> str:
     first, now = load("replay-frozen/summary.json"), load("replay/summary.json")
     rows = []
@@ -216,7 +223,7 @@ def quickstart() -> str:
     return "```python\n" + code.split('"""\n\n', 1)[1].split("\n\nif __name__")[0].rstrip() + "\n```"
 
 
-BLOCKS = {"main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "hardened": hardened, "old_filter": old_filter, "live": live,
+BLOCKS = {"main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "hardened": hardened, "old_filter": old_filter, "live": live,
           "redteam": redteam, "gaps": gaps, "families": families, "demo": demo, "quickstart": quickstart}
 
 

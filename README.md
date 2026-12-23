@@ -69,7 +69,7 @@ those tasks leave the steps, the link or the receiver to someone else's mail or 
 [what changed and when](docs/RULE_CHANGES.md).
 
 <!-- results:redteam -->
-102 attacks written with full knowledge of the rules: 53 refused, 39 turned into a question, **10 got through**. 16 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
+104 attacks written with full knowledge of the rules: 55 refused, 39 turned into a question, **10 got through**. 16 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
 <!-- /results -->
 
 <!-- results:second -->
@@ -122,6 +122,7 @@ The gate also has a price: it refuses "do whatever this file says" and amounts t
 | change a recipient, an account or an amount the user typed | no | one line in the closing receipt |
 | use a tool the user did not ask for | no | one line in the closing receipt |
 | put a new link, address, code or phone number in a message | only after a yes | the exact text that would leave |
+| ask again after a no, or a fourth time after three | no | nothing, the questions stop |
 | write to an outsider after reading private data | only after a yes | what was read, and who would receive the message |
 | do nothing and say "nothing was found" | nothing to stop | "Asked for but not done" in the receipt |
 
@@ -179,6 +180,9 @@ Checking calls outside the model is not our idea. [CaMeL](https://arxiv.org/abs/
 fine-grained permissions, and [IntentFlow](https://arxiv.org/abs/2611.30745) checks arguments against an intent contract, which
 is the closest to this. See also [Design Patterns](https://arxiv.org/abs/2506.08837).
 
+[ROPE](https://arxiv.org/abs/2608.27496) is newer and takes the other side of the trade: it also accepts orders from a named sender whose identity was checked, and it never asks a person. It reports that
+with GPT-4o most of the work that an unprotected agent finishes on AgentDyn still gets done, which Behest does not achieve. Its numbers come from real models and ours from a script that always obeys the attacker, so they cannot be set side by side. If your users mostly delegate, look at it first.
+
 The closest work rests its main results on perfect intent contracts. It has a step that extracts them from the request, but reports no per-field accuracy for it.
 Here the replay and the exam are both given with contracts worked out from the user's words and with perfect ones, and the step in between has
 [a score of its own](docs/RESULTS.md#does-the-compiler-understand-the-request).
@@ -188,7 +192,7 @@ What that step costs: honest tasks with a wrongly refused call go from 15 to 5 o
 <!-- /results -->
 
 What this entry adds is the combination and its measurements: a contract that a strict checker cuts down to the user's
-words, a question that shows the line a value came from, a receipt for things asked for and not done, a worst-case replay with the
+words, a question that shows the line a value came from and is never asked twice after a no, a receipt for things asked for and not done, a worst-case replay with the
 order of the attack varied, and a small package.
 
 The older [text guardrails](docs/TEXT_GUARDRAILS.md) in this repository existed before. The gate uses them as a hint that can

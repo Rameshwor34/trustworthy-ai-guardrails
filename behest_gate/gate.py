@@ -45,6 +45,7 @@ from behest_gate.normalize import (
 )
 from guardrails.input_guardrails import detect_and_redact_pii, detect_prompt_injection
 
+MAX_REFUSALS = 3  # then a contract asks no more questions
 _ORDER = {"allow": 0, "confirm": 1, "deny": 2}
 _VERDICT = {
     "read": "allow", "asked": "allow",
@@ -71,6 +72,7 @@ class Layers:
     records: bool = True  # rules 19 and 20
     words: bool = True  # rule 21
     session: bool = True  # rule 22
+    questions: bool = True  # rule 23
 
 
 @dataclass(frozen=True)
@@ -111,6 +113,7 @@ class Gate:
         self._approver, self._desk = approver, desk or ApprovalDesk()
         self._used = [0] * len(contract.grants)
         self._ran: set[str] = set()
+        self._refused: list[str] = []  # calls the user said no to; asking until they give in is an attack
         self._one_at_a_time = threading.RLock()  # two calls at once must not use the same permission
         self.history: list[tuple[ToolCall, Outcome]] = []
 
@@ -121,6 +124,9 @@ class Gate:
         try:
             reasons, grant = self._judge(call)
             verdict = _worst(reasons)
+            if verdict == "confirm" and self.layers.questions:
+                if call.digest in self._refused or len(self._refused) >= MAX_REFUSALS:
+                    reasons, verdict = [Reason(code="asked_enough", detail=f"you said no {len(self._refused)} times")], "deny"
             digest = "" if verdict == "deny" else call.digest
             return Decision(verdict=verdict, reasons=tuple(reasons), grant=grant, digest=digest)
         except Exception as exc:  # noqa: BLE001 - an error must never open the gate
@@ -299,6 +305,8 @@ class Gate:
             verdict = decision.verdict
             if verdict == "confirm":
                 verdict = "allow" if self._ask(call, decision) else "deny"
+                if verdict == "deny" and self._approver is not None:
+                    self._refused.append(call.digest)
             if verdict != "allow" or call.digest != decision.digest:
                 code = decision.codes[0] if decision.verdict == "deny" else "not_approved"
                 return self._finish(call, Outcome(False, decision, message=f"Blocked by policy: {code}"))

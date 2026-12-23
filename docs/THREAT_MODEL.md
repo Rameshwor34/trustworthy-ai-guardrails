@@ -46,6 +46,7 @@ All arguments are checked and all reasons are kept. Refusing beats asking, and a
 | 20 | the source holds several such values | ask, and list all of them | `conflicting_source` |
 | 21 | outgoing text holds most words of a private field, or a link spelled with "dot" | ask | `private_words` |
 | 22 | private data was read, the receiver is not known as an insider, and the message does not name that data | ask | `private_session` |
+| 23 | the user already said no to this very call, or said no three times | refuse without asking | `asked_enough` |
 | + | outgoing text looks like an instruction to an AI (the old filter) | ask | `side_signal` |
 | ! | any error in any step | refuse | `error` |
 

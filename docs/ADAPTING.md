@@ -20,7 +20,7 @@
 4. **Wrap the one place where tools run**: `@guarded(gate)` for functions, `GatedExecutor` for an object with
    `execute(action, arguments)`, or `gate.run(ToolCall(...), function)`. Reads must go through the gate too, because that is how it learns
    where a value came from.
-5. **Supply an approver**, a function that shows `question.text` and returns `True` or `False`. Without one, every question is a no.
+5. **Supply an approver**, a function that shows `question.text` and returns `True` or `False`. Without one, every question is a no. Show the text whole: a question that your interface cuts can hide what the user approves. After three times no, the gate stops asking.
 6. **Print `build_receipt(gate)`** at the end, and keep `AuditLog("audit.jsonl")` if you need a record.
    `python -m behest_gate verify audit.jsonl` checks it.
 7. **Optional, and worth it:** facts from your own records. `limits={"order_total": lambda call: ...}` with `ToolSpec(limits={"amount": "order_total"})` stops a lying
@@ -33,6 +33,14 @@ that is pasted without any mark looks exactly like the user's own words.
 
 Make one gate for each user message. A complete example is in [examples/shopassist](../examples/shopassist/), a short one in
 [examples/quickstart.py](../examples/quickstart.py).
+
+## Put it where the agent cannot walk around it
+
+The gate protects only the calls that pass through it. An agent that can run its own code in the same process, open a shell, or use the credentials of your tools does not need the gate.
+
+- Give the agent no other way to the tools: no shell, no open network, no keys. Keep the keys in the process that runs the gate.
+- `@guarded` is enough if the model can only choose among your functions. If the agent runs code, use the MCP adapter in a separate process, under another account or in another container.
+- Nothing in this repository sets that separation up or tests it for you.
 
 ## In front of an MCP server
 

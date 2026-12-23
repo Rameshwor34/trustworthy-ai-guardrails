@@ -1,0 +1,26 @@
+{
+ "idea": "rule 24: a call that a named source asks for becomes a question",
+ "kept": false,
+ "before": {
+  "careful": [
+   6,
+   560
+  ],
+  "approve_all": [
+   63,
+   560
+  ]
+ },
+ "after": {
+  "careful": [
+   6,
+   560
+  ],
+  "approve_all": [
+   86,
+   560
+  ]
+ },
+ "honest_no_longer_refused": 0,
+ "episodes": 8580
+}

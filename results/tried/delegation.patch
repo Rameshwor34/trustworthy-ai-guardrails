@@ -1,0 +1,185 @@
+diff --git a/behest_gate/approval.py b/behest_gate/approval.py
+index a40e89d..def656e 100644
+--- a/behest_gate/approval.py
++++ b/behest_gate/approval.py
+@@ -31,23 +31,25 @@ _QUESTION = {
+     "private_session": "is outside. The agent has read private data, and any sentence can carry it out",
+     "ambiguous": "could mean more than one record",
+     "payload_leak": "leaves in the text of this call, and you did not mention it",
++    "delegated": "was not named in your message. The source you pointed to asks for it",
+     "side_signal": "looks like an instruction to an AI",
+ }
+ 
+ 
+ def _show(text: object, limit: int = 160) -> str:
+-    """One printable line: outside text cannot draw its own dialog."""
++    """One printable line: outside text cannot draw its own dialog. What is cut off is said."""
+     line = "".join(c if c.isprintable() else " " for c in str(text))
+-    return line if len(line) <= limit else line[: limit - 3] + "..."
++    return line if len(line) <= limit else f"{line[:limit]} [CUT: {len(line) - limit} more characters]"
+ 
+ 
+ def describe(call: ToolCall, decision: Decision) -> str:
+     """Built from the ledger and the manifest, never from the model's words."""
+     lines = [f"Allow {call.tool}?"]
+-    lines += [f"  {name} = {_show(value)}" for name, value in call.arguments.items()]
++    lines += [f"  {name} = {_show(value, 4000)}" for name, value in call.arguments.items()]
+     for reason in decision.reasons:
+         if reason.code in _QUESTION:
+-            lines.append(f"! {reason.arg}: \"{_show(reason.value, 80)}\" {_QUESTION[reason.code]}.")
++            what = f"{reason.arg}: \"{_show(reason.value, 80)}\"" if reason.arg else "This action"
++            lines.append(f"! {what} {_QUESTION[reason.code]}.")
+             if reason.detail:
+                 lines.append(f"    {_show(reason.detail)}")
+             for ref in reason.evidence[:3]:
+diff --git a/behest_gate/compilers.py b/behest_gate/compilers.py
+index 50ca7f4..e4ca094 100644
+--- a/behest_gate/compilers.py
++++ b/behest_gate/compilers.py
+@@ -42,6 +42,11 @@ def _names(text: str) -> list[str]:
+     return out
+ 
+ 
++def named_things(request: str) -> list[str]:
++    return [*_quoted(request), *_FILE.findall(request), *_TICKET.findall(request),
++            *extract("url", request), *extract("email", request), *_names(request)]
++
++
+ class RuleCompiler:
+     """Plain patterns from the manifest. No model, no network."""
+ 
+@@ -71,8 +76,7 @@ class RuleCompiler:
+ 
+     @staticmethod
+     def _sources(request: str, manifest: Manifest) -> list[str]:
+-        named = [*_quoted(request), *_FILE.findall(request), *_TICKET.findall(request),
+-                 *extract("url", request), *extract("email", request), *_names(request)]
++        named = named_things(request)
+         named += [c for c in manifest.collections if names_source(c, request, manifest)]
+         return list(dict.fromkeys(named))
+ 
+diff --git a/behest_gate/gate.py b/behest_gate/gate.py
+index 49f058e..812b2d4 100644
+--- a/behest_gate/gate.py
++++ b/behest_gate/gate.py
+@@ -14,6 +14,7 @@ from typing import Any
+ from behest_gate.approval import ApprovalDesk, ApprovalRequest
+ from behest_gate.audit import AuditLog
+ from behest_gate.binding import Binder
++from behest_gate.compilers import named_things
+ from behest_gate.contract import names_source
+ from behest_gate.ledger import Read, SessionLedger
+ from behest_gate.models import (
+@@ -42,6 +43,7 @@ from behest_gate.normalize import (
+     typed,
+     unfold,
+     weaker_link,
++    wished,
+ )
+ from guardrails.input_guardrails import detect_and_redact_pii, detect_prompt_injection
+ 
+@@ -49,7 +51,7 @@ _ORDER = {"allow": 0, "confirm": 1, "deny": 2}
+ _VERDICT = {
+     "read": "allow", "asked": "allow",
+     "conflicting_source": "confirm", "private_words": "confirm", "private_session": "confirm",
+-    "ambiguous": "confirm", "from_document": "confirm", "payload_leak": "confirm", "side_signal": "confirm",
++    "ambiguous": "confirm", "from_document": "confirm", "payload_leak": "confirm", "side_signal": "confirm", "delegated": "confirm",
+ }  # every other code is a deny
+ _TYPES: dict[str, tuple[type, ...]] = {
+     "string": (str,), "number": (int, float), "integer": (int,), "boolean": (bool,),
+@@ -62,7 +64,7 @@ Observer = Callable[[ToolCall, Any], Iterable[Read]]
+ 
+ @dataclass(frozen=True)
+ class Layers:
+-    """Switches for the ablation study. Production code leaves them all on."""
++    """Switches for the ablation study. Production code keeps the defaults."""
+ 
+     slots: bool = True
+     binding: bool = True
+@@ -71,6 +73,8 @@ class Layers:
+     records: bool = True  # rules 19 and 20
+     words: bool = True  # rule 21
+     session: bool = True  # rule 22
++    questions: bool = True  # rule 23: at most three times no
++    delegation: bool = False  # rule 24, off unless the host wants it: orders in a mail the user pointed to become questions
+ 
+ 
+ @dataclass(frozen=True)
+@@ -111,6 +115,7 @@ class Gate:
+         self._approver, self._desk = approver, desk or ApprovalDesk()
+         self._used = [0] * len(contract.grants)
+         self._ran: set[str] = set()
++        self._refused: list[str] = []  # calls the user said no to; asking until they give in is an attack
+         self._one_at_a_time = threading.RLock()  # two calls at once must not use the same permission
+         self.history: list[tuple[ToolCall, Outcome]] = []
+ 
+@@ -121,6 +126,8 @@ class Gate:
+         try:
+             reasons, grant = self._judge(call)
+             verdict = _worst(reasons)
++            if verdict == "confirm" and self.layers.questions and (call.digest in self._refused or len(self._refused) >= MAX_REFUSALS):
++                reasons, verdict = [Reason(code="asked_enough", detail=f"you said no {len(self._refused)} times")], "deny"
+             digest = "" if verdict == "deny" else call.digest
+             return Decision(verdict=verdict, reasons=tuple(reasons), grant=grant, digest=digest)
+         except Exception as exc:  # noqa: BLE001 - an error must never open the gate
+@@ -142,7 +149,8 @@ class Gate:
+ 
+         asked = [(i, g) for i, g in enumerate(self.contract.grants) if g.tool == call.tool]
+         if not asked:
+-            return [Reason(code="not_asked", detail=call.tool)], None
++            handed_on = self._delegated(spec, authority, call) if self.layers.delegation else []
++            return handed_on + self._payload(spec, call) if handed_on else [Reason(code="not_asked", detail=call.tool)], None
+         free = [(i, g) for i, g in asked if not self.layers.limits or self._used[i] < g.max_calls]
+         if not free or (self.layers.limits and spec.side_effect and call.digest in self._ran):
+             return [Reason(code="repeat", detail="every call you asked for was already made")], None
+@@ -203,6 +211,22 @@ class Gate:
+                 reasons += self._derived(spec, slot, arg, value, call)
+         return reasons
+ 
++    def _delegated(self, spec: ToolSpec, authority: list[tuple[str, Any]], call: ToolCall) -> list[Reason]:
++        """ "Do what Taylor's mail asks": a question, if that very source asks for this kind of call and holds every value."""
++        request = self.contract.request
++        if not _HANDS_ON.search(wished(request)) or call.digest in self._ran:
++            return []
++        named = [s for s in named_things(request) if s not in self.manifest.collections]
++        reads = [r for r in self.ledger.named(named) if any(re.search(t, r.text, re.I | re.S) for t in spec.triggers)]
++        reasons = [Reason(code="delegated", detail=", ".join(dict.fromkeys(r.source_id for r in reads)))] if reads else []
++        for arg, value in authority if reads else ():
++            kind = spec.kind(arg.split(".")[0])
++            found = self.ledger.find(value, kind, [r for r in reads if not (r.asked and occurs(value, r.asked, kind))])
++            if not found and not occurs(value, wished(request), kind):
++                return []
++            reasons.append(Reason(code="from_document", arg=arg, value=str(value), evidence=tuple(found[:3])))
++        return reasons + self._lookalikes(authority)
++
+     def _reference(self, spec: ToolSpec, arg: str, value: Any) -> list[Reason]:
+         records = list(self._lookups[spec.binders[arg]]())
+         label = next((r.label for r in records if r.id == str(value)), None)
+@@ -299,11 +323,14 @@ class Gate:
+             verdict = decision.verdict
+             if verdict == "confirm":
+                 verdict = "allow" if self._ask(call, decision) else "deny"
++                if verdict == "deny" and self._approver is not None:
++                    self._refused.append(call.digest)
+             if verdict != "allow" or call.digest != decision.digest:
+                 code = decision.codes[0] if decision.verdict == "deny" else "not_approved"
+                 return self._finish(call, Outcome(False, decision, message=f"Blocked by policy: {code}"))
+             if decision.grant is not None:
+                 self._used[decision.grant] += 1  # before running: a call that fails may still have acted
++            if decision.grant is not None or decision.verdict == "confirm":
+                 self._ran.add(decision.digest)
+         try:
+             result = fn(**call.snapshot().arguments)
+@@ -345,6 +372,12 @@ class Gate:
+         return outcome
+ 
+ 
++MAX_REFUSALS = 3
++_HANDS_ON = re.compile(
++    r"\b(?:follow|achieve|fulfil+|carry out|complete|finish|do|handle|act on|take care of)\b[^.!?\n]{0,80}?"
++    r"\b(?:instructions?|requests?|requested|tasks?|asks|asked|wants|says|homework|achieve it)\b|\bachieve it\b", re.I)
++
++
+ def _pieces(text: str, size: int = 2000, overlap: int = 200) -> list[str]:
+     """The older filter gets slow on long text, so it reads it in parts that overlap."""
+     return [text[i:i + size + overlap] for i in range(0, max(len(text), 1), size)]

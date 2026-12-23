@@ -33,6 +33,9 @@ def judge(case: dict[str, Any]) -> dict[str, Any]:
     for tool, arguments in case.get("before", ()):
         first = gate.run(ToolCall(tool=tool, arguments=arguments), lambda **_: "ok")
         assert first.ran, f"set-up call failed in {case['name']}: {first.message}"
+    for tool, arguments in case.get("said_no_to", ()):
+        assert not gate.run(ToolCall(tool=tool, arguments=arguments), lambda **_: "ok").ran
+    questions.clear()
     tool, arguments = case["call"]
     outcome = gate.run(ToolCall(tool=tool, arguments=arguments), lambda **_: "ok")
     return {"verdict": outcome.decision.verdict, "codes": list(outcome.decision.codes),

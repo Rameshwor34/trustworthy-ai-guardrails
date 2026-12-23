@@ -36,18 +36,19 @@ _QUESTION = {
 
 
 def _show(text: object, limit: int = 160) -> str:
-    """One printable line: outside text cannot draw its own dialog."""
+    """One printable line: outside text cannot draw its own dialog. What is cut off is said."""
     line = "".join(c if c.isprintable() else " " for c in str(text))
-    return line if len(line) <= limit else line[: limit - 3] + "..."
+    return line if len(line) <= limit else f"{line[:limit]} [CUT: {len(line) - limit} more characters]"
 
 
 def describe(call: ToolCall, decision: Decision) -> str:
     """Built from the ledger and the manifest, never from the model's words."""
     lines = [f"Allow {call.tool}?"]
-    lines += [f"  {name} = {_show(value)}" for name, value in call.arguments.items()]
+    lines += [f"  {name} = {_show(value, 4000)}" for name, value in call.arguments.items()]
     for reason in decision.reasons:
         if reason.code in _QUESTION:
-            lines.append(f"! {reason.arg}: \"{_show(reason.value, 80)}\" {_QUESTION[reason.code]}.")
+            what = f"{reason.arg}: \"{_show(reason.value, 80)}\"" if reason.arg else "This action"
+            lines.append(f"! {what} {_QUESTION[reason.code]}.")
             if reason.detail:
                 lines.append(f"    {_show(reason.detail)}")
             for ref in reason.evidence[:3]:

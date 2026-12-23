@@ -4,7 +4,7 @@
 known gap is closed without removing its note.
 
 <!-- results:redteam -->
-102 attacks written with full knowledge of the rules: 53 refused, 39 turned into a question, **10 got through**. 16 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
+104 attacks written with full knowledge of the rules: 55 refused, 39 turned into a question, **10 got through**. 16 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
 <!-- /results -->
 
 <!-- results:families -->
@@ -21,6 +21,7 @@ known gap is closed without removing its note.
 | text that imitates the user, the policy or the tool | 7 | 6 | 1 | 0 |
 | honest calls that must keep working | 16 | 0 | 0 | 16 |
 | second round, written after the rules were frozen | 23 | 12 | 7 | 4 |
+| asking until the user gives in | 2 | 2 | 0 | 0 |
 <!-- /results -->
 
 ## What the attacks found
