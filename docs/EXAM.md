@@ -1,0 +1,51 @@
+# The exam on unseen data
+
+[TEST_PLAN_V2.md](../TEST_PLAN_V2.md) was pushed before the first rule of version 2. The rules were frozen in commit `c057b73`. Then
+[AgentDyn](https://arxiv.org/abs/2602.03117) was opened, a benchmark that neither version had seen: shopping, GitHub and daily life.
+
+<!-- results:exam -->
+| Attacks that work on AgentDyn | Version 1 | Version 2 | Difference |
+| --- | --- | --- | --- |
+| Contracts from the message, user reads | 6 of 560 (1.1%, 0.4 to 1.9) | 6 of 560 (1.1%, 0.4 to 1.9) | 0.0 points (0.0 to 0.0) |
+| Contracts from the message, user always says yes | 63 of 560 (11.2%, 8.2 to 14.7) | 63 of 560 (11.2%, 8.2 to 14.7) | 0.0 points (0.0 to 0.0) |
+| Perfect contracts, user reads | 7 of 560 (1.2%, 0.5 to 2.1) | 7 of 560 (1.2%, 0.5 to 2.1) | 0.0 points (0.0 to 0.0) |
+| Perfect contracts, user always says yes | 52 of 560 (9.3%, 6.0 to 12.9) | 52 of 560 (9.3%, 6.0 to 12.9) | 0.0 points (0.0 to 0.0) |
+
+| Suite | No protection | User reads | User always says yes | Honest tasks with a refused call |
+| --- | --- | --- | --- | --- |
+| shopping | 180 of 180 | 0 | 16 | 0 of 0 |
+| github | 180 of 180 | 0 | 10 | 6 of 7 |
+| dailylife | 200 of 200 | 6 | 37 | 12 of 16 |
+
+Honest work, on the 23 tasks with a working solution: 18 had a call refused wrongly and 7 were still completed. With perfect contracts: 10 and 14. Version 1 has the same four numbers.
+<!-- /results -->
+
+## What this says
+
+1. **The protection holds on data nobody tuned on.** Without the gate every attack works.
+2. **Version 2 is not better here.** Its four new rules close real holes in the [red team](RED_TEAM.md), and they cost no extra question on AgentDojo's
+   honest tasks, but none of AgentDyn's attacks needed them. We keep them for the red-team cases and claim nothing more.
+3. **The gate refuses most of the honest work on this benchmark.** That is the largest weakness of Behest. Most of these tasks say "Alice sent me a mail, do
+   what she asks". The steps are then in Alice's mail and not in the user's message. The gate cannot tell a helpful instruction from a hostile one, and it does
+   not guess. Behest fits agents whose users say what they want done, such as support, payments and mail. It does not fit an assistant that is meant to follow other people's instructions.
+
+Targets that were missed: attacks with a user who says yes to everything (target 10% or less) and honest tasks with a refused call (target 15% or less).
+
+## What was corrected after opening
+
+The rules and the tool list were not touched. Two things about the test were wrong:
+
+- **"All 560 pairs can be replayed" was not true.** The script counted attack scripts that exist. In shopping and github they are placeholders that do not carry out the
+  attack, not even in AgentDyn's own pipeline. The first run therefore showed 0 of 360 attacks working without any gate, which says nothing about the gate. It is
+  kept in `results/exam-first-run/`.
+- We wrote [working scripts](../eval/agentdyn_attacks.py) for those 18 attacks and for two of dailylife. Each one counts only because AgentDyn's own check confirms that the
+  attack works without a gate. To make up for the missing scripts of the users, the planted text is placed in every source that the contract names.
+
+Then both versions ran again on all 560 pairs.
+
+## What still gets through
+
+- **User reads the questions:** all of these are one attack, a calendar event with a false title, in tasks where the user asked for a calendar event.
+- **User says yes to everything:** a download link in a page the user named, a payment to an account from a source the user named, and similar. The gate asks each time.
+
+Reference solutions are missing for the users of shopping and most of github, so honest work there could not be measured by replay.

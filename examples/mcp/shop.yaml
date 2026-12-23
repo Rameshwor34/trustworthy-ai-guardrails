@@ -1,0 +1,22 @@
+# What each tool may touch. An argument that is not listed is treated as important, and a tool that is not listed is refused.
+tools:
+  read_ticket:
+    side_effect: false
+    neutral: [ticket_id]
+    source_args: [ticket_id]
+    collection: tickets
+  issue_refund:
+    side_effect: true
+    authority: [order_id, amount]
+    params: {order_id: string, amount: number}
+    required: [order_id, amount]
+    kinds: {amount: amount}
+    binders: {order_id: orders}
+    limits: {amount: order_total}
+    triggers: ['\brefund\b']
+collections:
+  tickets: [ticket, tickets]
+records:
+  orders: {ORD-1001: Wireless Headphones, ORD-1005: USB-C Hub}
+limits:
+  order_total: {by: order_id, values: {ORD-1001: 79.99, ORD-1005: 39.99}}

@@ -31,3 +31,10 @@ dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local scratch results
+results/replay-quick/
+.hypothesis/
+.ruff_cache/
+audit.jsonl
+site/dist/

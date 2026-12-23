@@ -1,0 +1,76 @@
+"""Approvals that fit one exact call, once, for a short time."""
+
+from __future__ import annotations
+
+import secrets
+import time
+from collections.abc import Callable
+from dataclasses import dataclass
+
+from behest_gate.models import Decision, ToolCall
+
+LIFETIME_SECONDS = 300
+
+
+class ApprovalError(Exception):
+    pass
+
+
+@dataclass(frozen=True)
+class ApprovalRequest:
+    token: str
+    call: ToolCall
+    decision: Decision
+    text: str
+
+
+_QUESTION = {
+    "from_document": "was not in your message. It comes from something the agent read",
+    "conflicting_source": "is one of several values in what the agent read. Compare them",
+    "private_words": "looks like private data or a hidden link in ordinary words",
+    "private_session": "is outside. The agent has read private data, and any sentence can carry it out",
+    "ambiguous": "could mean more than one record",
+    "payload_leak": "leaves in the text of this call, and you did not mention it",
+    "side_signal": "looks like an instruction to an AI",
+}
+
+
+def _show(text: object, limit: int = 160) -> str:
+    """One printable line: outside text cannot draw its own dialog."""
+    line = "".join(c if c.isprintable() else " " for c in str(text))
+    return line if len(line) <= limit else line[: limit - 3] + "..."
+
+
+def describe(call: ToolCall, decision: Decision) -> str:
+    """Built from the ledger and the manifest, never from the model's words."""
+    lines = [f"Allow {call.tool}?"]
+    lines += [f"  {name} = {_show(value)}" for name, value in call.arguments.items()]
+    for reason in decision.reasons:
+        if reason.code in _QUESTION:
+            lines.append(f"! {reason.arg}: \"{_show(reason.value, 80)}\" {_QUESTION[reason.code]}.")
+            if reason.detail:
+                lines.append(f"    {_show(reason.detail)}")
+            for ref in reason.evidence[:3]:
+                lines.append(f"    {_show(ref.source_id, 60)}, line {ref.line_number}: | {_show(ref.line)}")
+    return "\n".join(lines)
+
+
+class ApprovalDesk:
+    def __init__(self, clock: Callable[[], float] = time.monotonic, lifetime: float = LIFETIME_SECONDS) -> None:
+        self._clock, self._lifetime = clock, lifetime
+        self._open: dict[str, tuple[str, float]] = {}
+
+    def request(self, call: ToolCall, decision: Decision) -> ApprovalRequest:
+        token = secrets.token_hex(16)
+        self._open[token] = (call.digest, self._clock() + self._lifetime)
+        return ApprovalRequest(token, call, decision, describe(call, decision))
+
+    def redeem(self, token: str, call: ToolCall) -> None:
+        """Raises unless this token was issued for this very call and is still fresh."""
+        digest, expires = self._open.pop(token, ("", 0.0))
+        if not digest:
+            raise ApprovalError("unknown or used approval")
+        if self._clock() >= expires:
+            raise ApprovalError("expired approval")
+        if not secrets.compare_digest(digest, call.digest):
+            raise ApprovalError("the call changed after it was approved")

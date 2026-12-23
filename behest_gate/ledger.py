@@ -1,0 +1,64 @@
+"""Remembers what the agent read, so that a value can be traced to its line."""
+
+from __future__ import annotations
+
+from collections.abc import Iterable
+from dataclasses import dataclass
+from typing import Any
+
+from behest_gate.models import SourceRef
+from behest_gate.normalize import contains_token, occurs
+
+
+@dataclass(frozen=True)
+class Read:
+    source_id: str
+    tool: str
+    text: str
+    names: tuple[str, ...] = ()
+    collection: str | None = None
+    trusted: bool = False  # nobody outside can write here
+    private: bool = False
+
+
+class SessionLedger:
+    def __init__(self) -> None:
+        self._reads: list[Read] = []
+
+    def __len__(self) -> int:
+        return len(self._reads)
+
+    def record_read(
+        self,
+        source_id: str,
+        tool: str,
+        args: dict[str, Any] | None,
+        text: str,
+        names: Iterable[str] = (),
+        collection: str | None = None,
+        trusted: bool = False,
+        private: bool = False,
+    ) -> None:
+        self._reads.append(Read(source_id, tool, str(text), (source_id, *names), collection, trusted, private))
+
+    @property
+    def private_reads(self) -> list[Read]:
+        return [r for r in self._reads if r.private]
+
+    def named(self, sources: Iterable[str]) -> list[Read]:
+        """The reads that a user's words point to."""
+        wanted = list(sources)
+        return [
+            r for r in self._reads
+            if any(s == r.collection or any(contains_token(s, n) for n in r.names) for s in wanted)
+        ]
+
+    def find(self, value: Any, kind: str = "text", reads: Iterable[Read] | None = None) -> list[SourceRef]:
+        found = []
+        for read in self._reads if reads is None else reads:
+            for number, line in enumerate(read.text.splitlines() or [read.text], 1):
+                if occurs(value, line, kind):
+                    found.append(
+                        SourceRef(source_id=read.source_id, tool=read.tool, line_number=number, line=line.strip()[:300])
+                    )
+        return found

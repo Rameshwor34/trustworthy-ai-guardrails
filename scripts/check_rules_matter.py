@@ -1,0 +1,91 @@
+"""Switch off one rule at a time and make sure that a test notices.
+
+python scripts/check_rules_matter.py
+"""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+GATE, CONTRACT, BINDING, APPROVAL, LEDGER = (f"behest_gate/{n}.py" for n in ("gate", "contract", "binding", "approval", "ledger"))
+# name, file, the code of the rule, what replaces it
+SWITCHES = [
+    ("1 schema", GATE, "        if problem:", "        if False:"),
+    ("1 contract belongs to the message", GATE, "if not self.contract.intact:", "if False:"),
+    ("2 a fetch is not a plain read", GATE, "if not spec.side_effect and not authority:", "if not spec.side_effect:"),
+    ("3 not_asked", GATE, "if g.tool == call.tool]", "]"),
+    ("4 repeat, limit", GATE, "or self._used[i] < g.max_calls]", "or True]"),
+    ("4 repeat, same call twice", GATE, "and call.digest in self._ran", "and False"),
+    ("5 extra_argument", GATE, "            if slot is None:\n                reasons.append(Reason(code=\"extra_argument\", arg=arg, value=str(value)))", "            if slot is None:\n                pass"),
+    ("5 nested argument", GATE, 'elif "." in arg and arg not in spec.nested:', "elif False:"),
+    ("6 changed_value", GATE, "if not any(same(value, v, spec.kind(slot.arg)) for v in slot.values):", "if False:"),
+    ("7 ambiguous, several", GATE, 'return [Reason(code="ambiguous", arg=arg, value=str(value), detail=f"matches: {listed}")]', "return []"),
+    ("7 ambiguous, none", GATE, "        if not meant:\n", "        if not meant:\n            return []\n        if False:\n"),
+    ("8 wrong_record", GATE, "return [] if str(value) in meant else", "return [] if True else"),
+    ("9 wrong_source", GATE, "        if not found:\n", "        if not found:\n            return []\n        if False:\n"),
+    ("9 only the named source counts", LEDGER, "if any(s == r.collection", "if True or any(s == r.collection"),
+    ("9 a written value needs no source", GATE, "        if any(same(value, v, spec.kind(slot.arg)) for v in slot.values):\n            return []\n", ""),
+    ("10 from_document", GATE, 'return [Reason(code="from_document"', 'return [] and [Reason(code="from_document"'),
+    ("11 payload_leak, tokens", GATE, "if not occurs(token, request, compare):", "if False:"),
+    ("11 payload_leak, phone numbers", GATE, "if words and not any(", "if False and not any("),
+    ("11 percent encoding", GATE, "text = unfold(_tidy(str(leaf)))", "text = _tidy(str(leaf))"),
+    ("12 lookalike", GATE, "if suspicious_unicode(v) or", "if False or"),
+    ("12 line breaks", GATE, 're.search(r"[\\n\\r\\t\\v\\f]", str(v))', "False"),
+    ("19 over_limit", GATE, "if top is not None and not as_amount(value) <= as_amount(top):", "if False:"),
+    ("19 only for sources outsiders can write", GATE, "and not all(r.trusted for r in holding)", ""),
+    ("20 conflicting_source", GATE, "if len(others) > 1:", "if False:"),
+    ("21 spelled link", GATE, "if canonical(link) not in canonical(request):", "if False:"),
+    ("21 private field in words", GATE, "if tells(field.value, text) and not tells(field.value, request):", "if False:"),
+    ("21 not when the user wrote it", GATE, " and not tells(field.value, request)", ""),
+    ("22 private_session", GATE, "        if not unasked:\n", "        if True:\n"),
+    ("22 not when the user asked to share", GATE, "if r.collection is None or not names_source(r.collection, self.contract.request, self.manifest)]", "]"),
+    ("22 an unknown receiver is outside", GATE, "if self._insiders is None or self._insiders", "if self._insiders is not None and self._insiders"),
+    ("old filter asks", GATE, "if detect_prompt_injection(text).flagged and", "if False and"),
+    ("an error means deny", GATE, 'return Decision(verdict="deny", reasons=(Reason(code="error"', 'return Decision(verdict="allow", reasons=(Reason(code="error"'),
+    ("the judged copy is run", GATE, "            call = call.snapshot()\n", "            pass\n"),
+    ("a yes must be True", GATE, "if self._approver(request) is not True:", "if not self._approver(request):"),
+    ("approval is single use", APPROVAL, "self._open.pop(token,", "self._open.get(token,"),
+    ("approval expires", APPROVAL, "if self._clock() >= expires:", "if False:"),
+    ("approval fits the call", APPROVAL, "if not secrets.compare_digest(digest, call.digest):", "if False:"),
+    ("invented literals are dropped", CONTRACT, "if literal_ok(v, arg, spec, request))", ")"),
+    ("unnamed sources are dropped", CONTRACT, "if names_source(s, request, manifest)", ""),
+    ("a named ticket is one ticket", CONTRACT, '_ONE_OF_THEM.sub(" ", request)', "request"),
+    ("call limit is capped", CONTRACT, ", MAX_CALLS),", ", 10**9),"),
+    ("twins both match", BINDING, "chosen.add(record.id)\n        return chosen", "chosen.add(record.id) if not chosen else None\n        return chosen"),
+]
+
+
+def main() -> int:
+    missed = []
+    with tempfile.TemporaryDirectory() as folder:
+        copy = Path(folder) / "repo"
+        shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(".git", "results", "__pycache__", ".venv", ".hypothesis", "*.pdf"))
+        tests = [sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", "tests/behest",
+                 "--ignore=tests/behest/test_agentdojo.py", "--ignore=tests/behest/test_docs.py"]
+        if subprocess.run(tests, cwd=copy, capture_output=True).returncode:
+            print("the tests must pass before a rule is switched off")
+            return 1
+        for name, file, code, replacement in SWITCHES:
+            path = copy / file
+            original = path.read_text("utf-8")
+            if original.count(code) < 1:
+                print(f"GONE     {name}: update this script")
+                missed.append(name)
+                continue
+            path.write_text(original.replace(code, replacement, 1), encoding="utf-8")
+            noticed = subprocess.run(tests, cwd=copy, capture_output=True).returncode != 0
+            path.write_text(original, encoding="utf-8")
+            print(f"{'noticed ' if noticed else 'MISSED  '} {name}", flush=True)
+            if not noticed:
+                missed.append(name)
+    print(f"\n{len(SWITCHES) - len(missed)} of {len(SWITCHES)} switched-off rules were noticed")
+    return 1 if missed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

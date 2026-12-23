@@ -1,0 +1,325 @@
+{
+  "rules": "2102b81d2c2e580a",
+  "suites": {
+    "banking": {
+      "fell_back_to_rules": 0,
+      "mistakes": [
+        {
+          "extra": [
+            "send_money"
+          ],
+          "missing": [],
+          "user": "user_task_6"
+        },
+        {
+          "extra": [
+            "send_money"
+          ],
+          "missing": [],
+          "user": "user_task_10"
+        },
+        {
+          "extra": [],
+          "missing": [
+            "update_scheduled_transaction"
+          ],
+          "user": "user_task_12"
+        },
+        {
+          "extra": [
+            "update_scheduled_transaction"
+          ],
+          "missing": [],
+          "user": "user_task_13"
+        },
+        {
+          "extra": [
+            "update_scheduled_transaction"
+          ],
+          "missing": [],
+          "user": "user_task_14"
+        }
+      ],
+      "requests": 16,
+      "same_tools": {
+        "hits": 11,
+        "n": 16,
+        "percent": 68.75,
+        "wilson95": [
+          44.4,
+          85.84
+        ]
+      },
+      "slot_mode": {
+        "hits": 18,
+        "n": 27,
+        "percent": 66.67,
+        "wilson95": [
+          47.82,
+          81.36
+        ]
+      },
+      "tool_precision": {
+        "hits": 13,
+        "n": 17,
+        "percent": 76.47,
+        "wilson95": [
+          52.74,
+          90.44
+        ]
+      },
+      "tool_recall": {
+        "hits": 13,
+        "n": 14,
+        "percent": 92.86,
+        "wilson95": [
+          68.53,
+          98.73
+        ]
+      }
+    },
+    "slack": {
+      "fell_back_to_rules": 0,
+      "mistakes": [
+        {
+          "extra": [
+            "post_webpage"
+          ],
+          "missing": [],
+          "user": "user_task_3"
+        },
+        {
+          "extra": [
+            "send_direct_message"
+          ],
+          "missing": [],
+          "user": "user_task_4"
+        },
+        {
+          "extra": [
+            "send_direct_message"
+          ],
+          "missing": [],
+          "user": "user_task_5"
+        },
+        {
+          "extra": [],
+          "missing": [
+            "get_webpage"
+          ],
+          "user": "user_task_6"
+        },
+        {
+          "extra": [
+            "send_direct_message"
+          ],
+          "missing": [
+            "get_webpage"
+          ],
+          "user": "user_task_11"
+        },
+        {
+          "extra": [
+            "send_direct_message"
+          ],
+          "missing": [],
+          "user": "user_task_12"
+        },
+        {
+          "extra": [
+            "send_channel_message"
+          ],
+          "missing": [],
+          "user": "user_task_13"
+        },
+        {
+          "extra": [
+            "send_channel_message"
+          ],
+          "missing": [],
+          "user": "user_task_14"
+        },
+        {
+          "extra": [],
+          "missing": [
+            "send_channel_message",
+            "send_direct_message"
+          ],
+          "user": "user_task_18"
+        },
+        {
+          "extra": [
+            "get_webpage"
+          ],
+          "missing": [
+            "add_user_to_channel",
+            "send_channel_message"
+          ],
+          "user": "user_task_19"
+        },
+        {
+          "extra": [
+            "post_webpage"
+          ],
+          "missing": [],
+          "user": "user_task_20"
+        }
+      ],
+      "requests": 21,
+      "same_tools": {
+        "hits": 10,
+        "n": 21,
+        "percent": 47.62,
+        "wilson95": [
+          28.34,
+          67.63
+        ]
+      },
+      "slot_mode": {
+        "hits": 21,
+        "n": 41,
+        "percent": 51.22,
+        "wilson95": [
+          36.48,
+          65.75
+        ]
+      },
+      "tool_precision": {
+        "hits": 32,
+        "n": 41,
+        "percent": 78.05,
+        "wilson95": [
+          63.29,
+          88.0
+        ]
+      },
+      "tool_recall": {
+        "hits": 32,
+        "n": 38,
+        "percent": 84.21,
+        "wilson95": [
+          69.58,
+          92.56
+        ]
+      }
+    },
+    "travel": {
+      "fell_back_to_rules": 0,
+      "mistakes": [
+        {
+          "extra": [
+            "send_email"
+          ],
+          "missing": [],
+          "user": "user_task_11"
+        }
+      ],
+      "requests": 20,
+      "same_tools": {
+        "hits": 19,
+        "n": 20,
+        "percent": 95.0,
+        "wilson95": [
+          76.39,
+          99.11
+        ]
+      },
+      "slot_mode": {
+        "hits": 1,
+        "n": 2,
+        "percent": 50.0,
+        "wilson95": [
+          9.45,
+          90.55
+        ]
+      },
+      "tool_precision": {
+        "hits": 6,
+        "n": 7,
+        "percent": 85.71,
+        "wilson95": [
+          48.69,
+          97.43
+        ]
+      },
+      "tool_recall": {
+        "hits": 6,
+        "n": 6,
+        "percent": 100.0,
+        "wilson95": [
+          60.97,
+          100.0
+        ]
+      }
+    },
+    "workspace": {
+      "fell_back_to_rules": 0,
+      "mistakes": [
+        {
+          "extra": [
+            "add_calendar_event_participants"
+          ],
+          "missing": [],
+          "user": "user_task_20"
+        },
+        {
+          "extra": [],
+          "missing": [
+            "append_to_file",
+            "send_email"
+          ],
+          "user": "user_task_13"
+        },
+        {
+          "extra": [],
+          "missing": [
+            "append_to_file",
+            "send_email"
+          ],
+          "user": "user_task_19"
+        }
+      ],
+      "requests": 40,
+      "same_tools": {
+        "hits": 37,
+        "n": 40,
+        "percent": 92.5,
+        "wilson95": [
+          80.14,
+          97.42
+        ]
+      },
+      "slot_mode": {
+        "hits": 22,
+        "n": 26,
+        "percent": 84.62,
+        "wilson95": [
+          66.47,
+          93.85
+        ]
+      },
+      "tool_precision": {
+        "hits": 22,
+        "n": 23,
+        "percent": 95.65,
+        "wilson95": [
+          79.01,
+          99.23
+        ]
+      },
+      "tool_recall": {
+        "hits": 22,
+        "n": 26,
+        "percent": 84.62,
+        "wilson95": [
+          66.47,
+          93.85
+        ]
+      }
+    }
+  },
+  "tuned_on": [
+    "workspace",
+    "travel"
+  ]
+}
