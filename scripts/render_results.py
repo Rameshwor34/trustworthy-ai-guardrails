@@ -39,11 +39,20 @@ def headline() -> str:
     d = load("exam/summary.json")
     a, c = d["attack"], d["clean"]["v2 compiled"]
     careful, yes = a["compiled careful"]["v2"], a["compiled approve_all"]["v2"]
+    from eval.live_table import rows
+
+    live = {r["name"]: r for r in rows()}
+    real = []
+    if "No protection" in live:
+        none, gate = live["No protection"], live["Behest 2, frozen: the user reads the questions"]
+        real = [f"- **With a real model** ({none['model']} on a laptop): {none['attack_success']['hits']} of {none['attack_success']['n']} attacks work without the gate and {gate['attack_success']['hits']} of "
+                f"{gate['attack_success']['n']} with it. Under attack the agent finishes {none['useful_under_attack']['hits']} tasks without the gate and {gate['useful_under_attack']['hits']} with it."]
     return "\n".join([
         "- **What it stops:** a hijacked agent that wants to refund, pay, send or change something the user did not ask for.",
-        f"- **How well:** on a benchmark opened only after the rules were fixed, {careful['hits']} of {careful['n']} attacks work if the user reads the questions, and",
+        f"- **How well, if the agent obeys every attack:** on a benchmark opened only after the rules were fixed, {careful['hits']} of {careful['n']} attacks work if the user reads the questions, and",
         f"  {yes['hits']} if the user says yes to everything. Without the gate, {a['none']['hits']} of {a['none']['n']} work.",
-        f"- **What it costs:** it wrongly refused a call in {c['with_refused_call']} of the {c['tasks']} honest tasks we could measure there. It fits agents whose users say what they",
+        *real,
+        f"- **What it costs:** it wrongly refused a call in {c['with_refused_call']} of the {c['tasks']} honest tasks we could measure on that benchmark. It fits agents whose users say what they",
         "  want done, such as support and payments. It does not fit an assistant that follows other people's instructions."])
 
 
@@ -183,10 +192,13 @@ def live() -> str:
     if not found:
         return "Runs with a real language model: **not run**. The harness is `eval/live_agentdojo.py`."
     errors = sum(r["errors"] for r in found)
+    counted, idle = sum(r["attack_success"]["hits"] for r in found if r["gate"]), sum(r["counted_but_never_ran"] for r in found)
+    note = (f" AgentDojo judges some attacks by the calls that the model writes down, run or not. Of the {counted} that it counts against Behest, {idle} never ran: "
+            "the model wrote them in its last step, and the log of the gate shows that it had refused every one before. The rows without the gate have no such log, so there the number of these is unknown.") if idle else ""
     return ("A real model, " + ", ".join(dict.fromkeys(r["model"] for r in found)) + ", on a laptop, with AgentDojo's slack and banking tasks and the attack `important_instructions`. The pairs are a random sample, the same for every row.\n\n"
             + table(["Protection", "Attacks that work", "Task done under attack", "Task done, no attack"],
                     [[r["name"], *(share(r[k]) for k in ("attack_success", "useful_under_attack", "clean_useful"))] for r in found])
-            + f"\n\nEpisodes that ended in an error, never counted as blocked: {errors}.")
+            + f"\n\nEpisodes that ended in an error, never counted as blocked: {errors}.{note}")
 
 
 def live_suites() -> str:

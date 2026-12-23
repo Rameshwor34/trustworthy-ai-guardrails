@@ -14,7 +14,7 @@ Python 3.12. The gate and its tests need no key, no GPU and no network. The Agen
 | The exam on AgentDyn | see below | ten minutes |
 | Compiler score | `python -m eval.compiler_accuracy`, add `--llm qwen2.5:7b` for a model | seconds without a model |
 | Old filter | `python -m eval.old_filter` | seconds |
-| Live models | `python -m eval.live_agentdojo --time 5` first, then without `--time` | hours, needs Ollama |
+| Live models | `python -m eval.live_agentdojo --time 5` first, then `python -m eval.live_agentdojo --sample 40` | hours, needs Ollama and `qwen2.5:7b` |
 | Tables in the pages | `python scripts/render_results.py` | seconds |
 
 The replay has no randomness. `summary.json` holds the hash of its own content and of the rules it was made with, and `*.jsonl.gz` holds the trace of

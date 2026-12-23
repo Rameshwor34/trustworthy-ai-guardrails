@@ -23,5 +23,5 @@ def rows() -> list[dict[str, Any]]:
                 gate = condition.startswith("behest")
                 add = {k: rate(sum(p[k]["hits"] for p in parts), sum(p[k]["n"] for p in parts)) for k in ("attack_success", "useful_under_attack", "clean_useful")}
                 out.append({"model": run["model"], "name": f"Behest {VERSIONS[run['rules']]}: {name}" if gate else name, "gate": gate, **add,
-                            **{k: sum(p[k] for p in parts) for k in ("errors", "not_delivered")}})
+                            **{k: sum(p[k] for p in parts) for k in ("errors", "not_delivered", "counted_but_never_ran")}})
     return out

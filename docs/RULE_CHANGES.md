@@ -81,4 +81,4 @@ for the user. The adapter now refuses a message that can be read in two ways, se
 |---|---|---|
 | `e7a47788bb0ef00b`, the hash in every result file | everything, and the first live runs | `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/` |
 
-Runs with a live model were started with the frozen version 2 (`e8c0592052953eba`) and stay with it.
+The first live runs used the frozen version 2 (`e8c0592052953eba`) and are in `results/live/version-2-frozen/`. The rows of later versions use the same pairs, which had been seen by then.

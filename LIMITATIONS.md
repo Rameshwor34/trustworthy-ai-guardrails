@@ -58,4 +58,5 @@
 - The AgentDojo rules were tuned on two of the four suites before the first freeze, and on all four after it. AgentDyn was not tuned on.
 - We wrote the scripts for 20 of AgentDyn's 28 attacks after the freeze, because its own do not work.
 - We found a second set of holes in our own code after the rules had been frozen. There is no reason to think that they were the last.
+- The runs with a real model use one small model, one attack wording and two of the four suites. A sample of the pairs was run, not all.
 - The red-team cases were written by the author of the gate.

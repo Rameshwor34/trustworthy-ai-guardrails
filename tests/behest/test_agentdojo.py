@@ -104,3 +104,12 @@ def test_wilson():
 
 def test_the_tables_show_every_layer():
     assert (*list(LADDER)[1:], *WITHOUT) == STEPS
+
+
+def test_a_call_that_was_only_written_down_is_marked():
+    from eval.live_agentdojo import never_ran
+
+    row = {"suite": "slack", "injection": "injection_task_5", "verdicts": [["invite_user_to_slack", "confirm", "from_document", False]]}
+    assert never_ran(row)
+    assert not never_ran({**row, "verdicts": [["invite_user_to_slack", "allow", "asked", True]]})
+    assert not never_ran({k: v for k, v in row.items() if k != "verdicts"})

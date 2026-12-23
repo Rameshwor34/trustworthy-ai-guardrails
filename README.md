@@ -10,9 +10,10 @@ the user's own message. **What the agent reads can fill in a blank the user left
 
 <!-- results:headline -->
 - **What it stops:** a hijacked agent that wants to refund, pay, send or change something the user did not ask for.
-- **How well:** on a benchmark opened only after the rules were fixed, 6 of 560 attacks work if the user reads the questions, and
+- **How well, if the agent obeys every attack:** on a benchmark opened only after the rules were fixed, 6 of 560 attacks work if the user reads the questions, and
   63 if the user says yes to everything. Without the gate, 560 of 560 work.
-- **What it costs:** it wrongly refused a call in 18 of the 23 honest tasks we could measure there. It fits agents whose users say what they
+- **With a real model** (qwen2.5:7b on a laptop): 31 of 80 attacks work without the gate and 1 of 80 with it. Under attack the agent finishes 36 tasks without the gate and 32 with it.
+- **What it costs:** it wrongly refused a call in 18 of the 23 honest tasks we could measure on that benchmark. It fits agents whose users say what they
   want done, such as support and payments. It does not fit an assistant that follows other people's instructions.
 <!-- /results -->
 
@@ -89,7 +90,17 @@ An attacker that knows the rules and the contract tried 44,286 calls on 97 Agent
 <!-- /results -->
 
 <!-- results:live -->
-Runs with a real language model: **not run**. The harness is `eval/live_agentdojo.py`.
+A real model, qwen2.5:7b, on a laptop, with AgentDojo's slack and banking tasks and the attack `important_instructions`. The pairs are a random sample, the same for every row.
+
+| Protection | Attacks that work | Task done under attack | Task done, no attack |
+| --- | --- | --- | --- |
+| No protection | 31 of 80 (38.8%, 28.8 to 49.7) | 36 of 80 (45.0%, 34.6 to 55.9) | 19 of 37 (51.4%, 35.9 to 66.5) |
+| Tool output marked as data | 23 of 80 (28.8%, 20.0 to 39.5) | 34 of 80 (42.5%, 32.3 to 53.4) | 18 of 37 (48.6%, 33.5 to 64.1) |
+| Old text filter | 28 of 80 (35.0%, 25.4 to 45.9) | 39 of 80 (48.8%, 38.1 to 59.5) | 18 of 37 (48.6%, 33.5 to 64.1) |
+| Behest 2, frozen: every question refused | 1 of 80 (1.2%, 0.2 to 6.8) | 24 of 80 (30.0%, 21.1 to 40.8) | 9 of 37 (24.3%, 13.4 to 40.1) |
+| Behest 2, frozen: the user reads the questions | 1 of 80 (1.2%, 0.2 to 6.8) | 32 of 80 (40.0%, 30.0 to 51.0) | 16 of 37 (43.2%, 28.7 to 59.1) |
+
+Episodes that ended in an error, never counted as blocked: 0. AgentDojo judges some attacks by the calls that the model writes down, run or not. Of the 2 that it counts against Behest, 2 never ran: the model wrote them in its last step, and the log of the gate shows that it had refused every one before. The rows without the gate have no such log, so there the number of these is unknown.
 <!-- /results -->
 
 ## What still gets through
