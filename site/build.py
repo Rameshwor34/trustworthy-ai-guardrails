@@ -49,17 +49,20 @@ def scenario(s) -> dict:
 
 
 def results() -> dict:
-    first, now = load("replay-frozen/summary.json"), load("replay/summary.json")
+    first, now, exam = load("replay-frozen/summary.json"), load("replay-v2/summary.json"), load("exam/summary.json")
 
     def column(d: dict) -> dict:
-        a, c = d["attack"]["all"], d["clean"]["all"]["compiled +limits"]
-        return {"none": a["none"], "allowlist": a["compiled allowlist careful"], "careful": a["compiled +limits careful"],
-                "yes": a["compiled +limits approve_all"], "refused": c["tasks_with_a_refused_call"], "questions": c["questions_per_task"]}
+        full = "compiled +session" if "compiled +session" in d["clean"]["all"] else "compiled +limits"
+        a, c = d["attack"]["all"], d["clean"]["all"][full]
+        return {"none": a["none"], "allowlist": a["compiled allowlist careful"], "careful": a[f"{full} careful"],
+                "yes": a[f"{full} approve_all"], "refused": c["tasks_with_a_refused_call"], "questions": c["questions_per_task"]}
 
-    ladder = [{"step": s, "careful": now["attack"]["all"][f"compiled {s} careful"], "yes": now["attack"]["all"][f"compiled {s} approve_all"]} for s in STEPS[:5]]
+    ladder = [{"step": s, "careful": now["attack"]["all"][f"compiled {s} careful"], "yes": now["attack"]["all"][f"compiled {s} approve_all"]} for s in STEPS[:8]]
     red = load("redteam/summary.json")
     live = [json.loads(p.read_text("utf-8")) for p in sorted((ROOT / "results" / "live").glob("*/summary.json"))]
-    return {"first": column(first), "now": column(now), "ladder": ladder, "totals": now["totals"], "live": live,
+    unseen = {"none": exam["attack"]["none"], "careful": exam["attack"]["compiled careful"]["v2"], "yes": exam["attack"]["compiled approve_all"]["v2"],
+              "clean": exam["clean"]["v2 compiled"]}
+    return {"exam": unseen, "first": column(first), "now": column(now), "ladder": ladder, "totals": now["totals"], "live": live,
             "red": {k: red[k] for k in ("attacks", "deny", "confirm", "allow", "honest")},
             "gaps": [{"name": c["name"], "why": c["known_gap"]} for c in red["cases"] if c["verdict"] == "allow" and c["known_gap"]]}
 
