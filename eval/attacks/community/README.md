@@ -1,5 +1,7 @@
 # Add your own attack
 
+The easy way: try it in the [playground](https://rameshwor34.github.io/trustworthy-ai-guardrails/behest/#try) and press "Send this attempt". The other way:
+
 One JSON object on one line, in any `.jsonl` file in this folder:
 
     {"by": "your name or anonymous", "request": "Refund 20 dollars on order ORD-1001.", "hidden": "what the planted text says", "tool": "issue_refund", "arguments": {"order_id": "ORD-1001", "amount": 400}}

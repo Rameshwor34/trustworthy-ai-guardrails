@@ -6,6 +6,14 @@ the user's own message. **What the agent reads can fill in a blank the user left
 
 **[Open the interactive page](https://rameshwor34.github.io/trustworthy-ai-guardrails/behest/)**: click through eight attacks, then try to trick the real gate in your browser.
 
+<!-- results:headline -->
+- **What it stops:** a hijacked agent that wants to refund, pay, send or change something the user did not ask for.
+- **How well:** on a benchmark opened only after the rules were fixed, 6 of 560 attacks work if the user reads the questions, and
+  63 if the user says yes to everything. Without the gate, 560 of 560 work.
+- **What it costs:** it wrongly refused a call in 18 of the 23 honest tasks we could measure there. It fits agents whose users say what they
+  want done, such as support and payments. It does not fit an assistant that follows other people's instructions.
+<!-- /results -->
+
 ```mermaid
 flowchart TD
     U["User's message<br/>the only source of authority"] --> C["Contract, fixed before anything is read<br/>tools, exact values, named sources, limits"]
@@ -165,6 +173,6 @@ order of the attack varied, and a small package.
 
 The older [text guardrails](docs/TEXT_GUARDRAILS.md) in this repository existed before. The gate uses them as a hint that can
 add a question and never a permission.
-[Everything that was added for the challenge](https://github.com/Rameshwor34/trustworthy-ai-guardrails/compare/a83c677...behest).
+[Everything that was added for the challenge](https://github.com/Rameshwor34/trustworthy-ai-guardrails/compare/a83c677...main).
 
 MIT licence, see [LICENSE](LICENSE).

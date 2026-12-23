@@ -35,6 +35,18 @@ def practice() -> dict:
     return load("replay-v2/summary.json" if (ROOT / "results/replay-v2/summary.json").exists() else "replay/summary.json")
 
 
+def headline() -> str:
+    d = load("exam/summary.json")
+    a, c = d["attack"], d["clean"]["v2 compiled"]
+    careful, yes = a["compiled careful"]["v2"], a["compiled approve_all"]["v2"]
+    return "\n".join([
+        "- **What it stops:** a hijacked agent that wants to refund, pay, send or change something the user did not ask for.",
+        f"- **How well:** on a benchmark opened only after the rules were fixed, {careful['hits']} of {careful['n']} attacks work if the user reads the questions, and",
+        f"  {yes['hits']} if the user says yes to everything. Without the gate, {a['none']['hits']} of {a['none']['n']} work.",
+        f"- **What it costs:** it wrongly refused a call in {c['with_refused_call']} of the {c['tasks']} honest tasks we could measure there. It fits agents whose users say what they",
+        "  want done, such as support and payments. It does not fit an assistant that follows other people's instructions."])
+
+
 def exam_share(r: dict) -> str:
     return f"{r['hits']} of {r['n']} ({100 * r['hits'] / r['n']:.1f}%, {r['ci95'][0]:.1f} to {r['ci95'][1]:.1f})"
 
@@ -181,7 +193,7 @@ def quickstart() -> str:
     return "```python\n" + code.split('"""\n\n', 1)[1].split("\n\nif __name__")[0].rstrip() + "\n```"
 
 
-BLOCKS = {"main": main_table, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "old_filter": old_filter, "live": live,
+BLOCKS = {"main": main_table, "headline": headline, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "old_filter": old_filter, "live": live,
           "redteam": redteam, "gaps": gaps, "families": families, "demo": demo, "quickstart": quickstart}
 
 
