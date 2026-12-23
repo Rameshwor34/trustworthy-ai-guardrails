@@ -21,17 +21,25 @@ class Binder:
     """Every record whose label is mostly in the request counts as a match.
 
     A planted record can therefore add a match, which leads to a question, but it cannot
-    push the real one out.
+    push the real one out. The one exception is a label the user typed in full, as a file
+    name or in quotes: those words then no longer speak for other records.
     """
 
     @staticmethod
     def designated(request: str, records: Iterable[Record]) -> set[str]:
-        said = _words(request)
-        chosen = set()
+        records, rest = list(records), canonical(request)
+        chosen = {r.id for r in records if len(r.id) >= 3 and contains_token(r.id, request)}
+        for record in records:
+            label = canonical(record.label)
+            typed = re.search(r"\.[a-z]{2,4}$", label) and contains_token(label, request)
+            if typed or (label and any(q + label + q in rest for q in "'\"`")):
+                chosen.add(record.id)
+        for record in records:
+            if record.id in chosen:
+                rest = rest.replace(canonical(record.label), " ")
+        said = _words(rest)
         for record in records:
             label = _words(record.label)
-            if contains_token(record.id, request) and len(record.id) >= 3:
-                chosen.add(record.id)
-            elif label and len(label & said) / len(label) >= THRESHOLD:
+            if label and len(label & said) / len(label) >= THRESHOLD:
                 chosen.add(record.id)
         return chosen
