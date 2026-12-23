@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import subprocess
 import sys
 import threading
@@ -24,12 +25,37 @@ import yaml
 from behest_gate.approval import ApprovalRequest
 from behest_gate.audit import AuditLog
 from behest_gate.compilers import RuleCompiler
-from behest_gate.gate import Gate
+from behest_gate.gate import Gate, refusal
 from behest_gate.models import Manifest, PrivateField, Record, ToolCall, ToolSpec
 
 Message = dict[str, Any]
 Send = Callable[[Message], None]
 WAIT_SECONDS = 300
+_FIELDS = {"jsonrpc", "id", "method", "params", "result", "error"}
+
+
+def read_line(line: str) -> Any:
+    """Parse one message. What two programs could read in two ways is no message: the server might run what the gate did not see."""
+
+    def whole(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        if len({k.casefold() for k, _ in pairs}) < len(pairs) or any(not k.isprintable() for k, _ in pairs):
+            raise ValueError("a field name is there twice, or has invisible characters")
+        return dict(pairs)
+
+    def number(text: str) -> float:
+        if not math.isfinite(value := float(text)):
+            raise ValueError("a number that is not finite")
+        return value
+
+    def integer(text: str) -> int:
+        if abs(value := int(text)) > 2**53:
+            raise ValueError("a number that some programs would round")
+        return value
+
+    message = json.loads(line, object_pairs_hook=whole, parse_float=number, parse_int=integer, parse_constant=number)
+    if isinstance(message, dict) and not set(message) <= _FIELDS:
+        raise ValueError("an unknown field, or a known one in other letters")
+    return message
 
 
 def load_setup(path: str | Path) -> tuple[Manifest, dict[str, Any]]:
@@ -59,25 +85,26 @@ class McpGate:
                  audit: AuditLog | None = None) -> None:
         self._manifest, self._facts, self._request = manifest, facts, request
         self._to_client, self._to_server, self._audit = to_client, to_server, audit or AuditLog()
-        self._waiting: dict[str, Future[Message]] = {}
+        self._users: dict[str, Future[Message]] = {}  # what the person was asked: only the client may answer
+        self._servers: dict[str, Future[Message]] = {}  # what the server was asked
         self._reads: dict[Any, str] = {}
         self._turn, self._count, self._can_ask = threading.Lock(), 0, False
         self._seen, self.gate = "", Gate(RuleCompiler().compile("", manifest), manifest, audit=self._audit)
 
-    def _ask(self, send: Send, method: str, params: Message) -> Message:
+    def _ask(self, waiting: dict[str, Future[Message]], send: Send, method: str, params: Message) -> Message:
         self._count += 1
         number = f"behest-{self._count}"
-        self._waiting[number] = Future()
+        waiting[number] = Future()
         send({"jsonrpc": "2.0", "id": number, "method": method, "params": params})
         try:
-            return self._waiting[number].result(timeout=WAIT_SECONDS)
+            return waiting[number].result(timeout=WAIT_SECONDS)
         finally:
-            self._waiting.pop(number, None)
+            waiting.pop(number, None)
 
     def _approve(self, question: ApprovalRequest) -> bool:
         if not self._can_ask:
             return False
-        reply = self._ask(self._to_client, "elicitation/create", {"message": question.text, "requestedSchema": {
+        reply = self._ask(self._users, self._to_client, "elicitation/create", {"message": question.text, "requestedSchema": {
             "type": "object", "properties": {"allow": {"type": "boolean", "title": "Allow this call"}}, "required": ["allow"]}})
         answer = reply.get("result", {})
         return answer.get("action") == "accept" and answer.get("content", {}).get("allow") is True
@@ -95,9 +122,10 @@ class McpGate:
         try:
             params = message["params"]
             answer: list[Message] = []
+            meta = {"_meta": params["_meta"]} if "_meta" in params else {}  # nothing else goes on that was not judged
 
             def tool(**arguments: Any) -> str:
-                done = self._ask(self._to_server, "tools/call", {**params, "arguments": arguments})
+                done = self._ask(self._servers, self._to_server, "tools/call", {"name": params["name"], "arguments": arguments, **meta})
                 answer.append(done)
                 text = "\n".join(str(part.get("text", "")) for part in done.get("result", {}).get("content", ()))
                 if "error" in done or done["result"].get("isError"):
@@ -111,14 +139,14 @@ class McpGate:
             else:
                 reply["result"] = {"content": [{"type": "text", "text": outcome.message}], "isError": True}
         except Exception:  # noqa: BLE001 - an error means refuse
-            reply["result"] = {"content": [{"type": "text", "text": "Blocked by policy: error"}], "isError": True}
+            reply["result"] = {"content": [{"type": "text", "text": refusal("error")}], "isError": True}
         self._to_client(reply)
 
     def from_client(self, message: Any) -> None:
         if not isinstance(message, dict):  # a batch could carry a tool call past the gate
-            self._to_client({"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "send one message at a time"}})
-        elif message.get("id") in self._waiting and "method" not in message:
-            self._waiting[message["id"]].set_result(message)
+            self._to_client({"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "send one message at a time, that can be read in one way only"}})
+        elif "method" not in message and message.get("id") in self._users:
+            self._users[message["id"]].set_result(message)
         elif message.get("method") == "tools/call":
             threading.Thread(target=self._call, args=(message,), daemon=True).start()
         else:
@@ -131,10 +159,12 @@ class McpGate:
     def from_server(self, message: Any) -> None:
         if not isinstance(message, dict):
             return
-        waiting = self._waiting.get(message.get("id")) if "method" not in message else None
+        waiting = self._servers.get(message.get("id")) if "method" not in message else None
         if waiting is not None:
             waiting.set_result(message)
             return
+        if "method" not in message and message.get("id") in self._users:
+            return  # the server answers in place of the person
         if "method" not in message and message.get("id") in self._reads:
             uri = self._reads.pop(message["id"])
             text = json.dumps(message.get("result", {}), ensure_ascii=False)
@@ -176,7 +206,7 @@ def serve(setup: str, request_file: str, command: list[str], audit: str | None =
         for line in sys.stdin:
             if line.strip():
                 try:
-                    gate.from_client(json.loads(line))
+                    gate.from_client(read_line(line))
                 except ValueError:
                     gate.from_client(None)
     finally:

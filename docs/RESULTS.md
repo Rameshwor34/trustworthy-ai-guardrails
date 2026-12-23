@@ -107,3 +107,9 @@ the reason for checking actions instead of text.
 <!-- results:live -->
 Runs with a real language model: **not run**. The harness is `eval/live_agentdojo.py`.
 <!-- /results -->
+
+Each suite alone:
+
+<!-- results:live_suites -->
+Not run.
+<!-- /results -->

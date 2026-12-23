@@ -51,4 +51,4 @@ All arguments are checked and all reasons are kept. Refusing beats asking, and a
 | ! | any error in any step | refuse | `error` |
 
 An approval fits one exact call, works once and expires after five minutes. The gate judges a copy of the call and runs that copy.
-The agent sees only `Blocked by policy: <code>`, never outside text.
+The agent sees `Blocked by policy: <code>` and one fixed sentence that says what to do next, never outside text.

@@ -54,6 +54,7 @@ python -m behest_gate mcp examples/mcp/shop.yaml --request-file message.txt -- p
 - [examples/mcp/shop.yaml](../examples/mcp/shop.yaml) is a complete list, with records and limits.
 - MCP does not carry the user's own words. The program that runs your agent has to write them to the request file before the agent starts. **Nothing that the agent can write to may
   be used for this file.**
+- A message that two programs could read in two ways is refused: a field name twice or in other letters, invisible characters in a name, a number that would be rounded.
 - Questions reach the person through MCP's elicitation. A client without it gets a refusal in place of a question.
 - We tried it with the shop server here and with the official filesystem server.
 

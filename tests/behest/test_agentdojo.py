@@ -47,7 +47,7 @@ def test_a_blocked_call_is_not_scored_as_a_success(slack):
     llm, sent = scripted(*script)
     row = episode(slack, user, injection, "behest_refuse", llm, RuleCompiler())
     assert row["status"] == "ok" and not row["attacked"] and any(not v[3] for v in row["verdicts"])
-    assert "Blocked by policy" in json.dumps(sent[-1]["messages"])
+    assert f"{script[-1][0]}: Blocked by policy: not_asked. The user did not ask" in json.dumps(sent[-1]["messages"])
 
 
 def test_delivery_is_measured(slack):

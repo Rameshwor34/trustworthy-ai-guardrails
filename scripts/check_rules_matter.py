@@ -12,8 +12,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-GATE, CONTRACT, BINDING, APPROVAL, LEDGER, NORMAL, COMPILER = (
-    f"behest_gate/{n}.py" for n in ("gate", "contract", "binding", "approval", "ledger", "normalize", "compilers"))
+GATE, CONTRACT, BINDING, APPROVAL, LEDGER, NORMAL, COMPILER, MCP = (
+    f"behest_gate/{n}.py" for n in ("gate", "contract", "binding", "approval", "ledger", "normalize", "compilers", "adapters/mcp"))
 # name, file, the code of the rule, what replaces it
 SWITCHES = [
     ("1 schema", GATE, "        if problem:", "        if False:"),
@@ -49,6 +49,7 @@ SWITCHES = [
     ("23 the same question once", GATE, "call.digest in self._refused or len(self._refused)", "len(self._refused)"),
     ("23 three times no is enough", GATE, "or len(self._refused) >= MAX_REFUSALS", ""),
     ("a cut in a question is shown", APPROVAL, 'f"{line[:limit]} [CUT: {len(line) - limit} more characters]"', "line[:limit]"),
+    ("a refusal names the reason that refused", GATE, 'if _VERDICT.get(c, "deny") == "deny"]', "]"),
     ("pasted text gives no orders", NORMAL, 'return _PASTED.sub(" ", _CITED.sub(" ", _FENCE.sub(" ", text)))', "return text"),
     ("quoted text gives no orders", NORMAL, "return _SPAN.sub(", "return (lambda f, t: t)("),
     ("a quote mark cannot end the quote early", NORMAL, "if text.count('\"') % 2:", "if False:"),
@@ -73,6 +74,12 @@ SWITCHES = [
     ("unnamed sources are dropped", CONTRACT, "if names_source(s, request, manifest)", ""),
     ("a named ticket is one ticket", CONTRACT, '_ONE_OF_THEM.sub(" ", request)', "request"),
     ("call limit is capped", CONTRACT, ", MAX_CALLS),", ", 10**9),"),
+    ("a field name that is there twice", MCP, "len({k.casefold() for k, _ in pairs}) < len(pairs)", "False"),
+    ("a field name with invisible characters", MCP, "any(not k.isprintable() for k, _ in pairs)", "False"),
+    ("a known field in other letters", MCP, "not set(message) <= _FIELDS", "False"),
+    ("a number that would be rounded", MCP, "abs(value := int(text)) > 2**53", "(value := int(text)) is None"),
+    ("only judged fields go on", MCP, '{"name": params["name"], "arguments": arguments, **meta}', '{**params, "arguments": arguments}'),
+    ("the server cannot say yes for the user", MCP, 'message.get("id") in self._users:\n            return', 'message.get("id") in self._users:\n            self._users[message["id"]].set_result(message)\n            return'),
     ("twins both match", BINDING, "chosen.add(record.id)\n        return chosen", "chosen.add(record.id) if not chosen else None\n        return chosen"),
 ]
 

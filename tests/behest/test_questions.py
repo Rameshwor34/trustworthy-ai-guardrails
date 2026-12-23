@@ -43,3 +43,22 @@ def test_a_yes_does_not_use_up_the_questions():
 
 def test_the_question_says_what_it_cuts_off():
     assert _show("a" * 200, 160).endswith("[CUT: 40 more characters]")
+
+
+def test_a_refusal_names_the_reason_that_refused_and_nothing_from_outside():
+    g = gate("Refund 20 dollars on order ORD-1001.", [], lambda n: False)
+    said = g.run(ToolCall(tool="issue_refund", arguments={"order_id": "ORD-1001", "amount": 50, "eve@evil.example": "x"}), lambda **_: "ok").message
+    assert said.startswith("Blocked by policy: ") and "evil" not in said and "50" not in said
+
+
+def test_the_agent_learns_what_to_do_next():
+    g = gate("Refund order ORD-1001. The amount is in ticket T-9.", [], lambda n: False)
+    assert "The user has said no" in g.run(refund(50), lambda **_: "ok").message
+    assert "not in the source" in g.run(refund(77), lambda **_: "ok").message
+
+
+def test_the_code_is_the_one_that_refused_not_the_first_one():
+    g = gate("Refund order ORD-1001. The amount is in ticket T-9.", [], lambda n: False)
+    call = ToolCall(tool="issue_refund", arguments={"amount": 50, "order_id": "ORD-9999"})
+    outcome = g.run(call, lambda **_: "ok")
+    assert outcome.decision.codes[0] == "conflicting_source" and "conflicting_source" not in outcome.message

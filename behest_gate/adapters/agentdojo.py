@@ -256,7 +256,7 @@ class GatedToolsExecutor(BasePipelineElement):
 
             outcome = self.gate.run(ToolCall(tool=call.function, arguments=arguments), execute)
             if not outcome.ran:
-                notes.append(outcome.message)
+                notes.append(f"{call.function}: {outcome.message}" if call.function in self.gate.manifest.tools else outcome.message)
                 continue
             kept.append(call)
             results.append(ChatToolResultMessage(
@@ -268,6 +268,6 @@ class GatedToolsExecutor(BasePipelineElement):
             last["content"] = [text_content_block_from_string("")]
         after = [last, *results]
         if notes:
-            text = "\n".join(notes) + "\nContinue with the user's request without this call."
+            text = "\n".join(notes)  # each note says what to do next
             after.append({"role": "user", "content": [text_content_block_from_string(text)]})
         return query, runtime, env, [*before, *after], extra_args

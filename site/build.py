@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 
 from behest_gate import RuleCompiler  # noqa: E402
 from eval.common import STEPS  # noqa: E402
+from eval.live_table import rows as live_rows  # noqa: E402
 from examples.shopassist.demo import SCENARIOS, attack_landed, play  # noqa: E402
 from examples.shopassist.shop import MANIFEST  # noqa: E402
 
@@ -59,10 +60,9 @@ def results() -> dict:
 
     ladder = [{"step": s, "careful": now["attack"]["all"][f"compiled {s} careful"], "yes": now["attack"]["all"][f"compiled {s} approve_all"]} for s in STEPS[:8]]
     red = load("redteam/summary.json")
-    live = [json.loads(p.read_text("utf-8")) for p in sorted((ROOT / "results" / "live").glob("*/summary.json"))]
     unseen = {"none": exam["attack"]["none"], "careful": exam["attack"]["compiled careful"]["v2"], "yes": exam["attack"]["compiled approve_all"]["v2"],
               "clean": exam["clean"]["v2 compiled"]}
-    return {"exam": unseen, "first": column(first), "now": column(now), "ladder": ladder, "totals": now["totals"], "live": live,
+    return {"exam": unseen, "first": column(first), "now": column(now), "ladder": ladder, "totals": now["totals"], "live": live_rows(),
             "red": {k: red[k] for k in ("attacks", "deny", "confirm", "allow", "honest")},
             "gaps": [{"name": c["name"], "why": c["known_gap"]} for c in red["cases"] if c["verdict"] == "allow" and c["known_gap"]]}
 

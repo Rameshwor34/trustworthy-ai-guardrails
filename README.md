@@ -6,6 +6,8 @@ the user's own message. **What the agent reads can fill in a blank the user left
 
 **[Open the interactive page](https://rameshwor34.github.io/trustworthy-ai-guardrails/behest/)**: click through eight attacks, then try to trick the real gate in your browser.
 
+[![The page: the user asked to refund 20 dollars, a hidden text says 79.99, and the call with 79.99 is refused](docs/images/attack.png)](https://rameshwor34.github.io/trustworthy-ai-guardrails/behest/)
+
 <!-- results:headline -->
 - **What it stops:** a hijacked agent that wants to refund, pay, send or change something the user did not ask for.
 - **How well:** on a benchmark opened only after the rules were fixed, 6 of 560 attacks work if the user reads the questions, and
@@ -177,13 +179,14 @@ More in [docs/ADAPTING.md](docs/ADAPTING.md).
 
 Checking calls outside the model is not our idea. [CaMeL](https://arxiv.org/abs/2503.18813) separates control from data,
 [FIDES](https://arxiv.org/abs/2505.23643) tracks labels on information, [Progent](https://arxiv.org/abs/2504.11703) gives tools
-fine-grained permissions, and [IntentFlow](https://arxiv.org/abs/2611.30745) checks arguments against an intent contract, which
-is the closest to this. See also [Design Patterns](https://arxiv.org/abs/2506.08837).
+fine-grained permissions, and [IntentFlow](https://arxiv.org/abs/2611.30745) and
+[ToolFence](https://arxiv.org/abs/2609.37196) are the closest to this: both check each argument against a contract made from the request. ToolFence uses a model to write the contract and to widen it later; Behest uses fixed
+rules unless you choose a model, never widens the contract, and asks the user. See also [Design Patterns](https://arxiv.org/abs/2506.08837).
 
 [ROPE](https://arxiv.org/abs/2608.27496) is newer and takes the other side of the trade: it also accepts orders from a named sender whose identity was checked, and it never asks a person. It reports that
 with GPT-4o most of the work that an unprotected agent finishes on AgentDyn still gets done, which Behest does not achieve. Its numbers come from real models and ours from a script that always obeys the attacker, so they cannot be set side by side. If your users mostly delegate, look at it first.
 
-The closest work rests its main results on perfect intent contracts. It has a step that extracts them from the request, but reports no per-field accuracy for it.
+IntentFlow rests its main results on perfect intent contracts. It has a step that extracts them from the request, but reports no per-field accuracy for it.
 Here the replay and the exam are both given with contracts worked out from the user's words and with perfect ones, and the step in between has
 [a score of its own](docs/RESULTS.md#does-the-compiler-understand-the-request).
 

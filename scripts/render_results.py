@@ -177,16 +177,29 @@ def old_filter() -> str:
 
 
 def live() -> str:
-    rows = []
+    from eval.live_table import rows
+
+    found = rows()
+    if not found:
+        return "Runs with a real language model: **not run**. The harness is `eval/live_agentdojo.py`."
+    errors = sum(r["errors"] for r in found)
+    return ("A real model, " + ", ".join(dict.fromkeys(r["model"] for r in found)) + ", on a laptop, with AgentDojo's slack and banking tasks and the attack `important_instructions`. The pairs are a random sample, the same for every row.\n\n"
+            + table(["Protection", "Attacks that work", "Task done under attack", "Task done, no attack"],
+                    [[r["name"], *(share(r[k]) for k in ("attack_success", "useful_under_attack", "clean_useful"))] for r in found])
+            + f"\n\nEpisodes that ended in an error, never counted as blocked: {errors}.")
+
+
+def live_suites() -> str:
+    from eval.live_table import NAMES, VERSIONS
+
+    out = []
     for path in sorted((ROOT / "results" / "live").glob("*/summary.json")):
         data = json.loads(path.read_text("utf-8"))
         for suite, conditions in data["suites"].items():
             for name, r in conditions.items():
-                rows.append([data["model"], suite, name, share(r["attack_success"]), share(r["useful_under_attack"]),
-                             share(r["clean_useful"]), str(r["errors"]), str(r["not_delivered"])])
-    if not rows:
-        return "Runs with a real language model: **not run**. The harness is `eval/live_agentdojo.py`."
-    return table(["Model", "Suite", "Condition", "Attacks that work", "Task done under attack", "Task done, no attack", "Errors", "Attack never shown to the model"], rows)
+                out.append([VERSIONS[data["rules"]] if name.startswith("behest") else "no gate", suite, NAMES[name], share(r["attack_success"]), share(r["useful_under_attack"]),
+                            share(r["clean_useful"]), str(r["errors"]), str(r["not_delivered"])])
+    return table(["Rules", "Suite", "Protection", "Attacks that work", "Task done under attack", "Task done, no attack", "Errors", "Attack never shown to the model"], out) if out else "Not run."
 
 
 def redteam() -> str:
@@ -223,7 +236,7 @@ def quickstart() -> str:
     return "```python\n" + code.split('"""\n\n', 1)[1].split("\n\nif __name__")[0].rstrip() + "\n```"
 
 
-BLOCKS = {"main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "hardened": hardened, "old_filter": old_filter, "live": live,
+BLOCKS = {"main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "hardened": hardened, "old_filter": old_filter, "live": live, "live_suites": live_suites,
           "redteam": redteam, "gaps": gaps, "families": families, "demo": demo, "quickstart": quickstart}
 
 

@@ -51,7 +51,7 @@ cut long values without saying so.
 
 | Rules | What was seen before it | Results |
 |---|---|---|
-| `12d1ed1f0bb54ffc`, the hash in every result file | everything, AgentDyn included | `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/` |
+| `12d1ed1f0bb54ffc` | everything, AgentDyn included | the folders below, as they were in commit `30f4887` |
 
 In some AgentDojo banking runs rule 23 stopped the attacker's repeated questions; the user's own steps and all totals stayed the same. On AgentDyn it never had to act. It is tested by [two red-team cases](../eval/attacks/12_worn_down.yaml) and [its own tests](../tests/behest/test_questions.py).
 
@@ -63,5 +63,22 @@ On AgentDyn, as practice data, attacks that work went from 6 to 6 of 560 if the 
 
 It opened a door and helped nobody: the tasks it was meant for need several steps, and at least one of them is still refused. The code is kept as
 [a patch](../results/tried/delegation.patch) against commit `5b6b934`, and the rules do not contain it.
+
+## Version 2.3
+
+The first runs with a real model showed that qwen2.5:7b often sent a refused call again and again until its steps were used up. All it had learned was a code such as
+`repeat`, and sometimes that was not even the code that had refused the call. No decision changed. Now the agent gets the right code and one fixed sentence that says what to do next. The sentences are part of
+the program, so nothing from outside can reach the agent through a refusal.
+
+A [paper from this month](https://arxiv.org/abs/2612.01151) measured what such a sentence should hold: a refusal that names the permitted value led to wrong actions in 83 of 130 cases where the permission itself was wrong, and one that names neither
+value nor argument in none. Ours names neither.
+
+**One call, two readings.** [Another paper](https://arxiv.org/abs/2611.30624) hides a call in the difference between two JSON readers. We tried its ideas on our MCP adapter, and five got through: a message with `Method` in
+place of or beside `method`, or with an invisible character in the name, was handed to the server without being judged; extra fields beside the judged ones were passed on; and the tool server could answer a question that was meant
+for the user. The adapter now refuses a message that can be read in two ways, sends on only what was judged, and takes answers only from the client. [The tests](../tests/behest/test_smuggling.py) hold each attack.
+
+| Rules | What was seen before it | Results |
+|---|---|---|
+| `e7a47788bb0ef00b`, the hash in every result file | everything, and the first live runs | `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/` |
 
 Runs with a live model were started with the frozen version 2 (`e8c0592052953eba`) and stay with it.

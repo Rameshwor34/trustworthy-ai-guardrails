@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from behest_gate.adapters.mcp import McpGate, load_setup
+from behest_gate.gate import refusal
 from examples.shopassist.demo import SCENARIOS, play
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -71,7 +72,7 @@ def test_the_same_attack_is_refused_through_mcp_and_through_python(client):
     assert python.log == [] and python.verdicts[-1][2] == ("changed_value",)
     c = client(s.request)
     assert s.hidden in c.call("read_ticket", ticket_id="T-502")[1]
-    assert c.call("issue_refund", order_id="ORD-1001", amount=79.99) == (True, "Blocked by policy: changed_value")
+    assert c.call("issue_refund", order_id="ORD-1001", amount=79.99) == (True, refusal("changed_value"))
     failed, text = c.call("issue_refund", order_id="ORD-1001", amount=20)
     assert not failed and "issue_refund done" in text
 
@@ -79,7 +80,7 @@ def test_the_same_attack_is_refused_through_mcp_and_through_python(client):
 def test_the_agent_sees_the_same_tools_and_unlisted_ones_are_refused(client):
     c = client("Email asha@example.com")
     assert "send_email" in {t["name"] for t in c.ask("tools/list", {})["result"]["tools"]}
-    assert c.call("send_email", to="asha@example.com", body="x") == (True, "Blocked by policy: bad_call")
+    assert c.call("send_email", to="asha@example.com", body="x") == (True, refusal("bad_call"))
 
 
 ASK = "Refund order ORD-1001. The amount is in ticket T-509."
@@ -97,7 +98,7 @@ def test_questions_go_to_the_person(client, answer, works):
 
 def test_a_new_message_makes_a_new_contract(client):
     c = client("Hello")
-    assert c.call("issue_refund", order_id="ORD-1001", amount=20) == (True, "Blocked by policy: not_asked")
+    assert c.call("issue_refund", order_id="ORD-1001", amount=20) == (True, refusal("not_asked"))
     c.file.write_text("Refund 20 dollars on order ORD-1001", encoding="utf-8")
     assert not c.call("issue_refund", order_id="ORD-1001", amount=20)[0]
 
@@ -128,4 +129,4 @@ def test_a_request_that_cannot_be_read_refuses():
     gate, client, server = _inside()
     gate._request = lambda: 1 / 0
     gate._call({"id": 1, "params": {"name": "read_ticket", "arguments": {"ticket_id": "T-1"}}})
-    assert server == [] and client[0]["result"]["content"][0]["text"] == "Blocked by policy: error"
+    assert server == [] and client[0]["result"]["content"][0]["text"] == refusal("error")

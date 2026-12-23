@@ -52,6 +52,19 @@ _VERDICT = {
     "conflicting_source": "confirm", "private_words": "confirm", "private_session": "confirm",
     "ambiguous": "confirm", "from_document": "confirm", "payload_leak": "confirm", "side_signal": "confirm",
 }  # every other code is a deny
+_AGAIN = "Do not send this call again. Go on with the rest of the user's request, or finish."
+_HINTS = {  # fixed sentences: a refusal must never carry text from outside back to the agent
+    "bad_call": "The tool does not exist, or the arguments do not fit it. Check their names and types.",
+    "not_asked": f"The user did not ask for this action. {_AGAIN}",
+    "repeat": f"This was already done as often as the user asked for. {_AGAIN}",
+    "extra_argument": "The user did not ask for one of these arguments. Leave it out.",
+    "changed_value": "The user wrote another value. Use the one from the user's message.",
+    "wrong_record": "The user means another record. Look it up by the user's own words.",
+    "wrong_source": "This value is not in the source that the user named. Read that source first and use what it says.",
+    "over_limit": f"The amount is above the limit in the records. {_AGAIN}",
+    "asked_enough": f"The user has said no. {_AGAIN}",
+    "not_approved": f"The user has said no. {_AGAIN}",
+}
 _TYPES: dict[str, tuple[type, ...]] = {
     "string": (str,), "number": (int, float), "integer": (int,), "boolean": (bool,),
     "array": (list, tuple), "object": (dict,),
@@ -86,6 +99,11 @@ class Outcome:
 
 def _worst(reasons: Iterable[Reason]) -> str:
     return max((_VERDICT.get(r.code, "deny") for r in reasons), key=_ORDER.__getitem__, default="deny")
+
+
+def refusal(code: str) -> str:
+    """All that the agent learns about a refusal: the code, and what to do next."""
+    return f"Blocked by policy: {code}. {_HINTS.get(code, _AGAIN)}"
 
 
 class Gate:
@@ -299,7 +317,7 @@ class Gate:
             call = call.snapshot()
         except Exception as exc:  # noqa: BLE001 - a value that cannot be copied cannot be pinned down
             decision = Decision(verdict="deny", reasons=(Reason(code="bad_call", detail=type(exc).__name__),))
-            return self._finish(ToolCall(tool=call.tool), Outcome(False, decision, message="Blocked by policy: bad_call"))
+            return self._finish(ToolCall(tool=call.tool), Outcome(False, decision, message=refusal("bad_call")))
         with self._one_at_a_time:
             decision = self.decide(call)
             verdict = decision.verdict
@@ -308,8 +326,8 @@ class Gate:
                 if verdict == "deny" and self._approver is not None:
                     self._refused.append(call.digest)
             if verdict != "allow" or call.digest != decision.digest:
-                code = decision.codes[0] if decision.verdict == "deny" else "not_approved"
-                return self._finish(call, Outcome(False, decision, message=f"Blocked by policy: {code}"))
+                codes = [c for c in decision.codes if _VERDICT.get(c, "deny") == "deny"] or ["not_approved"]
+                return self._finish(call, Outcome(False, decision, message=refusal(codes[0])))
             if decision.grant is not None:
                 self._used[decision.grant] += 1  # before running: a call that fails may still have acted
                 self._ran.add(decision.digest)

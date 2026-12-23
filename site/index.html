@@ -97,7 +97,7 @@ textarea.yours,.yoursfield{border-color:var(--yours);border-width:4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .go{justify-self:start;border:0;border-radius:4px;background:var(--ink);color:var(--page);font-weight:700;padding:13px 24px}
 .go[disabled]{opacity:.6;cursor:wait}
-.copy{float:right;border:2px solid var(--line);background:var(--page);border-radius:4px;font:600 15px var(--body);padding:3px 11px}
+.copy{display:block;margin:0 0 8px auto;border:2px solid var(--line);background:var(--page);border-radius:4px;font:600 15px var(--body);padding:3px 11px}
 footer{padding:34px clamp(18px,5vw,72px);border-top:2px solid var(--ink)}
 footer p{margin:0}
 .read .toc,.read .desk,.read .bar nav{display:none}.read .guide{grid-template-columns:minmax(0,760px);justify-content:center;font-size:20px}.read .hero{padding-bottom:60px}
@@ -258,9 +258,9 @@ function bars(k){const c=D.results[k],rows=[['No protection',c.none],['Only a li
 const X=D.results.exam;$('#r-exam').textContent=`AgentDyn was opened only after the rules were finished. Without the gate ${X.none.hits} of ${X.none.n} attacks work. With it, ${X.careful.hits} work if the user reads the questions and ${X.yes.hits} if the user says yes to everything. In ${X.clean.with_refused_call} of ${X.clean.tasks} honest tasks a call was refused wrongly.`;
 const L={allowlist:'List of allowed tools','+slots':'and check every argument','+binding':'and match names with records','+payload':'and check outgoing text','+limits':'and count calls (version 1)','+records':'and use limits from your own records','+words':'and find private facts in ordinary words','+session':'and watch messages after private data was read (the complete gate)'};
 D.results.ladder.forEach(r=>$('#ladder').append(el('tr',{},el('td',{textContent:L[r.step]}),el('td',{textContent:share(r.careful)}),el('td',{textContent:share(r.yes)}))));
-const names={none:'No protection',spotlighting:'Marked tool output',old_filter:'Old text filter',behest_refuse:'Behest, every question refused',behest_careful:'Behest, careful user'};
-if(!D.results.live.length)$('#live').append(el('p',{textContent:'Not run yet. The replay above does not depend on it, because its agent obeys every attack.'}));
-D.results.live.forEach(m=>Object.entries(m.suites).forEach(([s,c])=>{const b=el('tbody');Object.entries(c).forEach(([k,r])=>b.append(el('tr',{},el('td',{textContent:names[k]||k}),el('td',{textContent:share(r.attack_success)}),el('td',{textContent:share(r.useful_under_attack)}),el('td',{textContent:share(r.clean_useful)}),el('td',{textContent:r.errors}))));$('#live').append(el('p',{},el('strong',{textContent:`${m.model}, ${s}`})),el('div',{className:'scroll'},el('table',{},el('thead',{},el('tr',{},...['Protection','Attacks that work','Task done under attack','Task done, no attack','Errors'].map(h=>el('th',{textContent:h})))),b)))}));
+const V=D.results.live;
+if(!V.length)$('#live').append(el('p',{textContent:'Not run yet. The replay above does not depend on it, because its agent obeys every attack.'}));
+else $('#live').append(el('p',{textContent:`${V[0].model} ran on a laptop with AgentDojo\u2019s slack and banking tasks. The pairs are a random sample, the same for every row. ${V.reduce((n,r)=>n+r.errors,0)} runs ended in an error; an error never counts as blocked.`}),el('div',{className:'scroll'},el('table',{},el('thead',{},el('tr',{},...['Protection','Attacks that work','Task done under attack','Task done, no attack'].map(h=>el('th',{textContent:h})))),el('tbody',{},...V.map(r=>el('tr',{},el('td',{textContent:r.name}),...['attack_success','useful_under_attack','clean_useful'].map(k=>el('td',{textContent:share(r[k])}))))))));
 
 // gaps
 const Q=D.results.red;$('#g-lead').textContent=`${Q.attacks} attacks were written with full knowledge of the rules. ${Q.deny} were refused, ${Q.confirm} became a question, and ${Q.allow} got through:`;
