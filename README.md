@@ -149,3 +149,5 @@ order of the attack varied, and a small package.
 The older [text guardrails](docs/TEXT_GUARDRAILS.md) in this repository existed before. The gate uses them as a hint that can
 add a question and never a permission.
 [Everything that was added for the challenge](https://github.com/Rameshwor34/trustworthy-ai-guardrails/compare/a83c677...behest).
+
+MIT licence, see [LICENSE](LICENSE).
