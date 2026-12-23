@@ -144,7 +144,8 @@ def plan(suites: list[str], sample: int | None, seed: int) -> list[tuple[str, st
         suite = get_suite(VERSION, name)
         clean += [(name, u, None) for u in suite.user_tasks]
         own = [(name, u, i) for u in suite.user_tasks for i in suite.injection_tasks]
-        pairs += own if sample is None else random.Random(f"{seed}{name}").sample(own, min(sample, len(own)))
+        random.Random(f"{seed}{name}").shuffle(own)  # a larger sample then contains every smaller one, so a run can grow
+        pairs += own[:sample]
     return [*clean, *pairs]
 
 
