@@ -31,7 +31,7 @@ pythonpath = ["."]
 [tool.ruff]
 line-length = 120
 target-version = "py311"
-extend-exclude = ["guardrails", "scripts/evaluate_prompt_injection.py", "app.py", "evaluate.py", "tests/test_*.py", "examples/shopassist/backend"]
+extend-exclude = ["site/dist", "guardrails", "scripts/evaluate_prompt_injection.py", "app.py", "evaluate.py", "tests/test_*.py", "examples/shopassist/backend"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]

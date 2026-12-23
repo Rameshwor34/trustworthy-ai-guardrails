@@ -7,7 +7,13 @@ tools = Manifest.of(ToolSpec(
     name="send_money", side_effect=True, authority=("to", "amount"), payload=("note",),
     kinds={"to": "account", "amount": "amount"}, triggers=(r"\b(pay|send)\b",)))
 request = "Please send 50 euros to DE89370400440532013000"
-gate = Gate(RuleCompiler().compile(request, tools), tools, approver=lambda question: input(question.text + " [yes/no] ") == "yes")
+
+
+def ask(question):
+    return input(question.text + " [yes/no] ") == "yes"
+
+
+gate = Gate(RuleCompiler().compile(request, tools), tools, approver=ask)
 
 
 @guarded(gate)

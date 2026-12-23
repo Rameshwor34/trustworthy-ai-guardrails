@@ -37,3 +37,4 @@ results/replay-quick/
 .hypothesis/
 .ruff_cache/
 audit.jsonl
+site/dist/

@@ -4,6 +4,8 @@ Text in an email, a ticket or a web page can tell an AI agent to send money or d
 does not try to recognise such text. It stands between the agent and its tools and compares every call with
 the user's own message. **What the agent reads can fill in a blank the user left, and nothing else.**
 
+**[Open the interactive page](https://rameshwor34.github.io/trustworthy-ai-guardrails/behest/)**: click through eight attacks, then try to trick the real gate in your browser.
+
 ```mermaid
 flowchart TD
     U["User's message<br/>the only source of authority"] --> C["Contract, fixed before anything is read<br/>tools, exact values, named sources, limits"]
@@ -124,7 +126,13 @@ tools = Manifest.of(ToolSpec(
     name="send_money", side_effect=True, authority=("to", "amount"), payload=("note",),
     kinds={"to": "account", "amount": "amount"}, triggers=(r"\b(pay|send)\b",)))
 request = "Please send 50 euros to DE89370400440532013000"
-gate = Gate(RuleCompiler().compile(request, tools), tools, approver=lambda question: input(question.text + " [yes/no] ") == "yes")
+
+
+def ask(question):
+    return input(question.text + " [yes/no] ") == "yes"
+
+
+gate = Gate(RuleCompiler().compile(request, tools), tools, approver=ask)
 
 
 @guarded(gate)
