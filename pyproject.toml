@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "behest-gate"
+version = "1.0.0"
+description = "A gate for tool-using agents: the agent may act only on what the user asked for."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2", "pyyaml>=6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "hypothesis>=6", "ruff>=0.6"]
+eval = ["agentdojo==0.1.35", "openai>=1"]
+
+[project.urls]
+Repository = "https://github.com/Rameshwor34/trustworthy-ai-guardrails"
+
+[tool.setuptools.packages.find]
+include = ["behest_gate*", "guardrails*", "examples*"]
+
+[tool.setuptools.package-data]
+"examples.shopassist" = ["data/*.json", "data/*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["guardrails", "scripts/evaluate_prompt_injection.py", "app.py", "evaluate.py", "tests/test_*.py", "examples/shopassist/backend"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008", "E501"]
