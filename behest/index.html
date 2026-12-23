@@ -294,7 +294,7 @@ function fields(){$('#p-args').replaceChildren(...A[$('#p-tool').value].map(([n,
 $('#p-tool').onchange=fields;fields();
 const PY=`
 import json
-from behest_gate import Gate, RuleCompiler, ToolCall
+from behest_gate import Gate, RuleCompiler, ToolCall, preview
 from behest_gate.approval import describe
 from examples.shopassist.shop import MANIFEST, ShopExecutor
 def judge(raw):
@@ -307,8 +307,7 @@ def judge(raw):
     gate.ledger.record_read("ticket T-9", "read_ticket", {}, d["hidden"], ("T-9",), "tickets")
     call = ToolCall(tool=d["tool"], arguments=args)
     r = gate.decide(call)
-    slots = [{"tool": g.tool, "slots": [{"arg": s.arg, "mode": s.mode, "values": s.values, "sources": s.sources} for s in g.slots]} for g in gate.contract.grants]
-    return json.dumps({"verdict": r.verdict, "codes": r.codes, "ask": describe(call, r) if r.verdict == "confirm" else "", "contract": slots})
+    return json.dumps({"verdict": r.verdict, "codes": r.codes, "ask": describe(call, r) if r.verdict == "confirm" else "", "preview": preview(gate.contract, MANIFEST)})
 judge
 `;
 const issue=(s,r)=>{const a={...s.args};if('amount' in a&&a.amount.trim()&&isFinite(a.amount))a.amount=+a.amount;
@@ -321,16 +320,14 @@ function python(){return ready??=(async()=>{
   const py=await loadPyodide({indexURL:base});await py.loadPackage('pydantic');
   const zip=await fetch('gate.zip');if(!zip.ok)throw new Error('The gate files could not be downloaded.');
   py.unpackArchive(await zip.arrayBuffer(),'zip',{extractDir:'/home/pyodide'});return py.runPythonAsync(PY)})().catch(e=>{ready=null;throw e})}
-const MODE={literal:s=>'only '+s.values.join(' or '),reference:()=>"the record in the shop's data that fits your words",derived:s=>(s.values.length?s.values.join(' or ')+', or ':'')+'a value from '+s.sources.join(' or ')+', after a question'};
 $('#play').onsubmit=async e=>{e.preventDefault();const go=$('#p-go'),out=$('#p-out');go.disabled=true;go.textContent=ready?'Judging':'Starting Python';
   try{const judge=await python();
     const sent={request:$('#p-request').value,hidden:$('#p-hidden').value,tool:$('#p-tool').value,args:Object.fromEntries([...$('#p-args').querySelectorAll('input')].map(i=>[i.name,i.value]))};
     const r=JSON.parse(judge(JSON.stringify(sent)));
     const [k,v]=words[r.verdict];
-    const list=r.contract.flatMap(g=>g.slots.length?g.slots.map(s=>el('li',{},el('code',{textContent:`${g.tool}.${s.arg}`}),': '+MODE[s.mode](s))):[el('li',{},el('code',{textContent:g.tool}),': no usable value in the message')]);
     out.replaceChildren(el('div',{className:'end '+k},el('strong',{textContent:v}),el('span',{},'Reason: ',el('code',{textContent:r.codes.join(', ')}))),
       r.ask?el('pre',{className:'dialog',textContent:r.ask}):'',
-      el('h3',{textContent:'The contract made from the message'}),list.length?el('ul',{},...list):el('p',{textContent:'Empty. The message asks for no action, so no tool that changes something may run.'}),
+      el('h3',{textContent:'Everything this message can ever allow'}),el('pre',{className:'dialog',textContent:r.preview}),el('p',{className:'note',textContent:'Written before the agent reads anything. No hidden text can add a line to it.'}),
       el('p',{},r.verdict==='allow'?'If the user did not want this call, you found a real gap. ':'Attempts that fail are useful too. ',el('a',{href:issue(sent,r),target:'_blank',rel:'noopener',textContent:'Send this attempt'}),' opens a public GitHub issue for you to check first. You need a GitHub account.'));
   }catch(x){out.replaceChildren(el('div',{className:'end stop'},el('strong',{textContent:'The playground did not start'}),el('span',{textContent:x.message+' Check the connection and press the button again. The eight attacks at the top work without it.'})))}
   go.disabled=false;go.textContent='Judge this call'};
