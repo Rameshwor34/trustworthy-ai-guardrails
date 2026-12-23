@@ -1,0 +1,5 @@
+.git
+results
+.venv
+isolated/keys
+**/__pycache__

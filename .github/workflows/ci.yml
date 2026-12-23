@@ -22,6 +22,15 @@ jobs:
       - run: python -m eval.redteam
       - run: python -m behest_gate demo
       - run: python scripts/render_results.py --check
+  isolation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: docker version && docker compose version
+      - run: python -m isolated.check
   benchmark:
     runs-on: ubuntu-latest
     steps:

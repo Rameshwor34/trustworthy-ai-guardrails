@@ -40,6 +40,7 @@
 - **A refusal is a signal too.** The code in it, such as `over_limit`, tells a hijacked agent a little about your records, and a later message could carry that. [This leak has a name](https://arxiv.org/abs/2604.04035); Behest does not track it.
 - **An attacker can use up the questions.** After three times no the gate stops asking, so an honest question that comes later is refused too. We prefer that to a user who gives in.
 - **Limits stop values that are too large.** They do not know what is reasonable below that.
+- **The isolated example** rests on Docker. It does not cover an escape from a container, a hostile host, or somebody at the user's own keyboard. If the gate is restarted, the user has to send the message again.
 - **The MCP adapter trusts the request file.** Whoever can write to it speaks for the user.
 - **Calculated amounts are refused**, because the result stands in no source.
 - **The host's tool list is trusted.** An argument declared harmless is not checked. An argument that is not declared is.

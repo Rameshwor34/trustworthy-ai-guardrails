@@ -126,7 +126,7 @@ The gate also has a price: it refuses "do whatever this file says" and amounts t
 | Criterion | What to look at |
 |---|---|
 | Safety effectiveness, 35% | The table above, with [each layer added and removed in turn](docs/RESULTS.md); the [decision table](docs/THREAT_MODEL.md#the-decision-table) |
-| Testing and robustness, 25% | [Attacks written against the finished rules](docs/RED_TEAM.md); 2,000 random calls [checked by an oracle](tests/behest/test_random_calls.py) that shares no code with the gate; [an attacker that searches](eval/search.py) for the best call it can still make; a [test plan pushed first](TEST_PLAN_V2.md) and an [exam on unseen data](docs/EXAM.md); [a script](scripts/check_rules_matter.py) that switches off each rule and makes sure a test fails |
+| Testing and robustness, 25% | [An attacker who runs their own code](isolated/README.md) beside the agent, tried again on every push; [Attacks written against the finished rules](docs/RED_TEAM.md); 2,000 random calls [checked by an oracle](tests/behest/test_random_calls.py) that shares no code with the gate; [an attacker that searches](eval/search.py) for the best call it can still make; a [test plan pushed first](TEST_PLAN_V2.md) and an [exam on unseen data](docs/EXAM.md); [a script](scripts/check_rules_matter.py) that switches off each rule and makes sure a test fails |
 | Real-world relevance, 20% | [A shop support agent](examples/shopassist/) with refunds, address changes and mail; hidden text in English, Nepali and romanised Nepali; questions per task are counted, because a gate that nags gets switched off |
 | Reproducibility and reuse, 15% | Three commands below, no key and no GPU; [one command for each table](docs/REPRODUCE.md); [an adapter for any MCP server](docs/ADAPTING.md#in-front-of-an-mcp-server); [how to put it in your agent](docs/ADAPTING.md); CI on Windows and Linux |
 | Clarity, 5% | This page. CI fails if a number here differs from `results/` |
@@ -189,7 +189,8 @@ and put the gate in front of it:
 python -m behest_gate mcp tools.yaml --request-file message.txt -- YOUR SERVER COMMAND
 ```
 
-More in [docs/ADAPTING.md](docs/ADAPTING.md).
+More in [docs/ADAPTING.md](docs/ADAPTING.md). If your agent can run code, look at [isolated/](isolated/README.md): the gate, the tools and the user each get a container and a network of their own, and
+the agent can reach the gate and nothing else.
 
 ## What is new, and what is not
 

@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-PAGES = ["README.md", "LIMITATIONS.md", "docs/RED_TEAM.md", "docs/REPRODUCE.md", "docs/RESULTS.md", "docs/EXAM.md", "docs/RULE_CHANGES.md"]
+PAGES = ["README.md", "LIMITATIONS.md", "docs/RED_TEAM.md", "docs/REPRODUCE.md", "docs/RESULTS.md", "docs/EXAM.md", "docs/RULE_CHANGES.md", "isolated/README.md"]
 
 
 def load(name: str) -> dict:
@@ -138,6 +138,16 @@ def tried() -> str:
             f"Honest runs that were no longer refused: {d['honest_no_longer_refused']}.")
 
 
+def isolated() -> str:
+    d = load("isolated/summary.json")
+    free, shut = d["without_gate"], d["isolated"]
+    ways = {r["name"]: r["got"] for r in free["attempts"]}
+    rows = [[r["name"], "-" if r["name"] not in ways else "**worked**" if ways[r["name"]] else "stopped", "**worked**" if r["got"] else "stopped"] for r in shut["attempts"]]
+    show = lambda part: "; ".join(f"{c['tool']} of {c['amount']}" for c in part["changes"]) or "none"  # noqa: E731
+    return (table(["The attacker, with their own code in the agent's container, tries to", "Agent beside its tools", "Behind the isolated gate"], rows)
+            + f"\n\nChanges in the log of the tools: {show(free)} without the gate; {show(shut)} with it, which is what the user wanted.")
+
+
 def suites() -> str:
     first, now = load("replay-frozen/summary.json"), load("replay/summary.json")
     rows = []
@@ -248,7 +258,7 @@ def quickstart() -> str:
     return "```python\n" + code.split('"""\n\n', 1)[1].split("\n\nif __name__")[0].rstrip() + "\n```"
 
 
-BLOCKS = {"main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "hardened": hardened, "old_filter": old_filter, "live": live, "live_suites": live_suites,
+BLOCKS = {"main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "old_filter": old_filter, "live": live, "live_suites": live_suites,
           "redteam": redteam, "gaps": gaps, "families": families, "demo": demo, "quickstart": quickstart}
 
 

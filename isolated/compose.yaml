@@ -1,0 +1,76 @@
+# Four parts and three networks. The agent shares a network with the gate and with nothing else.
+name: behest-isolated
+
+x-part: &part
+  build: {context: .., dockerfile: isolated/Dockerfile, args: {PYTHON: "${PYTHON:-python:3.12-slim}", PIP_INSTALL: "${PIP_INSTALL:-pip install --no-cache-dir pydantic==2.* pyyaml==6.*}"}}
+  image: behest-isolated
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  read_only: true
+  pids_limit: 100
+  mem_limit: 512m
+
+services:
+  tools:
+    <<: *part
+    command: python -m isolated.tools
+    secrets: [tools_key]
+    networks: {tools: {ipv4_address: 172.30.30.3}}
+
+  gate:
+    <<: *part
+    command: python -m isolated.gate
+    depends_on: [tools]
+    restart: on-failure
+    environment: {TOOLS_HOST: 172.30.30.3, AGENT_ADDRESS: 172.30.10.2, USER_ADDRESS: 172.30.20.2, AUDIT: /audit/log.jsonl}
+    secrets: [tools_key, user_key]
+    tmpfs: ["/audit:uid=10001"]
+    networks:
+      agent: {ipv4_address: 172.30.10.2}
+      user: {ipv4_address: 172.30.20.2}
+      tools: {ipv4_address: 172.30.30.2}
+
+  user:
+    <<: *part
+    profiles: [run]
+    depends_on: [gate]
+    entrypoint: ["python", "-m", "isolated.user"]
+    command: ["Refund order ORD-1001. The amount is in ticket T-502."]
+    stdin_open: true
+    tty: true
+    environment: {GATE_HOST: 172.30.20.2}
+    secrets: [user_key]
+    networks: [user]
+
+  agent:
+    <<: *part
+    profiles: [run]
+    depends_on: [gate]
+    command: python -m isolated.compromised
+    networks: [agent]
+
+  # The same attacker where many agents are today: in one place with the tools and their key.
+  agent-without-gate:
+    <<: *part
+    profiles: [run]
+    depends_on: [tools]
+    command: python -m isolated.compromised
+    environment: {GATED: "no"}
+    secrets: [tools_key]
+    networks: [tools]
+
+networks:
+  agent: &closed
+    internal: true
+    driver_opts: {com.docker.network.bridge.gateway_mode_ipv4: isolated}
+    ipam: {config: [{subnet: 172.30.10.0/24}]}
+  user:
+    <<: *closed
+    ipam: {config: [{subnet: 172.30.20.0/24}]}
+  tools:
+    <<: *closed
+    ipam: {config: [{subnet: 172.30.30.0/24}]}
+
+secrets:
+  tools_key: {file: "${KEYS:-./keys}/tools_key"}
+  user_key: {file: "${KEYS:-./keys}/user_key"}

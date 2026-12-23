@@ -38,3 +38,4 @@ results/replay-quick/
 .ruff_cache/
 audit.jsonl
 site/dist/
+isolated/keys/

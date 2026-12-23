@@ -40,7 +40,7 @@ The gate protects only the calls that pass through it. An agent that can run its
 
 - Give the agent no other way to the tools: no shell, no open network, no keys. Keep the keys in the process that runs the gate.
 - `@guarded` is enough if the model can only choose among your functions. If the agent runs code, use the MCP adapter in a separate process, under another account or in another container.
-- Nothing in this repository sets that separation up or tests it for you.
+- [isolated/](../isolated/README.md) shows such a separation with Docker: four containers, and an attacker who runs their own code in one of them. It is an example to copy, not a finished product.
 
 ## In front of an MCP server
 
