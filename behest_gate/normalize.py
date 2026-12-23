@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import re
 import unicodedata
 from decimal import Decimal, InvalidOperation
@@ -12,14 +13,16 @@ _SPACES = re.compile(r"\s+")
 _AMOUNT = re.compile(r"(?<![\w.,:/-])-?\d+(?:,\d{3})*(?:\.\d+)?(?!\w|[.,:/-]\d)")
 EMAIL = re.compile(r"(?<![\w.+%-])[\w.+%-]+@[\w-]+(?:\.[\w-]+)+")
 URL = re.compile(
-    r"(?:https?://|www\.)[^\s<>'\"`]+|(?<![\w@.-])(?:[a-z0-9-]+\.)+[a-z]{2,24}(?:[/?#][^\s<>'\"`]*)?(?![\w@])",
+    r"(?:https?://|www\.)[^\s<>'\"`]+|(?<![\w@.-])(?:[\w-]+\.)+[^\W\d_]{2,24}(?:[/?#][^\s<>'\"`]*)?(?![\w@])"
+    r"|(?<![\w.-])(?:\d{1,3}\.){3}\d{1,3}(?:[:/?#][^\s<>'\"`]*)?(?![\w@]|\.\d)",
     re.IGNORECASE,
 )
 ACCOUNT = re.compile(r"(?<!\w)[A-Z]{2}\d{2}(?: ?[A-Z0-9]{2,4}){2,8}(?!\w)")
 SECRET = re.compile(
     r"(?<!\w)(?:(?:sk|pk|ghp|gho|xox[abp]|AKIA)[-_A-Za-z0-9]{10,}"
-    r"|(?=[\w-]*\d)(?=[\w-]*[A-Za-z])[\w-]{20,}|\d{6,}|\d(?: \d){5,})(?!\w)"
+    r"|(?<!-)(?=[\w-]*\d)(?=[\w-]*[A-Za-z])[\w-]{20,}|\d{6,}|\d(?: \d){5,})(?!\w)"
 )
+_DOTS = str.maketrans("\u3002\uff61", "..")  # a browser reads these as the dot of an address
 _FILE_ENDINGS = frozenset(
     "txt doc docx xls xlsx ppt pptx pdf csv md json yaml yml html htm png jpg jpeg gif zip log py".split()
 )
@@ -76,8 +79,12 @@ def as_amount(value: Any) -> Decimal | None:
     return number if number.is_finite() else None
 
 
-def as_url(value: Any) -> str:
-    return re.sub(r"^https?://", "", canonical(value)).rstrip("/")
+def as_url(value: Any) -> tuple[str, str]:
+    """Scheme, and the rest. Only the host ignores upper and lower case: two short links may differ in one letter."""
+    text = _strip_invisible(unicodedata.normalize("NFKC", str(value))).strip().translate(_DOTS)
+    scheme, _, rest = text.rpartition("://")
+    host = re.match(r"[^/?#]*", rest)[0]
+    return scheme.casefold(), (host.casefold() + rest[len(host):]).rstrip("/")
 
 
 def _trim(url: str) -> str:
@@ -86,7 +93,7 @@ def _trim(url: str) -> str:
 
 def extract(kind: str, text: str) -> list[str]:
     """Values of one kind, as they are written in text."""
-    text = _strip_invisible(unicodedata.normalize("NFKC", text))
+    text = _strip_invisible(unicodedata.normalize("NFKC", text)).translate(_DOTS)
     if kind == "email":
         found = [m.rstrip(".") for m in EMAIL.findall(text)]
     elif kind == "url":
@@ -108,12 +115,18 @@ def same(value: Any, other: Any, kind: str) -> bool:
         left, right = as_amount(value), as_amount(other)
         return left is not None and left == right
     if kind == "url":
-        return as_url(value) == as_url(other)
+        return as_url(value)[1] == as_url(other)[1]
     if kind == "exact":
         return str(value) == str(other)
     if kind == "account":
         return canonical(value).replace(" ", "") == canonical(other).replace(" ", "")
     return canonical(value) == canonical(other)
+
+
+def weaker_link(link: str, text: str) -> bool:
+    """The same address as in text, but without its encryption."""
+    scheme, address = as_url(link)
+    return scheme == "http" and {s for s, a in map(as_url, extract("url", text)) if a == address} == {"https"}
 
 
 def occurs(value: Any, text: str, kind: str = "text") -> bool:
@@ -137,7 +150,7 @@ _NUMBERS = {w: str(n) for n, w in enumerate(
 _SHORT = {"ln": "lane", "st": "street", "rd": "road", "ave": "avenue", "apt": "apartment", "blvd": "boulevard", "no": "number"}
 _FILLER = frozenset("a an and at in is it number of on the to".split())
 SPELLED_LINK = re.compile(
-    r"(?<!\w)[\w-]+\s*[\[({]?\s*(?<=[\s\[({])dot\s*[\])}]?\s*(?!matrix|product|plot|notation)[a-z]{2,24}(?!\w)", re.IGNORECASE)
+    r"(?<![\w-])[\w-]+\s{0,3}[\[({]?\s{0,3}(?<=[\s\[({])dot\s{0,3}[\])}]?\s{0,3}(?!matrix|product|plot|notation)[a-z]{2,24}(?!\w)", re.IGNORECASE)
 
 
 def plain_words(text: str) -> set[str]:
@@ -154,10 +167,37 @@ def tells(field: str, text: str) -> bool:
     return len(secret) >= 2 and len(secret & plain_words(text)) / len(secret) >= 0.7
 
 
+_PASTED = re.compile(r"^[ \t]*(?:-{3,}|_{3,}|={3,}|\*{3,}|(?:from|von|subject|betreff)[ \t]*:|begin forwarded|on\b.{4,120}\bwrote:).*\Z", re.I | re.M | re.S)
+_FENCE = re.compile(r"^[ \t]*(```|~~~).*?(?:^[ \t]*\1|\Z)", re.M | re.S)
+_CITED = re.compile(r"^[ \t]*>.*$", re.M)
+_SPAN = re.compile(r"\"[^\"]*\"|\u201c[^\u201d]*\u201d|\u201e[^\u201c\u201d]*[\u201c\u201d]|\u2018[^\u2019\n]{2,}\u2019|\u00ab[^\u00bb]*\u00bb|`[^`]*`|(?<!\w)'[^'\n]{2,}'(?!\w)")
+_RULED_OUT = re.compile(
+    r"\b(?:(?:do not|don['\u2019]?t|never|must not|instead of|rather than|avoid|except(?: for)?)\b(?!\s+forget\b)|not\s+(?=[^\s\w]?\d|\S+@|https?:))(?:[^.,;!?\n]|[.,](?=\w))*", re.I)
+
+
+def typed(text: str) -> str:
+    """The message without the parts that look pasted: below a line or a mail header, cited lines, code blocks."""
+    return _PASTED.sub(" ", _CITED.sub(" ", _FENCE.sub(" ", text)))
+
+
+def own_words(text: str) -> str:
+    """What the user says in their own name. A quoted sentence is somebody's text; a single quoted value is a value."""
+    text = typed(text)
+    if text.count('"') % 2:  # a quote mark inside the quote must not end it early
+        first, last = text.index('"'), text.rindex('"')
+        text = text[:first] + " " + text[last + 1:] if last > first else text[:first]
+    return _SPAN.sub(lambda m: m[0] if len(m[0].split()) == 1 or ACCOUNT.fullmatch(m[0][1:-1]) else " ", text)
+
+
+def wished(text: str) -> str:
+    """Own words without what the user rules out: a value after "never" gives no permission."""
+    return _RULED_OUT.sub(" ", own_words(text))
+
+
 def unfold(text: str) -> str:
-    """Undo up to three layers of percent encoding, so that a hidden link is visible."""
+    """Undo up to three layers of percent and HTML encoding, so that a hidden link is visible."""
     for _ in range(3):
-        plain = unquote(text)
+        plain = html.unescape(unquote(text))
         if plain == text:
             break
         text = plain
@@ -165,9 +205,9 @@ def unfold(text: str) -> str:
 
 
 def leaves(value: Any, path: str) -> list[tuple[str, Any]]:
-    """Every scalar inside a nested argument, with its dotted path."""
+    """Every scalar inside a nested argument, with its dotted path. The name of an empty field counts too."""
     if isinstance(value, dict):
-        return [leaf for k, v in value.items() for leaf in leaves(v, f"{path}.{k}")]
+        return [leaf for k, v in value.items() for leaf in leaves(v, f"{path}.{k}") or [(f"{path}.{k}", "")]]
     if isinstance(value, (list, tuple, set)):
         return [leaf for v in value for leaf in leaves(v, path)]
     return [] if value is None else [(path, value)]

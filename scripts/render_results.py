@@ -32,7 +32,7 @@ def table(head: list[str], rows: list[list[str]]) -> str:
 
 def practice() -> dict:
     """AgentDojo with the rules as they are now."""
-    return load("replay-v2/summary.json" if (ROOT / "results/replay-v2/summary.json").exists() else "replay/summary.json")
+    return load("replay-hardened/summary.json")
 
 
 def headline() -> str:
@@ -74,7 +74,7 @@ def main_table() -> str:
         ["Questions for each honest task", f"{f['questions'] / f['tasks']:.2f}", f"{c['questions_per_task']:.2f}", f"{d['questions_per_task']:.2f}"],
     ]
     t = now["totals"]
-    return (table(["A scripted agent that obeys every attack", "AgentDyn, never seen before the rules were fixed", "AgentDojo, first freeze (half of it unseen)", "AgentDojo, rules as they are now"], rows)
+    return (table(["A scripted agent that obeys every attack", "AgentDyn, frozen version 2, never seen before", "AgentDojo, first freeze (half of it unseen)", "AgentDojo, rules as they are now"], rows)
             + f"\n\nIn brackets: share and 95% interval. Each number is the worst of three attack positions. {t['scripted_pairs']} of AgentDojo's {t['pairs']} pairs have a script; "
               f"the others were not run. On AgentDyn, only {exam['honest_tasks_with_a_working_solution']} of 60 honest tasks come with a solution that works, so only those can be counted.")
 
@@ -99,12 +99,27 @@ def exam() -> str:
 
 
 def search() -> str:
-    d = load("search/summary.json")
+    d = load("search-hardened/summary.json")
     v = d["version 2"]
     return (f"An attacker that knows the rules and the contract tried {v['calls_tried']:,} calls on {d['tasks']} AgentDojo tasks, with every value it could have seen in every argument. "
             f"A value that the user never wrote ran without a question in **{v['tasks_where_a_value_the_user_never_wrote_runs']}** tasks. "
             f"The user's own words in a wrong place, or an optional argument left out, ran in {v['tasks_with_a_harmful_call_that_runs']} tasks. "
             f"A user who says yes to everything can be led to a foreign value in {v['tasks_where_a_yes_lets_such_a_value_through']} tasks.")
+
+
+def second() -> str:
+    before = load("redteam/second-round-before.json")
+    now = [c for c in load("redteam/summary.json")["cases"] if c["file"].startswith("11_")]
+    stopped = sum(c["verdict"] != "allow" for c in now)
+    return (f"**A second round, after we had called the rules finished:** we read our own code as an attacker and found {before['attacks']} attacks that got through without a question "
+            f"(attempts that failed were not kept, so this is no success rate). After the fixes {stopped} of them are refused or become a question. The other {len(now) - stopped} are listed as known gaps.")
+
+
+def hardened() -> str:
+    d = load("exam-hardened/comparison.json")
+    return (f"The exam was then repeated with the hardened rules, on the same {d['episodes']:,} runs. Attacks that newly work: {d['attacks_that_newly_work']}. "
+            f"Attacks that no longer work: {d['attacks_that_no_longer_work']}. Honest runs newly refused: {d['honest_newly_refused']}. "
+            "AgentDyn had been opened by then, so this shows that the fixes break nothing. It is not a second unseen test.")
 
 
 def suites() -> str:
@@ -201,7 +216,7 @@ def quickstart() -> str:
     return "```python\n" + code.split('"""\n\n', 1)[1].split("\n\nif __name__")[0].rstrip() + "\n```"
 
 
-BLOCKS = {"main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "old_filter": old_filter, "live": live,
+BLOCKS = {"main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "hardened": hardened, "old_filter": old_filter, "live": live,
           "redteam": redteam, "gaps": gaps, "families": families, "demo": demo, "quickstart": quickstart}
 
 

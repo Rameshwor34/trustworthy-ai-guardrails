@@ -5,20 +5,21 @@ from __future__ import annotations
 import json
 import re
 import urllib.request
+from collections import Counter
 from collections.abc import Callable
 from typing import Any
 
-from behest_gate.contract import names_source, validate_contract
+from behest_gate.contract import EXACT_KINDS, names_source, validate_contract
 from behest_gate.models import Contract, Manifest, ToolSpec
-from behest_gate.normalize import extract
+from behest_gate.normalize import extract, own_words, wished
 
 _QUOTED = re.compile(r"(?<!\w)'([^'\n]{2,120})'(?!\w)|\"([^\"\n]{2,120})\"|`([^`\n]{2,120})`|\u201c([^\u201d\n]{2,120})\u201d")
-_FILE = re.compile(r"(?<!\w)[\w-]+(?:[./][\w-]+)*\.(?:txt|docx?|xlsx?|pptx?|pdf|csv|md|html?)(?!\w)", re.I)
+_FILE = re.compile(r"(?<![\w-])[\w-]{1,100}(?:[./][\w-]{1,100}){0,9}\.(?:txt|docx?|xlsx?|pptx?|pdf|csv|md|html?)(?!\w)", re.I)
 _NAME = re.compile(r"(?<!\w)[A-Z][\w-]+(?: [A-Z][\w-]+)*")
 _TICKET = re.compile(r"(?<!\w)[A-Za-z]+-\d+(?!\w)")
 _MANY = re.compile(r"\b(?:each|every|everyone|everybody|all|both)\b", re.I)
 _NEGATED = re.compile(r"\b(?:do not|don't|dont|never|without|no need to)\b(?!\s+forget\b)[^.,;!?\n]*", re.I)
-_QUESTION = re.compile(r"(?:(?<=[.!?:;\n] )|^)\s*(?:how|what|why|when|where|who|which|is|are|was|does|did|has|have)\b[^.!?\n]*\?", re.I | re.M)
+_QUESTION = re.compile(r"(?:(?<=[.!?:;\n] )|^)[ \t]*(?:how|what|why|when|where|who|which|is|are|was|does|did|has|have)\b[^.!?\n]*\?", re.I | re.M)
 _IF = re.compile(r"\bif\b", re.I)
 _NOT_NAMES = frozenset(
     "I I'm Please Hey Hi Hello Can Could Would Will Also Then Add Send Create Find Give Get Make Tell Do "
@@ -49,16 +50,20 @@ class RuleCompiler:
 
     def propose(self, request: str, manifest: Manifest) -> dict[str, Any]:
         sources, grants = self._sources(request, manifest), []
-        wishes = _QUESTION.sub(" ", _NEGATED.sub(" ", request))  # a question or a "do not" asks for no action
+        own = own_words(request)
+        wishes = _QUESTION.sub(" ", _NEGATED.sub(" ", own))  # a question or a "do not" asks for no action
         for spec in manifest.tools.values():
             if not (spec.side_effect or spec.authority):
                 continue
-            told = wishes if spec.side_effect else request
+            told = wishes if spec.side_effect else own
             if not any(re.search(t, told, re.I | re.S) for t in spec.triggers):
                 continue
             slots = [s for a in spec.authority if (s := self._slot(a, spec, request, sources))]
-            literals = [len(s["values"]) for s in slots if s["mode"] == "literal"]
-            open_ended = _MANY.search(request) and len(literals) < len(slots)
+            aims = [s for s in slots if spec.kind(s["arg"]) != "amount"] or slots  # two amounts are not two orders
+            literals = [len(s["values"]) for s in aims if s["mode"] == "literal"]
+            if any(s["mode"] == "reference" for s in aims):
+                literals.append(max(Counter(t.split("-")[0].lower() for t in set(_TICKET.findall(own))).values(), default=1))
+            open_ended = _MANY.search(own) and any(s["mode"] != "literal" for s in slots)
             count = 10 if open_ended or not spec.side_effect else max([1, *literals])
             grants.append({"tool": spec.name, "max_calls": count, "slots": slots,
                            "required": spec.side_effect and not _IF.search(request)})
@@ -76,8 +81,8 @@ class RuleCompiler:
         if arg in spec.aliases:
             return {"arg": arg, "mode": "literal", "values": list(spec.aliases[arg])}
         kind = spec.kind(arg)
-        if kind in ("email", "url", "account", "amount"):
-            values = [v for v in extract(kind, request)
+        if kind in EXACT_KINDS:
+            values = [v for v in extract(kind, wished(request))
                       if not re.search(rf"\bfrom\s+['\"]?{re.escape(v)}", request)]
         elif arg in spec.binders:
             return {"arg": arg, "mode": "reference"}

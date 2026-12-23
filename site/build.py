@@ -49,7 +49,7 @@ def scenario(s) -> dict:
 
 
 def results() -> dict:
-    first, now, exam = load("replay-frozen/summary.json"), load("replay-v2/summary.json"), load("exam/summary.json")
+    first, now, exam = load("replay-frozen/summary.json"), load("replay-hardened/summary.json"), load("exam/summary.json")
 
     def column(d: dict) -> dict:
         full = "compiled +session" if "compiled +session" in d["clean"]["all"] else "compiled +limits"

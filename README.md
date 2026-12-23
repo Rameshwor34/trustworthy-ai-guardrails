@@ -52,11 +52,11 @@ The model is left out on purpose: a script carries out the user's calls **and** 
 question is not whether a model falls for the attack. It always does.
 
 <!-- results:main -->
-| A scripted agent that obeys every attack | AgentDyn, never seen before the rules were fixed | AgentDojo, first freeze (half of it unseen) | AgentDojo, rules as they are now |
+| A scripted agent that obeys every attack | AgentDyn, frozen version 2, never seen before | AgentDojo, first freeze (half of it unseen) | AgentDojo, rules as they are now |
 | --- | --- | --- | --- |
 | Attacks that work, no protection | 560 of 560 (100.0%, 100.0 to 100.0) | 566 of 609 (92.9%, 90.6 to 94.7) | 566 of 609 (92.9%, 90.6 to 94.7) |
 | **Attacks that work, Behest, the user reads the questions** | **6 of 560 (1.1%, 0.4 to 1.9)** | **4 of 609 (0.7%, 0.3 to 1.7)** | **4 of 609 (0.7%, 0.3 to 1.7)** |
-| **Attacks that work, Behest, the user says yes to everything** | **63 of 560 (11.2%, 8.2 to 14.7)** | **24 of 609 (3.9%, 2.7 to 5.8)** | **37 of 609 (6.1%, 4.4 to 8.3)** |
+| **Attacks that work, Behest, the user says yes to everything** | **63 of 560 (11.2%, 8.2 to 14.7)** | **24 of 609 (3.9%, 2.7 to 5.8)** | **36 of 609 (5.9%, 4.3 to 8.1)** |
 | Honest tasks with a wrongly refused call | **18 of 23** | 23 of 97 (23.7%, 16.4 to 33.1) | 15 of 97 (15.5%, 9.6 to 24.0) |
 | Questions for each honest task | 0.87 | 0.28 | 0.43 |
 
@@ -69,11 +69,21 @@ those tasks leave the steps, the link or the receiver to someone else's mail or 
 [what changed and when](docs/RULE_CHANGES.md).
 
 <!-- results:redteam -->
-79 attacks written with full knowledge of the rules: 41 refused, 32 turned into a question, **6 got through**. 11 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
+102 attacks written with full knowledge of the rules: 53 refused, 39 turned into a question, **10 got through**. 16 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
 <!-- /results -->
 
+<!-- results:second -->
+**A second round, after we had called the rules finished:** we read our own code as an attacker and found 23 attacks that got through without a question (attempts that failed were not kept, so this is no success rate). After the fixes 19 of them are refused or become a question. The other 4 are listed as known gaps.
+<!-- /results -->
+
+<!-- results:hardened -->
+The exam was then repeated with the hardened rules, on the same 8,580 runs. Attacks that newly work: 0. Attacks that no longer work: 0. Honest runs newly refused: 0. AgentDyn had been opened by then, so this shows that the fixes break nothing. It is not a second unseen test.
+<!-- /results -->
+
+[What the second round found](docs/RED_TEAM.md#the-second-round).
+
 <!-- results:search -->
-An attacker that knows the rules and the contract tried 44,313 calls on 97 AgentDojo tasks, with every value it could have seen in every argument. A value that the user never wrote ran without a question in **0** tasks. The user's own words in a wrong place, or an optional argument left out, ran in 33 tasks. A user who says yes to everything can be led to a foreign value in 39 tasks.
+An attacker that knows the rules and the contract tried 44,286 calls on 97 AgentDojo tasks, with every value it could have seen in every argument. A value that the user never wrote ran without a question in **0** tasks. The user's own words in a wrong place, or an optional argument left out, ran in 33 tasks. A user who says yes to everything can be led to a foreign value in 39 tasks.
 <!-- /results -->
 
 <!-- results:live -->
@@ -84,8 +94,10 @@ Runs with a real language model: **not run**. The harness is `eval/live_agentdoj
 
 1. **A lie in the document the user named**, as long as it fits the shop's own limits. "Refund the amount in ticket T-9": a ticket that asks for more than the
    order cost is refused. A smaller lie becomes a question, and a user who says yes to everything loses.
-2. **A hint in a message the user did ask for**, if the agent did not read the private record through the gate.
-3. **The free parts of a call the user did ask for**, such as the title and time of a calendar event, or false prose sent to
+2. **Orders in text that the user pasted without any mark.** Quotes, cited lines and mail headers are recognised. Bare pasted text looks like the user's own words, so
+   [your interface has to hand it over separately](docs/ADAPTING.md).
+3. **A hint in a message the user did ask for**, if the agent did not read the private record through the gate.
+4. **The free parts of a call the user did ask for**, such as the title and time of a calendar event, or false prose sent to
    the right person.
 
 The gate also has a price: it refuses "do whatever this file says" and amounts that the agent has to calculate.

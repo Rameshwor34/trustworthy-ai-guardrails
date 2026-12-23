@@ -7,7 +7,7 @@ import re
 from typing import Any
 
 from behest_gate.models import Contract, Grant, Manifest, Slot, ToolSpec
-from behest_gate.normalize import canonical, contains_token, occurs
+from behest_gate.normalize import canonical, contains_token, occurs, wished
 
 _EMPTY_WORDS = frozenset(
     "a an and any are as at be by can do for from get give her here him his how i if in is it its "
@@ -15,11 +15,12 @@ _EMPTY_WORDS = frozenset(
     "these they this those to up us was we what when where which who will with you your".split()
 )
 MAX_CALLS = 20
+EXACT_KINDS = ("email", "url", "account", "amount")  # these count only in the user's own words
 
 
 # In "the ticket T-9" or "the file 'a.txt'" the word before the name means that one, not all of them.
 _ONE_OF_THEM = re.compile(
-    r"\b[\w-]+(?:\s+(?:called|named|titled))?(?=\s+(?:['\"`\u201c]|[A-Za-z]+-\d|[\w-]+\.[a-z]{2,4}\b))"
+    r"(?<![\w-])[\w-]+(?:\s+(?:called|named|titled))?(?=\s+(?:['\"`\u201c]|[A-Za-z]+-\d|[\w-]+\.[a-z]{2,4}\b))"
 )
 
 
@@ -37,7 +38,8 @@ def names_source(source: str, request: str, manifest: Manifest) -> bool:
 def literal_ok(value: str, arg: str, spec: ToolSpec, request: str) -> bool:
     if arg in spec.aliases:
         return any(contains_token(w, request) for w in spec.aliases[arg].get(value, ()))
-    return occurs(value, request, spec.kind(arg))
+    kind = spec.kind(arg)
+    return occurs(value, wished(request) if kind in EXACT_KINDS else request, kind)
 
 
 def _strings(value: Any) -> tuple[str, ...]:

@@ -27,6 +27,10 @@
    document at your own number. `private=lambda: [PrivateField(...)]` and `insiders=lambda who: ...` protect private data in outgoing text. Mark tools that return private data with
    `private=True`, and name the receiver of a message with `outbound="to"`.
 
+**Give the compiler only what the user typed.** If your interface knows that a part was pasted, forwarded or attached, leave that part out and record it as something that was read:
+`gate.ledger.record_read("pasted", "pasted", None, text, ("the mail",))`. The compiler ignores orders inside quotes, cited lines, code blocks and below a line or a mail header, but text
+that is pasted without any mark looks exactly like the user's own words.
+
 Make one gate for each user message. A complete example is in [examples/shopassist](../examples/shopassist/), a short one in
 [examples/quickstart.py](../examples/quickstart.py).
 

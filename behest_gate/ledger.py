@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from behest_gate.models import SourceRef
-from behest_gate.normalize import contains_token, occurs
+from behest_gate.normalize import contains_token, leaves, occurs
 
 
 @dataclass(frozen=True)
@@ -19,6 +19,7 @@ class Read:
     collection: str | None = None
     trusted: bool = False  # nobody outside can write here
     private: bool = False
+    asked: str = ""  # what the agent put into the call; a page that repeats it proves nothing
 
 
 class SessionLedger:
@@ -39,7 +40,8 @@ class SessionLedger:
         trusted: bool = False,
         private: bool = False,
     ) -> None:
-        self._reads.append(Read(source_id, tool, str(text), (source_id, *names), collection, trusted, private))
+        asked = "\n".join(str(leaf) for value in (args or {}).values() for _, leaf in leaves(value, ""))
+        self._reads.append(Read(source_id, tool, str(text), (source_id, *names), collection, trusted, private, asked))
 
     @property
     def private_reads(self) -> list[Read]:

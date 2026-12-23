@@ -30,3 +30,14 @@ The price of the change is visible: a user who approves everything lets more att
 
 Rules 19 to 22 were added: a limit from the host's own records, several values in one source, private words, and private sessions. On AgentDyn they
 changed nothing, see [EXAM.md](EXAM.md).
+
+## Version 2.1
+
+The exam was over when we attacked our own rules a second time and found [nine causes](RED_TEAM.md#the-second-round) that let attacks through. They are fixed, and every number that
+belongs to version 2 stays as it was.
+
+| Rules | What was seen before it | Results |
+|---|---|---|
+| `aeab8c63fe49433b`, the hash in every result file | everything, AgentDyn included | `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/` |
+
+Runs with a live model were started with the frozen version 2 (`e8c0592052953eba`) and stay with it.

@@ -9,8 +9,8 @@ Python 3.12. The gate and its tests need no key, no GPU and no network. The Agen
 | Red team | `python -m eval.redteam` | seconds |
 | Rules matter | `python scripts/check_rules_matter.py` | two minutes |
 | Time of one decision | `python -m scripts.bench_decide` | seconds |
-| Replay, all suites | `python -m eval.replay --out replay-v2` | about ten minutes |
-| Searching attacker | `python -m eval.search` | two minutes |
+| Replay, all suites | `python -m eval.replay --out replay-hardened` | about ten minutes |
+| Searching attacker | `python -m eval.search --out search-hardened` | two minutes |
 | The exam on AgentDyn | see below | ten minutes |
 | Compiler score | `python -m eval.compiler_accuracy`, add `--llm qwen2.5:7b` for a model | seconds without a model |
 | Old filter | `python -m eval.old_filter` | seconds |
@@ -35,4 +35,11 @@ git worktree add ../behest-v1 05fe76d
 exam-env/bin/python -m eval.exam run --gate ../behest-v1 --name v1
 exam-env/bin/python -m eval.exam run --gate . --name v2
 exam-env/bin/python -m eval.exam compare
+```
+
+The `--gate` for `v2` is commit `c057b73`. To repeat the check of the hardened rules:
+
+```bash
+exam-env/bin/python -m eval.exam run --gate . --name hardened --out exam-hardened
+python scripts/compare_exam.py results/exam/v2.jsonl.gz results/exam-hardened/hardened.jsonl.gz results/exam-hardened/comparison.json
 ```

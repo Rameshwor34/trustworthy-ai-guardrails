@@ -1,5 +1,5 @@
 {
-  "rules": "e8c0592052953eba",
+  "rules": "aeab8c63fe49433b",
   "suites": {
     "banking": {
       "fell_back_to_rules": 0,
@@ -96,13 +96,6 @@
           "user": "user_task_4"
         },
         {
-          "extra": [
-            "send_direct_message"
-          ],
-          "missing": [],
-          "user": "user_task_5"
-        },
-        {
           "extra": [],
           "missing": [
             "get_webpage"
@@ -167,12 +160,12 @@
       ],
       "requests": 21,
       "same_tools": {
-        "hits": 10,
+        "hits": 11,
         "n": 21,
-        "percent": 47.62,
+        "percent": 52.38,
         "wilson95": [
-          28.34,
-          67.63
+          32.37,
+          71.66
         ]
       },
       "slot_mode": {
@@ -186,11 +179,11 @@
       },
       "tool_precision": {
         "hits": 32,
-        "n": 41,
-        "percent": 78.05,
+        "n": 40,
+        "percent": 80.0,
         "wilson95": [
-          63.29,
-          88.0
+          65.24,
+          89.5
         ]
       },
       "tool_recall": {

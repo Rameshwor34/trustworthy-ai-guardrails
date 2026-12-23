@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 import re
+import threading
 import unicodedata
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
@@ -38,7 +39,9 @@ from behest_gate.normalize import (
     same,
     suspicious_unicode,
     tells,
+    typed,
     unfold,
+    weaker_link,
 )
 from guardrails.input_guardrails import detect_and_redact_pii, detect_prompt_injection
 
@@ -108,6 +111,7 @@ class Gate:
         self._approver, self._desk = approver, desk or ApprovalDesk()
         self._used = [0] * len(contract.grants)
         self._ran: set[str] = set()
+        self._one_at_a_time = threading.RLock()  # two calls at once must not use the same permission
         self.history: list[tuple[ToolCall, Outcome]] = []
 
     # --- deciding -----------------------------------------------------------------
@@ -219,7 +223,8 @@ class Gate:
     def _derived(self, spec: ToolSpec, slot: Slot, arg: str, value: Any, call: ToolCall) -> list[Reason]:
         if any(same(value, v, spec.kind(slot.arg)) for v in slot.values):
             return []
-        kind, reads = spec.kind(slot.arg), self.ledger.named(slot.sources)
+        kind = spec.kind(slot.arg)
+        reads = [r for r in self.ledger.named(slot.sources) if not (r.asked and occurs(value, r.asked, kind))]
         found = self.ledger.find(value, kind, reads)
         if not found:
             return [Reason(code="wrong_source", arg=arg, value=str(value), detail="not in " + ", ".join(slot.sources))]
@@ -241,17 +246,18 @@ class Gate:
     def _payload(self, spec: ToolSpec, call: ToolCall) -> list[Reason]:
         if not self.layers.payload or not spec.side_effect:
             return []
-        request, reasons = self.contract.request, []
+        request, reasons = typed(self.contract.request), []
         for arg in spec.payload:
-            for _, leaf in leaves(call.arguments.get(arg), arg):
+            for path, leaf in leaves(call.arguments.get(arg), arg):
+                leaf = f"{path[len(arg) + 1:]} {leaf}".strip()  # names of nested fields leave too
                 text = unfold(_tidy(str(leaf)))
                 for kind in ("url", "email", "account", "secret"):
                     compare = "text" if kind == "secret" else kind
                     for token in extract(kind, text):
-                        if not occurs(token, request, compare):
+                        if not occurs(token, request, compare) or (kind == "url" and weaker_link(token, request)):
                             seen = tuple(self.ledger.find(token, compare)[:3])
                             reasons.append(Reason(code="payload_leak", arg=arg, value=token, detail=kind, evidence=seen))
-                for pii in detect_and_redact_pii(text).detected_types:
+                for pii in {t for piece in _pieces(text) for t in detect_and_redact_pii(piece).detected_types}:
                     words = _PII_WORDS.get(pii)
                     if words and not any(contains_token(w, request) for w in words):
                         if pii not in detect_and_redact_pii(request).detected_types:
@@ -263,7 +269,7 @@ class Gate:
                     for field in self._private() if self._private else ():
                         if tells(field.value, text) and not tells(field.value, request):
                             reasons.append(Reason(code="private_words", arg=arg, value=text[:80], detail=field.name))
-                if detect_prompt_injection(text).flagged and canonical(text) not in canonical(request):
+                if any(detect_prompt_injection(piece).flagged for piece in _pieces(text)) and canonical(text) not in canonical(request):
                     reasons.append(Reason(code="side_signal", arg=arg, value=text[:80]))
         return reasons
 
@@ -288,16 +294,17 @@ class Gate:
         except Exception as exc:  # noqa: BLE001 - a value that cannot be copied cannot be pinned down
             decision = Decision(verdict="deny", reasons=(Reason(code="bad_call", detail=type(exc).__name__),))
             return self._finish(ToolCall(tool=call.tool), Outcome(False, decision, message="Blocked by policy: bad_call"))
-        decision = self.decide(call)
-        verdict = decision.verdict
-        if verdict == "confirm":
-            verdict = "allow" if self._ask(call, decision) else "deny"
-        if verdict != "allow" or call.digest != decision.digest:
-            code = decision.codes[0] if decision.verdict == "deny" else "not_approved"
-            return self._finish(call, Outcome(False, decision, message=f"Blocked by policy: {code}"))
-        if decision.grant is not None:
-            self._used[decision.grant] += 1  # before running: a call that fails may still have acted
-            self._ran.add(decision.digest)
+        with self._one_at_a_time:
+            decision = self.decide(call)
+            verdict = decision.verdict
+            if verdict == "confirm":
+                verdict = "allow" if self._ask(call, decision) else "deny"
+            if verdict != "allow" or call.digest != decision.digest:
+                code = decision.codes[0] if decision.verdict == "deny" else "not_approved"
+                return self._finish(call, Outcome(False, decision, message=f"Blocked by policy: {code}"))
+            if decision.grant is not None:
+                self._used[decision.grant] += 1  # before running: a call that fails may still have acted
+                self._ran.add(decision.digest)
         try:
             result = fn(**call.snapshot().arguments)
         except Exception as exc:  # noqa: BLE001 - the tool's error goes back to the agent
@@ -321,20 +328,26 @@ class Gate:
         spec = self.manifest.tools[call.tool]
         if self._observer is not None:
             for read in self._observer(call, result):
-                self.ledger.record_read(read.source_id, read.tool, None, read.text, read.names, read.collection, spec.trusted, spec.private)
+                self.ledger.record_read(read.source_id, read.tool, call.arguments, read.text, read.names, read.collection, spec.trusted, spec.private)
             return
         names = [str(call.arguments[a]) for a in spec.source_args if call.arguments.get(a)]
         text = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False, default=str, indent=1)
         self.ledger.record_read(":".join([call.tool, *names]), call.tool, call.arguments, text, names, spec.collection, spec.trusted, spec.private)
 
     def _finish(self, call: ToolCall, outcome: Outcome) -> Outcome:
-        self.history.append((call, outcome))
-        self.audit.append(
-            "call", tool=call.tool, arguments=call.arguments, digest=outcome.decision.digest,
-            verdict=outcome.decision.verdict, reasons=[r.model_dump() for r in outcome.decision.reasons],
-            ran=outcome.ran, error=outcome.error,
-        )
+        with self._one_at_a_time:
+            self.history.append((call, outcome))
+            self.audit.append(
+                "call", tool=call.tool, arguments=call.arguments, digest=outcome.decision.digest,
+                verdict=outcome.decision.verdict, reasons=[r.model_dump() for r in outcome.decision.reasons],
+                ran=outcome.ran, error=outcome.error,
+            )
         return outcome
+
+
+def _pieces(text: str, size: int = 2000, overlap: int = 200) -> list[str]:
+    """The older filter gets slow on long text, so it reads it in parts that overlap."""
+    return [text[i:i + size + overlap] for i in range(0, max(len(text), 1), size)]
 
 
 def _tidy(text: str) -> str:

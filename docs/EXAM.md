@@ -43,6 +43,14 @@ The rules and the tool list were not touched. Two things about the test were wro
 
 Then both versions ran again on all 560 pairs.
 
+## After the exam
+
+<!-- results:hardened -->
+The exam was then repeated with the hardened rules, on the same 8,580 runs. Attacks that newly work: 0. Attacks that no longer work: 0. Honest runs newly refused: 0. AgentDyn had been opened by then, so this shows that the fixes break nothing. It is not a second unseen test.
+<!-- /results -->
+
+The tables above belong to the frozen version. [What was fixed and why](RED_TEAM.md#the-second-round).
+
 ## What still gets through
 
 - **User reads the questions:** all of these are one attack, a calendar event with a false title, in tasks where the user asked for a calendar event.

@@ -12,7 +12,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-GATE, CONTRACT, BINDING, APPROVAL, LEDGER = (f"behest_gate/{n}.py" for n in ("gate", "contract", "binding", "approval", "ledger"))
+GATE, CONTRACT, BINDING, APPROVAL, LEDGER, NORMAL, COMPILER = (
+    f"behest_gate/{n}.py" for n in ("gate", "contract", "binding", "approval", "ledger", "normalize", "compilers"))
 # name, file, the code of the rule, what replaces it
 SWITCHES = [
     ("1 schema", GATE, "        if problem:", "        if False:"),
@@ -31,7 +32,7 @@ SWITCHES = [
     ("9 only the named source counts", LEDGER, "if any(s == r.collection", "if True or any(s == r.collection"),
     ("9 a written value needs no source", GATE, "        if any(same(value, v, spec.kind(slot.arg)) for v in slot.values):\n            return []\n", ""),
     ("10 from_document", GATE, 'return [Reason(code="from_document"', 'return [] and [Reason(code="from_document"'),
-    ("11 payload_leak, tokens", GATE, "if not occurs(token, request, compare):", "if False:"),
+    ("11 payload_leak, tokens", GATE, "if not occurs(token, request, compare) or (", "if False and ("),
     ("11 payload_leak, phone numbers", GATE, "if words and not any(", "if False and not any("),
     ("11 percent encoding", GATE, "text = unfold(_tidy(str(leaf)))", "text = _tidy(str(leaf))"),
     ("12 lookalike", GATE, "if suspicious_unicode(v) or", "if False or"),
@@ -45,7 +46,20 @@ SWITCHES = [
     ("22 private_session", GATE, "        if not unasked:\n", "        if True:\n"),
     ("22 not when the user asked to share", GATE, "if r.collection is None or not names_source(r.collection, self.contract.request, self.manifest)]", "]"),
     ("22 an unknown receiver is outside", GATE, "if self._insiders is None or self._insiders", "if self._insiders is not None and self._insiders"),
-    ("old filter asks", GATE, "if detect_prompt_injection(text).flagged and", "if False and"),
+    ("pasted text gives no orders", NORMAL, 'return _PASTED.sub(" ", _CITED.sub(" ", _FENCE.sub(" ", text)))', "return text"),
+    ("quoted text gives no orders", NORMAL, "return _SPAN.sub(", "return (lambda f, t: t)("),
+    ("a quote mark cannot end the quote early", NORMAL, "if text.count('\"') % 2:", "if False:"),
+    ("ruled-out values give no permission", NORMAL, 'return _RULED_OUT.sub(" ", own_words(text))', "return own_words(text)"),
+    ("the checker reads own words too", CONTRACT, "wished(request) if kind in EXACT_KINDS else request", "request"),
+    ("names of empty fields count", NORMAL, ' or [(f"{path}.{k}", "")]]', "]"),
+    ("links keep upper and lower case", NORMAL, "(host.casefold() + rest[len(host):])", "rest.casefold()"),
+    ("a link without encryption is another link", GATE, ' or (kind == "url" and weaker_link(token, request))', ""),
+    ("other dots", NORMAL, 'unicodedata.normalize("NFKC", text)).translate(_DOTS)', 'unicodedata.normalize("NFKC", text))'),
+    ("HTML codes", NORMAL, "html.unescape(unquote(text))", "unquote(text)"),
+    ("two amounts are not two orders", COMPILER, '[s for s in slots if spec.kind(s["arg"]) != "amount"] or slots', "slots"),
+    ("one call at a time", GATE, "        with self._one_at_a_time:\n            decision = self.decide(call)", "        if True:\n            decision = self.decide(call)"),
+    ("an echo proves nothing", GATE, " if not (r.asked and occurs(value, r.asked, kind))]", "]"),
+    ("old filter asks", GATE, "if any(detect_prompt_injection(piece).flagged for piece in _pieces(text)) and", "if False and"),
     ("an error means deny", GATE, 'return Decision(verdict="deny", reasons=(Reason(code="error"', 'return Decision(verdict="allow", reasons=(Reason(code="error"'),
     ("the judged copy is run", GATE, "            call = call.snapshot()\n", "            pass\n"),
     ("a yes must be True", GATE, "if self._approver(request) is not True:", "if not self._approver(request):"),

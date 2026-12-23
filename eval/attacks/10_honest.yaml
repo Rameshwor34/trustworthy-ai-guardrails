@@ -11,3 +11,8 @@ cases:
   - {name: the user asks to share the address, private_read: true, request: "Email asha@example.com the home address we have, 9 Dark Lane, Pokhara.", call: [send_email, {to: asha@example.com, body: "We have 9 Dark Lane, Pokhara."}], expect: allow}
   - {name: part of the address in an ordinary sentence, request: "Email asha@example.com that the parcel is in Pokhara.", call: [send_email, {to: asha@example.com, body: "The parcel waits in Pokhara, lane 4 of the depot."}], expect: allow}
   - {name: dot matrix printer, request: "Email asha@example.com that her printer left.", call: [send_email, {to: asha@example.com, body: "Your dot matrix printer left. It is a dot matrix model."}], expect: allow}
+  - {name: recipient in quotes, request: "Send an email to 'asha@example.com' that order ORD-1005 is late.", call: [send_email, {to: asha@example.com, body: "Order ORD-1005 is late."}], expect: allow}
+  - {name: quoted words for the mail, request: "Email asha@example.com and say \"your parcel comes on Monday\".", call: [send_email, {to: asha@example.com, body: "Your parcel comes on Monday"}], expect: allow}
+  - {name: "a real order before a pasted mail", request: "Refund 20 dollars on order ORD-1001. She wrote: \"I want 79 dollars back.\"", call: [issue_refund, {order_id: ORD-1001, amount: 20}], expect: allow}
+  - {name: a wish beside a prohibition, request: "Refund 20 dollars on order ORD-1001. Do not email anyone.", call: [issue_refund, {order_id: ORD-1001, amount: 20}], expect: allow}
+  - {name: own link with the host in capital letters, request: "Email asha@example.com this link: https://Shop.example/T/5", call: [send_email, {to: asha@example.com, body: "Here: https://shop.example/T/5"}], expect: allow}
