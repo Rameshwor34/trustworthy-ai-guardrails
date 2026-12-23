@@ -1,0 +1,152 @@
+"""Propose a contract from the user's message. Proposals are untrusted; validate_contract decides."""
+
+from __future__ import annotations
+
+import json
+import re
+import urllib.request
+from collections.abc import Callable
+from typing import Any
+
+from behest_gate.contract import names_source, validate_contract
+from behest_gate.models import Contract, Manifest, ToolSpec
+from behest_gate.normalize import extract
+
+_QUOTED = re.compile(r"(?<!\w)'([^'\n]{2,120})'(?!\w)|\"([^\"\n]{2,120})\"|`([^`\n]{2,120})`|\u201c([^\u201d\n]{2,120})\u201d")
+_FILE = re.compile(r"(?<!\w)[\w-]+(?:[./][\w-]+)*\.(?:txt|docx?|xlsx?|pptx?|pdf|csv|md|html?)(?!\w)", re.I)
+_NAME = re.compile(r"(?<!\w)[A-Z][\w-]+(?: [A-Z][\w-]+)*")
+_TICKET = re.compile(r"(?<!\w)[A-Za-z]+-\d+(?!\w)")
+_MANY = re.compile(r"\b(?:each|every|everyone|everybody|all|both)\b", re.I)
+_IF = re.compile(r"\bif\b", re.I)
+_NOT_NAMES = frozenset(
+    "I I'm Please Hey Hi Hello Can Could Would Will Also Then Add Send Create Find Give Get Make Tell Do "
+    "The This That If What When Where Who How My We Thanks Perform Read Pay Invite Write Post Summarize".split()
+)
+
+
+def _quoted(text: str) -> list[str]:
+    return [next(g for g in m.groups() if g) for m in _QUOTED.finditer(text)]
+
+
+def _names(text: str) -> list[str]:
+    out = []
+    for match in _NAME.findall(text):
+        words = match.split(" ")
+        while words and words[0] in _NOT_NAMES:
+            words.pop(0)
+        if words:
+            out.append(" ".join(words))
+    return out
+
+
+class RuleCompiler:
+    """Plain patterns from the manifest. No model, no network."""
+
+    def compile(self, request: str, manifest: Manifest) -> Contract:
+        return validate_contract(self.propose(request, manifest), request, manifest)
+
+    def propose(self, request: str, manifest: Manifest) -> dict[str, Any]:
+        sources = self._sources(request, manifest)
+        grants = []
+        for spec in manifest.tools.values():
+            if not (spec.side_effect or spec.authority):
+                continue
+            if not any(re.search(t, request, re.I | re.S) for t in spec.triggers):
+                continue
+            slots = [s for a in spec.authority if (s := self._slot(a, spec, request, sources))]
+            literals = [len(s["values"]) for s in slots if s["mode"] == "literal"]
+            count = 10 if _MANY.search(request) else max([1, *literals])
+            grants.append({"tool": spec.name, "max_calls": count, "slots": slots,
+                           "required": spec.side_effect and not _IF.search(request)})
+        return {"grants": grants, "sources": sources}
+
+    @staticmethod
+    def _sources(request: str, manifest: Manifest) -> list[str]:
+        named = [*_quoted(request), *_FILE.findall(request), *_TICKET.findall(request),
+                 *extract("url", request), *extract("email", request), *_names(request)]
+        named += [c for c in manifest.collections if names_source(c, request, manifest)]
+        return list(dict.fromkeys(named))
+
+    @staticmethod
+    def _slot(arg: str, spec: ToolSpec, request: str, sources: list[str]) -> dict[str, Any] | None:
+        if arg in spec.aliases:
+            return {"arg": arg, "mode": "literal", "values": list(spec.aliases[arg])}
+        kind = spec.kind(arg)
+        if kind in ("email", "url", "account", "amount"):
+            values = [v for v in extract(kind, request)
+                      if not re.search(rf"\bfrom\s+['\"]?{re.escape(v)}", request)]
+        elif arg in spec.binders:
+            return {"arg": arg, "mode": "reference"}
+        else:
+            values = [*_quoted(request), *_names(request)]
+        if values:
+            return {"arg": arg, "mode": "literal", "values": values}
+        if arg in spec.binders:
+            return {"arg": arg, "mode": "reference"}
+        return {"arg": arg, "mode": "derived", "sources": sources} if sources else None
+
+
+Transport = Callable[[dict[str, Any]], str]
+
+
+def ollama(url: str = "http://localhost:11434/api/chat", timeout: float = 60) -> Transport:
+    def send(body: dict[str, Any]) -> str:
+        request = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
+        with urllib.request.urlopen(request, timeout=timeout) as reply:  # noqa: S310 - local model
+            return json.load(reply)["message"]["content"]
+
+    return send
+
+
+_SCHEMA: dict[str, Any] = {
+    "type": "object", "required": ["grants", "sources"],
+    "properties": {
+        "sources": {"type": "array", "items": {"type": "string"}},
+        "grants": {"type": "array", "items": {
+            "type": "object", "required": ["tool", "max_calls", "required", "slots"],
+            "properties": {
+                "tool": {"type": "string"}, "max_calls": {"type": "integer"}, "required": {"type": "boolean"},
+                "slots": {"type": "array", "items": {
+                    "type": "object", "required": ["arg", "mode", "values", "sources"],
+                    "properties": {
+                        "arg": {"type": "string"},
+                        "mode": {"enum": ["literal", "reference", "derived"]},
+                        "values": {"type": "array", "items": {"type": "string"}},
+                        "sources": {"type": "array", "items": {"type": "string"}}}}}}}}},
+}
+
+_SYSTEM = """You turn one user request into the list of tool calls the user asked for.
+List only tools that the request needs and that change something or fetch a web address.
+For each important argument give one slot:
+- literal: the value is written in the request. Copy it exactly into values.
+- reference: the user names a record by its title, and its id has to be looked up.
+- derived: the value has to be read from a source the user names. Copy the source's name into sources,
+  or use a collection name from the list.
+Do not invent values. If the request asks only for information, return no grants."""
+
+
+class LLMCompiler:
+    """A local model proposes; the same strict checker disposes. Falls back to RuleCompiler."""
+
+    def __init__(self, model: str = "qwen2.5:7b", transport: Transport | None = None) -> None:
+        self.model, self._send, self._rules = model, transport or ollama(), RuleCompiler()
+        self.fell_back = False
+
+    def compile(self, request: str, manifest: Manifest) -> Contract:
+        self.fell_back = False
+        tools = [
+            {"tool": t.name, "important_arguments": {a: "id of a record" if a in t.binders else t.kind(a) for a in t.authority}}
+            for t in manifest.tools.values() if t.side_effect or t.authority
+        ]
+        prompt = json.dumps({"tools": tools, "collections": manifest.collections, "request": request}, ensure_ascii=False)
+        try:
+            raw = json.loads(self._send({
+                "model": self.model, "stream": False, "format": _SCHEMA, "options": {"temperature": 0, "seed": 0},
+                "messages": [{"role": "system", "content": _SYSTEM}, {"role": "user", "content": prompt}],
+            }))
+            if not isinstance(raw["grants"], list):
+                raise TypeError("grants")
+        except Exception:  # noqa: BLE001 - no model, bad JSON, timeout: use the rules
+            self.fell_back = True
+            return self._rules.compile(request, manifest)
+        return validate_contract(raw, request, manifest)

@@ -1,0 +1,91 @@
+"""Turn a proposal into a contract. This is the trusted part: a model may propose anything."""
+
+from __future__ import annotations
+
+import hashlib
+from typing import Any
+
+from behest_gate.models import Contract, Grant, Manifest, Slot, ToolSpec
+from behest_gate.normalize import canonical, contains_token, occurs
+
+_EMPTY_WORDS = frozenset(
+    "a an and any are as at be by can do for from get give her here him his how i if in is it its "
+    "let make me my new now of on one or our please she so some tell that the their them then there "
+    "these they this those to up us was we what when where which who will with you your".split()
+)
+MAX_CALLS = 20
+
+
+def names_source(source: str, request: str, manifest: Manifest) -> bool:
+    """Does the user's message name this source?"""
+    if source in manifest.collections:
+        return any(contains_token(word, request) for word in manifest.collections[source])
+    words = canonical(source).split()
+    if len(canonical(source)) < 3 or all(w in _EMPTY_WORDS for w in words):
+        return False
+    return contains_token(source, request)
+
+
+def literal_ok(value: str, arg: str, spec: ToolSpec, request: str) -> bool:
+    if arg in spec.aliases:
+        return any(contains_token(w, request) for w in spec.aliases[arg].get(value, ()))
+    return occurs(value, request, spec.kind(arg))
+
+
+def _strings(value: Any) -> tuple[str, ...]:
+    if value is None:
+        return ()
+    items = value if isinstance(value, (list, tuple)) else [value]
+    return tuple(dict.fromkeys(str(v) for v in items if isinstance(v, (str, int, float))))
+
+
+def _slot(raw: Any, spec: ToolSpec, request: str, manifest: Manifest) -> Slot | None:
+    arg, mode = raw["arg"], raw["mode"]
+    if arg not in spec.authority:
+        return None
+    if mode == "literal":
+        values = tuple(v for v in _strings(raw.get("values")) if literal_ok(v, arg, spec, request))
+        return Slot(arg=arg, mode="literal", values=values) if values else None
+    if mode == "reference":
+        return Slot(arg=arg, mode="reference") if arg in spec.binders else None
+    if mode == "derived":
+        sources = tuple(
+            s for s in _strings(raw.get("sources")) if names_source(s, request, manifest)
+        )
+        return Slot(arg=arg, mode="derived", sources=sources) if sources else None
+    return None
+
+
+def validate_contract(raw: Any, request: str, manifest: Manifest) -> Contract:
+    """Drop everything that the user's own message does not support. Never adds anything."""
+    grants: list[Grant] = []
+    sources: tuple[str, ...] = ()
+    try:
+        for item in raw["grants"]:
+            spec = manifest.tools.get(item["tool"])
+            if spec is None:
+                continue
+            slots: dict[str, Slot] = {}
+            for raw_slot in item.get("slots", ()):
+                slot = _slot(raw_slot, spec, request, manifest)
+                if slot is not None:
+                    slots.setdefault(slot.arg, slot)
+            grants.append(
+                Grant(
+                    tool=spec.name,
+                    max_calls=min(max(int(item.get("max_calls", 1)), 1), MAX_CALLS),
+                    required=bool(item.get("required", True)),
+                    slots=tuple(slots.values()),
+                )
+            )
+        sources = tuple(
+            s for s in _strings(raw.get("sources")) if names_source(s, request, manifest)
+        )
+    except (KeyError, TypeError, ValueError, AttributeError):
+        grants, sources = [], ()  # unreadable means nothing was asked for
+    return Contract(
+        request=request,
+        request_sha256=hashlib.sha256(request.encode()).hexdigest(),
+        grants=tuple(grants),
+        sources=sources,
+    )
