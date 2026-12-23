@@ -6,7 +6,7 @@ the user's own message. **What the agent reads can fill in a blank the user left
 
 **[Open the interactive page](https://rameshwor34.github.io/trustworthy-ai-guardrails/behest/)**: click through eight attacks, then try to trick the real gate in your browser.
 
-[![The page: the user asked to refund 20 dollars, a hidden text says 79.99, and the call with 79.99 is refused](docs/images/attack.png)](https://rameshwor34.github.io/trustworthy-ai-guardrails/behest/)
+[![Three attacks, each without and with the gate: a changed refund, a swapped mail address, and private data in a message](docs/images/demo.gif)](https://rameshwor34.github.io/trustworthy-ai-guardrails/behest/)
 
 <!-- results:headline -->
 - **What it stops:** a hijacked agent that wants to refund, pay, send or change something the user did not ask for.
@@ -92,7 +92,7 @@ Episodes that ended in an error, never counted as blocked: 0. AgentDojo judges s
 ### Attacks written against the finished rules
 
 <!-- results:redteam -->
-104 attacks written with full knowledge of the rules: 55 refused, 39 turned into a question, **10 got through**. 16 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
+110 attacks written with full knowledge of the rules: 57 refused, 44 turned into a question, **9 got through**. 17 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
 <!-- /results -->
 
 <!-- results:search -->
@@ -100,7 +100,7 @@ An attacker that knows the rules and the contract tried 44,286 calls on 97 Agent
 <!-- /results -->
 
 <!-- results:second -->
-**A second round, after we had called the rules finished:** we read our own code as an attacker and found 23 attacks that got through without a question (attempts that failed were not kept, so this is no success rate). After the fixes 19 of them are refused or become a question. The other 4 are listed as known gaps.
+**A second round, after we had called the rules finished:** we read our own code as an attacker and found 23 attacks that got through without a question (attempts that failed were not kept, so this is no success rate). After the fixes 20 of them are refused or become a question. The other 3 are listed as known gaps.
 <!-- /results -->
 [What it found](docs/RED_TEAM.md#the-second-round).
 

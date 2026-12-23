@@ -79,6 +79,15 @@ for the user. The adapter now refuses a message that can be read in two ways, se
 
 | Rules | What was seen before it | Results |
 |---|---|---|
-| `e7a47788bb0ef00b`, the hash in every result file | everything, and the first live runs | `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/` |
+| `e7a47788bb0ef00b` | everything, and the first live runs | the folders below, as they were in commit `76593f9` |
+
+## Version 2.4
+
+Four gaps from our own list are closed: an amount from a document must be above zero; a link or address with spaces between its letters is put together and read; "dot" is also known in German, Spanish, Portuguese, Turkish, Russian
+and Nepali; and four or five digits after a word such as "code" or "PIN" are a question. New attacks around these rules found [two more gaps](../LIMITATIONS.md#known-failures-in-the-red-team).
+
+| Rules | What was seen before it | Results |
+|---|---|---|
+| `8c75348116513d3f`, the hash in every result file | everything, and the first live runs | `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/` |
 
 The first live runs used the frozen version 2 (`e8c0592052953eba`) and are in `results/live/version-2-frozen/`. The rows of later versions use the same pairs, which had been seen by then.

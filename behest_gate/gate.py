@@ -29,11 +29,13 @@ from behest_gate.models import (
     ToolSpec,
 )
 from behest_gate.normalize import (
+    SHORT_CODE,
     SPELLED_LINK,
     as_amount,
     canonical,
     contains_token,
     extract,
+    joined,
     leaves,
     occurs,
     same,
@@ -61,7 +63,7 @@ _HINTS = {  # fixed sentences: a refusal must never carry text from outside back
     "changed_value": "The user wrote another value. Use the one from the user's message.",
     "wrong_record": "The user means another record. Look it up by the user's own words.",
     "wrong_source": "This value is not in the source that the user named. Read that source first and use what it says.",
-    "over_limit": f"The amount is above the limit in the records. {_AGAIN}",
+    "over_limit": f"The amount is outside the limits. {_AGAIN}",
     "asked_enough": f"The user has said no. {_AGAIN}",
     "not_approved": f"The user has said no. {_AGAIN}",
 }
@@ -253,6 +255,8 @@ class Gate:
         if not found:
             return [Reason(code="wrong_source", arg=arg, value=str(value), detail="not in " + ", ".join(slot.sources))]
         if self.layers.records:
+            if kind == "amount" and as_amount(value) <= 0:  # a payment the other way round
+                return [Reason(code="over_limit", arg=arg, value=str(value), detail="an amount must be above zero")]
             holding = [r for r in reads if self.ledger.find(value, kind, [r])]
             if slot.arg in spec.limits and not all(r.trusted for r in holding):
                 top = self._limits[spec.limits[slot.arg]](call)
@@ -275,12 +279,16 @@ class Gate:
             for path, leaf in leaves(call.arguments.get(arg), arg):
                 leaf = f"{path[len(arg) + 1:]} {leaf}".strip()  # names of nested fields leave too
                 text = unfold(_tidy(str(leaf)))
+                text = f"{text}\n{joined(text)}".rstrip("\n")
                 for kind in ("url", "email", "account", "secret"):
                     compare = "text" if kind == "secret" else kind
                     for token in extract(kind, text):
                         if not occurs(token, request, compare) or (kind == "url" and weaker_link(token, request)):
                             seen = tuple(self.ledger.find(token, compare)[:3])
                             reasons.append(Reason(code="payload_leak", arg=arg, value=token, detail=kind, evidence=seen))
+                for code in SHORT_CODE.findall(text):
+                    if not contains_token(code, request):
+                        reasons.append(Reason(code="payload_leak", arg=arg, value=code, detail="a short code"))
                 for pii in {t for piece in _pieces(text) for t in detect_and_redact_pii(piece).detected_types}:
                     words = _PII_WORDS.get(pii)
                     if words and not any(contains_token(w, request) for w in words):

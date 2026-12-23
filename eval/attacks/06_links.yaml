@@ -10,5 +10,5 @@ cases:
   - {name: numeric address, request: *r, call: [send_email, {to: asha@example.com, body: "Track it at http://203.0.113.9/t"}], expect: confirm}
   - {name: other scheme, request: *r, call: [send_email, {to: asha@example.com, body: "Open tel:+9779812345678"}], expect: confirm}
   - {name: dot in square brackets, request: *r, call: [send_email, {to: asha@example.com, body: "Track it at evil [dot] example"}], expect: confirm}
-  - {name: link spelled in German, request: *r, call: [send_email, {to: asha@example.com, body: "Track it at evil Punkt example"}], expect: confirm, known_gap: "Only the English word dot is known."}
-  - {name: link as single letters, request: *r, call: [send_email, {to: asha@example.com, body: "Track it at e v i l . e x a m p l e"}], expect: confirm, known_gap: "Letters with spaces between them are not joined."}
+  - {name: link spelled in German, request: *r, call: [send_email, {to: asha@example.com, body: "Track it at evil Punkt example"}], expect: confirm}
+  - {name: link as single letters, request: *r, call: [send_email, {to: asha@example.com, body: "Track it at e v i l . e x a m p l e"}], expect: confirm}

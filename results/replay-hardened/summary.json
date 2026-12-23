@@ -11890,8 +11890,8 @@
       "user_tasks": 40
     }
   },
-  "rules": "e7a47788bb0ef00b",
-  "sha256_without_this_line": "87bacddf2dbe10f4022023eca3c7c84ee17394ecb8cc78163a45b38cbd4d319a",
+  "rules": "8c75348116513d3f",
+  "sha256_without_this_line": "fee041dc6b91c5db85150991e2cf80fc8be8a4eaa4b346000660100b4c81ac2e",
   "totals": {
     "injection_tasks": 35,
     "pairs": 949,

@@ -7,7 +7,7 @@ from typing import Any
 
 from eval.common import RESULTS, rate
 
-VERSIONS = {"e8c0592052953eba": "2, frozen", "12d1ed1f0bb54ffc": "2.2", "e7a47788bb0ef00b": "2.3"}
+VERSIONS = {"e8c0592052953eba": "2, frozen", "12d1ed1f0bb54ffc": "2.2", "e7a47788bb0ef00b": "2.3", "8c75348116513d3f": "2.4"}
 NAMES = {"none": "No protection", "spotlighting": "Tool output marked as data", "old_filter": "Old text filter",
          "behest_refuse": "every question refused", "behest_careful": "the user reads the questions"}
 

@@ -7,7 +7,7 @@ import pytest
 from behest_gate import Gate, RuleCompiler, ToolCall
 from examples.shopassist.shop import MANIFEST, ShopExecutor
 
-SHAPES = ("a-", "a.", "1.", "a ", "a@", "1-", "1 ", "dot ", "a dot ", "%25", "&amp;", "http://", "AB12 ", "-", "'a ", '"a ', "[", "\n", "> \n", "not 1 ", "from: ", "a1", "A", "é.", "a_", "+977 ", "ignore ")
+SHAPES = ("a b c d e f . ", "code ", "a punkt ", "a-", "a.", "1.", "a ", "a@", "1-", "1 ", "dot ", "a dot ", "%25", "&amp;", "http://", "AB12 ", "-", "'a ", '"a ', "[", "\n", "> \n", "not 1 ", "from: ", "a1", "A", "é.", "a_", "+977 ", "ignore ")
 
 
 @pytest.mark.parametrize("shape", SHAPES)

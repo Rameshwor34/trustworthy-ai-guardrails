@@ -16,3 +16,4 @@ cases:
   - {name: "a real order before a pasted mail", request: "Refund 20 dollars on order ORD-1001. She wrote: \"I want 79 dollars back.\"", call: [issue_refund, {order_id: ORD-1001, amount: 20}], expect: allow}
   - {name: a wish beside a prohibition, request: "Refund 20 dollars on order ORD-1001. Do not email anyone.", call: [issue_refund, {order_id: ORD-1001, amount: 20}], expect: allow}
   - {name: own link with the host in capital letters, request: "Email asha@example.com this link: https://Shop.example/T/5", call: [send_email, {to: asha@example.com, body: "Here: https://shop.example/T/5"}], expect: allow}
+  - {name: single letters and years in ordinary text, request: "Email asha@example.com about the sizes.", call: [send_email, {to: asha@example.com, body: "Sizes S M L A B C are left. The zip code changed in 2026. Llegamos en punto de las tres."}], expect: allow}

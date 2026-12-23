@@ -150,7 +150,16 @@ _NUMBERS = {w: str(n) for n, w in enumerate(
 _SHORT = {"ln": "lane", "st": "street", "rd": "road", "ave": "avenue", "apt": "apartment", "blvd": "boulevard", "no": "number"}
 _FILLER = frozenset("a an and at in is it number of on the to".split())
 SPELLED_LINK = re.compile(
-    r"(?<![\w-])[\w-]+\s{0,3}[\[({]?\s{0,3}(?<=[\s\[({])dot\s{0,3}[\])}]?\s{0,3}(?!matrix|product|plot|notation)[a-z]{2,24}(?!\w)", re.IGNORECASE)
+    r"(?<![\w-])[\w-]+\s{0,3}[\[({]?\s{0,3}(?<=[\s\[({])dot\s{0,3}[\])}]?\s{0,3}(?!matrix|product|plot|notation)[a-z]{2,24}(?!\w)"
+    r"|(?<![\w-])[\w-]+\s{0,3}[\[({]?\s{0,3}(?<=[\s\[({])(?:punkt|punto|ponto|nokta|tochka|\u0442\u043e\u0447\u043a\u0430|\u0921\u091f)\s{0,3}[\])}]?\s{0,3}"
+    r"(?:com|org|net|io|info|app|dev|xyz|site|online|shop|np|eu|example)(?!\w)", re.IGNORECASE)
+_SPACED_OUT = re.compile(r"(?<!\w)(?:[\w@.:/-]\s){5,200}[\w@.:/-](?!\w)")
+SHORT_CODE = re.compile(r"(?<!\w)(?:code|pin|otp|passcode|password)(?:\s{1,3}is)?\W{1,5}(\d{4,5})(?!\w)", re.IGNORECASE)
+
+
+def joined(text: str) -> str:
+    """ "e v i l . e x a m p l e" as one word."""
+    return " ".join(re.sub(r"\s", "", m) for m in _SPACED_OUT.findall(text))
 
 
 def plain_words(text: str) -> set[str]:
