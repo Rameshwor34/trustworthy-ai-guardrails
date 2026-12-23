@@ -14,7 +14,8 @@
 
    An argument you forget counts as authority without permission, so a call that uses it is refused.
 2. **Compile the user's message** before the agent reads anything: `RuleCompiler().compile(request, manifest)`, or
-   `LLMCompiler("qwen2.5:7b")` for a local model through Ollama. You can also show the contract and let the user confirm it.
+   `LLMCompiler("qwen2.5:7b")` for a local model through Ollama. In our test that model
+   found fewer of the needed tools than the rules and proposed more that nobody needed, see [the table](RESULTS.md), so start with the rules. You can also show the contract and let the user confirm it.
 3. **Give the gate your records**, from your database and not from the agent: `lookups={"orders": lambda: [Record(id=..., label=...)]}`.
 4. **Wrap the one place where tools run**: `@guarded(gate)` for functions, `GatedExecutor` for an object with
    `execute(action, arguments)`, or `gate.run(ToolCall(...), function)`. Reads must go through the gate too, because that is how it learns

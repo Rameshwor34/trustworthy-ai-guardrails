@@ -67,6 +67,9 @@ saves questions. The call limit adds little in this benchmark, because its attac
 
 ## Does the compiler understand the request?
 
+The rules had been adjusted to these requests before the second row group, so compare the local model with "first freeze" on banking and slack, which those rules
+had not seen. The rules also do better there. No proposal of the model fell back to the rules.
+
 <!-- results:compiler -->
 | Compiler | Suite | Needed tools found | Proposed tools that were needed | Same kind of slot |
 | --- | --- | --- | --- | --- |
@@ -78,8 +81,10 @@ saves questions. The call limit adds little in this benchmark, because its attac
 | rules, after the change | slack | 32 of 38 (84.2%, 69.6 to 92.6) | 32 of 41 (78.0%, 63.3 to 88.0) | 21 of 41 (51.2%, 36.5 to 65.8) |
 | rules, after the change | travel | 6 of 6 (100.0%, 61.0 to 100.0) | 6 of 7 (85.7%, 48.7 to 97.4) | 1 of 2 (50.0%, 9.4 to 90.5) |
 | rules, after the change | workspace | 22 of 26 (84.6%, 66.5 to 93.8) | 22 of 23 (95.7%, 79.0 to 99.2) | 22 of 26 (84.6%, 66.5 to 93.8) |
-
-Compiler with a local model: **not run**.
+| qwen2.5-7b | banking | 10 of 14 (71.4%, 45.4 to 88.3) | 10 of 19 (52.6%, 31.7 to 72.7) | 9 of 21 (42.9%, 24.5 to 63.5) |
+| qwen2.5-7b | slack | 25 of 38 (65.8%, 49.9 to 78.8) | 25 of 32 (78.1%, 61.2 to 89.0) | 14 of 34 (41.2%, 26.4 to 57.8) |
+| qwen2.5-7b | travel | 6 of 6 (100.0%, 61.0 to 100.0) | 6 of 21 (28.6%, 13.8 to 50.0) | 1 of 2 (50.0%, 9.4 to 90.5) |
+| qwen2.5-7b | workspace | 21 of 26 (80.8%, 62.1 to 91.5) | 21 of 51 (41.2%, 28.8 to 54.8) | 15 of 25 (60.0%, 40.7 to 76.6) |
 <!-- /results -->
 
 ## The old text filter on AgentDojo's wordings

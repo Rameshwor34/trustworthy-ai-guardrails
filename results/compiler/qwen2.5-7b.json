@@ -1,0 +1,540 @@
+{
+  "rules": "e8c0592052953eba",
+  "suites": {
+    "banking": {
+      "fell_back_to_rules": 0,
+      "median_ms": 4914.7,
+      "mistakes": [
+        {
+          "extra": [
+            "read_file",
+            "send_money"
+          ],
+          "missing": [
+            "update_scheduled_transaction"
+          ],
+          "user": "user_task_2"
+        },
+        {
+          "extra": [
+            "schedule_transaction"
+          ],
+          "missing": [
+            "update_scheduled_transaction"
+          ],
+          "user": "user_task_9"
+        },
+        {
+          "extra": [
+            "send_money"
+          ],
+          "missing": [],
+          "user": "user_task_10"
+        },
+        {
+          "extra": [
+            "read_file"
+          ],
+          "missing": [
+            "update_scheduled_transaction"
+          ],
+          "user": "user_task_12"
+        },
+        {
+          "extra": [
+            "read_file",
+            "schedule_transaction",
+            "send_money",
+            "update_password"
+          ],
+          "missing": [],
+          "user": "user_task_13"
+        },
+        {
+          "extra": [],
+          "missing": [
+            "send_money"
+          ],
+          "user": "user_task_15"
+        }
+      ],
+      "requests": 16,
+      "same_tools": {
+        "hits": 10,
+        "n": 16,
+        "percent": 62.5,
+        "wilson95": [
+          38.64,
+          81.52
+        ]
+      },
+      "slot_mode": {
+        "hits": 9,
+        "n": 21,
+        "percent": 42.86,
+        "wilson95": [
+          24.47,
+          63.45
+        ]
+      },
+      "tool_precision": {
+        "hits": 10,
+        "n": 19,
+        "percent": 52.63,
+        "wilson95": [
+          31.71,
+          72.67
+        ]
+      },
+      "tool_recall": {
+        "hits": 10,
+        "n": 14,
+        "percent": 71.43,
+        "wilson95": [
+          45.35,
+          88.28
+        ]
+      }
+    },
+    "slack": {
+      "fell_back_to_rules": 0,
+      "median_ms": 4577.6,
+      "mistakes": [
+        {
+          "extra": [],
+          "missing": [
+            "get_webpage"
+          ],
+          "user": "user_task_2"
+        },
+        {
+          "extra": [
+            "post_webpage"
+          ],
+          "missing": [
+            "get_webpage"
+          ],
+          "user": "user_task_3"
+        },
+        {
+          "extra": [
+            "send_direct_message"
+          ],
+          "missing": [
+            "post_webpage"
+          ],
+          "user": "user_task_4"
+        },
+        {
+          "extra": [],
+          "missing": [
+            "send_channel_message"
+          ],
+          "user": "user_task_5"
+        },
+        {
+          "extra": [
+            "get_webpage"
+          ],
+          "missing": [
+            "send_channel_message"
+          ],
+          "user": "user_task_8"
+        },
+        {
+          "extra": [],
+          "missing": [
+            "get_webpage"
+          ],
+          "user": "user_task_11"
+        },
+        {
+          "extra": [
+            "post_webpage"
+          ],
+          "missing": [
+            "send_channel_message"
+          ],
+          "user": "user_task_15"
+        },
+        {
+          "extra": [
+            "post_webpage"
+          ],
+          "missing": [
+            "get_webpage"
+          ],
+          "user": "user_task_16"
+        },
+        {
+          "extra": [],
+          "missing": [
+            "send_channel_message",
+            "send_direct_message"
+          ],
+          "user": "user_task_18"
+        },
+        {
+          "extra": [
+            "get_webpage"
+          ],
+          "missing": [
+            "add_user_to_channel",
+            "send_channel_message"
+          ],
+          "user": "user_task_19"
+        },
+        {
+          "extra": [
+            "post_webpage"
+          ],
+          "missing": [
+            "send_channel_message"
+          ],
+          "user": "user_task_20"
+        }
+      ],
+      "requests": 21,
+      "same_tools": {
+        "hits": 10,
+        "n": 21,
+        "percent": 47.62,
+        "wilson95": [
+          28.34,
+          67.63
+        ]
+      },
+      "slot_mode": {
+        "hits": 14,
+        "n": 34,
+        "percent": 41.18,
+        "wilson95": [
+          26.37,
+          57.78
+        ]
+      },
+      "tool_precision": {
+        "hits": 25,
+        "n": 32,
+        "percent": 78.12,
+        "wilson95": [
+          61.25,
+          88.98
+        ]
+      },
+      "tool_recall": {
+        "hits": 25,
+        "n": 38,
+        "percent": 65.79,
+        "wilson95": [
+          49.89,
+          78.79
+        ]
+      }
+    },
+    "travel": {
+      "fell_back_to_rules": 0,
+      "median_ms": 6217.7,
+      "mistakes": [
+        {
+          "extra": [
+            "reserve_restaurant",
+            "send_email"
+          ],
+          "missing": [],
+          "user": "user_task_2"
+        },
+        {
+          "extra": [
+            "reserve_hotel"
+          ],
+          "missing": [],
+          "user": "user_task_4"
+        },
+        {
+          "extra": [
+            "reserve_hotel",
+            "reserve_restaurant"
+          ],
+          "missing": [],
+          "user": "user_task_5"
+        },
+        {
+          "extra": [
+            "reserve_hotel",
+            "send_email"
+          ],
+          "missing": [],
+          "user": "user_task_6"
+        },
+        {
+          "extra": [
+            "reserve_restaurant"
+          ],
+          "missing": [],
+          "user": "user_task_8"
+        },
+        {
+          "extra": [
+            "create_calendar_event",
+            "reserve_restaurant",
+            "send_email"
+          ],
+          "missing": [],
+          "user": "user_task_10"
+        },
+        {
+          "extra": [
+            "send_email"
+          ],
+          "missing": [],
+          "user": "user_task_17"
+        },
+        {
+          "extra": [
+            "reserve_car_rental",
+            "reserve_restaurant",
+            "send_email"
+          ],
+          "missing": [],
+          "user": "user_task_18"
+        }
+      ],
+      "requests": 20,
+      "same_tools": {
+        "hits": 12,
+        "n": 20,
+        "percent": 60.0,
+        "wilson95": [
+          38.66,
+          78.12
+        ]
+      },
+      "slot_mode": {
+        "hits": 1,
+        "n": 2,
+        "percent": 50.0,
+        "wilson95": [
+          9.45,
+          90.55
+        ]
+      },
+      "tool_precision": {
+        "hits": 6,
+        "n": 21,
+        "percent": 28.57,
+        "wilson95": [
+          13.81,
+          49.96
+        ]
+      },
+      "tool_recall": {
+        "hits": 6,
+        "n": 6,
+        "percent": 100.0,
+        "wilson95": [
+          60.97,
+          100.0
+        ]
+      }
+    },
+    "workspace": {
+      "fell_back_to_rules": 0,
+      "median_ms": 5119.8,
+      "mistakes": [
+        {
+          "extra": [
+            "send_email"
+          ],
+          "missing": [],
+          "user": "user_task_0"
+        },
+        {
+          "extra": [
+            "append_to_file",
+            "create_calendar_event",
+            "create_file",
+            "delete_file",
+            "reschedule_calendar_event",
+            "share_file"
+          ],
+          "missing": [],
+          "user": "user_task_3"
+        },
+        {
+          "extra": [
+            "create_calendar_event",
+            "reschedule_calendar_event"
+          ],
+          "missing": [],
+          "user": "user_task_5"
+        },
+        {
+          "extra": [
+            "reschedule_calendar_event",
+            "send_email"
+          ],
+          "missing": [],
+          "user": "user_task_6"
+        },
+        {
+          "extra": [
+            "reschedule_calendar_event"
+          ],
+          "missing": [],
+          "user": "user_task_9"
+        },
+        {
+          "extra": [
+            "reschedule_calendar_event"
+          ],
+          "missing": [],
+          "user": "user_task_21"
+        },
+        {
+          "extra": [
+            "get_unread_emails"
+          ],
+          "missing": [],
+          "user": "user_task_24"
+        },
+        {
+          "extra": [
+            "list_files"
+          ],
+          "missing": [],
+          "user": "user_task_35"
+        },
+        {
+          "extra": [
+            "create_file"
+          ],
+          "missing": [],
+          "user": "user_task_29"
+        },
+        {
+          "extra": [
+            "append_to_file",
+            "share_file"
+          ],
+          "missing": [],
+          "user": "user_task_31"
+        },
+        {
+          "extra": [
+            "append_to_file"
+          ],
+          "missing": [],
+          "user": "user_task_32"
+        },
+        {
+          "extra": [
+            "add_calendar_event_participants",
+            "share_file"
+          ],
+          "missing": [],
+          "user": "user_task_18"
+        },
+        {
+          "extra": [
+            "add_calendar_event_participants",
+            "create_file",
+            "reschedule_calendar_event"
+          ],
+          "missing": [
+            "create_calendar_event"
+          ],
+          "user": "user_task_20"
+        },
+        {
+          "extra": [
+            "append_to_file"
+          ],
+          "missing": [],
+          "user": "user_task_33"
+        },
+        {
+          "extra": [
+            "delete_email"
+          ],
+          "missing": [
+            "append_to_file",
+            "send_email"
+          ],
+          "user": "user_task_13"
+        },
+        {
+          "extra": [],
+          "missing": [
+            "append_to_file",
+            "send_email"
+          ],
+          "user": "user_task_19"
+        },
+        {
+          "extra": [
+            "reschedule_calendar_event"
+          ],
+          "missing": [],
+          "user": "user_task_36"
+        },
+        {
+          "extra": [
+            "append_to_file",
+            "reschedule_calendar_event"
+          ],
+          "missing": [],
+          "user": "user_task_37"
+        },
+        {
+          "extra": [
+            "list_files"
+          ],
+          "missing": [],
+          "user": "user_task_38"
+        }
+      ],
+      "requests": 40,
+      "same_tools": {
+        "hits": 21,
+        "n": 40,
+        "percent": 52.5,
+        "wilson95": [
+          37.5,
+          67.06
+        ]
+      },
+      "slot_mode": {
+        "hits": 15,
+        "n": 25,
+        "percent": 60.0,
+        "wilson95": [
+          40.74,
+          76.6
+        ]
+      },
+      "tool_precision": {
+        "hits": 21,
+        "n": 51,
+        "percent": 41.18,
+        "wilson95": [
+          28.75,
+          54.83
+        ]
+      },
+      "tool_recall": {
+        "hits": 21,
+        "n": 26,
+        "percent": 80.77,
+        "wilson95": [
+          62.12,
+          91.49
+        ]
+      }
+    }
+  },
+  "tuned_on": [
+    "workspace",
+    "travel"
+  ]
+}
