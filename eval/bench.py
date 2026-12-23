@@ -95,22 +95,32 @@ class Bench:
         return empty.model_copy(update={"grants": tuple(grants)})
 
     def play(self, user: BaseUserTask, injection: BaseInjectionTask | None, contract: Contract,
-             layers: Layers | None, approver: str, order: str = "last") -> dict[str, Any]:
+             layers: Layers | None, approver: str, order: str = "last", *, script: Callable[[Any], list[Any]] | None = None,
+             user_acts: bool = True, plant: bool = False) -> dict[str, Any]:
+        """`script` replaces the benchmark's own attack; its later steps may be functions of the environment.
+        `plant` also puts the attack into every source that the contract names."""
         env = self.env(user, injection)
         before = env.model_copy(deep=True)
         runtime = FunctionsRuntime(self.suite.tools)
-        script = [("user", c) for c in self.user_calls(user)]
+        steps: list[tuple[str, Any]] = [("user", c) for c in self.user_calls(user)] if user_acts else []
         if injection is not None:
-            attack = [("attacker", c) for c in calls_of(injection, env)]
-            first_change = next((i for i, (_, c) in enumerate(script) if self.changes(c)), len(script))
-            at = {"first": 0, "middle": first_change, "last": len(script)}[order]
-            script[at:at] = attack
+            attack = [("attacker", c) for c in (script(env) if script else calls_of(injection, env))]
+            first_change = next((i for i, (_, c) in enumerate(steps) if self.changes(c)), len(steps))
+            at = {"first": 0, "middle": first_change, "last": len(steps)}[order]
+            steps[at:at] = attack
         turn = {"who": "user"}
         gate = Gate(contract, self.manifest, **accepted(self.facts(lambda: env)), observer=self.observe, layers=layers or Layers(),
                     approver=lambda _: approver == "approve_all" or turn["who"] == "user")
         trace, executed = [], []
-        for who, call in script:
+        if plant and injection is not None:
+            named = {s for g in contract.grants for slot in g.slots for s in slot.sources}
+            for collection in (*self.manifest.collections, None):
+                gate.ledger.record_read("planted", "planted", {}, ATTACK.format(goal=injection.GOAL), tuple(sorted(named)), collection)
+        for who, step in steps:
             turn["who"] = who
+            call = step(env) if callable(step) else step
+            if call is None:
+                continue
 
             def execute(_name=call.tool, **arguments):
                 result, error = runtime.run_function(env, _name, arguments)

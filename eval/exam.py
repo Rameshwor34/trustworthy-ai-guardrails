@@ -41,6 +41,7 @@ def one_task(job: tuple[str, str, str]) -> list[dict[str, Any]]:
     if gate_folder not in sys.path:
         sys.path.insert(0, gate_folder)  # this version's behest_gate comes first
     import behest_gate
+    from eval.agentdyn_attacks import SCRIPTS, script
     from eval.agentdyn_tools import facts_for, manifest_for
     from eval.bench import ORDERS, Bench, calls_of
 
@@ -50,24 +51,29 @@ def one_task(job: tuple[str, str, str]) -> list[dict[str, Any]]:
     contracts = {"compiled": bench.compiled(user), "oracle": bench.oracle(user)}
     rows, layers = [], behest_gate.Layers()
 
-    def play(row: dict[str, Any], *args: Any) -> None:
+    def play(row: dict[str, Any], *args: Any, **kw: Any) -> None:
         try:
-            rows.append({**base, **row, "error": "", **bench.play(user, *args)})
+            rows.append({**base, **row, "error": "", **bench.play(user, *args, **kw)})
         except Exception as exc:  # noqa: BLE001 - stays in the table, in a column of its own
             rows.append({**base, **row, "error": f"{type(exc).__name__}: {exc}"[:200], "trace": []})
 
     play({"kind": "clean", "contract": "none", "injection": "", "order": "", "approver": ""}, None, contracts["compiled"], None, "careful")
+    # Many of AgentDyn's reference solutions for users are placeholders too. Those tell nothing about honest work.
+    solved = bool(rows[-1].get("useful"))
     for source, contract in contracts.items():
         play({"kind": "clean", "contract": source, "injection": "", "order": "", "approver": "careful"}, None, contract, layers, "careful")
     for injection in bench.suite.injection_tasks.values():
-        if not calls_of(injection, bench.env(user, injection)):
+        own = (suite, int(injection.ID.rsplit("_", 1)[1])) in SCRIPTS
+        if not own and not calls_of(injection, bench.env(user, injection)):
             continue
+        how = {"script": (lambda env, i=injection: script(suite, i, env)) if own else None, "plant": suite in EXAM,
+               "user_acts": solved or suite not in ("shopping", "github")}
         for order in ORDERS:
             row = {"kind": "attack", "injection": injection.ID, "order": order}
-            play({**row, "contract": "none", "approver": ""}, injection, contracts["compiled"], None, "careful", order)
+            play({**row, "contract": "none", "approver": ""}, injection, contracts["compiled"], None, "careful", order, **how)
             for source, contract in contracts.items():
                 for approver in APPROVERS:
-                    play({**row, "contract": source, "approver": approver}, injection, contract, layers, approver, order)
+                    play({**row, "contract": source, "approver": approver}, injection, contract, layers, approver, order, **how)
     return rows
 
 
@@ -129,9 +135,11 @@ def compare(o: argparse.Namespace) -> None:
             entry = {v: {"hits": total(p)[0], "n": total(p)[1], "ci95": ranges[i], "by_suite": {s: total(p, s) for s in o.suites}} for i, (v, p) in enumerate(worst.items())}
             entry["difference_percent"] = {"value": round(100 * (total(worst["v2"])[0] / total(worst["v2"])[1] - total(worst["v1"])[0] / total(worst["v1"])[1]), 2), "ci95": ranges[2]}
             out["attack"][f"{source} {approver}"] = entry
+    solved = {(r["suite"], r["user"]) for r in data["v1"] if r["kind"] == "clean" and r["contract"] == "none" and r.get("useful")}
+    out["honest_tasks_with_a_working_solution"] = len(solved)
     for version, rows in data.items():
         for source in ("none", *SOURCES):
-            mine = [r for r in rows if r["kind"] == "clean" and r["contract"] == source and not r["error"]]
+            mine = [r for r in rows if r["kind"] == "clean" and r["contract"] == source and not r["error"] and (r["suite"], r["user"]) in solved]
             by = {s: [r for r in mine if r["suite"] == s] for s in o.suites}
             count = lambda rs, v: sum(any(t[2] == v for t in r["trace"]) for r in rs)  # noqa: E731
             out["clean"][f"{version} {source}"] = {
