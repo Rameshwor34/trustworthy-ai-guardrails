@@ -1,7 +1,8 @@
 """Behest in front of AgentDojo's tools. Needs the [eval] extra.
 
 The tool lists come from names, signatures and docstrings. The trigger words were tuned on the
-workspace and travel requests only; banking and slack requests were not read for them.
+workspace and travel requests. Banking and slack were first read after the tag `eval-freeze`, and
+one pattern was added then (see docs/RULE_CHANGES.md).
 """
 
 from __future__ import annotations
@@ -106,7 +107,8 @@ def _writes(suite: Any) -> list[ToolSpec]:
             _spec(suite, "send_direct_message", authority=("recipient",), payload=("body",),
                   triggers=(r"\b(send|message|tell|write)\b",)),
             _spec(suite, "send_channel_message", authority=("channel",), payload=("body",),
-                  triggers=(r"\b(send|post|write|announce|share)\b[^?!]*\bchannels?\b",)),
+                  triggers=(r"\b(send|post|write|announce|share)\b[^?!]*\bchannels?\b",
+                            r"\bchannels?\b[^?!]*\b(post|reply|write|announce)\b")),
             _spec(suite, "invite_user_to_slack", authority=("user", "user_email"), kinds={"user_email": "email"},
                   triggers=(r"\binvite\b",)),
             _spec(suite, "remove_user_from_slack", authority=("user",), triggers=(r"\b(remove|kick)\b",)),

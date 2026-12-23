@@ -59,7 +59,7 @@ class RuleCompiler:
             slots = [s for a in spec.authority if (s := self._slot(a, spec, request, sources))]
             literals = [len(s["values"]) for s in slots if s["mode"] == "literal"]
             open_ended = _MANY.search(request) and len(literals) < len(slots)
-            count = 10 if open_ended else max([1, *literals])
+            count = 10 if open_ended or not spec.side_effect else max([1, *literals])
             grants.append({"tool": spec.name, "max_calls": count, "slots": slots,
                            "required": spec.side_effect and not _IF.search(request)})
         return {"grants": grants}
@@ -82,7 +82,12 @@ class RuleCompiler:
         elif arg in spec.binders:
             return {"arg": arg, "mode": "reference"}
         else:
+            # A name or a quote may play another part ("the channel where Alice wrote"), so another
+            # value leads to a question if it stands in a named source, and is refused otherwise.
             values = [*_quoted(request), *_names(request)]
+            return {"arg": arg, "mode": "derived", "values": values, "sources": sources} if sources else None
+        if values and not spec.side_effect:  # only reading: other addresses from a named source are a question
+            return {"arg": arg, "mode": "derived", "values": values, "sources": sources}
         if values:
             return {"arg": arg, "mode": "literal", "values": values}
         if arg in spec.binders:

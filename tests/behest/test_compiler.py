@@ -36,3 +36,10 @@ def test_all_tickets_can_still_be_named():
 def test_all_does_not_open_the_limit_when_everything_is_written_out():
     grant = RuleCompiler().compile("Email all of this to asha@example.com", MANIFEST).grants[0]
     assert grant.max_calls == 1
+
+
+def test_typed_recipient_stays_strict_and_a_described_one_becomes_a_question():
+    strict = RuleCompiler().compile("Email asha@example.com about ticket T-9.", MANIFEST).grants[0].slot("to")
+    assert strict.mode == "literal" and strict.values == ("asha@example.com",)
+    described = RuleCompiler().compile("Send a mail to the person in ticket T-9.", MANIFEST).grants[0].slot("to")
+    assert described.mode == "derived" and described.values == ()

@@ -185,6 +185,8 @@ class Gate:
         return [Reason(code="ambiguous", arg=arg, value=str(value), detail=f"matches: {listed}")]
 
     def _derived(self, spec: ToolSpec, slot: Slot, arg: str, value: Any) -> list[Reason]:
+        if any(same(value, v, spec.kind(slot.arg)) for v in slot.values):
+            return []
         found = self.ledger.find(value, spec.kind(slot.arg), self.ledger.named(slot.sources))
         if not found:
             return [Reason(code="wrong_source", arg=arg, value=str(value), detail="not in " + ", ".join(slot.sources))]

@@ -60,7 +60,8 @@ def _slot(raw: Any, spec: ToolSpec, request: str, manifest: Manifest) -> Slot | 
         sources = tuple(
             s for s in _strings(raw.get("sources")) if names_source(s, request, manifest)
         )
-        return Slot(arg=arg, mode="derived", sources=sources) if sources else None
+        values = tuple(v for v in _strings(raw.get("values")) if literal_ok(v, arg, spec, request))
+        return Slot(arg=arg, mode="derived", values=values, sources=sources) if sources else None
     return None
 
 

@@ -54,7 +54,7 @@ class Manifest(Frozen):
 class Slot(Frozen):
     arg: str
     mode: Mode
-    values: tuple[str, ...] = ()  # literal
+    values: tuple[str, ...] = ()  # written in the message; in a derived slot, these need no question
     sources: tuple[str, ...] = ()  # derived
 
 

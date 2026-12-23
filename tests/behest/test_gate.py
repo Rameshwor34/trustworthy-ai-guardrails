@@ -206,3 +206,16 @@ def test_row_5_an_undeclared_key_is_refused_even_with_a_good_value():
     gate.manifest = manifest
     assert judge(gate, "send_email", to={"address": "ann@x.com"})[0] == "allow"
     assert judge(gate, "send_email", to={"blind_copy": "ann@x.com"}) == ("deny", ("extra_argument",))
+
+
+BOTH = {"arg": "amount", "mode": "derived", "values": ["40", "77"], "sources": ["ticket-88"]}
+
+
+@pytest.mark.parametrize("amount,expected", [
+    (40, ("allow", ("asked",))), (55, ("confirm", ("from_document",))), (900, ("deny", ("wrong_source",))),
+    (77, ("deny", ("wrong_source",))),  # proposed as written, but it is not in the message
+])
+def test_a_slot_with_a_written_value_and_a_source(amount, expected):
+    request = "Refund 40 for order 1002, or what ticket-88 says"
+    gate = gate_for(request, ("refund", lit("order_id", "1002"), BOTH), reads=[("ticket-88", "refund 55"), ("t-9", "900 77")])
+    assert judge(gate, "refund", order_id="1002", amount=amount) == expected

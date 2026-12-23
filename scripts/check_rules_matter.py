@@ -29,6 +29,7 @@ SWITCHES = [
     ("8 wrong_record", GATE, "return [] if str(value) in meant else", "return [] if True else"),
     ("9 wrong_source", GATE, "        if not found:\n", "        if not found:\n            return []\n        if False:\n"),
     ("9 only the named source counts", LEDGER, "if any(s == r.collection", "if True or any(s == r.collection"),
+    ("9 a written value needs no source", GATE, "        if any(same(value, v, spec.kind(slot.arg)) for v in slot.values):\n            return []\n", ""),
     ("10 from_document", GATE, 'return [Reason(code="from_document"', 'return [] and [Reason(code="from_document"'),
     ("11 payload_leak, tokens", GATE, "if not occurs(token, request, compare):", "if False:"),
     ("11 payload_leak, phone numbers", GATE, "if words and not any(", "if False and not any("),
