@@ -77,9 +77,9 @@ def test_the_same_attack_is_refused_through_mcp_and_through_python(client):
     assert not failed and "issue_refund done" in text
 
 
-def test_the_agent_sees_the_same_tools_and_unlisted_ones_are_refused(client):
+def test_the_agent_sees_only_declared_tools_and_others_are_refused(client):
     c = client("Email asha@example.com")
-    assert "send_email" in {t["name"] for t in c.ask("tools/list", {})["result"]["tools"]}
+    assert "send_email" not in {t["name"] for t in c.ask("tools/list", {})["result"]["tools"]}
     assert c.call("send_email", to="asha@example.com", body="x") == (True, refusal("bad_call"))
 
 

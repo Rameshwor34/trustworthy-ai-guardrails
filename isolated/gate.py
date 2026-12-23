@@ -30,6 +30,13 @@ class User:
     def __init__(self) -> None:
         self.message, self._wire, self._open, self._count = "", None, {}, 0
 
+    def take(self, message: str) -> None:
+        """What the user says now ends every question about what they said before."""
+        self.message = message
+        for answer in list(self._open.values()):
+            if not answer.done():
+                answer.set_result(False)
+
     def ask(self, text: str) -> bool:
         wire = self._wire
         if wire is None:
@@ -55,10 +62,10 @@ class User:
                         break
                     known, self._wire = True, wire
                 elif isinstance(said.get("message"), str):
-                    self.message = said["message"]
+                    self.take(said["message"])
                     new_message()
                     wire.send({"ready": True})
-                elif said.get("id") in self._open:
+                elif said.get("id") in self._open and not self._open[said["id"]].done():
                     self._open[said["id"]].set_result(said.get("allow"))
             except (ValueError, AttributeError, TypeError):
                 break

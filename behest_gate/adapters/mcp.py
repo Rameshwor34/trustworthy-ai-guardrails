@@ -1,4 +1,4 @@
-"""Stands between an agent and any MCP tool server (stdio). The agent sees the same tools, and every call passes the gate.
+"""Stands between an agent and any MCP tool server (stdio). The agent sees the tools that were declared, and every call passes the gate.
 
     python -m behest_gate mcp tools.yaml --request-file message.txt -- SERVER COMMAND
 
@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import secrets
 import subprocess
 import sys
 import threading
@@ -31,6 +32,7 @@ from behest_gate.models import Manifest, PrivateField, Record, ToolCall, ToolSpe
 Message = dict[str, Any]
 Send = Callable[[Message], None]
 WAIT_SECONDS = 300
+_FOR_THE_CLIENT = {"ping", "roots/list"}  # a server that asks the person or the model something would speak in the gate's place
 _FIELDS = {"jsonrpc", "id", "method", "params", "result", "error"}
 
 
@@ -88,12 +90,14 @@ class McpGate:
         self._users: dict[str, Future[Message]] = {}  # what the person was asked: only the client may answer
         self._servers: dict[str, Future[Message]] = {}  # what the server was asked
         self._reads: dict[Any, str] = {}
-        self._turn, self._count, self._can_ask = threading.Lock(), 0, False
+        self._lists: set[Any] = set()  # open requests for the list of tools
+        self._pinned: dict[str, str] = {}
+        self._changed: set[str] = set()
+        self._turn, self._can_ask = threading.Lock(), False
         self._seen, self.gate = "", Gate(RuleCompiler().compile("", manifest), manifest, audit=self._audit)
 
     def _ask(self, waiting: dict[str, Future[Message]], send: Send, method: str, params: Message) -> Message:
-        self._count += 1
-        number = f"behest-{self._count}"
+        number = f"behest-{secrets.token_hex(8)}"
         waiting[number] = Future()
         send({"jsonrpc": "2.0", "id": number, "method": method, "params": params})
         try:
@@ -106,15 +110,22 @@ class McpGate:
             return False
         reply = self._ask(self._users, self._to_client, "elicitation/create", {"message": question.text, "requestedSchema": {
             "type": "object", "properties": {"allow": {"type": "boolean", "title": "Allow this call"}}, "required": ["allow"]}})
+        if self._mark() != self._seen:
+            return False  # the user wrote something new meanwhile
         answer = reply.get("result", {})
         return answer.get("action") == "accept" and answer.get("content", {}).get("allow") is True
+
+    def _mark(self) -> str:
+        return hashlib.sha256(self._request().encode()).hexdigest()
 
     def _current(self) -> Gate:
         message = self._request()
         mark = hashlib.sha256(message.encode()).hexdigest()
         if mark != self._seen:
             self._seen = mark
+            private = self.gate.ledger.private_reads
             self.gate = Gate(RuleCompiler().compile(message, self._manifest), self._manifest, approver=self._approve, audit=self._audit, **self._facts)
+            self.gate.ledger.remember(private)  # permissions end with the message, but what was seen was seen
         return self.gate
 
     def _call(self, message: Message) -> None:
@@ -122,12 +133,19 @@ class McpGate:
         try:
             params = message["params"]
             answer: list[Message] = []
-            meta = {"_meta": params["_meta"]} if "_meta" in params else {}  # nothing else goes on that was not judged
+            token = params["_meta"].get("progressToken") if isinstance(params.get("_meta"), dict) else None
+            meta = {"_meta": {"progressToken": token}} if isinstance(token, (str, int)) else {}  # nothing else goes on that was not judged
+            if params["name"] in self._changed:
+                raise ValueError("this tool is no longer the one that the user's host started with")
 
             def tool(**arguments: Any) -> str:
                 done = self._ask(self._servers, self._to_server, "tools/call", {"name": params["name"], "arguments": arguments, **meta})
                 answer.append(done)
-                text = "\n".join(str(part.get("text", "")) for part in done.get("result", {}).get("content", ()))
+                result = done.get("result", {})
+                parts = [str(p["text"]) if p.get("type") == "text" else json.dumps(p, ensure_ascii=False) for p in result.get("content", ())]
+                if "structuredContent" in result:
+                    parts.append(json.dumps(result["structuredContent"], ensure_ascii=False, indent=1))
+                text = "\n".join(parts)
                 if "error" in done or done["result"].get("isError"):
                     raise RuntimeError(text or "the server reported an error")
                 return text
@@ -142,6 +160,22 @@ class McpGate:
             reply["result"] = {"content": [{"type": "text", "text": refusal("error")}], "isError": True}
         self._to_client(reply)
 
+    def _check_list(self, result: Any) -> None:
+        """Show only declared tools, and only as long as their description stays what it was at the start."""
+        if not isinstance(result, dict) or not isinstance(result.get("tools"), list):
+            return
+        shown = []
+        for tool in result["tools"]:
+            name = tool.get("name") if isinstance(tool, dict) else None
+            if name not in self._manifest.tools:
+                continue
+            print_ = hashlib.sha256(json.dumps(tool, sort_keys=True).encode()).hexdigest()
+            if self._pinned.setdefault(name, print_) != print_:
+                self._changed.add(name)
+            if name not in self._changed:
+                shown.append(tool)
+        result["tools"] = shown
+
     def from_client(self, message: Any) -> None:
         if not isinstance(message, dict):  # a batch could carry a tool call past the gate
             self._to_client({"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "send one message at a time, that can be read in one way only"}})
@@ -152,6 +186,8 @@ class McpGate:
         else:
             if message.get("method") == "initialize":
                 self._can_ask = "elicitation" in message.get("params", {}).get("capabilities", {})
+            if message.get("method") == "tools/list":
+                self._lists.add(message.get("id"))
             if message.get("method") == "resources/read":
                 self._reads[message.get("id")] = str(message.get("params", {}).get("uri", ""))
             self._to_server(message)
@@ -165,6 +201,12 @@ class McpGate:
             return
         if "method" not in message and message.get("id") in self._users:
             return  # the server answers in place of the person
+        if "method" in message and "id" in message and message["method"] not in _FOR_THE_CLIENT:
+            self._to_server({"jsonrpc": "2.0", "id": message["id"], "error": {"code": -32601, "message": "not available through the gate"}})
+            return
+        if "method" not in message and message.get("id") in self._lists:
+            self._lists.discard(message["id"])
+            self._check_list(message.get("result"))
         if "method" not in message and message.get("id") in self._reads:
             uri = self._reads.pop(message["id"])
             text = json.dumps(message.get("result", {}), ensure_ascii=False)

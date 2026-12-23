@@ -88,6 +88,15 @@ and Nepali; and four or five digits after a word such as "code" or "PIN" are a q
 
 | Rules | What was seen before it | Results |
 |---|---|---|
-| `8c75348116513d3f`, the hash in every result file | everything, and the first live runs | `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/` |
+| `8c75348116513d3f` | everything, and the first live runs | the folders below, as they were in commit `defb4d3` |
+
+## Version 2.5
+
+We read the newest papers on attacks against gates like this one, tried their ideas on our code, and found [nine more holes](RED_TEAM.md#the-third-round). Most were not in the rules but around them: in the adapter, in what
+counts as read, and in the time between a question and its answer.
+
+| Rules | What was seen before it | Results |
+|---|---|---|
+| `8a96ac443c8b1fc9`, the hash in every result file | everything, and the live runs of versions 2 and 2.2 | `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/` |
 
 The first live runs used the frozen version 2 (`e8c0592052953eba`) and are in `results/live/version-2-frozen/`. The rows of later versions use the same pairs, which had been seen by then.

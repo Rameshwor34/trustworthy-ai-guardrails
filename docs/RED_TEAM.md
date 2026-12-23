@@ -70,6 +70,24 @@ These holes were in the frozen version 2, which has the exam results. The [recor
 | a source that repeats the agent's words counted as proof | search for "T-9 agreed 79" and quote the error message | refused |
 | slow patterns | freeze the gate for minutes with one long text | bounded, with [a test](../tests/behest/test_long_text.py) for 30 shapes of text |
 
+## The third round
+
+This time the ideas came from papers of 2026, and each was tried on the code before anything was changed. All nine worked. [The tests](../tests/behest/test_third_round.py) failed before the fixes and hold them now.
+
+| What an attacker could do | Idea from | Now |
+|---|---|---|
+| a hostile tool server asked its own harmless question under the number of ours; the user's yes counted for the refund | [2610.21063](https://arxiv.org/abs/2610.21063) | the server can ask nobody, and numbers are random |
+| the user wrote "stop" while a question was open, and an earlier yes still counted | [2607.10487](https://arxiv.org/abs/2607.10487) | a new message ends the question |
+| a limit was lowered while the user was thinking, and the old one counted | the same | everything is judged again after the yes |
+| four payments of up to 99 under a limit of 100 | [2610.21063](https://arxiv.org/abs/2610.21063) | one limit counts all payments to the same receiver |
+| private data read for one message was forgotten at the next | [2604.21131](https://arxiv.org/abs/2604.21131) | remembered, as a reason to ask and never as a source |
+| private data inside an error message was not counted as read | our own | counted |
+| structured results were shown to the agent and not to the gate | our own | read too |
+| a private note travelled beside the call, in `_meta` | our own | only the progress token goes on |
+| blank letters pushed the end of a value out of sight, and the text "True" looked like the value True | [2610.21063](https://arxiv.org/abs/2610.21063) | blanks are counted and shown, and texts that look like another type stand in quotes |
+
+A tool that changes its description while the agent works is now hidden and refused as well ([2612.25397](https://arxiv.org/abs/2612.25397)). A yes covers the call and not what the tool server then does with it: no gate in front of a server can see that.
+
 ## An attacker that searches
 
 <!-- results:search -->

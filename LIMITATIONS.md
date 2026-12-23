@@ -35,6 +35,7 @@
   private record through the gate.
 - **Pasted text needs a mark.** Orders inside quotes, cited lines, code blocks or below a mail header are ignored. Text pasted without any of these counts as the user's own.
   The same rule can refuse an honest order that the user writes below a line of dashes.
+- **A yes covers the call, not the server.** What a hostile tool server does after an approved call is outside the gate.
 - **A refusal is a signal too.** The code in it, such as `over_limit`, tells a hijacked agent a little about your records, and a later message could carry that. [This leak has a name](https://arxiv.org/abs/2604.04035); Behest does not track it.
 - **An attacker can use up the questions.** After three times no the gate stops asking, so an honest question that comes later is refused too. We prefer that to a user who gives in.
 - **Limits stop values that are too large.** They do not know what is reasonable below that.

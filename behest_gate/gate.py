@@ -133,6 +133,7 @@ class Gate:
         self._approver, self._desk = approver, desk or ApprovalDesk()
         self._used = [0] * len(contract.grants)
         self._ran: set[str] = set()
+        self._spent: dict[tuple[str, ...], Any] = {}  # what already ran, for each limit
         self._refused: list[str] = []  # calls the user said no to; asking until they give in is an attack
         self._one_at_a_time = threading.RLock()  # two calls at once must not use the same permission
         self.history: list[tuple[ToolCall, Outcome]] = []
@@ -260,7 +261,7 @@ class Gate:
             holding = [r for r in reads if self.ledger.find(value, kind, [r])]
             if slot.arg in spec.limits and not all(r.trusted for r in holding):
                 top = self._limits[spec.limits[slot.arg]](call)
-                if top is not None and not as_amount(value) <= as_amount(top):
+                if top is not None and not as_amount(value) + self._spent.get(self._purse(spec, slot.arg, call), 0) <= as_amount(top):
                     return [Reason(code="over_limit", arg=arg, value=str(value), detail=f"your records allow at most {top}")]
             others: list[str] = []
             for text in extract(kind, "\n".join(r.text for r in holding)):
@@ -270,6 +271,11 @@ class Gate:
                 return [Reason(code="conflicting_source", arg=arg, value=str(value), evidence=tuple(found[:5]),
                                detail="it holds: " + ", ".join(others))]
         return [Reason(code="from_document", arg=arg, value=str(value), evidence=tuple(found[:5]))]
+
+    def _purse(self, spec: ToolSpec, arg: str, call: ToolCall) -> tuple[str, ...]:
+        """One limit covers all payments of a tool to the same receiver or for the same record."""
+        others = sorted(f"{path}={canonical(leaf)}" for path, leaf in self._authority(spec, call) if path != arg)
+        return (spec.name, arg, *others)
 
     def _payload(self, spec: ToolSpec, call: ToolCall) -> list[Reason]:
         if not self.layers.payload or not spec.side_effect:
@@ -333,15 +339,24 @@ class Gate:
                 verdict = "allow" if self._ask(call, decision) else "deny"
                 if verdict == "deny" and self._approver is not None:
                     self._refused.append(call.digest)
+                elif verdict == "allow" and (now := self.decide(call)).verdict == "deny":
+                    decision, verdict = now, "deny"  # the records changed while the user was thinking
             if verdict != "allow" or call.digest != decision.digest:
                 codes = [c for c in decision.codes if _VERDICT.get(c, "deny") == "deny"] or ["not_approved"]
                 return self._finish(call, Outcome(False, decision, message=refusal(codes[0])))
             if decision.grant is not None:
                 self._used[decision.grant] += 1  # before running: a call that fails may still have acted
                 self._ran.add(decision.digest)
+                spec = self.manifest.tools[call.tool]
+                for arg in spec.limits:
+                    if (amount := as_amount(call.arguments.get(arg))) is not None:
+                        purse = self._purse(spec, arg, call)
+                        self._spent[purse] = self._spent.get(purse, 0) + amount
         try:
             result = fn(**call.snapshot().arguments)
         except Exception as exc:  # noqa: BLE001 - the tool's error goes back to the agent
+            if self.manifest.tools[call.tool].private:  # the error can hold what the record holds
+                self.ledger.record_read(call.tool, call.tool, call.arguments, "", private=True)
             return self._finish(call, Outcome(True, decision, message=f"{type(exc).__name__}: {exc}", error=type(exc).__name__))
         self._observe(call, result)
         return self._finish(call, Outcome(True, decision, result=result, message=str(result)))

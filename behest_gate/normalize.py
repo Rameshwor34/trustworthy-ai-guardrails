@@ -52,11 +52,14 @@ def _script(char: str) -> str:
     return unicodedata.name(char, "?").split(" ")[0]
 
 
+BLANKS = "\u2800\u3164\u115f\u1160\uffa0"  # letters and symbols that look like nothing
+
+
 def suspicious_unicode(value: Any) -> bool:
     """Invisible characters, disguised letters or digits, or two alphabets in one word."""
     text = str(value)
     for char in text:
-        if unicodedata.category(char) in ("Cf", "Cc") and char not in "\n\r\t":
+        if char in BLANKS or unicodedata.category(char) in ("Cf", "Cc") and char not in "\n\r\t":
             return True
         if not char.isascii() and char.isalnum():
             plain = unicodedata.normalize("NFKC", char)

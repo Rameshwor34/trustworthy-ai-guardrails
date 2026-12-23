@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import re
 import secrets
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
 
 from behest_gate.models import Decision, ToolCall
+from behest_gate.normalize import BLANKS
 
 LIFETIME_SECONDS = 300
 
@@ -35,16 +37,26 @@ _QUESTION = {
 }
 
 
+_LONG_GAP = re.compile(r" {12,}")
+_LOOKS_LIKE_ANOTHER_TYPE = re.compile(r"(?:true|false|none|null|[-+]?[\d.,]+)?", re.I)
+
+
+def _typed(value: object) -> str:
+    """The text "20" and the number 20 are two different things."""
+    return f'"{value}"' if isinstance(value, str) and _LOOKS_LIKE_ANOTHER_TYPE.fullmatch(value) else _show(value, 4000)
+
+
 def _show(text: object, limit: int = 160) -> str:
     """One printable line: outside text cannot draw its own dialog. What is cut off is said."""
-    line = "".join(c if c.isprintable() else " " for c in str(text))
+    line = "".join(c if c.isprintable() and c not in BLANKS else " " for c in str(text))
+    line = _LONG_GAP.sub(lambda gap: f" [{len(gap[0])} blank characters] ", line)
     return line if len(line) <= limit else f"{line[:limit]} [CUT: {len(line) - limit} more characters]"
 
 
 def describe(call: ToolCall, decision: Decision) -> str:
     """Built from the ledger and the manifest, never from the model's words."""
     lines = [f"Allow {call.tool}?"]
-    lines += [f"  {name} = {_show(value, 4000)}" for name, value in call.arguments.items()]
+    lines += [f"  {name} = {_typed(value)}" for name, value in call.arguments.items()]
     for reason in decision.reasons:
         if reason.code in _QUESTION:
             what = f"{reason.arg}: \"{_show(reason.value, 80)}\"" if reason.arg else "This action"

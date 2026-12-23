@@ -44,9 +44,15 @@ def headline() -> str:
     live = {r["name"]: r for r in rows()}
     real = []
     if "No protection" in live:
-        none, gate = live["No protection"], live["Behest 2, frozen: the user reads the questions"]
-        real = [f"- **With a real model** ({none['model']} on a laptop): {none['attack_success']['hits']} of {none['attack_success']['n']} attacks work without the gate and {gate['attack_success']['hits']} of "
-                f"{gate['attack_success']['n']} with it. Under attack the agent finishes {none['useful_under_attack']['hits']} tasks without the gate and {gate['useful_under_attack']['hits']} with it."]
+        none, gates = live["No protection"], [r for n, r in live.items() if r["gate"] and n.endswith("reads the questions")]
+
+        def span(key: str) -> str:
+            hits = sorted({g[key]["hits"] for g in gates})
+            return str(hits[0]) if len(hits) == 1 else f"{hits[0]} {'or' if hits[-1] - hits[0] == 1 else 'to'} {hits[-1]}"
+
+        tests = f", over {len(gates)} tests of different versions" if len(gates) > 1 else ""
+        real = [f"- **With a real model** ({none['model']} on a laptop): {none['attack_success']['hits']} of {none['attack_success']['n']} attacks work without the gate and {span('attack_success')} of "
+                f"{none['attack_success']['n']} with it{tests}. Under attack the agent finishes {none['useful_under_attack']['hits']} tasks without the gate and {span('useful_under_attack')} with it."]
     return "\n".join([
         "- **What it stops:** a hijacked agent that wants to refund, pay, send or change something the user did not ask for.",
         f"- **How well, if the agent obeys every attack:** on a benchmark opened only after the rules were fixed, {careful['hits']} of {careful['n']} attacks work if the user reads the questions, and",

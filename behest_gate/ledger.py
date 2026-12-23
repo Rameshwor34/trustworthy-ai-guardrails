@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from behest_gate.models import SourceRef
@@ -42,6 +42,10 @@ class SessionLedger:
     ) -> None:
         asked = "\n".join(str(leaf) for value in (args or {}).values() for _, leaf in leaves(value, ""))
         self._reads.append(Read(source_id, tool, str(text), (source_id, *names), collection, trusted, private, asked))
+
+    def remember(self, reads: Iterable[Read]) -> None:
+        """Private reads of earlier messages. Their text is no source for a new value."""
+        self._reads += [replace(r, text="", names=(), asked="") for r in reads]
 
     @property
     def private_reads(self) -> list[Read]:

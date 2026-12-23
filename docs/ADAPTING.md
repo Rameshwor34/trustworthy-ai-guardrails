@@ -44,8 +44,8 @@ The gate protects only the calls that pass through it. An agent that can run its
 
 ## In front of an MCP server
 
-The adapter stands between the agent and any MCP server that speaks over standard input and output. The agent sees the same tools, every call passes the gate, and a tool
-that is not in your list is refused.
+The adapter stands between the agent and any MCP server that speaks over standard input and output. The agent sees the tools in your list, and every call passes the gate. A tool
+that is not in your list is hidden and refused. So is a tool that changes its description while the agent works.
 
 ```bash
 python -m behest_gate mcp examples/mcp/shop.yaml --request-file message.txt -- python -m examples.mcp.shop_server
@@ -55,6 +55,7 @@ python -m behest_gate mcp examples/mcp/shop.yaml --request-file message.txt -- p
 - MCP does not carry the user's own words. The program that runs your agent has to write them to the request file before the agent starts. **Nothing that the agent can write to may
   be used for this file.**
 - A message that two programs could read in two ways is refused: a field name twice or in other letters, invisible characters in a name, a number that would be rounded.
+- The server cannot ask the person or the model anything through the gate (`elicitation`, `sampling`). A server that needs this does not work behind it.
 - Questions reach the person through MCP's elicitation. A client without it gets a refusal in place of a question.
 - We tried it with the shop server here and with the official filesystem server.
 

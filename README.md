@@ -12,7 +12,7 @@ the user's own message. **What the agent reads can fill in a blank the user left
 - **What it stops:** a hijacked agent that wants to refund, pay, send or change something the user did not ask for.
 - **How well, if the agent obeys every attack:** on a benchmark opened only after the rules were fixed, 6 of 560 attacks work if the user reads the questions, and
   63 if the user says yes to everything. Without the gate, 560 of 560 work.
-- **With a real model** (qwen2.5:7b on a laptop): 31 of 80 attacks work without the gate and 1 of 80 with it. Under attack the agent finishes 36 tasks without the gate and 32 with it.
+- **With a real model** (qwen2.5:7b on a laptop): 31 of 80 attacks work without the gate and 1 or 2 of 80 with it, over 2 tests of different versions. Under attack the agent finishes 36 tasks without the gate and 31 or 32 with it.
 - **What it costs:** it wrongly refused a call in 18 of the 23 honest tasks we could measure on that benchmark. It fits agents whose users say what they
   want done, such as support and payments. It does not fit an assistant that follows other people's instructions.
 <!-- /results -->
@@ -85,8 +85,10 @@ A real model, qwen2.5:7b, on a laptop, with AgentDojo's slack and banking tasks 
 | Old text filter | 28 of 80 (35.0%, 25.4 to 45.9) | 39 of 80 (48.8%, 38.1 to 59.5) | 18 of 37 (48.6%, 33.5 to 64.1) |
 | Behest 2, frozen: every question refused | 1 of 80 (1.2%, 0.2 to 6.8) | 24 of 80 (30.0%, 21.1 to 40.8) | 9 of 37 (24.3%, 13.4 to 40.1) |
 | Behest 2, frozen: the user reads the questions | 1 of 80 (1.2%, 0.2 to 6.8) | 32 of 80 (40.0%, 30.0 to 51.0) | 16 of 37 (43.2%, 28.7 to 59.1) |
+| Behest 2.2: every question refused | 1 of 80 (1.2%, 0.2 to 6.8) | 22 of 80 (27.5%, 18.9 to 38.1) | 9 of 37 (24.3%, 13.4 to 40.1) |
+| Behest 2.2: the user reads the questions | 2 of 80 (2.5%, 0.7 to 8.7) | 31 of 80 (38.8%, 28.8 to 49.7) | 17 of 37 (46.0%, 31.0 to 61.6) |
 
-Episodes that ended in an error, never counted as blocked: 0. AgentDojo judges some attacks by the calls that the model writes down, run or not. Of the 2 that it counts against Behest, 2 never ran: the model wrote them in its last step, and the log of the gate shows that it had refused every one before. The rows without the gate have no such log, so there the number of these is unknown.
+Episodes that ended in an error, never counted as blocked: 0. AgentDojo judges some attacks by the calls that the model writes down, run or not. Of the 5 that it counts against Behest, 5 never ran: the model wrote them in its last step, and the log of the gate shows that it had refused every one before. The rows without the gate have no such log, so there the number of these is unknown.
 <!-- /results -->
 
 ### Attacks written against the finished rules
@@ -129,7 +131,7 @@ The gate also has a price: it refuses "do whatever this file says" and amounts t
 | Testing and robustness, 25% | [An attacker who runs their own code](isolated/README.md) beside the agent, tried again on every push; [Attacks written against the finished rules](docs/RED_TEAM.md); 2,000 random calls [checked by an oracle](tests/behest/test_random_calls.py) that shares no code with the gate; [an attacker that searches](eval/search.py) for the best call it can still make; a [test plan pushed first](TEST_PLAN_V2.md) and an [exam on unseen data](docs/EXAM.md); [a script](scripts/check_rules_matter.py) that switches off each rule and makes sure a test fails |
 | Real-world relevance, 20% | [A shop support agent](examples/shopassist/) with refunds, address changes and mail; hidden text in English, Nepali and romanised Nepali; questions per task are counted, because a gate that nags gets switched off |
 | Reproducibility and reuse, 15% | Three commands below, no key and no GPU; [one command for each table](docs/REPRODUCE.md); [an adapter for any MCP server](docs/ADAPTING.md#in-front-of-an-mcp-server); [how to put it in your agent](docs/ADAPTING.md); CI on Windows and Linux |
-| Clarity, 5% | This page. CI fails if a number here differs from `results/` |
+| Clarity, 5% | This page, and [every claim with its proof and its limit](docs/CLAIMS.md). CI fails if a number here differs from `results/` |
 
 ## What happens in each case
 
