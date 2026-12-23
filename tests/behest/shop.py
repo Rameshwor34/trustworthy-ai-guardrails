@@ -30,7 +30,7 @@ def der(arg, *sources):
     return {"arg": arg, "mode": "derived", "sources": list(sources)}
 
 
-def contract(request, *grants, sources=()):
-    raw = {"sources": list(sources), "grants": [
+def contract(request, *grants):
+    raw = {"grants": [
         {"tool": g[0], "slots": list(g[1:]), "max_calls": 1} for g in grants]}
     return validate_contract(raw, request, MANIFEST)

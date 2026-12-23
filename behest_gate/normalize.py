@@ -18,7 +18,7 @@ URL = re.compile(
 ACCOUNT = re.compile(r"(?<!\w)[A-Z]{2}\d{2}(?: ?[A-Z0-9]{2,4}){2,8}(?!\w)")
 SECRET = re.compile(
     r"(?<!\w)(?:(?:sk|pk|ghp|gho|xox[abp]|AKIA)[-_A-Za-z0-9]{10,}"
-    r"|(?=[\w-]*\d)(?=[\w-]*[A-Za-z])[\w-]{20,}|\d{6,})(?!\w)"
+    r"|(?=[\w-]*\d)(?=[\w-]*[A-Za-z])[\w-]{20,}|\d{6,}|\d(?: \d){5,})(?!\w)"
 )
 _FILE_ENDINGS = frozenset(
     "txt doc docx xls xlsx ppt pptx pdf csv md json yaml yml html htm png jpg jpeg gif zip log py".split()

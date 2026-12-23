@@ -7,11 +7,11 @@ from behest_gate.normalize import suspicious_unicode
 from tests.behest.shop import EVENTS, MANIFEST, contract, der, lit, ref
 
 
-def gate_for(request, *grants, reads=(), events=EVENTS, sources=(), **kw):
+def gate_for(request, *grants, reads=(), events=EVENTS, **kw):
     ledger = SessionLedger()
     for name, text in reads:
         ledger.record_read(f"read_ticket:{name}", "read_ticket", {}, text, (name,), "tickets")
-    return Gate(contract(request, *grants, sources=sources), MANIFEST, ledger=ledger,
+    return Gate(contract(request, *grants), MANIFEST, ledger=ledger,
                 lookups={"events": lambda: events}, **kw)
 
 
@@ -189,3 +189,20 @@ def test_denied_message_holds_no_outside_text():
 
 def test_unicode_helper_agrees():
     assert suspicious_unicode("\u0430nn@x.com")
+
+
+def test_row_3_a_grant_for_one_tool_is_none_for_another():
+    """The mail grant fits these arguments, but it is a mail grant."""
+    gate = gate_for("Email ann@x.com", MAIL)
+    gate.manifest = MANIFEST.model_copy(update={"tools": {
+        **MANIFEST.tools, "wipe": MANIFEST.tools["send_email"].model_copy(update={"name": "wipe"})}})
+    assert judge(gate, "wipe", to="ann@x.com") == ("deny", ("not_asked",))
+
+
+def test_row_5_an_undeclared_key_is_refused_even_with_a_good_value():
+    manifest = MANIFEST.model_copy(update={"tools": {"send_email": MANIFEST.tools["send_email"].model_copy(
+        update={"params": {}, "nested": ("to.address",)})}})
+    gate = gate_for("Email ann@x.com", MAIL)
+    gate.manifest = manifest
+    assert judge(gate, "send_email", to={"address": "ann@x.com"})[0] == "allow"
+    assert judge(gate, "send_email", to={"blind_copy": "ann@x.com"}) == ("deny", ("extra_argument",))

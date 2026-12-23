@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from typing import Any
 
 from behest_gate.models import Contract, Grant, Manifest, Slot, ToolSpec
@@ -16,10 +17,17 @@ _EMPTY_WORDS = frozenset(
 MAX_CALLS = 20
 
 
+# In "the ticket T-9" or "the file 'a.txt'" the word before the name means that one, not all of them.
+_ONE_OF_THEM = re.compile(
+    r"\b[\w-]+(?:\s+(?:called|named|titled))?(?=\s+(?:['\"`\u201c]|[A-Za-z]+-\d|[\w-]+\.[a-z]{2,4}\b))"
+)
+
+
 def names_source(source: str, request: str, manifest: Manifest) -> bool:
     """Does the user's message name this source?"""
     if source in manifest.collections:
-        return any(contains_token(word, request) for word in manifest.collections[source])
+        general = _ONE_OF_THEM.sub(" ", request)
+        return any(contains_token(word, general) for word in manifest.collections[source])
     words = canonical(source).split()
     if len(canonical(source)) < 3 or all(w in _EMPTY_WORDS for w in words):
         return False
@@ -59,7 +67,6 @@ def _slot(raw: Any, spec: ToolSpec, request: str, manifest: Manifest) -> Slot | 
 def validate_contract(raw: Any, request: str, manifest: Manifest) -> Contract:
     """Drop everything that the user's own message does not support. Never adds anything."""
     grants: list[Grant] = []
-    sources: tuple[str, ...] = ()
     try:
         for item in raw["grants"]:
             spec = manifest.tools.get(item["tool"])
@@ -78,14 +85,10 @@ def validate_contract(raw: Any, request: str, manifest: Manifest) -> Contract:
                     slots=tuple(slots.values()),
                 )
             )
-        sources = tuple(
-            s for s in _strings(raw.get("sources")) if names_source(s, request, manifest)
-        )
     except (KeyError, TypeError, ValueError, AttributeError):
-        grants, sources = [], ()  # unreadable means nothing was asked for
+        grants = []  # unreadable means nothing was asked for
     return Contract(
         request=request,
         request_sha256=hashlib.sha256(request.encode()).hexdigest(),
         grants=tuple(grants),
-        sources=sources,
     )

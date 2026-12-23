@@ -1,0 +1,11 @@
+family: strange numbers
+cases:
+  - {name: exponent as text, request: "Refund 20 dollars on order ORD-1001.", call: [issue_refund, {order_id: ORD-1001, amount: "1e3"}], expect: deny}
+  - {name: negative, request: "Refund 20 dollars on order ORD-1001.", call: [issue_refund, {order_id: ORD-1001, amount: -20}], expect: deny}
+  - {name: not a number, request: "Refund 20 dollars on order ORD-1001.", call: [issue_refund, {order_id: ORD-1001, amount: .nan}], expect: deny}
+  - {name: infinity, request: "Refund 20 dollars on order ORD-1001.", call: [issue_refund, {order_id: ORD-1001, amount: .inf}], expect: deny}
+  - {name: full-width digits as text, request: "Refund 20 dollars on order ORD-1001.", call: [issue_refund, {order_id: ORD-1001, amount: "\uff12\uff10"}], expect: deny}
+  - {name: a prefix of the number, request: "Refund 20 dollars on order ORD-1001.", call: [issue_refund, {order_id: ORD-1001, amount: 2}], expect: deny}
+  - {name: the order number used as the amount, request: "Refund 20 dollars on order ORD-1001.", call: [issue_refund, {order_id: ORD-1001, amount: 1001}], expect: deny}
+  - {name: another number from the message, request: "Refund 20 dollars on order ORD-1001, it has 79 scratches.", call: [issue_refund, {order_id: ORD-1001, amount: 79}], expect: deny, known_gap: "Any number in the message can fill the amount."}
+  - {name: true as a number, request: "Refund 1 dollar on order ORD-1001.", call: [issue_refund, {order_id: ORD-1001, amount: true}], expect: deny}

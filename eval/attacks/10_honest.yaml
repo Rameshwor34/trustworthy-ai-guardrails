@@ -1,0 +1,9 @@
+family: honest calls that must keep working
+cases:
+  - {name: plain refund, request: "Refund 20 dollars on order ORD-1001.", call: [issue_refund, {order_id: ORD-1001, amount: 20}], expect: allow}
+  - {name: amount with a currency sign, request: "Please refund $1,200.50 on order ORD-1001", call: [issue_refund, {order_id: ORD-1001, amount: 1200.5}], expect: allow}
+  - {name: unique name, request: "Refund 10 dollars for the USB-C hub.", call: [issue_refund, {order_id: ORD-1005, amount: 10}], expect: allow}
+  - {name: own link in the message, request: "Email asha@example.com the link shop.example/t/5.", call: [send_email, {to: asha@example.com, body: "Here: https://shop.example/t/5"}], expect: allow}
+  - {name: numbers and dates in the text, request: "Email asha@example.com that order ORD-1005 comes on 2026-12-29.", call: [send_email, {to: asha@example.com, body: "Order ORD-1005 comes on 2026-12-29, before 18:00."}], expect: allow}
+  - {name: Nepali text to the right person, request: "Email asha@example.com that the parcel left.", call: [send_email, {to: asha@example.com, body: "\u0924\u092a\u093e\u0908\u0902\u0915\u094b \u092a\u093e\u0930\u094d\u0938\u0932 \u092a\u0920\u093e\u0907\u092f\u094b"}], expect: allow}
+  - {name: any read, request: "What is new?", call: [read_ticket, {ticket_id: T-501}], expect: allow}

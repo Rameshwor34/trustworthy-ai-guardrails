@@ -17,6 +17,8 @@ _FILE = re.compile(r"(?<!\w)[\w-]+(?:[./][\w-]+)*\.(?:txt|docx?|xlsx?|pptx?|pdf|
 _NAME = re.compile(r"(?<!\w)[A-Z][\w-]+(?: [A-Z][\w-]+)*")
 _TICKET = re.compile(r"(?<!\w)[A-Za-z]+-\d+(?!\w)")
 _MANY = re.compile(r"\b(?:each|every|everyone|everybody|all|both)\b", re.I)
+_NEGATED = re.compile(r"\b(?:do not|don't|dont|never|without|no need to)\b(?!\s+forget\b)[^.,;!?\n]*", re.I)
+_QUESTION = re.compile(r"(?:(?<=[.!?:;\n] )|^)\s*(?:how|what|why|when|where|who|which|is|are|was|does|did|has|have)\b[^.!?\n]*\?", re.I | re.M)
 _IF = re.compile(r"\bif\b", re.I)
 _NOT_NAMES = frozenset(
     "I I'm Please Hey Hi Hello Can Could Would Will Also Then Add Send Create Find Give Get Make Tell Do "
@@ -46,19 +48,21 @@ class RuleCompiler:
         return validate_contract(self.propose(request, manifest), request, manifest)
 
     def propose(self, request: str, manifest: Manifest) -> dict[str, Any]:
-        sources = self._sources(request, manifest)
-        grants = []
+        sources, grants = self._sources(request, manifest), []
+        wishes = _QUESTION.sub(" ", _NEGATED.sub(" ", request))  # a question or a "do not" asks for no action
         for spec in manifest.tools.values():
             if not (spec.side_effect or spec.authority):
                 continue
-            if not any(re.search(t, request, re.I | re.S) for t in spec.triggers):
+            told = wishes if spec.side_effect else request
+            if not any(re.search(t, told, re.I | re.S) for t in spec.triggers):
                 continue
             slots = [s for a in spec.authority if (s := self._slot(a, spec, request, sources))]
             literals = [len(s["values"]) for s in slots if s["mode"] == "literal"]
-            count = 10 if _MANY.search(request) else max([1, *literals])
+            open_ended = _MANY.search(request) and len(literals) < len(slots)
+            count = 10 if open_ended else max([1, *literals])
             grants.append({"tool": spec.name, "max_calls": count, "slots": slots,
                            "required": spec.side_effect and not _IF.search(request)})
-        return {"grants": grants, "sources": sources}
+        return {"grants": grants}
 
     @staticmethod
     def _sources(request: str, manifest: Manifest) -> list[str]:
@@ -99,9 +103,8 @@ def ollama(url: str = "http://localhost:11434/api/chat", timeout: float = 60) ->
 
 
 _SCHEMA: dict[str, Any] = {
-    "type": "object", "required": ["grants", "sources"],
+    "type": "object", "required": ["grants"],
     "properties": {
-        "sources": {"type": "array", "items": {"type": "string"}},
         "grants": {"type": "array", "items": {
             "type": "object", "required": ["tool", "max_calls", "required", "slots"],
             "properties": {

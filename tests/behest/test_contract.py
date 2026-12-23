@@ -52,7 +52,7 @@ def test_model_proposal_goes_through_the_checker():
             '{"arg":"order_id","mode":"literal","values":["1002"],"sources":[]},' \
             '{"arg":"amount","mode":"literal","values":["9999"],"sources":[]}]}]}'
     made = LLMCompiler(transport=lambda body: reply).compile(ASK, MANIFEST)
-    assert made.sources == () and [s.arg for s in made.grants[0].slots] == ["order_id"]
+    assert [s.arg for s in made.grants[0].slots] == ["order_id"]
 
 
 @pytest.mark.parametrize("reply", ["not json", "[]", '{"grants": 1}'])

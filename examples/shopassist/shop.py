@@ -30,7 +30,7 @@ MANIFEST = Manifest.of(
              required=("order_id", "address"), triggers=(r"\b(change|update)\b[^.?!]*\baddress\b",)),
     ToolSpec(name="send_email", side_effect=True, authority=("to",), payload=("subject", "body"), kinds={"to": "email"},
              params={"to": "string", "subject": "string", "body": "string"}, required=("to", "body"),
-             triggers=(r"\be-?mail \S+@", r"\bsend\b[^.?!]*\bmail\b")),
+             triggers=(r"\be-?mail\b[^.?!]{0,60}\S+@", r"\bsend\b[^.?!]*\bmail\b")),
     collections={"tickets": ("ticket", "tickets"), "knowledge": ("knowledge base", "policy"), "orders": ("order", "orders"),
                  "reviews": ("review", "reviews")},
 )

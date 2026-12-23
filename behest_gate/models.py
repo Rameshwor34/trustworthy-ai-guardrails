@@ -72,7 +72,6 @@ class Contract(Frozen):
     request: str
     request_sha256: str
     grants: tuple[Grant, ...] = ()
-    sources: tuple[str, ...] = ()  # every source the message names
 
     @property
     def intact(self) -> bool:

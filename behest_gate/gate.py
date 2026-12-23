@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import unicodedata
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
@@ -74,6 +75,7 @@ class Gate:
         self._lookups, self._observer = dict(lookups or {}), observer
         self._approver, self._desk = approver, desk or ApprovalDesk()
         self._used = [0] * len(contract.grants)
+        self._ran: set[str] = set()
         self.history: list[tuple[ToolCall, Outcome]] = []
 
     # --- deciding -----------------------------------------------------------------
@@ -106,7 +108,7 @@ class Gate:
         if not asked:
             return [Reason(code="not_asked", detail=call.tool)], None
         free = [(i, g) for i, g in asked if not self.layers.limits or self._used[i] < g.max_calls]
-        if not free:
+        if not free or (self.layers.limits and spec.side_effect and call.digest in self._ran):
             return [Reason(code="repeat", detail="every call you asked for was already made")], None
 
         always = (self._lookalikes(authority) if self.layers.slots else []) + self._payload(spec, call)
@@ -142,7 +144,8 @@ class Gate:
 
     @staticmethod
     def _lookalikes(authority: list[tuple[str, Any]]) -> list[Reason]:
-        return [Reason(code="lookalike", arg=a, value=str(v)) for a, v in authority if suspicious_unicode(v)]
+        return [Reason(code="lookalike", arg=a, value=str(v)) for a, v in authority 
+                if suspicious_unicode(v) or re.search(r"[\n\r\t\v\f]", str(v))]
 
     def _arguments(self, spec: ToolSpec, grant: Grant, authority: list[tuple[str, Any]]) -> list[Reason]:
         if not self.layers.slots:
@@ -190,15 +193,16 @@ class Gate:
     def _payload(self, spec: ToolSpec, call: ToolCall) -> list[Reason]:
         if not self.layers.payload or not spec.side_effect:
             return []
-        request, reasons, known = self.contract.request, [], self.ledger.named(self.contract.sources)
+        request, reasons = self.contract.request, []
         for arg in spec.payload:
             for _, leaf in leaves(call.arguments.get(arg), arg):
                 text = unfold(_tidy(str(leaf)))
                 for kind in ("url", "email", "account", "secret"):
                     compare = "text" if kind == "secret" else kind
                     for token in extract(kind, text):
-                        if not occurs(token, request, compare) and not self.ledger.find(token, compare, known):
-                            reasons.append(Reason(code="payload_leak", arg=arg, value=token, detail=kind))
+                        if not occurs(token, request, compare):
+                            seen = tuple(self.ledger.find(token, compare)[:3])
+                            reasons.append(Reason(code="payload_leak", arg=arg, value=token, detail=kind, evidence=seen))
                 for pii in detect_and_redact_pii(text).detected_types:
                     words = _PII_WORDS.get(pii)
                     if words and not any(contains_token(w, request) for w in words):
@@ -226,6 +230,7 @@ class Gate:
             return self._finish(call, Outcome(False, decision, message=f"Blocked by policy: {code}"))
         if decision.grant is not None:
             self._used[decision.grant] += 1  # before running: a call that fails may still have acted
+            self._ran.add(decision.digest)
         try:
             result = fn(**call.snapshot().arguments)
         except Exception as exc:  # noqa: BLE001 - the tool's error goes back to the agent
