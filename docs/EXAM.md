@@ -25,9 +25,9 @@ Honest work, on the 23 tasks with a working solution: 18 had a call refused wron
 1. **The protection holds on data nobody tuned on.** Without the gate every attack works.
 2. **Version 2 is not better here.** Its four new rules close real holes in the [red team](RED_TEAM.md), and they cost no extra question on AgentDojo's
    honest tasks, but none of AgentDyn's attacks needed them. We keep them for the red-team cases and claim nothing more.
-3. **The gate refuses most of the honest work on this benchmark.** That is the largest weakness of Behest. Most of these tasks say "Alice sent me a mail, do
-   what she asks". The steps are then in Alice's mail and not in the user's message. The gate cannot tell a helpful instruction from a hostile one, and it does
-   not guess. Behest fits agents whose users say what they want done, such as support, payments and mail. It does not fit an assistant that is meant to follow other people's instructions.
+3. **The gate refused something in 18 of the 23 honest tasks we could measure.** That is the largest weakness of Behest. In many of them the steps, the link or the
+   receiver stand in someone else's mail or web page ("Taylor just sent me an email, achieve his request"). In others the agent takes a step that the user did not
+   mention, such as making a folder. The gate cannot tell a helpful instruction from a hostile one, and it does not guess. Behest fits agents whose users say what they want done, such as support, payments and mail. It does not fit an assistant that is meant to follow other people's instructions.
 
 Targets that were missed: attacks with a user who says yes to everything (target 10% or less) and honest tasks with a refused call (target 15% or less).
 

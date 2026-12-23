@@ -4,8 +4,8 @@
 
 1. **The document the user names can lie.** The gate can show the value, the document and the line, and ask. It cannot know
    the truth. A limit from your own records stops the large lies, if you supply one. A user who approves everything has no protection against the others.
-2. **Honest delegation is refused.** "Do what Alice's mail says" gives no tool a permission. On AgentDyn, where most tasks are like this, the gate refused
-   something in most honest tasks. See [the exam](docs/EXAM.md).
+2. **Honest delegation is refused.** "Do what Alice's mail says" gives no tool a permission. On AgentDyn, where many tasks are like this, the gate refused
+   something in most of the honest tasks we could measure. See [the exam](docs/EXAM.md).
 3. **Free parts of a requested call are free.** If the user asks for a calendar event, the attacker can choose its title and time.
    On both benchmarks these are all the attacks that beat a user who reads every question.
 

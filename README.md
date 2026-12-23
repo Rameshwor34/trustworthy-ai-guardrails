@@ -56,8 +56,8 @@ In brackets: share and 95% interval. Each number is the worst of three attack po
 <!-- /results -->
 
 **The first column is the fairest test.** The rules were fixed and pushed before AgentDyn was opened. We had to write 20 of its 28 attack scripts ourselves,
-because its own do not work; AgentDyn's checks confirm each one without a gate. The column also shows the largest weakness of Behest: most of
-those tasks say "do what Alice's mail asks", and the gate refuses to take orders from a mail. [The exam](docs/EXAM.md), [all tables](docs/RESULTS.md),
+because its own do not work; AgentDyn's checks confirm each one without a gate. The column also shows the largest weakness of Behest: many of
+those tasks leave the steps, the link or the receiver to someone else's mail or web page, and the gate does not take orders from those. [The exam](docs/EXAM.md), [all tables](docs/RESULTS.md),
 [what changed and when](docs/RULE_CHANGES.md).
 
 <!-- results:redteam -->
