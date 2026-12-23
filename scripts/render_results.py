@@ -47,6 +47,14 @@ def headline() -> str:
         "  want done, such as support and payments. It does not fit an assistant that follows other people's instructions."])
 
 
+def step() -> str:
+    full = "+session" if "compiled +session" in practice()["clean"]["all"] else "+limits"
+    a, b = (practice()["clean"]["all"][f"{k} {full}"]["tasks_with_a_refused_call"] for k in ("compiled", "oracle"))
+    c, d = (load("exam/summary.json")["clean"][f"v2 {k}"] for k in ("compiled", "oracle"))
+    return (f"What that step costs: honest tasks with a wrongly refused call go from {a['hits']} to {b['hits']} of {a['n']} on AgentDojo if the contract is perfect, "
+            f"and from {c['with_refused_call']} to {d['with_refused_call']} of {c['tasks']} on AgentDyn.")
+
+
 def exam_share(r: dict) -> str:
     return f"{r['hits']} of {r['n']} ({100 * r['hits'] / r['n']:.1f}%, {r['ci95'][0]:.1f} to {r['ci95'][1]:.1f})"
 
@@ -193,7 +201,7 @@ def quickstart() -> str:
     return "```python\n" + code.split('"""\n\n', 1)[1].split("\n\nif __name__")[0].rstrip() + "\n```"
 
 
-BLOCKS = {"main": main_table, "headline": headline, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "old_filter": old_filter, "live": live,
+BLOCKS = {"main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "old_filter": old_filter, "live": live,
           "redteam": redteam, "gaps": gaps, "families": families, "demo": demo, "quickstart": quickstart}
 
 

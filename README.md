@@ -167,6 +167,14 @@ Checking calls outside the model is not our idea. [CaMeL](https://arxiv.org/abs/
 fine-grained permissions, and [IntentFlow](https://arxiv.org/abs/2611.30745) checks arguments against an intent contract, which
 is the closest to this. See also [Design Patterns](https://arxiv.org/abs/2506.08837).
 
+The closest work rests its main results on perfect intent contracts. It has a step that extracts them from the request, but reports no accuracy for it.
+Here the replay and the exam are both given with contracts worked out from the user's words and with perfect ones, and the step in between has
+[a score of its own](docs/RESULTS.md#does-the-compiler-understand-the-request).
+
+<!-- results:step -->
+What that step costs: honest tasks with a wrongly refused call go from 15 to 5 of 97 on AgentDojo if the contract is perfect, and from 18 to 10 of 23 on AgentDyn.
+<!-- /results -->
+
 What this entry adds is the combination and its measurements: a contract that a strict checker cuts down to the user's
 words, a question that shows the line a value came from, a receipt for things asked for and not done, a worst-case replay with the
 order of the attack varied, and a small package.
