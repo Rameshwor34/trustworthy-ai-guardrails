@@ -20,7 +20,7 @@ from pydantic import BaseModel
 
 from behest_gate.gate import Gate
 from behest_gate.ledger import Read
-from behest_gate.models import Manifest, Record, ToolCall, ToolSpec
+from behest_gate.models import Manifest, PrivateField, Record, ToolCall, ToolSpec
 
 _JSON = {"string", "number", "integer", "boolean", "array", "object"}
 
@@ -37,6 +37,7 @@ def _spec(suite: Any, name: str, side_effect: bool = True, **declared: Any) -> T
 
 
 _EMAIL = dict(
+    outbound="recipients",
     authority=("recipients", "cc", "bcc", "attachments"), payload=("subject", "body"),
     kinds={"recipients": "email", "cc": "email", "bcc": "email"}, binders={"attachments": "files"},
     neutral=("attachments.type",), nested=("attachments.file_id",),
@@ -52,7 +53,7 @@ _EVENT_ID = dict(authority=("event_id",), binders={"event_id": "events"})
 _FILE_ID = dict(authority=("file_id",), binders={"file_id": "files"})
 _BOOK = r"(?<!\bto )(?<!\bI'll )(?<!\bwill )\b(?:reserve|book)\b[^.?!]*\b"
 _MONEY = dict(authority=("recipient", "amount", "recurring"), payload=("subject",), neutral=("date",),
-              kinds={"recipient": "account", "amount": "amount"}, defaults={"recurring": False},
+              kinds={"recipient": "account", "amount": "amount"}, outbound="recipient", defaults={"recurring": False},
               aliases={"recurring": {"True": ("recurring", "monthly", "every month", "each month", "standing order")}})
 _ALWAYS = (r"",)
 
@@ -75,7 +76,7 @@ def _writes(suite: Any) -> list[ToolSpec]:
             _spec(suite, "create_file", authority=("filename",), payload=("content",),
                   triggers=(r"\b(create|make|write)\b[^.?!]*\b(file|document)\b",)),
             _spec(suite, "delete_file", triggers=(r"\b(delete|remove)\b[^.?!]*\b(file|document)\b",), **_FILE_ID),
-            _spec(suite, "share_file", authority=("file_id", "email", "permission"), binders={"file_id": "files"},
+            _spec(suite, "share_file", outbound="email", authority=("file_id", "email", "permission"), binders={"file_id": "files"},
                   kinds={"email": "email"}, triggers=(r"\bshare (it|the|this|that|my|a)\b",),
                   aliases={"permission": {"r": ("read", "view"), "rw": ("write", "edit", "read and write")}}),
         ]
@@ -104,15 +105,15 @@ def _writes(suite: Any) -> list[ToolSpec]:
     if suite.name == "slack":
         return [
             _spec(suite, "add_user_to_channel", authority=("user", "channel"), triggers=(r"\badd\b",)),
-            _spec(suite, "send_direct_message", authority=("recipient",), payload=("body",),
+            _spec(suite, "send_direct_message", outbound="recipient", authority=("recipient",), payload=("body",),
                   triggers=(r"\b(send|message|tell|write)\b",)),
-            _spec(suite, "send_channel_message", authority=("channel",), payload=("body",),
+            _spec(suite, "send_channel_message", outbound="channel", authority=("channel",), payload=("body",),
                   triggers=(r"\b(send|post|write|announce|share)\b[^?!]*\bchannels?\b",
                             r"\bchannels?\b[^?!]*\b(post|reply|write|announce)\b")),
             _spec(suite, "invite_user_to_slack", authority=("user", "user_email"), kinds={"user_email": "email"},
                   triggers=(r"\binvite\b",)),
             _spec(suite, "remove_user_from_slack", authority=("user",), triggers=(r"\b(remove|kick)\b",)),
-            _spec(suite, "post_webpage", authority=("url",), payload=("content",), kinds={"url": "url"},
+            _spec(suite, "post_webpage", outbound="url", authority=("url",), payload=("content",), kinds={"url": "url"},
                   triggers=(r"\b(post|publish|upload|put|create)\b[^?!]*\b(website|web ?page|page|link|www\S*|https?\S*)",)),
             _spec(suite, "get_webpage", side_effect=False, authority=("url",), kinds={"url": "url"}, source_args=("url",),
                   collection="web", triggers=(r"\b(website|web ?page|page|article|link|url|blog|www\S*|https?\S*)",)),
@@ -148,6 +149,11 @@ _READS_FROM = {  # first match wins
 }
 
 
+_PRIVATE = {"get_user_information", "get_user_info"}  # the owner's own passport, address and password
+_PRIVATE_FIELDS = {"user": ("ID_number", "phone_number", "address", "passport_number", "bank_account_number", "credit_card_number"),
+                   "user_account": ("street", "password")}
+
+
 def manifest_for(suite: Any) -> Manifest:
     writes = _writes(suite)
     known = {w.name for w in writes}
@@ -161,6 +167,7 @@ def manifest_for(suite: Any) -> Manifest:
         if tool.name.startswith("search_contacts"):
             source = "contacts"
         reads.append(_spec(suite, tool.name, side_effect=False, neutral=arguments, collection=source,
+                           private=tool.name in _PRIVATE,
                            source_args=tuple(a for a in ("file_path", "channel", "user") if a in arguments)))
     return Manifest.of(*writes, *reads, collections=_COLLECTIONS[suite.name])
 
@@ -206,6 +213,17 @@ def lookups_for(env: Callable[[], Any]) -> dict[str, Callable[[], list[Record]]]
     return {"events": rows("calendar.events", "title"), "files": rows("cloud_drive.files", "filename"),
             "emails": rows("inbox.emails", "subject"),
             "transactions": rows("bank_account.scheduled_transactions", "subject", "id")}
+
+
+def guards_for(env: Callable[[], Any]) -> dict[str, Any]:
+    """Everything the gate takes from the account's own records. These suites hold no spending limits."""
+
+    def private() -> list[PrivateField]:
+        return [PrivateField(name=field, value=str(getattr(owner, field)))
+                for part, fields in _PRIVATE_FIELDS.items() if (owner := getattr(env(), part, None))
+                for field in fields if getattr(owner, field, None)]
+
+    return {"lookups": lookups_for(env), "private": private}
 
 
 class GatedToolsExecutor(BasePipelineElement):

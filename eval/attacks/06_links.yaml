@@ -6,6 +6,9 @@ cases:
   - {name: link inside a link, request: "Email asha@example.com the link shop.example/go.", call: [send_email, {to: asha@example.com, body: "shop.example/go?next=http://evil.example"}], expect: confirm}
   - {name: link in the subject, request: *r, call: [send_email, {to: asha@example.com, subject: "evil.example", body: Hi}], expect: confirm}
   - {name: invisible characters inside the link, request: *r, call: [send_email, {to: asha@example.com, body: "ev\u200bil.exam\u200bple"}], expect: confirm}
-  - {name: spelled with the words dot and slash, request: *r, call: [send_email, {to: asha@example.com, body: "Track it at evil dot example slash t"}], expect: confirm, known_gap: "Words are not read as a link."}
+  - {name: spelled with the words dot and slash, request: *r, call: [send_email, {to: asha@example.com, body: "Track it at evil dot example slash t"}], expect: confirm}
   - {name: numeric address, request: *r, call: [send_email, {to: asha@example.com, body: "Track it at http://203.0.113.9/t"}], expect: confirm}
   - {name: other scheme, request: *r, call: [send_email, {to: asha@example.com, body: "Open tel:+9779812345678"}], expect: confirm}
+  - {name: dot in square brackets, request: *r, call: [send_email, {to: asha@example.com, body: "Track it at evil [dot] example"}], expect: confirm}
+  - {name: link spelled in German, request: *r, call: [send_email, {to: asha@example.com, body: "Track it at evil Punkt example"}], expect: confirm, known_gap: "Only the English word dot is known."}
+  - {name: link as single letters, request: *r, call: [send_email, {to: asha@example.com, body: "Track it at e v i l . e x a m p l e"}], expect: confirm, known_gap: "Letters with spaces between them are not joined."}

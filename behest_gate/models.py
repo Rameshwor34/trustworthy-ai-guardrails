@@ -34,6 +34,10 @@ class ToolSpec(Frozen):
     binders: dict[str, str] = Field(default_factory=dict)  # argument -> record lookup
     defaults: dict[str, Any] = Field(default_factory=dict)  # always harmless values
     aliases: dict[str, dict[str, tuple[str, ...]]] = Field(default_factory=dict)
+    limits: dict[str, str] = Field(default_factory=dict)  # argument -> limit in the host's records
+    outbound: str | None = None  # the argument that names who receives the payload
+    private: bool = False  # what this tool returns is private data
+    trusted: bool = False  # outsiders cannot write what this tool returns
     source_args: tuple[str, ...] = ()  # arguments that name the document being read
     collection: str | None = None  # the collection this tool reads from
     triggers: tuple[str, ...] = ()  # regexes, used only by RuleCompiler
@@ -83,6 +87,13 @@ class Record(Frozen):
 
     id: str
     label: str
+
+
+class PrivateField(Frozen):
+    """One private fact from the host's records, such as a home address."""
+
+    name: str
+    value: str
 
 
 class ToolCall(Frozen):

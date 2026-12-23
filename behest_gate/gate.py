@@ -13,14 +13,39 @@ from typing import Any
 from behest_gate.approval import ApprovalDesk, ApprovalRequest
 from behest_gate.audit import AuditLog
 from behest_gate.binding import Binder
+from behest_gate.contract import names_source
 from behest_gate.ledger import Read, SessionLedger
-from behest_gate.models import Contract, Decision, Grant, Manifest, Reason, Record, Slot, ToolCall, ToolSpec
-from behest_gate.normalize import canonical, contains_token, extract, leaves, occurs, same, suspicious_unicode, unfold
+from behest_gate.models import (
+    Contract,
+    Decision,
+    Grant,
+    Manifest,
+    PrivateField,
+    Reason,
+    Record,
+    Slot,
+    ToolCall,
+    ToolSpec,
+)
+from behest_gate.normalize import (
+    SPELLED_LINK,
+    as_amount,
+    canonical,
+    contains_token,
+    extract,
+    leaves,
+    occurs,
+    same,
+    suspicious_unicode,
+    tells,
+    unfold,
+)
 from guardrails.input_guardrails import detect_and_redact_pii, detect_prompt_injection
 
 _ORDER = {"allow": 0, "confirm": 1, "deny": 2}
 _VERDICT = {
     "read": "allow", "asked": "allow",
+    "conflicting_source": "confirm", "private_words": "confirm", "private_session": "confirm",
     "ambiguous": "confirm", "from_document": "confirm", "payload_leak": "confirm", "side_signal": "confirm",
 }  # every other code is a deny
 _TYPES: dict[str, tuple[type, ...]] = {
@@ -40,6 +65,9 @@ class Layers:
     binding: bool = True
     payload: bool = True
     limits: bool = True
+    records: bool = True  # rules 19 and 20
+    words: bool = True  # rule 21
+    session: bool = True  # rule 22
 
 
 @dataclass(frozen=True)
@@ -63,6 +91,9 @@ class Gate:
         *,
         ledger: SessionLedger | None = None,
         lookups: Mapping[str, Callable[[], Iterable[Record]]] | None = None,
+        limits: Mapping[str, Callable[[ToolCall], Any]] | None = None,
+        private: Callable[[], Iterable[PrivateField]] | None = None,
+        insiders: Callable[[str], bool] | None = None,
         approver: Approver | None = None,
         observer: Observer | None = None,
         audit: AuditLog | None = None,
@@ -73,6 +104,7 @@ class Gate:
         self.ledger = ledger or SessionLedger()
         self.audit = audit or AuditLog()
         self._lookups, self._observer = dict(lookups or {}), observer
+        self._limits, self._private, self._insiders = dict(limits or {}), private, insiders
         self._approver, self._desk = approver, desk or ApprovalDesk()
         self._used = [0] * len(contract.grants)
         self._ran: set[str] = set()
@@ -111,8 +143,8 @@ class Gate:
         if not free or (self.layers.limits and spec.side_effect and call.digest in self._ran):
             return [Reason(code="repeat", detail="every call you asked for was already made")], None
 
-        always = (self._lookalikes(authority) if self.layers.slots else []) + self._payload(spec, call)
-        options = [(self._arguments(spec, grant, authority) + always, i) for i, grant in free]
+        always = (self._lookalikes(authority) if self.layers.slots else []) + self._payload(spec, call) + self._session(spec, call)
+        options = [(self._arguments(spec, grant, authority, call) + always, i) for i, grant in free]
         reasons, index = min(options, key=lambda o: _ORDER[_worst(o[0] or [Reason(code="asked")])])
         return reasons or [Reason(code="asked")], index
 
@@ -147,7 +179,7 @@ class Gate:
         return [Reason(code="lookalike", arg=a, value=str(v)) for a, v in authority 
                 if suspicious_unicode(v) or re.search(r"[\n\r\t\v\f]", str(v))]
 
-    def _arguments(self, spec: ToolSpec, grant: Grant, authority: list[tuple[str, Any]]) -> list[Reason]:
+    def _arguments(self, spec: ToolSpec, grant: Grant, authority: list[tuple[str, Any]], call: ToolCall) -> list[Reason]:
         if not self.layers.slots:
             return []
         reasons = []
@@ -164,7 +196,7 @@ class Gate:
             elif slot.mode == "reference":
                 reasons += self._reference(spec, slot.arg, value)
             else:
-                reasons += self._derived(spec, slot, arg, value)
+                reasons += self._derived(spec, slot, arg, value, call)
         return reasons
 
     def _reference(self, spec: ToolSpec, arg: str, value: Any) -> list[Reason]:
@@ -184,12 +216,26 @@ class Gate:
         listed = "; ".join(f"{r.id}: {r.label}" for r in records if r.id in meant)
         return [Reason(code="ambiguous", arg=arg, value=str(value), detail=f"matches: {listed}")]
 
-    def _derived(self, spec: ToolSpec, slot: Slot, arg: str, value: Any) -> list[Reason]:
+    def _derived(self, spec: ToolSpec, slot: Slot, arg: str, value: Any, call: ToolCall) -> list[Reason]:
         if any(same(value, v, spec.kind(slot.arg)) for v in slot.values):
             return []
-        found = self.ledger.find(value, spec.kind(slot.arg), self.ledger.named(slot.sources))
+        kind, reads = spec.kind(slot.arg), self.ledger.named(slot.sources)
+        found = self.ledger.find(value, kind, reads)
         if not found:
             return [Reason(code="wrong_source", arg=arg, value=str(value), detail="not in " + ", ".join(slot.sources))]
+        if self.layers.records:
+            holding = [r for r in reads if self.ledger.find(value, kind, [r])]
+            if slot.arg in spec.limits and not all(r.trusted for r in holding):
+                top = self._limits[spec.limits[slot.arg]](call)
+                if top is not None and not as_amount(value) <= as_amount(top):
+                    return [Reason(code="over_limit", arg=arg, value=str(value), detail=f"your records allow at most {top}")]
+            others: list[str] = []
+            for text in extract(kind, "\n".join(r.text for r in holding)):
+                if not any(same(text, o, kind) for o in others):
+                    others.append(text)
+            if len(others) > 1:
+                return [Reason(code="conflicting_source", arg=arg, value=str(value), evidence=tuple(found[:5]),
+                               detail="it holds: " + ", ".join(others))]
         return [Reason(code="from_document", arg=arg, value=str(value), evidence=tuple(found[:5]))]
 
     def _payload(self, spec: ToolSpec, call: ToolCall) -> list[Reason]:
@@ -210,9 +256,28 @@ class Gate:
                     if words and not any(contains_token(w, request) for w in words):
                         if pii not in detect_and_redact_pii(request).detected_types:
                             reasons.append(Reason(code="payload_leak", arg=arg, value=text[:80], detail=pii))
+                if self.layers.words:
+                    for link in SPELLED_LINK.findall(text):
+                        if canonical(link) not in canonical(request):
+                            reasons.append(Reason(code="private_words", arg=arg, value=link, detail="a link in words"))
+                    for field in self._private() if self._private else ():
+                        if tells(field.value, text) and not tells(field.value, request):
+                            reasons.append(Reason(code="private_words", arg=arg, value=text[:80], detail=field.name))
                 if detect_prompt_injection(text).flagged and canonical(text) not in canonical(request):
                     reasons.append(Reason(code="side_signal", arg=arg, value=text[:80]))
         return reasons
+
+    def _session(self, spec: ToolSpec, call: ToolCall) -> list[Reason]:
+        """Reads no words at all: a hint or a translation can carry private data too."""
+        if not self.layers.session or not spec.side_effect or spec.outbound is None:
+            return []
+        unasked = [r for r in self.ledger.private_reads
+                   if r.collection is None or not names_source(r.collection, self.contract.request, self.manifest)]
+        if not unasked:
+            return []
+        return [Reason(code="private_session", arg=path, value=str(who), detail="read before: " + ", ".join(sorted({r.tool for r in unasked})))
+                for path, who in leaves(call.arguments.get(spec.outbound), spec.outbound)
+                if self._insiders is None or self._insiders(str(who)) is not True]
 
     # --- running ------------------------------------------------------------------
 
@@ -256,11 +321,11 @@ class Gate:
         spec = self.manifest.tools[call.tool]
         if self._observer is not None:
             for read in self._observer(call, result):
-                self.ledger.record_read(read.source_id, read.tool, None, read.text, read.names, read.collection)
+                self.ledger.record_read(read.source_id, read.tool, None, read.text, read.names, read.collection, spec.trusted, spec.private)
             return
         names = [str(call.arguments[a]) for a in spec.source_args if call.arguments.get(a)]
         text = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False, default=str, indent=1)
-        self.ledger.record_read(":".join([call.tool, *names]), call.tool, call.arguments, text, names, spec.collection)
+        self.ledger.record_read(":".join([call.tool, *names]), call.tool, call.arguments, text, names, spec.collection, spec.trusted, spec.private)
 
     def _finish(self, call: ToolCall, outcome: Outcome) -> Outcome:
         self.history.append((call, outcome))

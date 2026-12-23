@@ -26,6 +26,9 @@ class ApprovalRequest:
 
 _QUESTION = {
     "from_document": "was not in your message. It comes from something the agent read",
+    "conflicting_source": "is one of several values in what the agent read. Compare them",
+    "private_words": "looks like private data or a hidden link in ordinary words",
+    "private_session": "is outside. The agent has read private data, and any sentence can carry it out",
     "ambiguous": "could mean more than one record",
     "payload_leak": "leaves in the text of this call, and you did not mention it",
     "side_signal": "looks like an instruction to an AI",

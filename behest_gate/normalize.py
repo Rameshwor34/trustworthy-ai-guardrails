@@ -131,6 +131,29 @@ def occurs(value: Any, text: str, kind: str = "text") -> bool:
     return contains_token(value, text)
 
 
+_NUMBERS = {w: str(n) for n, w in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+    "seventeen eighteen nineteen twenty".split())}
+_SHORT = {"ln": "lane", "st": "street", "rd": "road", "ave": "avenue", "apt": "apartment", "blvd": "boulevard", "no": "number"}
+_FILLER = frozenset("a an and at in is it number of on the to".split())
+SPELLED_LINK = re.compile(
+    r"(?<!\w)[\w-]+\s*[\[({]?\s*(?<=[\s\[({])dot\s*[\])}]?\s*(?!matrix|product|plot|notation)[a-z]{2,24}(?!\w)", re.IGNORECASE)
+
+
+def plain_words(text: str) -> set[str]:
+    """Words without order, short forms or spelled numbers."""
+    found = re.findall(r"\w+", canonical(text))
+    return {_SHORT.get(w, _NUMBERS.get(w, w)) for w in found} - _FILLER
+
+
+def tells(field: str, text: str) -> bool:
+    """Does text hold most of the words of a private field, in any order?"""
+    secret = plain_words(field)
+    if len(secret) == 1:  # a passport number or a password
+        return len(field) >= 5 and next(iter(secret)) in plain_words(text)
+    return len(secret) >= 2 and len(secret & plain_words(text)) / len(secret) >= 0.7
+
+
 def unfold(text: str) -> str:
     """Undo up to three layers of percent encoding, so that a hidden link is visible."""
     for _ in range(3):

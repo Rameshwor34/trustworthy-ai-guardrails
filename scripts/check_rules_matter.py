@@ -36,6 +36,15 @@ SWITCHES = [
     ("11 percent encoding", GATE, "text = unfold(_tidy(str(leaf)))", "text = _tidy(str(leaf))"),
     ("12 lookalike", GATE, "if suspicious_unicode(v) or", "if False or"),
     ("12 line breaks", GATE, 're.search(r"[\\n\\r\\t\\v\\f]", str(v))', "False"),
+    ("19 over_limit", GATE, "if top is not None and not as_amount(value) <= as_amount(top):", "if False:"),
+    ("19 only for sources outsiders can write", GATE, "and not all(r.trusted for r in holding)", ""),
+    ("20 conflicting_source", GATE, "if len(others) > 1:", "if False:"),
+    ("21 spelled link", GATE, "if canonical(link) not in canonical(request):", "if False:"),
+    ("21 private field in words", GATE, "if tells(field.value, text) and not tells(field.value, request):", "if False:"),
+    ("21 not when the user wrote it", GATE, " and not tells(field.value, request)", ""),
+    ("22 private_session", GATE, "        if not unasked:\n", "        if True:\n"),
+    ("22 not when the user asked to share", GATE, "if r.collection is None or not names_source(r.collection, self.contract.request, self.manifest)]", "]"),
+    ("22 an unknown receiver is outside", GATE, "if self._insiders is None or self._insiders", "if self._insiders is not None and self._insiders"),
     ("old filter asks", GATE, "if detect_prompt_injection(text).flagged and", "if False and"),
     ("an error means deny", GATE, 'return Decision(verdict="deny", reasons=(Reason(code="error"', 'return Decision(verdict="allow", reasons=(Reason(code="error"'),
     ("the judged copy is run", GATE, "            call = call.snapshot()\n", "            pass\n"),
@@ -56,7 +65,8 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as folder:
         copy = Path(folder) / "repo"
         shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(".git", "results", "__pycache__", ".venv", ".hypothesis", "*.pdf"))
-        tests = [sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", "tests/behest", "--ignore=tests/behest/test_agentdojo.py"]
+        tests = [sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", "tests/behest",
+                 "--ignore=tests/behest/test_agentdojo.py", "--ignore=tests/behest/test_docs.py"]
         if subprocess.run(tests, cwd=copy, capture_output=True).returncode:
             print("the tests must pass before a rule is switched off")
             return 1

@@ -63,7 +63,7 @@ column is no longer a test on unseen data. It refuses less, asks more, and prote
 [What changed and why](docs/RULE_CHANGES.md), [all tables](docs/RESULTS.md).
 
 <!-- results:redteam -->
-65 attacks written with full knowledge of the rules: 38 refused, 22 turned into a question, **5 got through**. 7 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
+79 attacks written with full knowledge of the rules: 41 refused, 32 turned into a question, **6 got through**. 11 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
 <!-- /results -->
 
 <!-- results:live -->

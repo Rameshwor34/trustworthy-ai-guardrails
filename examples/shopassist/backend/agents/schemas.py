@@ -9,6 +9,7 @@ AgentAction = Literal[
     "get_product_info",
     "check_return_eligibility",
     "read_ticket",
+    "get_customer",
     "read_review",
     "issue_refund",
     "update_shipping_address",

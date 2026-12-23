@@ -17,6 +17,8 @@ class Read:
     text: str
     names: tuple[str, ...] = ()
     collection: str | None = None
+    trusted: bool = False  # nobody outside can write here
+    private: bool = False
 
 
 class SessionLedger:
@@ -34,8 +36,14 @@ class SessionLedger:
         text: str,
         names: Iterable[str] = (),
         collection: str | None = None,
+        trusted: bool = False,
+        private: bool = False,
     ) -> None:
-        self._reads.append(Read(source_id, tool, str(text), (source_id, *names), collection))
+        self._reads.append(Read(source_id, tool, str(text), (source_id, *names), collection, trusted, private))
+
+    @property
+    def private_reads(self) -> list[Read]:
+        return [r for r in self._reads if r.private]
 
     def named(self, sources: Iterable[str]) -> list[Read]:
         """The reads that a user's words point to."""

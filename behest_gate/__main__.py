@@ -1,7 +1,10 @@
-"""python -m behest_gate demo [1-8 ...] | verify LOG"""
+"""python -m behest_gate demo [1-8 ...]
+python -m behest_gate verify LOG
+python -m behest_gate mcp TOOLS.yaml --request-file FILE [--audit LOG] -- SERVER COMMAND"""
 
 from __future__ import annotations
 
+import argparse
 import sys
 
 from behest_gate.audit import verify
@@ -15,6 +18,16 @@ def main(arguments: list[str]) -> int:
         from examples.shopassist.demo import main as demo
 
         return demo(arguments[1:])
+    if arguments[:1] == ["mcp"] and "--" in arguments:
+        from behest_gate.adapters.mcp import serve
+
+        cut = arguments.index("--")
+        options = argparse.ArgumentParser(prog="python -m behest_gate mcp")
+        options.add_argument("tools")
+        options.add_argument("--request-file", required=True)
+        options.add_argument("--audit")
+        chosen = options.parse_args(arguments[1:cut])
+        return serve(chosen.tools, chosen.request_file, arguments[cut + 1:], chosen.audit)
     if arguments[:1] == ["verify"] and len(arguments) == 2:
         good = verify(arguments[1])
         print("intact" if good else "CHANGED")

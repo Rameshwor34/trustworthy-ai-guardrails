@@ -22,7 +22,8 @@ Repository = "https://github.com/Rameshwor34/trustworthy-ai-guardrails"
 include = ["behest_gate*", "guardrails*", "examples*"]
 
 [tool.setuptools.package-data]
-"examples.shopassist" = ["data/*.json", "data/*.md"]
+"examples.shopassist" = ["data/*/*.json"]
+"examples.mcp" = ["*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

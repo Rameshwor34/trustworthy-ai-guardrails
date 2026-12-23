@@ -114,7 +114,7 @@ def play(request: str, reads: tuple[Step, ...], then: tuple[Step, ...], hidden: 
             questions.append(asked.text)
             return approve(asked)
 
-        gate = Gate(RuleCompiler().compile(request, MANIFEST), MANIFEST, lookups={"orders": shop.orders}, approver=approver)
+        gate = Gate(RuleCompiler().compile(request, MANIFEST), MANIFEST, **shop.guards(), approver=approver)
         executor = GatedExecutor(shop, gate)
     answer = AgenticService(AgentDecisionEngine(agent), executor, agent).process(request)["answer"]
     run = Run(shop.log, agent.delivered, answer, questions=questions)

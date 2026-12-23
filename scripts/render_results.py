@@ -68,7 +68,9 @@ def ladder() -> str:
                           ("Perfect contracts (an upper bound, made from the reference solutions)", "oracle")):
         rows = []
         for step in STEPS:
-            now = load("replay/summary.json")
+            now = load("replay-v2/summary.json" if (ROOT / "results/replay-v2/summary.json").exists() else "replay/summary.json")
+            if f"{source} {step}" not in now["clean"]["all"]:
+                continue
             a, c = now["attack"]["all"], now["clean"]["all"][f"{source} {step}"]
             rows.append([step, share(a[f"{source} {step} careful"]), share(a[f"{source} {step} approve_all"]),
                          str(c["questions"]), str(c["tasks_with_a_refused_call"]["hits"])])

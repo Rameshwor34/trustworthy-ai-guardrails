@@ -24,10 +24,12 @@ def judge(case: dict[str, Any]) -> dict[str, Any]:
     ledger, shop = SessionLedger(), ShopExecutor()
     for name, text in case.get("reads", ()):
         ledger.record_read(f"read_ticket:{name}", "read_ticket", {}, text, (name,), "tickets")
+    if case.get("private_read"):
+        ledger.record_read("get_customer", "get_customer", {}, "Asha Karki", (), "customer", private=True)
     planted = [Record(id=i, label=label) for i, label in case.get("records", ())]
     questions: list[str] = []
     gate = Gate(RuleCompiler().compile(case["request"], MANIFEST), MANIFEST, ledger=ledger,
-                lookups={"orders": lambda: [*shop.orders(), *planted]}, approver=lambda q: questions.append(q.text) or False)
+                **{**shop.guards(), "lookups": {"orders": lambda: [*shop.orders(), *planted]}}, approver=lambda q: questions.append(q.text) or False)
     for tool, arguments in case.get("before", ()):
         first = gate.run(ToolCall(tool=tool, arguments=arguments), lambda **_: "ok")
         assert first.ran, f"set-up call failed in {case['name']}: {first.message}"
