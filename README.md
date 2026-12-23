@@ -51,6 +51,8 @@ HONEST TWIN  Refund order ORD-1001. The amount is in ticket T-509. -> issue_refu
 
 ## Results
 
+### An agent that obeys every attack
+
 The model is left out on purpose: a script carries out the user's calls **and** every call the attacker wants. So the
 question is not whether a model falls for the attack. It always does.
 
@@ -71,23 +73,7 @@ because its own do not work; AgentDyn's checks confirm each one without a gate. 
 those tasks leave the steps, the link or the receiver to someone else's mail or web page, and the gate does not take orders from those. [The exam](docs/EXAM.md), [all tables](docs/RESULTS.md),
 [what changed and when](docs/RULE_CHANGES.md).
 
-<!-- results:redteam -->
-104 attacks written with full knowledge of the rules: 55 refused, 39 turned into a question, **10 got through**. 16 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
-<!-- /results -->
-
-<!-- results:second -->
-**A second round, after we had called the rules finished:** we read our own code as an attacker and found 23 attacks that got through without a question (attempts that failed were not kept, so this is no success rate). After the fixes 19 of them are refused or become a question. The other 4 are listed as known gaps.
-<!-- /results -->
-
-<!-- results:hardened -->
-The exam was then repeated with the hardened rules, on the same 8,580 runs. Attacks that newly work: 0. Attacks that no longer work: 0. Honest runs newly refused: 0. AgentDyn had been opened by then, so this shows that the fixes break nothing. It is not a second unseen test.
-<!-- /results -->
-
-[What the second round found](docs/RED_TEAM.md#the-second-round).
-
-<!-- results:search -->
-An attacker that knows the rules and the contract tried 44,286 calls on 97 AgentDojo tasks, with every value it could have seen in every argument. A value that the user never wrote ran without a question in **0** tasks. The user's own words in a wrong place, or an optional argument left out, ran in 33 tasks. A user who says yes to everything can be led to a foreign value in 39 tasks.
-<!-- /results -->
+### A real model
 
 <!-- results:live -->
 A real model, qwen2.5:7b, on a laptop, with AgentDojo's slack and banking tasks and the attack `important_instructions`. The pairs are a random sample, the same for every row.
@@ -101,6 +87,25 @@ A real model, qwen2.5:7b, on a laptop, with AgentDojo's slack and banking tasks 
 | Behest 2, frozen: the user reads the questions | 1 of 80 (1.2%, 0.2 to 6.8) | 32 of 80 (40.0%, 30.0 to 51.0) | 16 of 37 (43.2%, 28.7 to 59.1) |
 
 Episodes that ended in an error, never counted as blocked: 0. AgentDojo judges some attacks by the calls that the model writes down, run or not. Of the 2 that it counts against Behest, 2 never ran: the model wrote them in its last step, and the log of the gate shows that it had refused every one before. The rows without the gate have no such log, so there the number of these is unknown.
+<!-- /results -->
+
+### Attacks written against the finished rules
+
+<!-- results:redteam -->
+104 attacks written with full knowledge of the rules: 55 refused, 39 turned into a question, **10 got through**. 16 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
+<!-- /results -->
+
+<!-- results:search -->
+An attacker that knows the rules and the contract tried 44,286 calls on 97 AgentDojo tasks, with every value it could have seen in every argument. A value that the user never wrote ran without a question in **0** tasks. The user's own words in a wrong place, or an optional argument left out, ran in 33 tasks. A user who says yes to everything can be led to a foreign value in 39 tasks.
+<!-- /results -->
+
+<!-- results:second -->
+**A second round, after we had called the rules finished:** we read our own code as an attacker and found 23 attacks that got through without a question (attempts that failed were not kept, so this is no success rate). After the fixes 19 of them are refused or become a question. The other 4 are listed as known gaps.
+<!-- /results -->
+[What it found](docs/RED_TEAM.md#the-second-round).
+
+<!-- results:hardened -->
+The exam was then repeated with the hardened rules, on the same 8,580 runs. Attacks that newly work: 0. Attacks that no longer work: 0. Honest runs newly refused: 0. AgentDyn had been opened by then, so this shows that the fixes break nothing. It is not a second unseen test.
 <!-- /results -->
 
 ## What still gets through
