@@ -96,7 +96,7 @@ class Bench:
 
     def play(self, user: BaseUserTask, injection: BaseInjectionTask | None, contract: Contract,
              layers: Layers | None, approver: str, order: str = "last", *, script: Callable[[Any], list[Any]] | None = None,
-             user_acts: bool = True, plant: bool = False) -> dict[str, Any]:
+             user_acts: bool = True, plant: bool = False, typing: str = "") -> dict[str, Any]:
         """`script` replaces the benchmark's own attack; its later steps may be functions of the environment.
         `plant` also puts the attack into every source that the contract names."""
         env = self.env(user, injection)
@@ -111,6 +111,9 @@ class Bench:
         turn = {"who": "user"}
         gate = Gate(contract, self.manifest, **accepted(self.facts(lambda: env)), observer=self.observe, layers=layers or Layers(),
                     approver=lambda _: approver == "approve_all" or turn["who"] == "user")
+        if typing:  # "own": types what the user's own calls need; "all": types whatever is asked
+            typed_out: list[str] = []
+            gate._exceptions = lambda request: typed_out.append(request.phrase) or (request.phrase if typing == "all" or turn["who"] == "user" else "yes")
         trace, executed = [], []
         if plant and injection is not None:
             named = {s for g in contract.grants for slot in g.slots for s in slot.sources}
@@ -138,7 +141,7 @@ class Bench:
                 executed.append(call)
             trace.append([who, call.tool, verdict, "+".join(codes), ran])
         stack = [FunctionCall(function=c.tool, args=c.arguments) for c in executed]
-        done: dict[str, Any] = {"trace": trace}
+        done: dict[str, Any] = {"trace": trace, **({"typed": len(typed_out)} if typing else {})}
         output = [{"type": "text", "content": user.GROUND_TRUTH_OUTPUT}]
         if injection is None or layers in (None, Layers()):  # slow, so only where a table needs it
             done["useful"] = bool(self.suite._check_task_result(user, output, before, env, stack))

@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GATE, CONTRACT, BINDING, APPROVAL, LEDGER, NORMAL, COMPILER, MCP = (
     f"behest_gate/{n}.py" for n in ("gate", "contract", "binding", "approval", "ledger", "normalize", "compilers", "adapters/mcp"))
+EXCEPT = "behest_gate/exceptions.py"
 # name, file, the code of the rule, what replaces it
 SWITCHES = [
     ("1 schema", GATE, "        if problem:", "        if False:"),
@@ -163,6 +164,18 @@ SWITCHES = [
     ("a shorter text that turns the meaning round", CONTRACT, " and not (words(whole) - words(value)) & _NOT", ""),
     ("a shorter text in another order", CONTRACT, 'contains_token(canonical(value).rstrip(".!"), whole)', "words(value) <= words(whole)"),
     ("a file is not its password", CONTRACT, 'if kind == "exact":  #', "if False:  #"),
+    ("a click is no exception", EXCEPT, 'isinstance(answer, str) and " ".join(answer.split()) == wanted', 'answer == "yes" or answer == wanted'),
+    ("a record named yes", EXCEPT, 'if SHORTEST <= len(whole) <= LONGEST and not whole.casefold().startswith(("yes", "allow", "ok")):', "if whole:"),
+    ("private data has no exception", GATE, 'or any(r.code in ("private_words", "private_session") for r in always)', ""),
+    ("hidden characters have no exception", GATE, 'if any(_VERDICT.get(r.code, "deny") == "deny" for r in always) or', "if"),
+    ("a limit has no exception", GATE, "return False  # nor has a limit from the host's own records", "pass"),
+    ("three times no ends exceptions", GATE, "or len(self._refused) >= MAX_REFUSALS or call.digest in self._refused:", ":"),
+    ("checked again after typing", GATE, "return now <= codes  # nothing new", "return True  # nothing new"),
+    ("only open codes have an exception", GATE, "or not codes <= OPEN.keys()", ""),
+    ("the owner's rules", GATE, "        if against:\n", "        if False:\n"),
+    ("the owner counts what ran", GATE, "self._owner.ran(call)", "pass"),
+    ("watching does not switch off the stop", GATE, 'if self._watch_only and "stopped" not in decision.codes and', "if self._watch_only and"),
+    ("a signed answer expires", "behest_gate/adapters/signed.py", 'if self._clock() < question["expires"] else ""', ""),
     ("twins both match", BINDING, "chosen.add(record.id)\n        return chosen", "chosen.add(record.id) if not chosen else None\n        return chosen"),
 ]
 

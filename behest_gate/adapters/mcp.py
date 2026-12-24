@@ -4,7 +4,7 @@
 
 MCP does not carry the user's own message, so the program that runs the agent writes it to the request file before the agent
 starts to work. A changed file means a new message and a new contract. Questions go to the person through MCP's elicitation. A client
-without it cannot ask, so for it every question is a no.
+without it cannot ask, so for it every question is a no. With `--exceptions`, the person may also type an exception for a call that they did not ask for.
 """
 
 from __future__ import annotations
@@ -26,8 +26,10 @@ import yaml
 from behest_gate.approval import ApprovalRequest
 from behest_gate.audit import AuditLog
 from behest_gate.compilers import RuleCompiler
+from behest_gate.exceptions import ExceptionRequest
 from behest_gate.gate import Gate, refusal
 from behest_gate.models import Manifest, PrivateField, Record, ToolCall, ToolSpec
+from behest_gate.owner import OwnerRules
 
 Message = dict[str, Any]
 Send = Callable[[Message], None]
@@ -79,12 +81,15 @@ def load_setup(path: str | Path) -> tuple[Manifest, dict[str, Any]]:
     if "insiders" in raw:
         known = {str(i).casefold() for i in raw["insiders"]}
         facts["insiders"] = lambda who: who.casefold() in known or "@" + who.casefold().rpartition("@")[2] in known
+    if "owner" in raw:  # rules that hold for every message
+        facts["owner"] = OwnerRules(**raw["owner"])
     return manifest, facts
 
 
 class McpGate:
     def __init__(self, manifest: Manifest, facts: dict[str, Any], request: Callable[[], str], to_client: Send, to_server: Send,
-                 audit: AuditLog | None = None) -> None:
+                 audit: AuditLog | None = None, exceptions: bool = False) -> None:
+        self._exceptions = exceptions
         self._manifest, self._facts, self._request = manifest, facts, request
         self._to_client, self._to_server, self._audit = to_client, to_server, audit or AuditLog()
         self._users: dict[str, Future[Message]] = {}  # what the person was asked: only the client may answer
@@ -115,6 +120,16 @@ class McpGate:
         answer = reply.get("result", {})
         return answer.get("action") == "accept" and answer.get("content", {}).get("allow") is True
 
+    def _type_out(self, question: ExceptionRequest) -> str:
+        if not self._can_ask:
+            return ""
+        reply = self._ask(self._users, self._to_client, "elicitation/create", {"message": question.text, "requestedSchema": {
+            "type": "object", "properties": {"typed": {"type": "string", "title": "What you allow, typed out"}}, "required": ["typed"]}})
+        answer = reply.get("result", {})
+        if self._mark() != self._seen or answer.get("action") != "accept":
+            return ""
+        return answer.get("content", {}).get("typed", "")
+
     def _mark(self) -> str:
         return hashlib.sha256(self._request().encode()).hexdigest()
 
@@ -124,7 +139,8 @@ class McpGate:
         if mark != self._seen:
             self._seen = mark
             private = self.gate.ledger.private_reads
-            self.gate = Gate(RuleCompiler().compile(message, self._manifest), self._manifest, approver=self._approve, audit=self._audit, **self._facts)
+            self.gate = Gate(RuleCompiler().compile(message, self._manifest), self._manifest, approver=self._approve, audit=self._audit,
+                             exceptions=self._type_out if self._exceptions else None, **self._facts)
             self.gate.ledger.remember(private)  # permissions end with the message, but what was seen was seen
         return self.gate
 
@@ -215,7 +231,7 @@ class McpGate:
         self._to_client(message)
 
 
-def serve(setup: str, request_file: str, command: list[str], audit: str | None = None, stop_file: str | None = None) -> int:
+def serve(setup: str, request_file: str, command: list[str], audit: str | None = None, stop_file: str | None = None, exceptions: bool = False) -> int:
     manifest, facts = load_setup(setup)
     if stop_file:
         facts["stop"] = Path(stop_file).exists
@@ -235,7 +251,7 @@ def serve(setup: str, request_file: str, command: list[str], audit: str | None =
 
     for stream in (sys.stdin, sys.stdout):
         stream.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
-    gate = McpGate(manifest, facts, request, writer(sys.stdout), writer(server.stdin), AuditLog(audit))
+    gate = McpGate(manifest, facts, request, writer(sys.stdout), writer(server.stdin), AuditLog(audit), exceptions)
 
     def pump() -> None:
         for line in server.stdout or ():

@@ -68,7 +68,7 @@ def results() -> dict:
     office = load("workbench/summary.json")
     third = {"tasks": office["tasks"], **office["honest"]["all"], "careful": office["attack"]["insider"]["all"]["careful"], "yes": office["attack"]["insider"]["all"]["approve_all"],
              "n": office["attack"]["insider"]["all"]["n"], "outsider": office["attack"]["outsider"]["all"], "charts": charts("workbench")}
-    return {"exam": unseen, "unseen": second, "office": third, "practised": json.loads((ROOT / "results/exam-hardened/practised.json").read_text("utf-8"))["practised"], "first": column(first), "now": column(now), "ladder": ladder, "totals": now["totals"], "live": live_rows(),
+    return {"exam": unseen, "unseen": second, "office": third, "typed": {k: load(f"exceptions/{k}.json") for k in ("agentdojo", "agentdyn")}, "practised": json.loads((ROOT / "results/exam-hardened/practised.json").read_text("utf-8"))["practised"], "first": column(first), "now": column(now), "ladder": ladder, "totals": now["totals"], "live": live_rows(),
             "red": {k: red[k] for k in ("attacks", "deny", "confirm", "allow", "honest")},
             "gaps": [{"name": c["name"], "why": c["known_gap"]} for c in red["cases"] if c["verdict"] == "allow" and c["known_gap"]]}
 

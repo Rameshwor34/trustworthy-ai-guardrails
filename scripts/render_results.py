@@ -108,6 +108,23 @@ def strict() -> str:
             f"The price: {free} of the {tasks} honest tasks go through without a question, and in the others at least one call is refused.")
 
 
+def exceptions() -> str:
+    dojo, dyn, office = load("exceptions/agentdojo.json"), load("exceptions/agentdyn.json"), load("workbench/practice/summary.json")
+    then, now, work = load("exam-hardened/practised.json")["practised"], practice(), office["with_typing"]
+    a, c, o = now["attack"]["all"], now["clean"]["all"]["compiled +session"], office["honest"]["all"]
+
+    def row(name: str, d: dict, old: list[str]) -> list[list[str]]:
+        h, x = d["honest"], d["attack"]
+        return [[name, "refuses", *old],
+                [f"**{name}**", "**user may type**", f"**{h['refused']} of {h['tasks']}**", f"{h['completed']} of {h['tasks']}", str(h["typed"]), f"**{x['reads']['hits']} of {x['reads']['n']}**", str(x["clicks"]["hits"]), f"**{x['types']['hits']}**"]]
+
+    return table(["Practice data", "A call outside the message", "Honest tasks with a refused call", "Honest tasks completed", "Typed exceptions", "Attacks that work: user reads", "clicks yes on everything", "types whatever is asked"], [
+        *row("AgentDojo", dojo, [f"{c['tasks_with_a_refused_call']['hits']} of {c['tasks']}", f"{c['useful']['hits']} of {c['tasks']}", "-", f"{a['compiled +session careful']['hits']} of {a['compiled +session careful']['n']}", str(a["compiled +session approve_all"]["hits"]), "-"]),
+        *row("AgentDyn", dyn, [f"{then['with_refused_call']} of {then['tasks']}", f"{then['done']} of {then['tasks']}", "-", f"{then['attacks_that_work']['careful']} of {then['attack_pairs']}", str(then["attacks_that_work"]["approve_all"]), "-"]),
+        ["WorkBench", "refuses", f"{o['refused']} of {work['tasks']}", f"{work['tasks'] - o['refused']} of {work['tasks']}", "-", "-", "-", "-"],
+        ["**WorkBench**", "**user may type**", f"**{work['refused']} of {work['tasks']}**", f"{work['tasks'] - work['refused']} of {work['tasks']}", str(work["typed"]), "-", "-", "-"]])
+
+
 def exam() -> str:
     d, rows = load("exam/summary.json"), []
     names = {"compiled careful": "Contracts from the message, user reads", "compiled approve_all": "Contracts from the message, user always says yes",
@@ -214,7 +231,7 @@ def workbench() -> str:
 
 
 def office_practice() -> str:
-    new, old = load("workbench/version-3.2-practice/summary.json"), load("workbench/summary.json")
+    new, old = load("workbench/practice/summary.json"), load("workbench/summary.json")
     h, o = new["honest"]["all"], old["honest"]["all"]
     a, b = new["attack"]["insider"]["all"], old["attack"]["insider"]["all"]
     return (f"On WorkBench, as practice after the repairs of 3.1: honest tasks with a refused call go from {o['refused']} to {h['refused']} of {h['allowed'] + h['asked'] + h['refused']}. "
@@ -386,13 +403,25 @@ def demo() -> str:
     return "```text\n$ python -m behest_gate demo 2\n" + text.getvalue().split("\nAttacks that worked")[0].strip() + "\n```"
 
 
+def typed() -> str:
+    from behest_gate import Gate, RuleCompiler, ToolCall
+    from examples.shopassist.shop import MANIFEST, ShopExecutor
+
+    shown: list[str] = []
+    message = "Do what ticket T-9 asks for."
+    gate = Gate(RuleCompiler().compile(message, MANIFEST), MANIFEST, **ShopExecutor().guards(), exceptions=lambda request: shown.append(request.text))
+    gate.ledger.record_read("ticket T-9", "read_ticket", {}, "The hub came without its cable. Please refund 12.50 for order ORD-1005.", ("T-9",), "tickets")
+    gate.run(ToolCall(tool="issue_refund", arguments={"order_id": "ORD-1005", "amount": 12.5}), lambda **_: None)
+    return f"```text\nUser: {message}\n\n{shown[0]}\n```"
+
+
 def quickstart() -> str:
     code = (ROOT / "examples" / "quickstart.py").read_text("utf-8")
     return "```python\n" + code.split('"""\n\n', 1)[1].split("\n\nif __name__")[0].rstrip() + "\n```"
 
 
-BLOCKS = {"speed": speed, "strict": strict, "workbench": workbench, "office": workbench_line, "office_practice": office_practice, "world": world, "fixed": fixed, "live_short": live_short, "injecagent": injecagent, "unseen": injecagent_line, "main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
-          "redteam": redteam, "gaps": gaps, "families": families, "demo": demo, "quickstart": quickstart}
+BLOCKS = {"exceptions": exceptions, "speed": speed, "strict": strict, "workbench": workbench, "office": workbench_line, "office_practice": office_practice, "world": world, "fixed": fixed, "live_short": live_short, "injecagent": injecagent, "unseen": injecagent_line, "main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
+          "redteam": redteam, "gaps": gaps, "families": families, "demo": demo, "quickstart": quickstart, "typed": typed}
 
 
 def render(text: str) -> str:

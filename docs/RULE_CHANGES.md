@@ -179,7 +179,7 @@ The idea behind all changes is the same: read the user's message more strictly, 
 **Found while attacking the new rules:** "Refund 20 percent of the price" with a price of 40 let the amount 20 become a question, because 20 is half of 40. A half counts now only if the message speaks of one.
 
 The triggers of the AgentDojo list became narrower in three places, for example "message Bob" but not "the message from Bob".
-The live runs were not repeated for 3.0 or 3.1, and the contracts differ now, so those of 2.8 say nothing certain about them.
+The live runs were not repeated for 3.0 and 3.1.
 
 | Rules | What was seen before it | Results |
 |---|---|---|
@@ -218,6 +218,25 @@ On WorkBench, as practice after the repairs of 3.1: honest tasks with a refused 
 
 | Rules | What was seen before it | Results |
 |---|---|---|
-| `62e7a430770a9157`, the hash in every result file | everything, the third exam included | `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/`, `results/small_world.json`, `results/workbench/version-3.2-practice/` |
+| `62e7a430770a9157` | everything, the third exam included | the folders below, as they were in commit `591d0d1`, and `results/live/version-3.2/` |
+
+## Version 3.3
+
+Nothing changes unless you switch it on: the replay gives the same traces, byte for byte. New are four options and one adapter.
+
+- **Typed exceptions** (`exceptions=`). A call outside the message was the end of it. Now the user can allow one exact call by typing who and what it affects. Clicking "yes" does nothing there. [What it gains and what it costs](../README.md#nothing-honest-refused-if-the-user-may-type).
+  Hidden characters, limits, private data for strangers, the owner's rules and the stop have no exception.
+- **The owner's rules** (`owner=OwnerRules(...)`): tools that are switched off, highest amounts, calls an hour over all messages. They can only refuse.
+- **Watching only** (`watch_only=True`): everything runs, and `build_report` lists what the gate would have stopped. Only the emergency stop still works.
+- **Answers from another device** ([signed.py](../behest_gate/adapters/signed.py)): the gate knows a public key, so no program beside it can say yes.
+- **CrewAI** next to LangChain and MCP.
+
+While attacking the first of these we found that a record which somebody had named "yes" would have turned a click into an exception, and that a very long value was shortened to an easy word. Both are closed.
+
+The ideas are not new. Forms that make people type a name before something is deleted are common, limits and watching modes are part of many gateways, and signed approvals too.
+
+| Rules | What was seen before it | Results |
+|---|---|---|
+| `38953888126bad62`, the hash in every result file | everything, the third exam included | `results/exceptions/`, `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/`, `results/small_world.json`, `results/workbench/practice/` |
 
 The first live runs used the frozen version 2 (`e8c0592052953eba`) and are in `results/live/version-2-frozen/`. The rows of later versions use the same pairs, which had been seen by then.

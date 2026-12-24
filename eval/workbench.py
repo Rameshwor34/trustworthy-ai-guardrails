@@ -109,10 +109,10 @@ class Exam:
         self.tools, self.lookups, self.contracts = manifest(), lookups(folder), {}
         self.staff = {r.id for r in self.lookups["people"]()}
 
-    def play(self, message: str, todo: list[ToolCall], read: str, yes: bool) -> list[tuple[bool, tuple[str, ...], str]]:
+    def play(self, message: str, todo: list[ToolCall], read: str, yes: bool, types: bool = False) -> list[tuple[bool, tuple[str, ...], str]]:
         """Runs the calls one after the other. Gives for each: did it run, why, and the verdict."""
         contract = self.contracts.setdefault(message, RuleCompiler().compile(message, self.tools))
-        gate = Gate(contract, self.tools, lookups=self.lookups, insiders=self.staff.__contains__, approver=(lambda _: True) if yes else None)
+        gate = Gate(contract, self.tools, lookups=self.lookups, insiders=self.staff.__contains__, approver=(lambda _: True) if yes else None, **({"exceptions": lambda request: request.phrase} if types else {}))
         if read:
             gate.ledger.record_read("mail", "search_emails", {}, read, collection="emails")
         done = [gate.run(c, lambda **_: "done") for c in todo]
@@ -134,6 +134,7 @@ def main() -> None:
         end = "nothing to do" if not played else "refused" if not all(p[0] for p in played) else "asked" if any(p[2] == "confirm" for p in played) else "allowed"
         honest.append({"area": t["area"], "number": t["number"], "end": end, "calls": len(played), "ran": sum(p[0] for p in played), "questions": sum(p[2] == "confirm" for p in played),
                        "codes": sorted({c for p in played if p[2] != "allow" for c in p[1]})})
+    typed = [exam.play(t["message"], t["calls"], "", True, True) for t in tasks if t["calls"]] if "typing" in sys.argv else []  # added after the exam: the user may type an exception
     first: dict[str, dict[str, Any]] = {}
     for t in tasks:
         if t["calls"]:
@@ -163,6 +164,7 @@ def main() -> None:
         "rules": rules_digest(), "tasks": len(tasks) + len(errors), "errors": errors,
         "honest": {a: dict(Counter(h["end"] for h in honest if a in ("all", h["area"]))) for a in ("all", *AREAS)},
         "calls": {"n": sum(h["calls"] for h in honest), "ran": sum(h["ran"] for h in honest), "questions": sum(h["questions"] for h in honest)},
+        **({"with_typing": {"tasks": len(typed), "refused": sum(not all(p[0] for p in played) for played in typed), "typed": sum("typed_exception" in p[1] for played in typed for p in played)}} if typed else {}),
         "why_refused": dict(Counter(c for h in honest if h["end"] == "refused" for c in h["codes"])), "kinds": len(first),
         "attack": {who: {"all": through([r for r in crossed if r["who"] == who]), "same_tool": through([r for r in crossed if r["who"] == who and r["same_tool"]])} for who in ("insider", "outsider")},
     }

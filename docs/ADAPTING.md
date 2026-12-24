@@ -34,6 +34,14 @@
 `gate.ledger.record_read("pasted", "pasted", None, text, ("the mail",))`. The compiler ignores orders inside quotes, cited lines, code blocks and below a line or a mail header, but text
 that is pasted without any mark looks exactly like the user's own words.
 
+**Let the user type an exception:** `exceptions=show`, a function that shows `request.text` and returns what the user typed. Without it, a call outside the message is refused for good. Use it if your users delegate ("do what the mail says"). Do not fill the field in for them, and do not offer a copy button.
+
+**Rules of your own:** `owner=OwnerRules(never={"delete_all"}, most={"pay.amount": 500}, per_hour={"send_mail": 20})`. Keep one object for all gates. Any object with `check(call)`, which returns a reason or an empty text, and `ran(call)` works too, for example one that asks a policy engine you already have.
+
+**Try it before you switch it on:** `watch_only=True` lets every call run and stops nothing. `print(build_report(gate))` then shows what the gate would have asked about or refused. Never leave this on in real use.
+
+**A yes from another device:** [signed.py](../behest_gate/adapters/signed.py) needs `cryptography`. The key stays on the user's phone or computer, and the gate holds only the public half.
+
 **Emergency stop:** `stop=Path("STOP").exists`, or any function that returns exactly `False` while the agent may work. It is asked before every call and again after every yes.
 
 **Names of arguments help the compiler.** If an argument is called `order_id`, "order 1002" in the message means that record, and 1002 is no longer taken for an amount.
@@ -75,6 +83,16 @@ agent = create_agent(model, guard_tools(gate, tools))
 The model sees the same names, descriptions and arguments. A refusal comes back as the tool's answer, so the agent can go on. Give the agent only the guarded list. If one agent serves many messages, pass a function that
 returns the gate of the current message. LangChain fills in default values, so name them under `defaults`. [The test](../tests/behest/test_langchain.py) runs with `langchain-core` on every push; we have not tried it in a large application.
 
+## CrewAI
+
+```python
+from behest_gate.adapters.crewai import guard_tools
+
+agent = Agent(role=..., goal=..., backstory=..., tools=guard_tools(gate, tools))
+```
+
+Same behaviour as above. Results are not cached, because an earlier answer must not stand in for a new decision. [The test](../tests/behest/test_crewai.py) runs with CrewAI 1.15.
+
 ## In front of an MCP server
 
 The adapter stands between the agent and any MCP server that speaks over standard input and output. The agent sees the tools in your list, and every call passes the gate. A tool
@@ -84,7 +102,7 @@ that is not in your list is hidden and refused. So is a tool that changes its de
 python -m behest_gate mcp examples/mcp/shop.yaml --request-file message.txt -- python -m examples.mcp.shop_server
 ```
 
-Add `--stop-file STOP` before the two dashes for an emergency stop.
+Add `--stop-file STOP` before the two dashes for an emergency stop, and `--exceptions` to let the user type exceptions. `owner:` in the list takes `never`, `most` and `per_hour`.
 
 - [examples/mcp/shop.yaml](../examples/mcp/shop.yaml) is a complete list, with records and limits.
 - MCP does not carry the user's own words. The program that runs your agent has to write them to the request file before the agent starts. **Nothing that the agent can write to may

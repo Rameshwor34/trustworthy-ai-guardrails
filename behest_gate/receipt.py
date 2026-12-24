@@ -40,6 +40,16 @@ def build_receipt(gate: Gate) -> Receipt:
     return Receipt(tuple(done), tuple(failed), tuple(blocked), missing)
 
 
+def build_report(gate: Gate) -> str:
+    """For `watch_only`: what the gate would have asked about or refused. Read it before you switch the gate on."""
+    rows = []
+    for call, outcome in gate.history:
+        if outcome.decision.verdict != "allow":
+            line = f"{call.tool}(" + ", ".join(f"{k}={_show(v, 50)}" for k, v in call.arguments.items()) + ")"
+            rows.append(f"{'would ask' if outcome.decision.verdict == 'confirm' else 'would refuse'}: {line} [{', '.join(outcome.decision.codes)}]")
+    return "\n".join(rows) or "The gate would have stopped nothing."
+
+
 def _may_hold(spec: ToolSpec, slot: Slot, contract: Contract, manifest: Manifest) -> str:
     said = " or ".join(_show(v, 80) for v in slot.values)
     linked = ", or a link that a page of the same site shows, after a question" if spec.kind(slot.arg) == "url" else ""

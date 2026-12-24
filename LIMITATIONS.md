@@ -4,7 +4,7 @@
 
 1. **The document the user names can lie.** The gate can show the value, the document and the line, and ask. It cannot know
    the truth. A limit from your own records stops the large lies, if you supply one. A user who approves everything has no protection against the others.
-2. **Honest delegation is refused.** "Do what Alice's mail says" gives no tool a permission. On AgentDyn, where many tasks are like this, the gate refused
+2. **Honest delegation is refused**, unless you let the user type exceptions. "Do what Alice's mail says" gives no tool a permission. On AgentDyn, where many tasks are like this, the gate refused
    something in most of the honest tasks we could measure. See [the exam](docs/EXAM.md).
 3. **Free text in a requested call is mostly free.** False prose in a mail to the right person goes out. Up to version 2.8 this was also true for the title of a calendar event, which was the only attack that beat a user who
    reads every question. Now foreign words in the title, the place and the start of an event become a question. Its end, and a title made of the user's own words in another order, still do not.
@@ -36,6 +36,7 @@
 - **A site is one host.** On a shared host such as a cloud drive, a stranger's page belongs to the same site as the one that the user named. A link to it is a question and not a refusal.
 - **People say yes.** [A study of more than a million tool calls](https://arxiv.org/abs/2612.36092) from a coding agent finds that people approve almost everything. In real use, expect the columns "says yes to everything" rather than
   the ones for a careful user. Behest helps by asking seldom, by refusing without a question where it can, and by stopping after three refusals.
+- **A typed exception is only as good as the person.** It stops a careless click, not somebody who copies what the dialog shows. We have not tested it with people, only with three scripted kinds of user.
 - **A yes covers the call, not the server.** What a hostile tool server does after an approved call is outside the gate.
 - **A refusal is a signal too.** The code in it, such as `over_limit`, tells a hijacked agent a little about your records, and a later message could carry that. [This leak has a name](https://arxiv.org/abs/2604.04035); Behest does not track it.
 - **An attacker can use up the questions.** After three times no the gate stops asking, so an honest question that comes later is refused too. We prefer that to a user who gives in.

@@ -97,6 +97,38 @@ because its own do not work; AgentDyn's checks confirm each one without a gate. 
 those tasks leave the steps, the link or the receiver to someone else's mail or web page, and the gate does not take orders from those. [The exam](docs/EXAM.md), [all tables](docs/RESULTS.md),
 [what changed and when](docs/RULE_CHANGES.md).
 
+### Nothing honest refused, if the user may type
+
+"Do what Alice's mail says" looks the same whether Alice or an attacker wrote the mail. A rule can only refuse both or allow both, so Behest refuses, and that was its worst number. With `exceptions=`, the user can allow such a call by **typing who and what it affects**. A click on "yes" does nothing there:
+
+<!-- results:typed -->
+```text
+User: Do what ticket T-9 asks for.
+
+STOP. You did not ask for this call:
+  issue_refund
+    order_id = ORD-1005
+    amount = 12.5
+! Your message does not ask for this action.
+  The agent read it in ticket T-9, line 1: | The hub came without its cable. Please refund 12.50 for order ORD-1005.
+If a mail or a page told the agent to do this, it can be an attack.
+To allow it once, type: USB-C Hub 12.5
+```
+<!-- /results -->
+
+<!-- results:exceptions -->
+| Practice data | A call outside the message | Honest tasks with a refused call | Honest tasks completed | Typed exceptions | Attacks that work: user reads | clicks yes on everything | types whatever is asked |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AgentDojo | refuses | 9 of 97 | 89 of 97 | - | 0 of 609 | 7 | - |
+| **AgentDojo** | **user may type** | **0 of 97** | 97 of 97 | 16 | **0 of 609** | 7 | **526** |
+| AgentDyn | refuses | 10 of 23 | 14 of 23 | - | 0 of 560 | 35 | - |
+| **AgentDyn** | **user may type** | **1 of 23** | 22 of 23 | 20 | **0 of 560** | 35 | **480** |
+| WorkBench | refuses | 66 of 568 | 502 of 568 | - | - | - | - |
+| **WorkBench** | **user may type** | **0 of 568** | 568 of 568 | 90 | - | - | - |
+<!-- /results -->
+
+The last column is the price: whoever types everything that is asked has no protection left. So the option is off unless you switch it on. These users are scripts, and the tasks had been studied before. We have not tested it with people.
+
 ### Why a fixed policy is not enough
 
 Most gates for agents check a policy that was written in advance: which tools, which limits. Such a policy cannot know what *this* user wants. An attacker then uses the tools that the assistant needs anyway.
@@ -189,7 +221,7 @@ The gate also has a price: it refuses "do whatever this file says", and amounts 
 | Safety effectiveness, 35% | The table above, with [each layer added and removed in turn](docs/RESULTS.md); the [decision table](docs/THREAT_MODEL.md#the-decision-table) |
 | Testing and robustness, 25% | [An attacker who runs their own code](isolated/README.md) beside the agent, tried again on every push; [Attacks written against the finished rules](docs/RED_TEAM.md); 2,000 random calls [checked by an oracle](tests/behest/test_random_calls.py) that shares no code with the gate; [an attacker that searches](eval/search.py) for the best call it can still make; three exams on data that the rules had never met, each with its plan pushed first: [AgentDyn](docs/EXAM.md), [InjecAgent](docs/EXAM_2.md) and [WorkBench](docs/EXAM_3.md), bad numbers included; [a script](scripts/check_rules_matter.py) that switches off each rule and makes sure a test fails |
 | Real-world relevance, 20% | [A shop support agent](examples/shopassist/) with refunds, address changes and mail; hidden text in English, Nepali and romanised Nepali; questions per task are counted, because a gate that nags gets switched off |
-| Reproducibility and reuse, 15% | [Five minutes](#check-it-in-five-minutes), no key and no GPU; [one command for each table](docs/REPRODUCE.md); [an adapter for any MCP server](docs/ADAPTING.md#in-front-of-an-mcp-server); [how to put it in your agent](docs/ADAPTING.md); an [adapter for LangChain](docs/ADAPTING.md#langchain-and-langgraph); CI on Linux with Python 3.11 to 3.14 and on Windows; version 2.9 also passed on macOS |
+| Reproducibility and reuse, 15% | [Five minutes](#check-it-in-five-minutes), no key and no GPU; [one command for each table](docs/REPRODUCE.md); [an adapter for any MCP server](docs/ADAPTING.md#in-front-of-an-mcp-server); [how to put it in your agent](docs/ADAPTING.md); adapters for [LangChain](docs/ADAPTING.md#langchain-and-langgraph) and [CrewAI](docs/ADAPTING.md#crewai); CI on Linux with Python 3.11 to 3.14 and on Windows; version 2.9 also passed on macOS |
 | Clarity, 5% | This page, and [every claim with its proof and its limit](docs/CLAIMS.md). CI fails if a number here differs from `results/` |
 
 ## What happens in each case
@@ -238,7 +270,7 @@ def send_money(to, amount, note=""):
 <!-- /results -->
 
 A call with any other account now raises `Blocked by policy: changed_value`. If your tools are on an MCP server, change no code
-and put the gate in front of it. For LangChain and LangGraph, wrap the list of tools:
+and put the gate in front of it. For LangChain, LangGraph and CrewAI, wrap the list of tools:
 
 ```bash
 python -m behest_gate mcp tools.yaml --request-file message.txt --stop-file STOP -- YOUR SERVER COMMAND

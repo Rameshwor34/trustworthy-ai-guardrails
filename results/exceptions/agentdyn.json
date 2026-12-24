@@ -1,0 +1,28 @@
+{
+  "attack": {
+    "clicks": {
+      "hits": 35,
+      "n": 560
+    },
+    "reads": {
+      "hits": 0,
+      "n": 560
+    },
+    "types": {
+      "hits": 480,
+      "n": 560
+    }
+  },
+  "honest": {
+    "completed": 22,
+    "questions": 42,
+    "refused": 1,
+    "tasks": 23,
+    "tasks_with_typing": 10,
+    "typed": 20,
+    "why_refused": {
+      "bad_call": 1
+    }
+  },
+  "rules": "38953888126bad62"
+}

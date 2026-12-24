@@ -7,6 +7,7 @@ from behest_gate.approval import ApprovalDesk, ApprovalError
 from behest_gate.audit import AuditLog, verify
 from behest_gate.compilers import LLMCompiler, RuleCompiler
 from behest_gate.contract import validate_contract
+from behest_gate.exceptions import ExceptionRequest
 from behest_gate.gate import Gate, Layers, Outcome
 from behest_gate.ledger import SessionLedger
 from behest_gate.models import (
@@ -22,21 +23,24 @@ from behest_gate.models import (
     ToolCall,
     ToolSpec,
 )
-from behest_gate.receipt import build_receipt, preview
+from behest_gate.owner import OwnerRules
+from behest_gate.receipt import build_receipt, build_report, preview
 
-__version__ = "1.0.0"
+__version__ = "3.3.0"
 __all__ = [
     "ApprovalDesk",
     "ApprovalError",
     "AuditLog",
     "Contract",
     "Decision",
+    "ExceptionRequest",
     "Gate",
     "Grant",
     "LLMCompiler",
     "Layers",
     "Manifest",
     "Outcome",
+    "OwnerRules",
     "PrivateField",
     "Reason",
     "Record",
@@ -47,6 +51,7 @@ __all__ = [
     "ToolCall",
     "ToolSpec",
     "build_receipt",
+    "build_report",
     "preview",
     "validate_contract",
     "verify",

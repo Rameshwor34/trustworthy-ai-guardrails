@@ -17,6 +17,7 @@ from behest_gate.arithmetic import calculation
 from behest_gate.audit import AuditLog
 from behest_gate.binding import Binder
 from behest_gate.contract import fits, names_source, which_one
+from behest_gate.exceptions import OPEN, Exceptions, ask_for, matches, phrase
 from behest_gate.ledger import Read, SessionLedger
 from behest_gate.models import (
     Contract,
@@ -60,11 +61,12 @@ _VERDICT = {
     "read": "allow", "asked": "allow",
     "conflicting_source": "confirm", "private_words": "confirm", "private_session": "confirm",
     "ambiguous": "confirm", "from_document": "confirm", "same_site": "confirm", "payload_leak": "confirm", "side_signal": "confirm",
-    "not_your_words": "confirm", "calculated": "confirm",
+    "not_your_words": "confirm", "calculated": "confirm", "typed_exception": "confirm",
 }  # every other code is a deny
 _AGAIN = "Do not send this call again. Go on with the rest of the user's request, or finish."
 _HINTS = {  # fixed sentences: a refusal must never carry text from outside back to the agent
     "stopped": "The user has stopped all actions. Do not call another tool.",
+    "owner_rule": f"The owner of this system does not allow this. {_AGAIN}",
     "bad_call": "The tool does not exist, or the arguments do not fit it. Check their names and types.",
     "not_asked": f"The user did not ask for this action. {_AGAIN}",
     "repeat": f"This was already done as often as the user asked for. {_AGAIN}",
@@ -133,6 +135,9 @@ class Gate:
         insiders: Callable[[str], bool] | None = None,
         approver: Approver | None = None,
         stop: Callable[[], bool] | None = None,
+        owner: Any = None,
+        exceptions: Exceptions | None = None,
+        watch_only: bool = False,
         observer: Observer | None = None,
         audit: AuditLog | None = None,
         desk: ApprovalDesk | None = None,
@@ -144,6 +149,7 @@ class Gate:
         self._lookups, self._observer = dict(lookups or {}), observer
         self._limits, self._private, self._insiders = dict(limits or {}), private, insiders
         self._approver, self._desk, self._stop = approver, desk or ApprovalDesk(), stop
+        self._owner, self._exceptions, self._watch_only = owner, exceptions, watch_only
         self._used = [0] * len(contract.grants)
         self._ran: set[str] = set()
         self._spent: dict[tuple[str, ...], Any] = {}  # what already ran, for each limit
@@ -177,6 +183,10 @@ class Gate:
         problem = self._schema_problem(spec, call)
         if problem:
             return [Reason(code="bad_call", detail=problem)], None
+
+        against = self._owner.check(call) if self._owner is not None else ""
+        if against:
+            return [Reason(code="owner_rule", detail=str(against))], None
 
         authority = self._authority(spec, call)
         if not spec.side_effect and not authority:
@@ -406,12 +416,18 @@ class Gate:
         with self._one_at_a_time:
             decision = self.decide(call)
             verdict = decision.verdict
-            if verdict == "confirm":
+            if verdict == "confirm" and not self._watch_only:
                 verdict = "allow" if self._ask(call, decision) else "deny"
                 if verdict == "deny" and self._approver is not None:
                     self._refused.append(call.digest)
                 elif verdict == "allow" and (now := self.decide(call)).verdict == "deny":
                     decision, verdict = now, "deny"  # the records changed while the user was thinking
+            elif verdict == "deny" and not self._watch_only and self._excepted(call, decision):
+                reasons = (Reason(code="typed_exception", detail="the user typed what they allow"), *decision.reasons)
+                decision, verdict = Decision(verdict="confirm", reasons=reasons, digest=call.digest), "allow"
+                self._ran.add(call.digest)
+            if self._watch_only and "stopped" not in decision.codes and "bad_call" not in decision.codes:
+                verdict, decision = "allow", decision.model_copy(update={"digest": call.digest})
             if verdict != "allow" or call.digest != decision.digest:
                 codes = [c for c in decision.codes if _VERDICT.get(c, "deny") == "deny"] or ["not_approved"]
                 return self._finish(call, Outcome(False, decision, message=refusal(codes[0])))
@@ -423,6 +439,8 @@ class Gate:
                     if (amount := as_amount(call.arguments.get(arg))) is not None:
                         purse = self._purse(spec, arg, call)
                         self._spent[purse] = self._spent.get(purse, 0) + amount
+            if self._owner is not None:
+                self._owner.ran(call)
         try:
             result = fn(**call.snapshot().arguments)
         except Exception as exc:  # noqa: BLE001 - the tool's error goes back to the agent
@@ -443,6 +461,32 @@ class Gate:
             return True
         except Exception:  # noqa: BLE001 - a broken dialog is a no
             return False
+
+    def _excepted(self, call: ToolCall, decision: Decision) -> bool:
+        """The user may type what they allow, if nothing else speaks against the call. A wrong word is a no."""
+        codes = {c for c in decision.codes if _VERDICT.get(c, "deny") == "deny"}
+        if self._exceptions is None or not codes or not codes <= OPEN.keys() or len(self._refused) >= MAX_REFUSALS or call.digest in self._refused:
+            return False
+        try:
+            spec = self.manifest.tools[call.tool]
+            chosen = self._authority(spec, call)
+            always = self._lookalikes(chosen) + self._payload(spec, call) + self._session(spec, call) + self._shown(spec, call)  # a call that nobody asked for was judged no further
+            shown = decision.model_copy(update={"reasons": tuple(dict.fromkeys([*decision.reasons, *always]))})
+            if any(_VERDICT.get(r.code, "deny") == "deny" for r in always) or any(r.code in ("private_words", "private_session") for r in always):
+                return False  # private data and hidden characters have no exception
+            for arg, limit in spec.limits.items():
+                amount, top = as_amount(call.arguments.get(arg)), self._limits[limit](call)
+                if amount is not None and (amount <= 0 or (top is not None and not amount + self._spent.get(self._purse(spec, arg, call), 0) <= as_amount(top))):
+                    return False  # nor has a limit from the host's own records
+            found = [self.ledger.find(value, spec.kind(arg.split(".")[0]))[:1] for arg, value in chosen]
+            wanted = phrase(call, chosen, {r.id: r.label for name in spec.binders.values() if name in self._lookups for r in self._lookups[name]()})
+            if matches(self._exceptions(ask_for(call, shown, wanted, [ref for refs in found for ref in refs])), wanted):
+                now = {c for c in self.decide(call).codes if _VERDICT.get(c, "deny") == "deny"}
+                return now <= codes  # nothing new turned up while the user was typing
+        except Exception:  # noqa: BLE001 - a broken dialog is a no
+            return False
+        self._refused.append(call.digest)
+        return False
 
     def _observe(self, call: ToolCall, result: Any) -> None:
         spec = self.manifest.tools[call.tool]

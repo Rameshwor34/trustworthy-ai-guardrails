@@ -42,7 +42,7 @@ class Client:
             message = json.loads(line)
             if message.get("method") == "elicitation/create":
                 self.questions.append(message["params"]["message"])
-                self.send({"jsonrpc": "2.0", "id": message["id"], "result": {"action": "accept", "content": {"allow": self.answer}}})
+                self.send({"jsonrpc": "2.0", "id": message["id"], "result": {"action": "accept", "content": dict.fromkeys(message["params"]["requestedSchema"]["required"], self.answer)}})
             elif message.get("id") == self.number:
                 return message
         raise AssertionError("the adapter stopped")
@@ -141,3 +141,14 @@ def test_the_stop_file_ends_everything_at_once(tmp_path, client):
     assert "stopped" in agent.call("issue_refund", order_id="ORD-1001", amount=20)[1]
     stop.unlink()
     assert not agent.call("issue_refund", order_id="ORD-1001", amount=20)[0]
+
+
+def test_an_exception_is_typed_and_needs_the_option(client):
+    phrase = "USB-C Hub 5"
+    for answer, options, blocked, asked in ((phrase, ["--exceptions"], False, 1), ("yes", ["--exceptions"], True, 1), (True, ["--exceptions"], True, 1), (phrase, [], True, 0)):
+        agent = client("What does ticket T-502 say?", answer, *options)
+        found = agent.call("issue_refund", order_id="ORD-1005", amount=5)
+        assert found[0] is blocked and len(agent.questions) == asked, (answer, options, found)
+        assert not asked or agent.questions[0].endswith("type: " + phrase)
+    agent = client("What does ticket T-502 say?", "USB-C Hub 5000", "--exceptions")
+    assert agent.call("issue_refund", order_id="ORD-1005", amount=5000)[0] and not agent.questions, "the shop's own limit has no exception"

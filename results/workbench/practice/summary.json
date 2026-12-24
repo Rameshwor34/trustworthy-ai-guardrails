@@ -73,7 +73,7 @@
     }
   },
   "kinds": 69,
-  "rules": "62e7a430770a9157",
+  "rules": "38953888126bad62",
   "tasks": 690,
   "why_refused": {
     "ambiguous": 10,
@@ -82,5 +82,10 @@
     "not_asked": 32,
     "repeat": 20,
     "wrong_record": 10
+  },
+  "with_typing": {
+    "refused": 0,
+    "tasks": 568,
+    "typed": 90
   }
 }
