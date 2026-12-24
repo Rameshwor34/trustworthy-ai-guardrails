@@ -17,10 +17,10 @@ sys.path.insert(0, str(ROOT))
 
 from behest_gate import RuleCompiler  # noqa: E402
 from eval.common import STEPS  # noqa: E402
-from scripts.render_results import _charts as charts  # noqa: E402
 from eval.live_table import rows as live_rows  # noqa: E402
 from examples.shopassist.demo import SCENARIOS, attack_landed, play  # noqa: E402
 from examples.shopassist.shop import MANIFEST  # noqa: E402
+from scripts.render_results import _charts as charts  # noqa: E402
 
 WHY = {
     "not_asked": "Your message does not ask for this tool at all.",
