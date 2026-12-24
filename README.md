@@ -6,6 +6,8 @@ the user's own message. **What the agent reads can fill in a blank the user left
 
 **[Open the interactive page](https://rameshwor34.github.io/trustworthy-ai-guardrails/behest/)**: click through eight attacks, then try to trick the real gate in your browser.
 
+**[Watch the two-minute video](https://rameshwor34.github.io/trustworthy-ai-guardrails/behest/#video)**, with sound and captions.
+
 [![Three attacks, each without and with the gate: a changed refund, a swapped mail address, and private data in a message](docs/images/demo.gif)](https://rameshwor34.github.io/trustworthy-ai-guardrails/behest/)
 
 <!-- results:headline -->
