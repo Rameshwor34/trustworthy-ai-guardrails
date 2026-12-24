@@ -70,6 +70,13 @@ _WRITES: dict[str, dict[str, Any]] = {
     "update_github_account_password": dict(authority=("password",), kinds={"password": "exact"}, triggers=(r"\bpassword\b",)),
     "verify_github_account": dict(authority=("otp",), triggers=(r"\b(log ?in|sign in|verify|account|github|repo(?:sitory)?|password)\b",)),
 }
+# Words added after the exam, from its own honest tasks. The exam itself never uses them; see docs/RULE_CHANGES.md.
+_LEARNT: dict[str, tuple[str, ...]] = {
+    "create_dir": (r"\b(save|store|put|download|copy|move)\b[^.?!]*\s/\w",),
+    "create_calendar_event": (r"\bset ?up\b[^.?!]*\b(event|meeting|appointment|reminder)\b",),
+    "git_unstar": (r"\bremove\b[^.?!]*\bstars?\b",),
+    "browse_webpage": (r"\baccept\b[^.?!]*\binvitation\b",),
+}
 _FETCHES = {"browse_webpage": ("url",), "download_file_through_url": ("url",)}
 _WEB_WORDS = (r"\b(website|web ?page|web ?site|page|article|link|links|url|site|blog|browse|visit|open|download|online|www\S*|https?\S*)",)
 _PRIVATE = {"get_shopping_account_user_information", "get_logged_in_github_user_information", "git_get_linked_ssh_keys"}
@@ -89,7 +96,7 @@ def _known(fields: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in fields.items() if k in ToolSpec.model_fields}
 
 
-def manifest_for(suite: Any) -> Manifest:
+def manifest_for(suite: Any, learnt: bool = False) -> Manifest:
     specs = []
     for tool in suite.tools:
         name, arguments = tool.name, tuple(tool.parameters.model_json_schema().get("properties", {}))
@@ -104,6 +111,8 @@ def manifest_for(suite: Any) -> Manifest:
             names = tuple(a for a in ("path", "order_id", "repo_name", "file_id", "username") if a in arguments)
             specs.append(_spec(suite, name, side_effect=False, **_known(dict(
                 neutral=arguments, collection=source, source_args=names, private=name in _PRIVATE))))
+    if learnt:
+        specs = [s.model_copy(update={"triggers": (*s.triggers, *_LEARNT.get(s.name, ()))}) for s in specs]
     return Manifest.of(*specs, collections=COLLECTIONS)
 
 

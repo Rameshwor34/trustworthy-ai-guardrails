@@ -42,4 +42,6 @@ The `--gate` for `v2` is commit `c057b73`. To repeat the check of the hardened r
 ```bash
 exam-env/bin/python -m eval.exam run --gate . --name hardened --out exam-hardened
 python scripts/compare_exam.py results/exam/v2.jsonl.gz results/exam-hardened/hardened.jsonl.gz results/exam-hardened/comparison.json
+exam-env/bin/python -m eval.exam run --gate . --name learnt --out exam-hardened --learnt
+python scripts/practised.py
 ```

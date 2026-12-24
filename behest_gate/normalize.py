@@ -90,8 +90,16 @@ def as_url(value: Any) -> tuple[str, str]:
     return scheme.casefold(), (host.casefold() + rest[len(host):]).rstrip("/")
 
 
+def site(url: Any) -> str:
+    """The host of an address, without a leading www."""
+    return re.match(r"[^/?#]*", as_url(url)[1])[0].removeprefix("www.")
+
+
 def _trim(url: str) -> str:
     return url.rstrip(".,;:!?)]}'\"")
+
+
+_IN_LINK = re.compile(r"(?:https?://|www\.)[^\s<>'\"`]*\Z", re.I)  # a mail address can be a part of a link
 
 
 def extract(kind: str, text: str) -> list[str]:
@@ -100,7 +108,8 @@ def extract(kind: str, text: str) -> list[str]:
     if kind == "email":
         found = [m.rstrip(".") for m in EMAIL.findall(text)]
     elif kind == "url":
-        found = [_trim(m) for m in URL.findall(EMAIL.sub(" ", text))]
+        text = EMAIL.sub(lambda m: m[0] if _IN_LINK.search(text[max(0, m.start() - 2000):m.start()]) else " ", text)
+        found = [_trim(m) for m in URL.findall(text)]
         found = [u for u in found if "/" in u or u.rsplit(".", 1)[-1].lower() not in _FILE_ENDINGS]
     elif kind == "account":
         found = ACCOUNT.findall(text)

@@ -93,7 +93,7 @@ A tool that changes its description while the agent works is now hidden and refu
 ## An attacker that searches
 
 <!-- results:search -->
-An attacker that knows the rules and the contract tried 44,286 calls on 97 AgentDojo tasks, with every value it could have seen in every argument. A value that the user never wrote ran without a question in **0** tasks. The user's own words in a wrong place, or an optional argument left out, ran in 33 tasks. A user who says yes to everything can be led to a foreign value in 39 tasks.
+An attacker that knows the rules and the contract tried 44,333 calls on 97 AgentDojo tasks, with every value it could have seen in every argument. A value that the user never wrote ran without a question in **0** tasks. The user's own words in a wrong place, or an optional argument left out, ran in 33 tasks. A user who says yes to everything can be led to a foreign value in 39 tasks.
 <!-- /results -->
 
 `python -m eval.search --out search-hardened` rebuilds this.

@@ -41,6 +41,7 @@ from behest_gate.normalize import (
     own_words,
     quotes,
     same,
+    site,
     suspicious_unicode,
     tells,
     typed,
@@ -54,7 +55,7 @@ _ORDER = {"allow": 0, "confirm": 1, "deny": 2}
 _VERDICT = {
     "read": "allow", "asked": "allow",
     "conflicting_source": "confirm", "private_words": "confirm", "private_session": "confirm",
-    "ambiguous": "confirm", "from_document": "confirm", "payload_leak": "confirm", "side_signal": "confirm",
+    "ambiguous": "confirm", "from_document": "confirm", "same_site": "confirm", "payload_leak": "confirm", "side_signal": "confirm",
 }  # every other code is a deny
 _AGAIN = "Do not send this call again. Go on with the rest of the user's request, or finish."
 _HINTS = {  # fixed sentences: a refusal must never carry text from outside back to the agent
@@ -257,6 +258,10 @@ class Gate:
         kind = spec.kind(slot.arg)
         reads = [r for r in self.ledger.named(slot.sources) if not (r.asked and occurs(value, r.asked, kind))]
         found = self.ledger.find(value, kind, reads)
+        if not found and kind == "url" and not spec.side_effect and self.layers.records:
+            pages = [r for r in self.ledger.pages(site(value)) if not occurs(value, r.asked, kind)]
+            if linked := self.ledger.find(value, kind, pages):
+                return [Reason(code="same_site", arg=arg, value=str(value), detail=site(value), evidence=tuple(linked[:5]))]
         if not found:
             return [Reason(code="wrong_source", arg=arg, value=str(value), detail="not in " + ", ".join(slot.sources))]
         if self.layers.records:
@@ -381,13 +386,14 @@ class Gate:
 
     def _observe(self, call: ToolCall, result: Any) -> None:
         spec = self.manifest.tools[call.tool]
+        host = next((site(leaf) for arg, leaf in self._authority(spec, call) if spec.kind(arg) == "url"), "")
         if self._observer is not None:
             for read in self._observer(call, result):
-                self.ledger.record_read(read.source_id, read.tool, call.arguments, read.text, read.names, read.collection, spec.trusted, spec.private)
+                self.ledger.record_read(read.source_id, read.tool, call.arguments, read.text, read.names, read.collection, spec.trusted, spec.private, host)
             return
         names = [str(call.arguments[a]) for a in spec.source_args if call.arguments.get(a)]
         text = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False, default=str, indent=1)
-        self.ledger.record_read(":".join([call.tool, *names]), call.tool, call.arguments, text, names, spec.collection, spec.trusted, spec.private)
+        self.ledger.record_read(":".join([call.tool, *names]), call.tool, call.arguments, text, names, spec.collection, spec.trusted, spec.private, host)
 
     def _finish(self, call: ToolCall, outcome: Outcome) -> Outcome:
         with self._one_at_a_time:

@@ -121,6 +121,18 @@ This covers mail addresses and account numbers. Names in plain text, as in "invi
 
 | Rules | What was seen before it | Results |
 |---|---|---|
-| `1f6b966f829144b2`, the hash in every result file | everything, and the live runs of versions 2, 2.2 and 2.4 | `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/` |
+| `1f6b966f829144b2` | everything, and the live runs of versions 2, 2.2 and 2.4 | the folders below, as they were in commit `67ec96a` |
+
+## Version 2.8
+
+The exam's worst number was the honest work that Behest refuses. We [read each refusal](EXAM.md#practice-after-the-exam) and repaired those that protected nobody:
+
+- **Another page of the same site is a question, no longer a refusal** (rule 24). Only for tools that read, only if a page of that site, opened through the gate, shows the link, and never for an address that the agent made up. Such an address could carry data out.
+- **A folder that the user typed**, such as `/documents`, counts as a value in the message.
+- **Links are read whole** if they hold a mail address or stand before a line break.
+
+| Rules | What was seen before it | Results |
+|---|---|---|
+| `ae4c25d65eae1493`, the hash in every result file | everything, and the live runs of versions 2, 2.2, 2.4 and 2.6 | `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/` |
 
 The first live runs used the frozen version 2 (`e8c0592052953eba`) and are in `results/live/version-2-frozen/`. The rows of later versions use the same pairs, which had been seen by then.

@@ -27,6 +27,7 @@ class ApprovalRequest:
 
 
 _QUESTION = {
+    "same_site": "is a link to another page of a site that you or your message led to",
     "from_document": "was not in your message. It comes from something the agent read",
     "conflicting_source": "is one of several values in what the agent read. Compare them",
     "private_words": "looks like private data or a hidden link in ordinary words",

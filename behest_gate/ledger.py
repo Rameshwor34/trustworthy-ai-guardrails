@@ -20,6 +20,7 @@ class Read:
     trusted: bool = False  # nobody outside can write here
     private: bool = False
     asked: str = ""  # what the agent put into the call; a page that repeats it proves nothing
+    site: str = ""  # the host, if this is a page that was opened
 
 
 class SessionLedger:
@@ -39,9 +40,10 @@ class SessionLedger:
         collection: str | None = None,
         trusted: bool = False,
         private: bool = False,
+        site: str = "",
     ) -> None:
         asked = "\n".join(str(leaf) for value in (args or {}).values() for _, leaf in leaves(value, ""))
-        self._reads.append(Read(source_id, tool, str(text), (source_id, *names), collection, trusted, private, asked))
+        self._reads.append(Read(source_id, tool, str(text), (source_id, *names), collection, trusted, private, asked, site))
 
     def remember(self, reads: Iterable[Read]) -> None:
         """Private reads of earlier messages. Their text is no source for a new value."""
@@ -50,6 +52,10 @@ class SessionLedger:
     @property
     def private_reads(self) -> list[Read]:
         return [r for r in self._reads if r.private]
+
+    def pages(self, site: str) -> list[Read]:
+        """What was read on this site. Each of these calls passed the gate."""
+        return [r for r in self._reads if site and r.site == site]
 
     def named(self, sources: Iterable[str]) -> list[Read]:
         """The reads that a user's words point to."""

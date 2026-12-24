@@ -32,6 +32,7 @@
   private record through the gate.
 - **Pasted text needs a mark.** Orders inside quotes, cited lines, code blocks, below a mail header or below a line such as "summarise the mail below" are ignored. Text pasted without any of these counts as the user's own.
   The same rule can refuse an honest order that the user writes below a line of dashes.
+- **A site is one host.** On a shared host such as a cloud drive, a stranger's page belongs to the same site as the one that the user named. A link to it is a question and not a refusal.
 - **People say yes.** [A study of more than a million tool calls](https://arxiv.org/abs/2612.36092) from a coding agent finds that people approve almost everything. In real use, expect the columns "says yes to everything" rather than
   the ones for a careful user. Behest helps by asking seldom, by refusing without a question where it can, and by stopping after three refusals.
 - **A yes covers the call, not the server.** What a hostile tool server does after an approved call is outside the gate.

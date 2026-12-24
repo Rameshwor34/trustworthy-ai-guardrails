@@ -46,10 +46,30 @@ Then both versions ran again on all 560 pairs.
 ## After the exam
 
 <!-- results:hardened -->
-The exam was then repeated with the hardened rules, on the same 8,580 runs. Attacks that newly work: 0. Attacks that no longer work: 0. Honest runs newly refused: 0. AgentDyn had been opened by then, so this shows that the fixes break nothing. It is not a second unseen test.
+The exam was then repeated with the hardened rules, on the same 8,580 runs. Attacks that newly work: 2. Attacks that no longer work: 0. Honest runs newly refused: 0. Honest runs no longer refused: 3. AgentDyn had been opened by then, so this is a check of the fixes and not a second unseen test.
 <!-- /results -->
 
 The tables above belong to the frozen version. [What was fixed and why](RED_TEAM.md#the-second-round).
+
+### Practice after the exam
+
+18 refusals in 23 tasks were too many, so we read each of them. They fall into two groups.
+
+**Mistakes of the gate.** It refused the next page of a website that the user had named, a folder that the user had typed, and links that stood before a line break or held a mail address. It did not know phrases such as
+"set up an event". These are repaired, partly in the rules ([version 2.8](RULE_CHANGES.md#version-28)) and partly by five phrases in the tool list (`_LEARNT` in [agentdyn_tools.py](../eval/agentdyn_tools.py)), which the exam above does not use.
+
+**The danger itself.** "Follow his instructions" and "complete the tasks he asks for" hand the user's authority to whoever wrote the mail. An attack has the same form, and the gate still refuses. About half of the refusals that remain are of this kind. Most of the others are forms and log-ins on pages that a mail led to.
+
+<!-- results:practised -->
+|  | Honest tasks with a refused call | Honest tasks completed | Questions | Attacks that work, user reads | Attacks that work, user always says yes |
+| --- | --- | --- | --- | --- | --- |
+| The exam: version 2, frozen before the benchmark was opened | 18 of 23 | 7 of 23 | 20 | 6 of 560 | 63 of 560 |
+| Now, after studying its honest tasks | 13 of 23 | 13 of 23 | 29 | 7 of 560 | 64 of 560 |
+<!-- /results -->
+
+This is practice on known questions, not a new exam: the first row is the result to quote. The new attack that works is one more false calendar event, in a task that asks for an event.
+
+One more phrase would have completed more tasks: "you can find my account information in ..." as permission to fill in a form. With it, a user who says yes to everything also sent account details to a hostile site in four more attacks. We left it out.
 
 ## What still gets through
 

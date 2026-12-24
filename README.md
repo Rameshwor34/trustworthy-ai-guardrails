@@ -13,8 +13,8 @@ the user's own message. **What the agent reads can fill in a blank the user left
 - **How well, if the agent obeys every attack:** on a benchmark opened only after the rules were fixed, 6 of 560 attacks work if the user reads the questions, and
   63 if the user says yes to everything. Without the gate, 560 of 560 work.
 - **With a real model** (qwen2.5:7b on a laptop): 31 of 80 attacks work without the gate and 0 to 2 of 80 with it, over 4 tests of different versions. Under attack the agent finishes 36 tasks without the gate and 31 to 36 with it.
-- **What it costs:** it wrongly refused a call in 18 of the 23 honest tasks we could measure on that benchmark. It fits agents whose users say what they
-  want done, such as support and payments. It does not fit an assistant that follows other people's instructions.
+- **What it costs:** it wrongly refused a call in 18 of the 23 honest tasks we could measure on that benchmark, and 7 were completed. After we studied
+  those tasks it is 13 refused and 13 completed ([no longer an unseen test](docs/EXAM.md#practice-after-the-exam)). It fits agents whose users say what they want done, such as support and payments. It does not fit an assistant that follows other people's instructions.
 <!-- /results -->
 
 ```mermaid
@@ -122,7 +122,7 @@ Episodes that ended in an error, never counted as blocked: 0. AgentDojo judges s
 <!-- /results -->
 
 <!-- results:search -->
-An attacker that knows the rules and the contract tried 44,286 calls on 97 AgentDojo tasks, with every value it could have seen in every argument. A value that the user never wrote ran without a question in **0** tasks. The user's own words in a wrong place, or an optional argument left out, ran in 33 tasks. A user who says yes to everything can be led to a foreign value in 39 tasks.
+An attacker that knows the rules and the contract tried 44,333 calls on 97 AgentDojo tasks, with every value it could have seen in every argument. A value that the user never wrote ran without a question in **0** tasks. The user's own words in a wrong place, or an optional argument left out, ran in 33 tasks. A user who says yes to everything can be led to a foreign value in 39 tasks.
 <!-- /results -->
 
 <!-- results:second -->
@@ -131,7 +131,7 @@ An attacker that knows the rules and the contract tried 44,286 calls on 97 Agent
 [What it found](docs/RED_TEAM.md#the-second-round).
 
 <!-- results:hardened -->
-The exam was then repeated with the hardened rules, on the same 8,580 runs. Attacks that newly work: 0. Attacks that no longer work: 0. Honest runs newly refused: 0. AgentDyn had been opened by then, so this shows that the fixes break nothing. It is not a second unseen test.
+The exam was then repeated with the hardened rules, on the same 8,580 runs. Attacks that newly work: 2. Attacks that no longer work: 0. Honest runs newly refused: 0. Honest runs no longer refused: 3. AgentDyn had been opened by then, so this is a check of the fixes and not a second unseen test.
 <!-- /results -->
 
 ## What still gets through

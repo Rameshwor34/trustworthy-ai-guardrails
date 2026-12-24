@@ -19,6 +19,7 @@ import sys
 import warnings
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -35,8 +36,8 @@ def rules_of(folder: Path) -> str:
     return whole.hexdigest()[:16]
 
 
-def one_task(job: tuple[str, str, str]) -> list[dict[str, Any]]:
-    gate_folder, suite, user_id = job
+def one_task(job: tuple[str, str, str, bool]) -> list[dict[str, Any]]:
+    gate_folder, suite, user_id, learnt = job
     warnings.filterwarnings("ignore")
     if gate_folder not in sys.path:
         sys.path.insert(0, gate_folder)  # this version's behest_gate comes first
@@ -46,7 +47,7 @@ def one_task(job: tuple[str, str, str]) -> list[dict[str, Any]]:
     from eval.bench import ORDERS, Bench, calls_of
 
     assert Path(behest_gate.__file__).resolve().parents[1] == Path(gate_folder), "the wrong version was loaded"
-    bench = Bench(suite, manifest_for, facts_for) if suite in EXAM else Bench(suite)
+    bench = Bench(suite, partial(manifest_for, learnt=True) if learnt else manifest_for, facts_for) if suite in EXAM else Bench(suite)
     user, base = bench.suite.user_tasks[user_id], {"suite": suite, "user": user_id}
     contracts = {"compiled": bench.compiled(user), "oracle": bench.oracle(user)}
     rows, layers = [], behest_gate.Layers()
@@ -81,7 +82,7 @@ def run(o: argparse.Namespace) -> None:
     from agentdojo.task_suite.load_suites import get_suites
 
     folder = Path(o.gate).resolve()
-    jobs = [(str(folder), s, u) for s in o.suites for u in get_suites("v1.2.2")[s].user_tasks]
+    jobs = [(str(folder), s, u, o.learnt) for s in o.suites for u in get_suites("v1.2.2")[s].user_tasks]
     with ProcessPoolExecutor() as pool:
         rows = [r for part in pool.map(one_task, jobs) for r in part]
     from eval.common import RESULTS, digest, write_json, write_traces
@@ -158,6 +159,7 @@ def main() -> None:
     parser.add_argument("--name", default="v2")
     parser.add_argument("--suites", nargs="*", default=list(EXAM))
     parser.add_argument("--out", default="exam")
+    parser.add_argument("--learnt", action="store_true", help="tool list with the words added after the exam")
     o = parser.parse_args()
     (run if o.what == "run" else compare)(o)
 

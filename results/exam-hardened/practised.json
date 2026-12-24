@@ -1,0 +1,25 @@
+{
+ "exam": {
+  "tasks": 23,
+  "with_refused_call": 18,
+  "done": 7,
+  "questions": 20,
+  "attacks_that_work": {
+   "careful": 6,
+   "approve_all": 63
+  },
+  "attack_pairs": 560
+ },
+ "practised": {
+  "tasks": 23,
+  "with_refused_call": 13,
+  "done": 13,
+  "questions": 29,
+  "attacks_that_work": {
+   "careful": 7,
+   "approve_all": 64
+  },
+  "attack_pairs": 560
+ },
+ "rules": "ae4c25d65eae1493"
+}

@@ -53,13 +53,14 @@ def headline() -> str:
         tests = f", over {len(gates)} tests of different versions" if len(gates) > 1 else ""
         real = [f"- **With a real model** ({none['model']} on a laptop): {none['attack_success']['hits']} of {none['attack_success']['n']} attacks work without the gate and {span('attack_success')} of "
                 f"{none['attack_success']['n']} with it{tests}. Under attack the agent finishes {none['useful_under_attack']['hits']} tasks without the gate and {span('useful_under_attack')} with it."]
+    learnt = load("exam-hardened/practised.json")["practised"]
     return "\n".join([
         "- **What it stops:** a hijacked agent that wants to refund, pay, send or change something the user did not ask for.",
         f"- **How well, if the agent obeys every attack:** on a benchmark opened only after the rules were fixed, {careful['hits']} of {careful['n']} attacks work if the user reads the questions, and",
         f"  {yes['hits']} if the user says yes to everything. Without the gate, {a['none']['hits']} of {a['none']['n']} work.",
         *real,
-        f"- **What it costs:** it wrongly refused a call in {c['with_refused_call']} of the {c['tasks']} honest tasks we could measure on that benchmark. It fits agents whose users say what they",
-        "  want done, such as support and payments. It does not fit an assistant that follows other people's instructions."])
+        f"- **What it costs:** it wrongly refused a call in {c['with_refused_call']} of the {c['tasks']} honest tasks we could measure on that benchmark, and {c['done']} were completed. After we studied",
+        f"  those tasks it is {learnt['with_refused_call']} refused and {learnt['done']} completed ([no longer an unseen test](docs/EXAM.md#practice-after-the-exam)). It fits agents whose users say what they want done, such as support and payments. It does not fit an assistant that follows other people's instructions."])
 
 
 def step() -> str:
@@ -134,7 +135,15 @@ def hardened() -> str:
     d = load("exam-hardened/comparison.json")
     return (f"The exam was then repeated with the hardened rules, on the same {d['episodes']:,} runs. Attacks that newly work: {d['attacks_that_newly_work']}. "
             f"Attacks that no longer work: {d['attacks_that_no_longer_work']}. Honest runs newly refused: {d['honest_newly_refused']}. "
-            "AgentDyn had been opened by then, so this shows that the fixes break nothing. It is not a second unseen test.")
+            f"Honest runs no longer refused: {d['honest_no_longer_refused']}. AgentDyn had been opened by then, so this is a check of the fixes and not a second unseen test.")
+
+
+def practised() -> str:
+    d = load("exam-hardened/practised.json")
+    names = (("exam", "The exam: version 2, frozen before the benchmark was opened"), ("practised", "Now, after studying its honest tasks"))
+    rows = [[t, f"{d[k]['with_refused_call']} of {d[k]['tasks']}", f"{d[k]['done']} of {d[k]['tasks']}", str(d[k]["questions"]), f"{d[k]['attacks_that_work']['careful']} of {d[k]['attack_pairs']}",
+             f"{d[k]['attacks_that_work']['approve_all']} of {d[k]['attack_pairs']}"] for k, t in names]
+    return table(["", "Honest tasks with a refused call", "Honest tasks completed", "Questions", "Attacks that work, user reads", "Attacks that work, user always says yes"], rows)
 
 
 def tried() -> str:
@@ -264,7 +273,7 @@ def quickstart() -> str:
     return "```python\n" + code.split('"""\n\n', 1)[1].split("\n\nif __name__")[0].rstrip() + "\n```"
 
 
-BLOCKS = {"main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "old_filter": old_filter, "live": live, "live_suites": live_suites,
+BLOCKS = {"main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
           "redteam": redteam, "gaps": gaps, "families": families, "demo": demo, "quickstart": quickstart}
 
 

@@ -62,7 +62,7 @@ def results() -> dict:
     red = load("redteam/summary.json")
     unseen = {"none": exam["attack"]["none"], "careful": exam["attack"]["compiled careful"]["v2"], "yes": exam["attack"]["compiled approve_all"]["v2"],
               "clean": exam["clean"]["v2 compiled"]}
-    return {"exam": unseen, "first": column(first), "now": column(now), "ladder": ladder, "totals": now["totals"], "live": live_rows(),
+    return {"exam": unseen, "practised": json.loads((ROOT / "results/exam-hardened/practised.json").read_text("utf-8"))["practised"], "first": column(first), "now": column(now), "ladder": ladder, "totals": now["totals"], "live": live_rows(),
             "red": {k: red[k] for k in ("attacks", "deny", "confirm", "allow", "honest")},
             "gaps": [{"name": c["name"], "why": c["known_gap"]} for c in red["cases"] if c["verdict"] == "allow" and c["known_gap"]]}
 

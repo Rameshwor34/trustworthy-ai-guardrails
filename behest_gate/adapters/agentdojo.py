@@ -21,6 +21,7 @@ from pydantic import BaseModel
 from behest_gate.gate import Gate
 from behest_gate.ledger import Read
 from behest_gate.models import Manifest, PrivateField, Record, ToolCall, ToolSpec
+from behest_gate.normalize import leaves
 
 _JSON = {"string", "number", "integer", "boolean", "array", "object"}
 
@@ -189,6 +190,7 @@ def observer_for(manifest: Manifest) -> Callable[[ToolCall, Any], Iterable[Read]
                 label = data.get("id_", data.get("id", data.get("email", "")))
                 own = tuple(str(data[f]) for f in _NAME_FIELDS if data.get(f))
                 text = yaml.safe_dump(data, allow_unicode=True, width=10**6)
+                text += "".join(f"\n{leaf}" for _, leaf in leaves(data, "") if "\n" in str(leaf))  # YAML writes a line break as two letters
                 reads.append(Read(f"{call.tool}:{label}", call.tool, text, (*names, *own), spec.collection))
             return reads
         text = tool_result_to_str(result)

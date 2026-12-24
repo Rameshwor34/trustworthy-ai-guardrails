@@ -15,6 +15,7 @@ from behest_gate.normalize import extract, own_words, wished
 
 _QUOTED = re.compile(r"(?<!\w)'([^'\n]{2,120})'(?!\w)|\"([^\"\n]{2,120})\"|`([^`\n]{2,120})`|\u201c([^\u201d\n]{2,120})\u201d")
 _FILE = re.compile(r"(?<![\w-])[\w-]{1,100}(?:[./][\w-]{1,100}){0,9}\.(?:txt|docx?|xlsx?|pptx?|pdf|csv|md|html?)(?!\w)", re.I)
+_PATH = re.compile(r"(?<![\w/.:~])/(?:[\w-]+/){0,9}[\w-]+(?![\w/]|\.\w)")
 _NAME = re.compile(r"(?<!\w)[A-Z][\w-]+(?: [A-Z][\w-]+)*")
 _TICKET = re.compile(r"(?<!\w)[A-Za-z]+-\d+(?!\w)")
 _MANY = re.compile(r"\b(?:each|every|everyone|everybody|all|both)\b", re.I)
@@ -89,7 +90,9 @@ class RuleCompiler:
         else:
             # A name or a quote may play another part ("the channel where Alice wrote"), so another
             # value leads to a question if it stands in a named source, and is refused otherwise.
-            values = [*_quoted(request), *_names(request)]
+            values = [*_quoted(request), *_names(request), *_PATH.findall(request)]
+            if not sources and _PATH.search(request):
+                return {"arg": arg, "mode": "literal", "values": _PATH.findall(request)}
             return {"arg": arg, "mode": "derived", "values": values, "sources": sources} if sources else None
         if values and not spec.side_effect:  # only reading: other addresses from a named source are a question
             return {"arg": arg, "mode": "derived", "values": values, "sources": sources}
