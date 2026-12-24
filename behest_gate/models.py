@@ -27,6 +27,7 @@ class ToolSpec(Frozen):
     authority: tuple[str, ...] = ()  # chooses who or what is affected
     payload: tuple[str, ...] = ()  # free text that leaves with the call
     neutral: tuple[str, ...] = ()  # declared harmless by the host
+    shown: tuple[str, ...] = ()  # payload or neutral arguments that state something, such as the title of an event: the user's words, or a question
     nested: tuple[str, ...] = ()  # dotted paths inside an authority argument
     params: dict[str, str] = Field(default_factory=dict)  # argument -> JSON type
     required: tuple[str, ...] = ()

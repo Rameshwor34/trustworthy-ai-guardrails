@@ -215,8 +215,10 @@ class McpGate:
         self._to_client(message)
 
 
-def serve(setup: str, request_file: str, command: list[str], audit: str | None = None) -> int:
+def serve(setup: str, request_file: str, command: list[str], audit: str | None = None, stop_file: str | None = None) -> int:
     manifest, facts = load_setup(setup)
+    if stop_file:
+        facts["stop"] = Path(stop_file).exists
     server = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
     lock = threading.Lock()
 

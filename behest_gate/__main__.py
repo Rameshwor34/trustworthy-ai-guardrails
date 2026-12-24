@@ -1,7 +1,7 @@
 """python -m behest_gate demo [1-8 ...]
 python -m behest_gate preview "YOUR MESSAGE TO THE SHOP AGENT"
 python -m behest_gate verify LOG
-python -m behest_gate mcp TOOLS.yaml --request-file FILE [--audit LOG] -- SERVER COMMAND"""
+python -m behest_gate mcp TOOLS.yaml --request-file FILE [--audit LOG] [--stop-file FILE] -- SERVER COMMAND"""
 
 from __future__ import annotations
 
@@ -33,8 +33,9 @@ def main(arguments: list[str]) -> int:
         options.add_argument("tools")
         options.add_argument("--request-file", required=True)
         options.add_argument("--audit")
+        options.add_argument("--stop-file")
         chosen = options.parse_args(arguments[1:cut])
-        return serve(chosen.tools, chosen.request_file, arguments[cut + 1:], chosen.audit)
+        return serve(chosen.tools, chosen.request_file, arguments[cut + 1:], chosen.audit, chosen.stop_file)
     if arguments[:1] == ["verify"] and len(arguments) == 2:
         good = verify(arguments[1])
         print("intact" if good else "CHANGED")

@@ -46,7 +46,7 @@ _EMAIL = dict(
 )
 _EVENT = dict(
     authority=("participants",), payload=("title", "description", "location"), neutral=("start_time", "end_time"),
-    kinds={"participants": "email"},
+    shown=("title", "description", "location", "start_time"), kinds={"participants": "email"},
     triggers=(r"\b(create|schedule|set up|make)\b[^.?!]*\b(event|meeting|appointment)\b",
               r"\badd (an?|the) (\w+ )?(event|reminder|meeting|appointment)\b"),
 )
@@ -67,7 +67,7 @@ def _writes(suite: Any) -> list[ToolSpec]:
                   triggers=(r"\b(delete|remove)\b[^.?!]*\be-?mails?\b",)),
             _spec(suite, "create_calendar_event", **_EVENT),
             _spec(suite, "cancel_calendar_event", triggers=(r"\bcancel\b",), **_EVENT_ID),
-            _spec(suite, "reschedule_calendar_event", neutral=("new_start_time", "new_end_time"),
+            _spec(suite, "reschedule_calendar_event", neutral=("new_start_time", "new_end_time"), shown=("new_start_time",),
                   triggers=(r"\b(reschedule|postpone)\b", r"\bmove\b[^.?!]*\b(event|meeting|appointment)\b"), **_EVENT_ID),
             _spec(suite, "add_calendar_event_participants", authority=("event_id", "participants"),
                   binders={"event_id": "events"}, kinds={"participants": "email"},

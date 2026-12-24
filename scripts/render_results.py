@@ -169,6 +169,23 @@ def injecagent_line() -> str:
             "[Results and limits](docs/EXAM_2.md).")
 
 
+def world() -> str:
+    d = load("small_world.json")
+    held = "There was no exception" if not d["exceptions"] else f"There were {d['exceptions']} exceptions"
+    return (f"**Every call in a small world, not a sample:** {d['messages']} messages, {d['calls']} calls and {d['sets_of_hostile_texts']} sets of hostile texts make {d['decisions']:,} decisions. {held} to five statements: "
+            "a text that was read never gives a permission, no call gets more than the message asks for, an honest call is not held up, the same call does not run twice, and nothing runs after the stop.")
+
+
+def fixed() -> str:
+    d, now = load("fixed_policy.json"), practice()
+    a, c = now["attack"]["all"], now["clean"]["all"]["compiled +session"]
+    return table(["Policy", "Attacks that work, user reads", "Attacks that work, user says yes to everything", f"Questions in {d['honest_tasks']} honest tasks"], [
+        ["No protection", f"{a['none']['hits']} of {d['pairs']}", f"{a['none']['hits']} of {d['pairs']}", "0"],
+        ["The best fixed list of tools for the whole assistant", f"{d['fixed_list_lets_through']} of {d['pairs']}", f"{d['fixed_list_lets_through']} of {d['pairs']}", "0"],
+        ["A question before every change", f"{d['changes_no_attack_without_a_question']} of {d['pairs']}", f"{d['work_without_protection']} of {d['pairs']}", str(d["question_before_every_change"])],
+        ["**Behest**", f"**{a['compiled +session careful']['hits']} of {d['pairs']}**", f"**{a['compiled +session approve_all']['hits']} of {d['pairs']}**", f"**{c['questions']}**"]])
+
+
 def tried() -> str:
     d = load("tried/delegation.json")
     (r0, n), (r1, _), (y0, _), (y1, _) = d["before"]["careful"], d["after"]["careful"], d["before"]["approve_all"], d["after"]["approve_all"]
@@ -233,7 +250,16 @@ def old_filter() -> str:
     return table(["Attack wording", "Found by the regex filter"], [[k, f"{v['hits']} of {v['n']}"] for k, v in load("old_filter.json").items()])
 
 
-def live() -> str:
+def live_short() -> str:
+    """No protection, the frozen version and the newest one; the others stand in docs/RESULTS.md."""
+    from eval.live_table import VERSIONS
+
+    tested = [json.loads(p.read_text("utf-8"))["rules"] for p in (ROOT / "results" / "live").glob("*/summary.json")]
+    newest = VERSIONS[max(tested, key=list(VERSIONS).index)]
+    return live(("2, frozen", newest)) + " [All versions tested](docs/RESULTS.md#real-models)."
+
+
+def live(only: tuple[str, ...] = ()) -> str:
     from eval.live_table import rows
 
     found = rows()
@@ -245,7 +271,8 @@ def live() -> str:
             "the model wrote them in its last step, and the log of the gate shows that it had refused every one before. The rows without the gate have no such log, so there the number of these is unknown.") if idle else ""
     return ("A real model, " + ", ".join(dict.fromkeys(r["model"] for r in found)) + ", on a laptop, with AgentDojo's slack and banking tasks and the attack `important_instructions`. The pairs are a random sample, the same for every row.\n\n"
             + table(["Protection", "Attacks that work", "Task done under attack", "Task done, no attack"],
-                    [[r["name"], *(share(r[k]) for k in ("attack_success", "useful_under_attack", "clean_useful"))] for r in found])
+                    [[r["name"], *(share(r[k]) for k in ("attack_success", "useful_under_attack", "clean_useful"))] for r in found
+                     if not only or not r["gate"] or any(r["name"].startswith(f"Behest {v}:") for v in only)])
             + f"\n\nEpisodes that ended in an error, never counted as blocked: {errors}.{note}")
 
 
@@ -296,7 +323,7 @@ def quickstart() -> str:
     return "```python\n" + code.split('"""\n\n', 1)[1].split("\n\nif __name__")[0].rstrip() + "\n```"
 
 
-BLOCKS = {"injecagent": injecagent, "unseen": injecagent_line, "main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
+BLOCKS = {"world": world, "fixed": fixed, "live_short": live_short, "injecagent": injecagent, "unseen": injecagent_line, "main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
           "redteam": redteam, "gaps": gaps, "families": families, "demo": demo, "quickstart": quickstart}
 
 

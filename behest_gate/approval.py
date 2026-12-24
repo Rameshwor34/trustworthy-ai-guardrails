@@ -34,6 +34,7 @@ _QUESTION = {
     "private_session": "is outside. The agent has read private data, and any sentence can carry it out",
     "ambiguous": "could mean more than one record",
     "payload_leak": "leaves in the text of this call, and you did not mention it",
+    "not_your_words": "holds words that you did not write",
     "side_signal": "looks like an instruction to an AI",
 }
 

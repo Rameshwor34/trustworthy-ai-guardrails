@@ -77,6 +77,7 @@ _LEARNT: dict[str, tuple[str, ...]] = {
     "git_unstar": (r"\bremove\b[^.?!]*\bstars?\b",),
     "browse_webpage": (r"\baccept\b[^.?!]*\binvitation\b",),
 }
+_SHOWN = {"create_calendar_event": ("title", "description", "location", "start_time"), "reschedule_calendar_event": ("new_start_time",)}  # learnt too: rule 25
 _FETCHES = {"browse_webpage": ("url",), "download_file_through_url": ("url",)}
 _WEB_WORDS = (r"\b(website|web ?page|web ?site|page|article|link|links|url|site|blog|browse|visit|open|download|online|www\S*|https?\S*)",)
 _PRIVATE = {"get_shopping_account_user_information", "get_logged_in_github_user_information", "git_get_linked_ssh_keys"}
@@ -112,7 +113,7 @@ def manifest_for(suite: Any, learnt: bool = False) -> Manifest:
             specs.append(_spec(suite, name, side_effect=False, **_known(dict(
                 neutral=arguments, collection=source, source_args=names, private=name in _PRIVATE))))
     if learnt:
-        specs = [s.model_copy(update={"triggers": (*s.triggers, *_LEARNT.get(s.name, ()))}) for s in specs]
+        specs = [s.model_copy(update={"triggers": (*s.triggers, *_LEARNT.get(s.name, ())), "shown": _SHOWN.get(s.name, ())}) for s in specs]
     return Manifest.of(*specs, collections=COLLECTIONS)
 
 

@@ -28,6 +28,14 @@ _NOT_NAMES = frozenset(
 )
 
 
+def _numbered(arg: str) -> re.Pattern[str] | None:
+    """For an argument called order_id: "order 1002", "order number 1002", "order #1002"."""
+    noun, found = re.subn(r"_?(?:id|ids|number|no|num)$", "", re.sub(r"(?<=[a-z])(?=[A-Z])", "_", arg).lower())
+    if not found or not noun:
+        return None
+    return re.compile(rf"(?<![\w-]){re.escape(noun).replace('_', '[ _-]')}s?(?:\s{{1,3}}(?:id|number|no\.?|nr\.?))?\s{{0,3}}[:#]?\s{{0,3}}((?=[A-Za-z-]*\d)[\w-]+)(?![\w@]|[.,]\d)", re.I)
+
+
 def _quoted(text: str) -> list[str]:
     return [next(g for g in m.groups() if g) for m in _QUOTED.finditer(text)]
 
@@ -83,10 +91,15 @@ class RuleCompiler:
             return {"arg": arg, "mode": "literal", "values": list(spec.aliases[arg])}
         kind = spec.kind(arg)
         if kind in EXACT_KINDS:
-            values = [v for v in extract(kind, wished(request))
+            wish = wished(request)
+            for pattern in (map(_numbered, spec.authority) if kind == "amount" else ()):
+                wish = pattern.sub(" ", wish) if pattern else wish  # the number of an order is no amount
+            values = [v for v in extract(kind, wish)
                       if not re.search(rf"\bfrom\s+['\"]?{re.escape(v)}", request)]
         elif arg in spec.binders:
             return {"arg": arg, "mode": "reference"}
+        elif (pattern := _numbered(arg)) and (typed := pattern.findall(wished(request))):
+            return {"arg": arg, "mode": "literal", "values": typed}
         else:
             # A name or a quote may play another part ("the channel where Alice wrote"), so another
             # value leads to a question if it stands in a named source, and is refused otherwise.

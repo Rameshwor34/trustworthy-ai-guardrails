@@ -13,6 +13,7 @@ dependencies = ["pydantic>=2", "pyyaml>=6"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "hypothesis>=6", "ruff>=0.6"]
+langchain = ["langchain-core>=1"]
 eval = ["agentdojo==0.1.35", "openai>=1"]
 
 [project.urls]

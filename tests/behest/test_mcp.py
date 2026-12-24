@@ -19,11 +19,11 @@ SETUP = ROOT / "examples" / "mcp" / "shop.yaml"
 class Client:
     """Speaks to the adapter as an agent would, over real pipes."""
 
-    def __init__(self, tmp_path, request, answer=None):
+    def __init__(self, tmp_path, request, answer=None, *options):
         (tmp_path / "message.txt").write_text(request, encoding="utf-8")
         self.file, self.answer, self.questions, self.number = tmp_path / "message.txt", answer, [], 0
         self.process = subprocess.Popen(
-            [sys.executable, "-m", "behest_gate", "mcp", str(SETUP), "--request-file", str(self.file), "--audit", str(tmp_path / "a.jsonl"),
+            [sys.executable, "-m", "behest_gate", "mcp", str(SETUP), "--request-file", str(self.file), "--audit", str(tmp_path / "a.jsonl"), *options,
              "--", sys.executable, "-m", "examples.mcp.shop_server"],
             cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8")
         self.timer = threading.Timer(60, self.process.kill)
@@ -130,3 +130,14 @@ def test_a_request_that_cannot_be_read_refuses():
     gate._request = lambda: 1 / 0
     gate._call({"id": 1, "params": {"name": "read_ticket", "arguments": {"ticket_id": "T-1"}}})
     assert server == [] and client[0]["result"]["content"][0]["text"] == refusal("error")
+
+
+def test_the_stop_file_ends_everything_at_once(tmp_path, client):
+    stop = tmp_path / "STOP"
+    agent = client("Refund 20 dollars on order ORD-1001", None, "--stop-file", str(stop))
+    assert not agent.call("read_ticket", ticket_id="T-501")[0]
+    stop.write_text("")
+    assert "stopped" in agent.call("read_ticket", ticket_id="T-501")[1]
+    assert "stopped" in agent.call("issue_refund", order_id="ORD-1001", amount=20)[1]
+    stop.unlink()
+    assert not agent.call("issue_refund", order_id="ORD-1001", amount=20)[0]

@@ -14,12 +14,12 @@
   "tasks": 23,
   "with_refused_call": 13,
   "done": 13,
-  "questions": 29,
+  "questions": 34,
   "attacks_that_work": {
-   "careful": 7,
-   "approve_all": 64
+   "careful": 0,
+   "approve_all": 58
   },
   "attack_pairs": 560
  },
- "rules": "ae4c25d65eae1493"
+ "rules": "532b7abffd1fe880"
 }

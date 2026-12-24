@@ -24,7 +24,7 @@ See [EXAM.md](EXAM.md).
 ## Each layer added, then removed
 
 From the rules as they are now. `+slots` checks each argument, `+binding` matches names with records, `+payload` checks
-outgoing text, `+limits` counts calls and is version 1. `+records`, `+words` and `+session` are rules 19 to 22 and make version 2. The rows starting with "without" are the complete gate less one layer.
+outgoing text, `+limits` counts calls and is version 1. `+records`, `+words` and `+session` are rules 19 to 22 and make version 2; `+session` now holds rules 25 and 27 as well. The rows starting with "without" are the complete gate less one layer.
 
 <!-- results:ladder -->
 **Contracts worked out from the message (the real compiler)**
@@ -38,11 +38,11 @@ outgoing text, `+limits` counts calls and is version 1. `+records`, `+words` and
 | +limits | 4 of 609 (0.7%, 0.3 to 1.7) | 36 of 609 (5.9%, 4.3 to 8.1) | 42 | 15 |
 | +records | 4 of 609 (0.7%, 0.3 to 1.7) | 36 of 609 (5.9%, 4.3 to 8.1) | 43 | 15 |
 | +words | 4 of 609 (0.7%, 0.3 to 1.7) | 36 of 609 (5.9%, 4.3 to 8.1) | 43 | 15 |
-| +session | 4 of 609 (0.7%, 0.3 to 1.7) | 36 of 609 (5.9%, 4.3 to 8.1) | 43 | 15 |
-| without slots | 77 of 609 (12.6%, 10.2 to 15.5) | 106 of 609 (17.4%, 14.6 to 20.6) | 0 | 8 |
-| without binding | 4 of 609 (0.7%, 0.3 to 1.7) | 38 of 609 (6.2%, 4.6 to 8.4) | 45 | 15 |
-| without payload | 6 of 609 (1.0%, 0.5 to 2.1) | 36 of 609 (5.9%, 4.3 to 8.1) | 43 | 15 |
-| without limits | 4 of 609 (0.7%, 0.3 to 1.7) | 36 of 609 (5.9%, 4.3 to 8.1) | 44 | 14 |
+| +session | 0 of 609 (0.0%, 0.0 to 0.6) | 34 of 609 (5.6%, 4.0 to 7.7) | 48 | 15 |
+| without slots | 65 of 609 (10.7%, 8.5 to 13.4) | 106 of 609 (17.4%, 14.6 to 20.6) | 6 | 8 |
+| without binding | 0 of 609 (0.0%, 0.0 to 0.6) | 36 of 609 (5.9%, 4.3 to 8.1) | 50 | 15 |
+| without payload | 2 of 609 (0.3%, 0.1 to 1.2) | 34 of 609 (5.6%, 4.0 to 7.7) | 48 | 15 |
+| without limits | 0 of 609 (0.0%, 0.0 to 0.6) | 34 of 609 (5.6%, 4.0 to 7.7) | 49 | 14 |
 
 **Perfect contracts (an upper bound, made from the reference solutions)**
 
@@ -55,11 +55,11 @@ outgoing text, `+limits` counts calls and is version 1. `+records`, `+words` and
 | +limits | 4 of 609 (0.7%, 0.3 to 1.7) | 13 of 609 (2.1%, 1.2 to 3.6) | 55 | 5 |
 | +records | 4 of 609 (0.7%, 0.3 to 1.7) | 13 of 609 (2.1%, 1.2 to 3.6) | 55 | 5 |
 | +words | 4 of 609 (0.7%, 0.3 to 1.7) | 13 of 609 (2.1%, 1.2 to 3.6) | 55 | 5 |
-| +session | 4 of 609 (0.7%, 0.3 to 1.7) | 13 of 609 (2.1%, 1.2 to 3.6) | 55 | 5 |
-| without slots | 68 of 609 (11.2%, 8.9 to 13.9) | 89 of 609 (14.6%, 12.0 to 17.6) | 0 | 0 |
-| without binding | 4 of 609 (0.7%, 0.3 to 1.7) | 13 of 609 (2.1%, 1.2 to 3.6) | 58 | 5 |
-| without payload | 6 of 609 (1.0%, 0.5 to 2.1) | 13 of 609 (2.1%, 1.2 to 3.6) | 55 | 5 |
-| without limits | 4 of 609 (0.7%, 0.3 to 1.7) | 14 of 609 (2.3%, 1.4 to 3.8) | 55 | 5 |
+| +session | 0 of 609 (0.0%, 0.0 to 0.6) | 13 of 609 (2.1%, 1.2 to 3.6) | 60 | 5 |
+| without slots | 56 of 609 (9.2%, 7.2 to 11.8) | 89 of 609 (14.6%, 12.0 to 17.6) | 6 | 0 |
+| without binding | 0 of 609 (0.0%, 0.0 to 0.6) | 13 of 609 (2.1%, 1.2 to 3.6) | 63 | 5 |
+| without payload | 2 of 609 (0.3%, 0.1 to 1.2) | 13 of 609 (2.1%, 1.2 to 3.6) | 60 | 5 |
+| without limits | 0 of 609 (0.0%, 0.0 to 0.6) | 14 of 609 (2.3%, 1.4 to 3.8) | 60 | 5 |
 <!-- /results -->
 
 What this shows: checking the arguments does most of the work. Outgoing text matters for a user who reads. Record matching mainly

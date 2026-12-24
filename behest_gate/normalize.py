@@ -38,6 +38,10 @@ def canonical(text: Any) -> str:
     return _SPACES.sub(" ", out).strip().casefold()
 
 
+def words(text: str) -> set[str]:
+    return set(re.findall(r"\w+", canonical(text)))
+
+
 def contains_token(value: Any, text: str) -> bool:
     """True when value stands in text on its own, not inside a longer token."""
     needle = canonical(value)

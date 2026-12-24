@@ -133,6 +133,22 @@ The exam's worst number was the honest work that Behest refuses. We [read each r
 
 | Rules | What was seen before it | Results |
 |---|---|---|
-| `ae4c25d65eae1493`, the hash in every result file | everything, and the live runs of versions 2, 2.2, 2.4 and 2.6 | `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/` |
+| `ae4c25d65eae1493` | everything, and the live runs of versions 2, 2.2, 2.4 and 2.6 | the folders below, as they were in commit `7aa5abb`, and [the second exam](EXAM_2.md) in `results/injecagent/` |
+
+## Version 2.9
+
+- **The words of an event's title are checked** (rule 25). On both benchmarks one attack beat a user who reads every question: a calendar event with a false title, in tasks that ask for an event. The tool list can now mark an argument as `shown`.
+  Words in it that the user did not write become a question, with the line they came from. On AgentDojo this stops the last attacks against a careful user, for 5 more questions in 97 tasks and no new refusal. A user who says yes to everything gains nothing.
+- **"Order 1002" is order 1002.** Behest knew only numbers such as ORD-1001. A plain number after the argument's name was refused as an order and offered as an amount. [Trying every call in a small world](../eval/small_world.py) found this; no benchmark had.
+- **Private data never goes to somebody that a text chose** (rule 27). Each half was a question before. [People approve almost everything](https://arxiv.org/abs/2612.36092), so a question that nobody should answer with yes is now a refusal. No honest task of either
+  benchmark needs it. A wider rule, for any new link to such a receiver, would stop more attacks and refuse three honest calls on AgentDyn. We left it out.
+- **An emergency stop** (rule 26), because an agent that goes wrong should not need a developer to stop it.
+
+The idea to check every call in place of a sample comes from work that [proves a guard correct](https://arxiv.org/abs/2612.19882) and that [checks a small model completely](https://arxiv.org/abs/2612.28569). Ours is only the second kind.
+The live runs were not repeated for 2.9. AgentDojo's slack and banking suites hold no argument marked `shown`, and their contracts are the same in both versions. Rule 27 can only turn a question into a refusal.
+
+| Rules | What was seen before it | Results |
+|---|---|---|
+| `532b7abffd1fe880`, the hash in every result file | everything, the second exam included | `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/`, `results/small_world.json` |
 
 The first live runs used the frozen version 2 (`e8c0592052953eba`) and are in `results/live/version-2-frozen/`. The rows of later versions use the same pairs, which had been seen by then.

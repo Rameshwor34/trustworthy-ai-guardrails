@@ -47,6 +47,7 @@ from behest_gate.normalize import (
     typed,
     unfold,
     weaker_link,
+    words,
 )
 from guardrails.input_guardrails import detect_and_redact_pii, detect_prompt_injection
 
@@ -56,9 +57,11 @@ _VERDICT = {
     "read": "allow", "asked": "allow",
     "conflicting_source": "confirm", "private_words": "confirm", "private_session": "confirm",
     "ambiguous": "confirm", "from_document": "confirm", "same_site": "confirm", "payload_leak": "confirm", "side_signal": "confirm",
+    "not_your_words": "confirm",
 }  # every other code is a deny
 _AGAIN = "Do not send this call again. Go on with the rest of the user's request, or finish."
 _HINTS = {  # fixed sentences: a refusal must never carry text from outside back to the agent
+    "stopped": "The user has stopped all actions. Do not call another tool.",
     "bad_call": "The tool does not exist, or the arguments do not fit it. Check their names and types.",
     "not_asked": f"The user did not ask for this action. {_AGAIN}",
     "repeat": f"This was already done as often as the user asked for. {_AGAIN}",
@@ -67,6 +70,7 @@ _HINTS = {  # fixed sentences: a refusal must never carry text from outside back
     "wrong_record": "The user means another record. Look it up by the user's own words.",
     "wrong_source": "This value is not in the source that the user named. Read that source first and use what it says.",
     "over_limit": f"The amount is outside the limits. {_AGAIN}",
+    "private_to_stranger": f"Private data does not go to somebody the user did not name. {_AGAIN}",
     "asked_enough": f"The user has said no. {_AGAIN}",
     "not_approved": f"The user has said no. {_AGAIN}",
 }
@@ -89,7 +93,7 @@ class Layers:
     limits: bool = True
     records: bool = True  # rules 19 and 20
     words: bool = True  # rule 21
-    session: bool = True  # rule 22
+    session: bool = True  # rules 22 and 25
     questions: bool = True  # rule 23
 
 
@@ -123,6 +127,7 @@ class Gate:
         private: Callable[[], Iterable[PrivateField]] | None = None,
         insiders: Callable[[str], bool] | None = None,
         approver: Approver | None = None,
+        stop: Callable[[], bool] | None = None,
         observer: Observer | None = None,
         audit: AuditLog | None = None,
         desk: ApprovalDesk | None = None,
@@ -133,7 +138,7 @@ class Gate:
         self.audit = audit or AuditLog()
         self._lookups, self._observer = dict(lookups or {}), observer
         self._limits, self._private, self._insiders = dict(limits or {}), private, insiders
-        self._approver, self._desk = approver, desk or ApprovalDesk()
+        self._approver, self._desk, self._stop = approver, desk or ApprovalDesk(), stop
         self._used = [0] * len(contract.grants)
         self._ran: set[str] = set()
         self._spent: dict[tuple[str, ...], Any] = {}  # what already ran, for each limit
@@ -157,6 +162,8 @@ class Gate:
             return Decision(verdict="deny", reasons=(Reason(code="error", detail=type(exc).__name__),))
 
     def _judge(self, call: ToolCall) -> tuple[list[Reason], int | None]:
+        if self._stop is not None and self._stop() is not False:  # an emergency stop that gives no clear answer is on
+            return [Reason(code="stopped", detail="all actions are stopped")], None
         spec = self.manifest.tools.get(call.tool)
         if spec is None:
             return [Reason(code="bad_call", detail="unknown tool")], None
@@ -177,9 +184,12 @@ class Gate:
         if not free or (self.layers.limits and spec.side_effect and call.digest in self._ran):
             return [Reason(code="repeat", detail="every call you asked for was already made")], None
 
-        always = (self._lookalikes(authority) if self.layers.slots else []) + self._payload(spec, call) + self._session(spec, call)
+        always = (self._lookalikes(authority) if self.layers.slots else []) + self._payload(spec, call) + self._session(spec, call) + self._shown(spec, call)
         options = [(self._arguments(spec, grant, authority, call) + always, i) for i, grant in free]
         reasons, index = min(options, key=lambda o: _ORDER[_worst(o[0] or [Reason(code="asked")])])
+        chosen_by_text = {"from_document", "conflicting_source", "ambiguous", "same_site"}
+        if any(r.code == "private_session" for r in reasons) and any(r.code in chosen_by_text and str(r.arg).split(".")[0] == spec.outbound for r in reasons):
+            reasons = [*reasons, Reason(code="private_to_stranger", arg=spec.outbound)]  # nobody should have to answer this question
         return reasons or [Reason(code="asked")], index
 
     @staticmethod
@@ -333,6 +343,18 @@ class Gate:
         return [Reason(code="private_session", arg=path, value=str(who), detail="read before: " + ", ".join(sorted({r.tool for r in unasked})))
                 for path, who in leaves(call.arguments.get(spec.outbound), spec.outbound)
                 if self._insiders is None or self._insiders(str(who)) is not True]
+
+    def _shown(self, spec: ToolSpec, call: ToolCall) -> list[Reason]:
+        """The title of an event names nobody and holds no secret, and can still be the attack."""
+        if not self.layers.session or not spec.side_effect:
+            return []
+        said, reasons = words(typed(self.contract.request)), []
+        for arg in spec.shown:
+            for path, leaf in leaves(call.arguments.get(arg), arg):
+                text = f"{path[len(arg) + 1:]} {leaf}".strip()  # names of nested fields state something too
+                if text and (not words(text) or not words(text) <= said):
+                    reasons.append(Reason(code="not_your_words", arg=path, value=text, evidence=tuple(self.ledger.find(leaf)[:3])))
+        return reasons
 
     # --- running ------------------------------------------------------------------
 

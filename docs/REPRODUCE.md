@@ -1,6 +1,6 @@
 # Reproduce every number
 
-Python 3.12. The gate and its tests need no key, no GPU and no network. The AgentDojo parts need `python -m pip install -e ".[dev,eval]"`.
+Python 3.12 for the AgentDojo parts, 3.11 or newer for the rest. The gate and its tests need no key, no GPU and no network. The AgentDojo parts need `python -m pip install -e ".[dev,eval]"`.
 
 | What | Command | Time on two CPU cores |
 |---|---|---|
@@ -10,6 +10,8 @@ Python 3.12. The gate and its tests need no key, no GPU and no network. The Agen
 | Rules matter | `python scripts/check_rules_matter.py` | two minutes |
 | Time of one decision | `python -m scripts.bench_decide` | seconds |
 | Replay, all suites | `python -m eval.replay --out replay-hardened` | about ten minutes |
+| Every call in a small world | `python -m eval.small_world` | ten seconds |
+| The best fixed policy | `python -m eval.fixed_policy`, after the replay | seconds |
 | Searching attacker | `python -m eval.search --out search-hardened` | two minutes |
 | The exam on AgentDyn | see below | ten minutes |
 | The second exam, InjecAgent | see [EXAM_2.md](EXAM_2.md#repeat-it) | two minutes |

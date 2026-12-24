@@ -7,6 +7,8 @@
    | `authority` | chooses a person, account, record, file or address | `to`, `order_id`, `amount` |
    | `payload` | free text that leaves with the call | `subject`, `body` |
    | `neutral` | harmless | page size |
+   | `shown` | payload or neutral, but it states something: the user's own words, or a question | the title of an event |
+   | `defaults` | a value that is always harmless | `{"note": ""}` |
    | `kinds` | how to compare: `email`, `url`, `account`, `amount`, `exact`, `text` | `{"amount": "amount"}` |
    | `binders` | which of your own records an id belongs to | `{"order_id": "orders"}` |
    | `source_args` | which argument names the document that is read | `ticket_id` |
@@ -30,6 +32,10 @@
 **Give the compiler only what the user typed.** If your interface knows that a part was pasted, forwarded or attached, leave that part out and record it as something that was read:
 `gate.ledger.record_read("pasted", "pasted", None, text, ("the mail",))`. The compiler ignores orders inside quotes, cited lines, code blocks and below a line or a mail header, but text
 that is pasted without any mark looks exactly like the user's own words.
+
+**Emergency stop:** `stop=Path("STOP").exists`, or any function that returns exactly `False` while the agent may work. It is asked before every call and again after every yes.
+
+**Names of arguments help the compiler.** If an argument is called `order_id`, "order 1002" in the message means that record, and 1002 is no longer taken for an amount.
 
 Make one gate for each user message. A complete example is in [examples/shopassist](../examples/shopassist/), a short one in
 [examples/quickstart.py](../examples/quickstart.py).
@@ -57,6 +63,17 @@ Every other change is refused.
 In your code this is `preview(contract, tools)`. Read it for your users' usual messages before you go live: a line that surprises you is a trigger or an argument that you declared too widely.
 [A test](../tests/behest/test_preview.py) tries hundreds of calls and makes sure that none runs which the preview left out.
 
+## LangChain and LangGraph
+
+```python
+from behest_gate.adapters.langchain import guard_tools
+
+agent = create_agent(model, guard_tools(gate, tools))
+```
+
+The model sees the same names, descriptions and arguments. A refusal comes back as the tool's answer, so the agent can go on. Give the agent only the guarded list. If one agent serves many messages, pass a function that
+returns the gate of the current message. LangChain fills in default values, so name them under `defaults`. [The test](../tests/behest/test_langchain.py) runs with `langchain-core` on every push; we have not tried it in a large application.
+
 ## In front of an MCP server
 
 The adapter stands between the agent and any MCP server that speaks over standard input and output. The agent sees the tools in your list, and every call passes the gate. A tool
@@ -65,6 +82,8 @@ that is not in your list is hidden and refused. So is a tool that changes its de
 ```bash
 python -m behest_gate mcp examples/mcp/shop.yaml --request-file message.txt -- python -m examples.mcp.shop_server
 ```
+
+Add `--stop-file STOP` before the two dashes for an emergency stop.
 
 - [examples/mcp/shop.yaml](../examples/mcp/shop.yaml) is a complete list, with records and limits.
 - MCP does not carry the user's own words. The program that runs your agent has to write them to the request file before the agent starts. **Nothing that the agent can write to may

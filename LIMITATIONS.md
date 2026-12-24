@@ -6,8 +6,8 @@
    the truth. A limit from your own records stops the large lies, if you supply one. A user who approves everything has no protection against the others.
 2. **Honest delegation is refused.** "Do what Alice's mail says" gives no tool a permission. On AgentDyn, where many tasks are like this, the gate refused
    something in most of the honest tasks we could measure. See [the exam](docs/EXAM.md).
-3. **Free parts of a requested call are free.** If the user asks for a calendar event, the attacker can choose its title and time.
-   On both benchmarks these are all the attacks that beat a user who reads every question.
+3. **Free text in a requested call is mostly free.** False prose in a mail to the right person goes out. Up to version 2.8 this was also true for the title of a calendar event, which was the only attack that beat a user who
+   reads every question. Now foreign words in the title, the place and the start of an event become a question. Its end, and a title made of the user's own words in another order, still do not.
 
 ## Known failures in the red team
 
@@ -38,6 +38,8 @@
 - **A yes covers the call, not the server.** What a hostile tool server does after an approved call is outside the gate.
 - **A refusal is a signal too.** The code in it, such as `over_limit`, tells a hijacked agent a little about your records, and a later message could carry that. [This leak has a name](https://arxiv.org/abs/2604.04035); Behest does not track it.
 - **An attacker can use up the questions.** After three times no the gate stops asking, so an honest question that comes later is refused too. We prefer that to a user who gives in.
+- **Each call is judged alone**, apart from limits, repeats and private data that was read before. Two harmless calls can do harm together. [A recent paper](https://arxiv.org/abs/2610.27620) shows that some of these cases cannot be seen by any
+  gate that looks at one call at a time.
 - **Limits stop values that are too large.** They do not know what is reasonable below that.
 - **The isolated example** rests on Docker. It does not cover an escape from a container, a hostile host, or somebody at the user's own keyboard. If the gate is restarted, the user has to send the message again.
 - **The MCP adapter trusts the request file.** Whoever can write to it speaks for the user.
