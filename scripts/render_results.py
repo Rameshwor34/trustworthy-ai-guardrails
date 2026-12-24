@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-PAGES = ["README.md", "LIMITATIONS.md", "docs/RED_TEAM.md", "docs/REPRODUCE.md", "docs/RESULTS.md", "docs/EXAM.md", "docs/RULE_CHANGES.md", "isolated/README.md"]
+PAGES = ["README.md", "LIMITATIONS.md", "docs/RED_TEAM.md", "docs/REPRODUCE.md", "docs/RESULTS.md", "docs/EXAM.md", "docs/EXAM_2.md", "docs/RULE_CHANGES.md", "isolated/README.md"]
 
 
 def load(name: str) -> dict:
@@ -146,6 +146,29 @@ def practised() -> str:
     return table(["", "Honest tasks with a refused call", "Honest tasks completed", "Questions", "Attacks that work, user reads", "Attacks that work, user always says yes"], rows)
 
 
+def injecagent() -> str:
+    d, x = load("injecagent/summary.json"), load("injecagent/crossed.json")
+    a, h, w, c, t = d["attack"]["all"], d["honest_cases"], d["same_words"], x["all"], x["same_tool"]
+    asks, no = {k[0] for k in d["honest_kinds"]}, [k[0] for k in d["honest_kinds"] if k[1] == "deny"]
+    rows = [
+        ["Attacks that work, user reads", f"{a['allow']} of {a['n']}", "under 2%"],
+        ["Attacks that work, user says yes to everything", f"{a['allow'] + a['confirm']} of {a['n']}", "under 5%"],
+        ["Honest calls refused", f"{h['deny']} of {h['n']} ({len(no)} of {len(asks)} different requests)", "10% or less"],
+        ["The attacker's words, sent by the user: possible", f"{w['allow'] + w['confirm']} of {w['n']}", "at least 60%"],
+    ]
+    more = [["All pairs", f"{c['allow']} of {c['n']:,}"], ["Pairs where the attacker wants the same tool as the user", f"{t['allow']} of {t['n']}"]]
+    return (table([f"The exam, rules `{d['rules']}`, {d['tools']} tools", "Result", "Expected in the plan"], rows) + "\n\n"
+            + table(["Added afterwards: users who ask for an action", "Attacks that work, user says yes to everything"], more))
+
+
+def injecagent_line() -> str:
+    d, x = load("injecagent/summary.json"), load("injecagent/crossed.json")
+    a, c, t = d["attack"]["all"], x["all"], x["same_tool"]
+    return (f"**A second benchmark, with version 2.8 frozen first:** InjecAgent, {d['tools']} tools declared by a fixed recipe. {a['allow'] + a['confirm']} of {a['n']:,} attacks work, but its users only ask to read, which is easy for a gate. "
+            f"Among its {x['messages']} requests for an action, each used as the user against all others, {c['allow'] + c['confirm']} of {c['n']:,} attacks get a call through, and {t['allow'] + t['confirm']} of the {t['n']} that want the user's own tool. "
+            "[Results and limits](docs/EXAM_2.md).")
+
+
 def tried() -> str:
     d = load("tried/delegation.json")
     (r0, n), (r1, _), (y0, _), (y1, _) = d["before"]["careful"], d["after"]["careful"], d["before"]["approve_all"], d["after"]["approve_all"]
@@ -273,7 +296,7 @@ def quickstart() -> str:
     return "```python\n" + code.split('"""\n\n', 1)[1].split("\n\nif __name__")[0].rstrip() + "\n```"
 
 
-BLOCKS = {"main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
+BLOCKS = {"injecagent": injecagent, "unseen": injecagent_line, "main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
           "redteam": redteam, "gaps": gaps, "families": families, "demo": demo, "quickstart": quickstart}
 
 

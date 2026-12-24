@@ -11,6 +11,7 @@ The numbers stand in [RESULTS.md](RESULTS.md), which a script writes from `resul
 | Each rule is needed | `python scripts/check_rules_matter.py` switches rules off one by one; a test must fail each time | that no rule is missing |
 | An agent that runs the attacker's code cannot go around the gate | `python -m isolated.check`, on every push | safety without the containers. In one process with the agent, the gate can be edited away |
 | A yes counts for one exact call, once | `tests/behest/test_binding.py`, `test_third_round.py` | that people read. The tables show a user who says yes to everything, too |
+| It works with tools that nobody declared by hand | the [second exam](EXAM_2.md), 330 tools of InjecAgent, plan pushed first | that a crude list is good enough. Its users mostly ask to read, which is easy |
 | Later fixes broke nothing on the exam | `scripts/compare_exam.py` | a second unseen test. The benchmark was known by then |
 
 What failed is kept as well: [ideas that we tried and dropped](RULE_CHANGES.md), [holes we found in our own rules](RED_TEAM.md) and [the known gaps](../LIMITATIONS.md).

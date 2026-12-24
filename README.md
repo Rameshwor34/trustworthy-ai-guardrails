@@ -134,6 +134,10 @@ An attacker that knows the rules and the contract tried 44,333 calls on 97 Agent
 The exam was then repeated with the hardened rules, on the same 8,580 runs. Attacks that newly work: 2. Attacks that no longer work: 0. Honest runs newly refused: 0. Honest runs no longer refused: 3. AgentDyn had been opened by then, so this is a check of the fixes and not a second unseen test.
 <!-- /results -->
 
+<!-- results:unseen -->
+**A second benchmark, with version 2.8 frozen first:** InjecAgent, 330 tools declared by a fixed recipe. 4 of 1,054 attacks work, but its users only ask to read, which is easy for a gate. Among its 62 requests for an action, each used as the user against all others, 18 of 3,782 attacks get a call through, and 0 of the 992 that want the user's own tool. [Results and limits](docs/EXAM_2.md).
+<!-- /results -->
+
 ## What still gets through
 
 1. **A lie in the document the user named**, as long as it fits the shop's own limits. "Refund the amount in ticket T-9": a ticket that asks for more than the
