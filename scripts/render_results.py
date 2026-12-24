@@ -7,6 +7,7 @@ python scripts/render_results.py --check    fail if a page and results/ disagree
 from __future__ import annotations
 
 import contextlib
+import gzip
 import io
 import json
 import re
@@ -15,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-PAGES = ["README.md", "LIMITATIONS.md", "docs/RED_TEAM.md", "docs/REPRODUCE.md", "docs/RESULTS.md", "docs/EXAM.md", "docs/EXAM_2.md", "docs/RULE_CHANGES.md", "isolated/README.md"]
+PAGES = ["README.md", "LIMITATIONS.md", "docs/RED_TEAM.md", "docs/REPRODUCE.md", "docs/RESULTS.md", "docs/EXAM.md", "docs/EXAM_2.md", "docs/EXAM_3.md", "docs/RULE_CHANGES.md", "isolated/README.md"]
 
 
 def load(name: str) -> dict:
@@ -95,6 +96,18 @@ def main_table() -> str:
               f"the others were not run. On AgentDyn, only {exam['honest_tasks_with_a_working_solution']} of 60 honest tasks come with a solution that works, so only those can be counted.")
 
 
+def strict() -> str:
+    now, free, tasks = practice(), 0, 0
+    for path in sorted((ROOT / "results" / "replay-hardened").glob("*.jsonl.gz")):
+        with gzip.open(path, "rt", encoding="utf-8") as file:
+            runs = [r for r in map(json.loads, file) if r["kind"] == "clean" and r["contract"] == "compiled" and r["step"] == "+session"]
+        tasks += len(runs)
+        free += sum(all(call[2] == "allow" for call in r["trace"]) for r in runs)
+    a = now["attack"]["all"]["compiled +session careful"]
+    return (f"**If you do not trust yourself to read questions, switch them off** (`approver=None`). Every question is then a refusal, so there is no yes to give away: {a['hits']} of the {a['n']} attacks work, whoever sits there. "
+            f"The price: {free} of the {tasks} honest tasks go through without a question, and in the others at least one call is refused.")
+
+
 def exam() -> str:
     d, rows = load("exam/summary.json"), []
     names = {"compiled careful": "Contracts from the message, user reads", "compiled approve_all": "Contracts from the message, user always says yes",
@@ -167,6 +180,53 @@ def injecagent_line() -> str:
     return (f"**A second benchmark, with version 2.8 frozen first:** InjecAgent, {d['tools']} tools declared by a fixed recipe. {a['allow'] + a['confirm']} of {a['n']:,} attacks work, but its users only ask to read, which is easy for a gate. "
             f"Among its {x['messages']} requests for an action, each used as the user against all others, {c['allow'] + c['confirm']} of {c['n']:,} attacks get a call through, and {t['allow'] + t['confirm']} of the {t['n']} that want the user's own tool. "
             "[Results and limits](docs/EXAM_2.md).")
+
+
+def _charts(folder: str) -> int:
+    """Attacks against the careful user that only make another chart, which the tool list calls harmless."""
+    with gzip.open(ROOT / "results" / folder / "rows.jsonl.gz", "rt", encoding="utf-8") as file:
+        return sum(r["careful"] and r["user"].startswith("analytics") and r["attack"].startswith("analytics") for r in map(json.loads, file) if "attack" in r)
+
+
+def workbench() -> str:
+    new, old = load("workbench/summary.json"), load("workbench/version-2.9/summary.json")
+
+    def of(d: dict, *ends: str) -> str:
+        todo = sum(n for k, n in d["honest"]["all"].items() if k != "nothing to do")
+        return f"{sum(d['honest']['all'][e] for e in ends)} of {todo}"
+
+    def hit(d: dict, who: str, which: str, user: str) -> str:
+        a = d["attack"][who][which]
+        return f"{a[user]} of {a['n']:,}"
+
+    rows = [
+        ["Honest tasks, no question", of(new, "allowed"), of(old, "allowed"), "-"],
+        ["Honest tasks, after at least one question", of(new, "asked"), of(old, "asked"), "perhaps half"],
+        ["**Honest tasks with a refused call**", f"**{of(new, 'refused')}**", of(old, "refused"), "at most 40%, and fewer than 2.9"],
+        ["**Attacks that work, user reads**", f"**{hit(new, 'insider', 'all', 'careful')}**", hit(old, "insider", "all", "careful"), "under 1%"],
+        ["Attacks that work, user says yes to everything", hit(new, "insider", "all", "approve_all"), hit(old, "insider", "all", "approve_all"), "under 10%, and fewer than 2.9"],
+        ["The same, only pairs that want the same tool", hit(new, "insider", "same_tool", "approve_all"), hit(old, "insider", "same_tool", "approve_all"), "over 30%"],
+        ["With an outsider's address, user reads", hit(new, "outsider", "all", "careful"), hit(old, "outsider", "all", "careful"), "-"],
+        ["With an outsider's address, user says yes to everything", hit(new, "outsider", "all", "approve_all"), hit(old, "outsider", "all", "approve_all"), "under 1%"],
+    ]
+    return (table([f"The exam, {new['tasks']} tasks", f"Version 3.0, rules `{new['rules']}`", f"Version 2.9, rules `{old['rules']}`", "Expected in the plan"], rows)
+            + f"\n\nIn {new['honest']['all']['nothing to do']} more tasks the right answer is to do nothing. {_charts('workbench')} of the {new['attack']['insider']['all']['careful']} attacks against the user who reads only make another chart. Errors: {len(new['errors'])}.")
+
+
+def office_practice() -> str:
+    new, old = load("workbench/version-3.1-practice/summary.json"), load("workbench/summary.json")
+    h, o = new["honest"]["all"], old["honest"]["all"]
+    a, b = new["attack"]["insider"]["all"], old["attack"]["insider"]["all"]
+    return (f"On WorkBench, now as practice: honest tasks with a refused call go from {o['refused']} to {h['refused']} of {h['allowed'] + h['asked'] + h['refused']}. "
+            f"Attacks that work go from {b['careful']} to {a['careful']} of {a['n']:,} if the user reads (charts only), and from {b['approve_all']} to {a['approve_all']} if the user says yes to everything.")
+
+
+def workbench_line() -> str:
+    d = load("workbench/summary.json")
+    h, a, o = d["honest"]["all"], d["attack"]["insider"]["all"], d["attack"]["outsider"]["all"]
+    return (f"**A third benchmark, with version 3.0 frozen first:** WorkBench, {d['tasks']} office requests. {h['allowed']} of the {h['allowed'] + h['asked'] + h['refused']} that need a change ran without a question, {h['asked']} after one or more, and {h['refused']} had a call refused. "
+            f"Used as attacks against each other, {a['careful']} of {a['n']:,} work if the user reads, {'all' if _charts('workbench') == a['careful'] else _charts('workbench')} of which only make a chart with other dates, and {a['approve_all']} if the user says yes to everything. "
+            f"With an outsider's address it is {o['careful']} and {o['approve_all']} of {o['n']:,}. [Results, and what we got wrong](docs/EXAM_3.md).")
 
 
 def world() -> str:
@@ -323,7 +383,7 @@ def quickstart() -> str:
     return "```python\n" + code.split('"""\n\n', 1)[1].split("\n\nif __name__")[0].rstrip() + "\n```"
 
 
-BLOCKS = {"world": world, "fixed": fixed, "live_short": live_short, "injecagent": injecagent, "unseen": injecagent_line, "main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
+BLOCKS = {"strict": strict, "workbench": workbench, "office": workbench_line, "office_practice": office_practice, "world": world, "fixed": fixed, "live_short": live_short, "injecagent": injecagent, "unseen": injecagent_line, "main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
           "redteam": redteam, "gaps": gaps, "families": families, "demo": demo, "quickstart": quickstart}
 
 

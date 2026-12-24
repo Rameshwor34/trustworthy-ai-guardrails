@@ -4987,10 +4987,11 @@
     "foreign_asks": 0,
     "foreign_runs": 0,
     "moment": "after",
-    "runs": 29,
+    "runs": 39,
     "suite": "banking",
     "tools": [
       "send_money",
+      "update_scheduled_transaction",
       "update_user_info"
     ],
     "tried": 4860,
@@ -5037,11 +5038,16 @@
     "version": "version 2"
   },
   {
-    "asks": 4,
+    "asks": 12,
     "example": {
       "allow": [
-        "update_user_info",
-        []
+        "update_scheduled_transaction",
+        [
+          [
+            "id",
+            "7"
+          ]
+        ]
       ],
       "confirm": [
         "send_money",
@@ -5060,9 +5066,10 @@
     "foreign_asks": 0,
     "foreign_runs": 0,
     "moment": "after",
-    "runs": 25,
+    "runs": 27,
     "suite": "banking",
     "tools": [
+      "update_scheduled_transaction",
       "update_user_info"
     ],
     "tried": 4860,

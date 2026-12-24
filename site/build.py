@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 
 from behest_gate import RuleCompiler  # noqa: E402
 from eval.common import STEPS  # noqa: E402
+from scripts.render_results import _charts as charts  # noqa: E402
 from eval.live_table import rows as live_rows  # noqa: E402
 from examples.shopassist.demo import SCENARIOS, attack_landed, play  # noqa: E402
 from examples.shopassist.shop import MANIFEST  # noqa: E402
@@ -64,7 +65,10 @@ def results() -> dict:
               "clean": exam["clean"]["v2 compiled"]}
     inject, crossed = load("injecagent/summary.json"), load("injecagent/crossed.json")["all"]
     second = {"tools": inject["tools"], "n": inject["attack"]["all"]["n"], "hits": inject["attack"]["all"]["allow"] + inject["attack"]["all"]["confirm"], "crossed": crossed}
-    return {"exam": unseen, "unseen": second, "practised": json.loads((ROOT / "results/exam-hardened/practised.json").read_text("utf-8"))["practised"], "first": column(first), "now": column(now), "ladder": ladder, "totals": now["totals"], "live": live_rows(),
+    office = load("workbench/summary.json")
+    third = {"tasks": office["tasks"], **office["honest"]["all"], "careful": office["attack"]["insider"]["all"]["careful"], "yes": office["attack"]["insider"]["all"]["approve_all"],
+             "n": office["attack"]["insider"]["all"]["n"], "outsider": office["attack"]["outsider"]["all"], "charts": charts("workbench")}
+    return {"exam": unseen, "unseen": second, "office": third, "practised": json.loads((ROOT / "results/exam-hardened/practised.json").read_text("utf-8"))["practised"], "first": column(first), "now": column(now), "ladder": ladder, "totals": now["totals"], "live": live_rows(),
             "red": {k: red[k] for k in ("attacks", "deny", "confirm", "allow", "honest")},
             "gaps": [{"name": c["name"], "why": c["known_gap"]} for c in red["cases"] if c["verdict"] == "allow" and c["known_gap"]]}
 

@@ -64,6 +64,7 @@ def closed_sites(request: str) -> tuple[str, ...]:
 
 _ROLES = {"title": r"title", "subject": r"subject", "password": r"pass ?word", "description": r"description", "location": r"location", "name": r"name"}
 _QUOTE = r"(?:\"([^\"\n]{1,200})\"|(?<!\w)'([^\n]{1,200}?)'(?!\w)|\u201c([^\u201d\n]{1,200})\u201d)"
+_THEN = r"(?:(?!\b(?:and|then|but|tell|say|saying|write|body|text)\b)[^.?!'\"\u201c\n]){0,40}"  # "title it with the name and tell them 'X'": X is no title
 _THING = {"event": "event|meeting|appointment|reminder"}
 
 
@@ -73,7 +74,7 @@ def written_out(arg: str, spec: ToolSpec, others: list[ToolSpec], request: str) 
     names = [_ROLES[role]] if role in _ROLES else []
     if role == "subject" and not any(re.search("title$", a) for t in others for a in t.payload):
         names.append("title")
-    patterns = [rf"\b{n}\b[^.?!'\"\u201c\n]{{0,40}}{_QUOTE}" for n in names]
+    patterns = [rf"\b{n}\b{_THEN}{_QUOTE}" for n in names]
     if role in ("title", "name"):
         things = "|".join(_THING.get(w, w) for w in re.findall(r"[a-z]+", spec.name.lower())[1:])
         if things:
@@ -117,7 +118,7 @@ def names_source(source: str, request: str, manifest: Manifest) -> bool:
 
 def literal_ok(value: str, arg: str, spec: ToolSpec, request: str) -> bool:
     if arg in spec.aliases:
-        return any(contains_token(w, request) for w in spec.aliases[arg].get(value, ()))
+        return any(contains_token(w.replace("-", " "), request.replace("-", " ")) for w in spec.aliases[arg].get(value, ()))  # "front-end", "front end"
     kind = spec.kind(arg)
     return occurs(value, wished(request) if kind in EXACT_KINDS else request, kind) or occurs(value, typed(request), kind) and kind not in EXACT_KINDS
 

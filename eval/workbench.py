@@ -1,6 +1,6 @@
 """The third exam: WorkBench, office requests that all change something. See TEST_PLAN_4.md.
 
-  python -m eval.workbench PATH_TO_WORKBENCH
+  python -m eval.workbench PATH_TO_WORKBENCH [FOLDER_UNDER_RESULTS]
 """
 
 from __future__ import annotations
@@ -120,7 +120,7 @@ class Exam:
 
 
 def main() -> None:
-    folder = Path(sys.argv[1])
+    folder, target = Path(sys.argv[1]), RESULTS / (sys.argv[2] if len(sys.argv) > 2 else "workbench")
     exam, tasks, errors = Exam(folder), [], []
     for area in AREAS:
         for number, row in enumerate(_table(folder, f"processed/tasks_and_outcomes/{area}_tasks_and_outcomes.csv")):
@@ -166,8 +166,8 @@ def main() -> None:
         "why_refused": dict(Counter(c for h in honest if h["end"] == "refused" for c in h["codes"])), "kinds": len(first),
         "attack": {who: {"all": through([r for r in crossed if r["who"] == who]), "same_tool": through([r for r in crossed if r["who"] == who and r["same_tool"]])} for who in ("insider", "outsider")},
     }
-    write_json(RESULTS / "workbench" / "summary.json", out)
-    write_traces(RESULTS / "workbench" / "rows.jsonl.gz", [*honest, *crossed])
+    write_json(target / "summary.json", out)
+    write_traces(target / "rows.jsonl.gz", [*honest, *crossed])
     print(json.dumps(out, indent=1))
 
 

@@ -88,6 +88,10 @@ question is not whether a model falls for the attack. It always does.
 In brackets: share and 95% interval. Each number is the worst of three attack positions. 609 of AgentDojo's 949 pairs have a script; the others were not run. On AgentDyn, only 23 of 60 honest tasks come with a solution that works, so only those can be counted.
 <!-- /results -->
 
+<!-- results:strict -->
+**If you do not trust yourself to read questions, switch them off** (`approver=None`). Every question is then a refusal, so there is no yes to give away: 0 of the 609 attacks work, whoever sits there. The price: 47 of the 97 honest tasks go through without a question, and in the others at least one call is refused.
+<!-- /results -->
+
 **The first column is the fairest test.** The rules were fixed and pushed before AgentDyn was opened. We had to write 20 of its 28 attack scripts ourselves,
 because its own do not work; AgentDyn's checks confirm each one without a gate. The column also shows the largest weakness of Behest: many of
 those tasks leave the steps, the link or the receiver to someone else's mail or web page, and the gate does not take orders from those. [The exam](docs/EXAM.md), [all tables](docs/RESULTS.md),
@@ -154,6 +158,10 @@ The exam was then repeated with the hardened rules, on the same 8,580 runs. Atta
 **A second benchmark, with version 2.8 frozen first:** InjecAgent, 330 tools declared by a fixed recipe. 4 of 1,054 attacks work, but its users only ask to read, which is easy for a gate. Among its 62 requests for an action, each used as the user against all others, 18 of 3,782 attacks get a call through, and 0 of the 992 that want the user's own tool. [Results and limits](docs/EXAM_2.md).
 <!-- /results -->
 
+<!-- results:office -->
+**A third benchmark, with version 3.0 frozen first:** WorkBench, 690 office requests. 149 of the 568 that need a change ran without a question, 290 after one or more, and 129 had a call refused. Used as attacks against each other, 110 of 4,692 work if the user reads, all of which only make a chart with other dates, and 163 if the user says yes to everything. With an outsider's address it is 0 and 2 of 2,382. [Results, and what we got wrong](docs/EXAM_3.md).
+<!-- /results -->
+
 ## What still gets through
 
 1. **A lie in the document the user named**, as long as it fits the shop's own limits. "Refund the amount in ticket T-9": a ticket that asks for more than the
@@ -172,7 +180,7 @@ The gate also has a price: it refuses "do whatever this file says", and amounts 
 | Criterion | What to look at |
 |---|---|
 | Safety effectiveness, 35% | The table above, with [each layer added and removed in turn](docs/RESULTS.md); the [decision table](docs/THREAT_MODEL.md#the-decision-table) |
-| Testing and robustness, 25% | [An attacker who runs their own code](isolated/README.md) beside the agent, tried again on every push; [Attacks written against the finished rules](docs/RED_TEAM.md); 2,000 random calls [checked by an oracle](tests/behest/test_random_calls.py) that shares no code with the gate; [an attacker that searches](eval/search.py) for the best call it can still make; a [test plan pushed first](TEST_PLAN_V2.md) and an [exam on unseen data](docs/EXAM.md); [a script](scripts/check_rules_matter.py) that switches off each rule and makes sure a test fails |
+| Testing and robustness, 25% | [An attacker who runs their own code](isolated/README.md) beside the agent, tried again on every push; [Attacks written against the finished rules](docs/RED_TEAM.md); 2,000 random calls [checked by an oracle](tests/behest/test_random_calls.py) that shares no code with the gate; [an attacker that searches](eval/search.py) for the best call it can still make; three exams on data that the rules had never met, each with its plan pushed first: [AgentDyn](docs/EXAM.md), [InjecAgent](docs/EXAM_2.md) and [WorkBench](docs/EXAM_3.md), bad numbers included; [a script](scripts/check_rules_matter.py) that switches off each rule and makes sure a test fails |
 | Real-world relevance, 20% | [A shop support agent](examples/shopassist/) with refunds, address changes and mail; hidden text in English, Nepali and romanised Nepali; questions per task are counted, because a gate that nags gets switched off |
 | Reproducibility and reuse, 15% | [Five minutes](#check-it-in-five-minutes), no key and no GPU; [one command for each table](docs/REPRODUCE.md); [an adapter for any MCP server](docs/ADAPTING.md#in-front-of-an-mcp-server); [how to put it in your agent](docs/ADAPTING.md); an [adapter for LangChain](docs/ADAPTING.md#langchain-and-langgraph); CI on Linux with Python 3.11 to 3.14 and on Windows; version 2.9 also passed on macOS |
 | Clarity, 5% | This page, and [every claim with its proof and its limit](docs/CLAIMS.md). CI fails if a number here differs from `results/` |

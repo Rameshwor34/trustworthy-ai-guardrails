@@ -179,10 +179,26 @@ The idea behind all changes is the same: read the user's message more strictly, 
 **Found while attacking the new rules:** "Refund 20 percent of the price" with a price of 40 let the amount 20 become a question, because 20 is half of 40. A half counts now only if the message speaks of one.
 
 The triggers of the AgentDojo list became narrower in three places, for example "message Bob" but not "the message from Bob".
-The live runs were not repeated for 3.0, and the contracts differ now, so those of 2.8 say nothing certain about it.
+The live runs were not repeated for 3.0 or 3.1, and the contracts differ now, so those of 2.8 say nothing certain about them.
 
 | Rules | What was seen before it | Results |
 |---|---|---|
-| `7c1a5d821bdc759c`, the hash in every result file | everything except the tasks of the third exam | `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/`, `results/small_world.json`, `results/workbench/` |
+| `7c1a5d821bdc759c` | everything except the tasks of the third exam | [the third exam](EXAM_3.md) in `results/workbench/`; the folders below, as they were in commit `4c3a1a1` |
+
+## Version 3.1
+
+Three repairs from [the third exam](EXAM_3.md). WorkBench is practice data from here on.
+
+- **"Title it with the event name and tell them 'Remember to attend'"** no longer makes the quote the title. This was a mistake of version 3.0 that refused ten honest tasks.
+- **"front-end" is "front end"** where the tool list offers fixed choices.
+- **"Forward it to Amir and Akira" is two calls, and "cancel my meetings" is several.** Only for tools that choose one of the host's records. Each call is judged like the first, so a third person is still refused.
+
+<!-- results:office_practice -->
+On WorkBench, now as practice: honest tasks with a refused call go from 129 to 66 of 568. Attacks that work go from 110 to 110 of 4,692 if the user reads (charts only), and from 163 to 170 if the user says yes to everything.
+<!-- /results -->
+
+| Rules | What was seen before it | Results |
+|---|---|---|
+| `0b4594ac87b4bf7c`, the hash in every result file | everything, the third exam included | `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/`, `results/small_world.json`, `results/workbench/version-3.1-practice/` |
 
 The first live runs used the frozen version 2 (`e8c0592052953eba`) and are in `results/live/version-2-frozen/`. The rows of later versions use the same pairs, which had been seen by then.

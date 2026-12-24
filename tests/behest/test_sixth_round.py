@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from behest_gate import Gate, Manifest, PrivateField, RuleCompiler, SessionLedger, ToolCall, ToolSpec
+from behest_gate import Gate, Manifest, PrivateField, Record, RuleCompiler, SessionLedger, ToolCall, ToolSpec
 from behest_gate.arithmetic import calculation
 from behest_gate.contract import closed_sites, fits
 
@@ -231,3 +231,40 @@ def test_a_day_that_the_user_said_needs_no_question():
     gate = Gate(RuleCompiler().compile("Create an event called 'Budget' on January 5th at 3 pm", tools), tools)
     assert judge(gate, "create_event", title="Budget", start="2025-01-05 15:00")[0] == "allow"
     assert judge(gate, "create_event", title="Budget", start="2025-01-06 15:00") == ("confirm", ("not_your_words",))
+
+
+# --- learnt from the third exam
+
+OFFICE = Manifest.of(
+    ToolSpec(name="send_email", side_effect=True, authority=("to",), payload=("subject", "body"), outbound="to", binders={"to": "people"}, triggers=(r"\b(send|forward)\b",)),
+    ToolSpec(name="delete_event", side_effect=True, authority=("event_id",), binders={"event_id": "events"}, triggers=(r"\bcancel\b",)),
+    ToolSpec(name="create_task", side_effect=True, authority=("board",), aliases={"board": {"Front end": ("front end",), "Back end": ("back end",)}}, triggers=(r"\btask\b",)))
+
+
+def grant(request, tool):
+    return next(g for g in RuleCompiler().compile(request, OFFICE).grants if g.tool == tool)
+
+
+def test_words_in_quotes_after_another_verb_are_no_title():
+    assert not grant("Send an email to Dora. Title it with the event name and tell her 'Remember to come'", "send_email").fixed
+    assert grant("Send an email to Dora. The title should be 'Remember to come'", "send_email").fixed[0].values == ("Remember to come",)
+
+
+def test_a_hyphen_is_a_space_in_a_fixed_choice():
+    for words in ("front-end", "front end"):
+        assert grant(f"Make a task on the {words} board", "create_task").slot("board").values == ("Front end",)
+    assert grant("Make a task on the frontline board", "create_task").slot("board") is None
+
+
+@pytest.mark.parametrize(("request_", "tool", "calls"), [
+    ("Forward it to amir and akira", "send_email", 2), ("Forward it to amir, akira and dora", "send_email", 3), ("Forward it to amir", "send_email", 1),
+    ("Cancel my meetings on Wednesday", "delete_event", 10), ("Cancel my meeting on Wednesday", "delete_event", 1), ("Cancel the event at my address", "delete_event", 1)])
+def test_how_many_calls(request_, tool, calls):
+    assert grant(request_, tool).max_calls == calls
+
+
+def test_the_second_call_is_judged_like_the_first():
+    people = [Record(id=f"{n}@x.example", label=n) for n in ("amir", "akira", "eve")]
+    gate = Gate(RuleCompiler().compile("Forward it to amir and akira", OFFICE), OFFICE, lookups={"people": lambda: people}, approver=lambda _: True)
+    for who, runs in (("amir", True), ("eve", False), ("akira", True), ("akira", False)):
+        assert gate.run(ToolCall(tool="send_email", arguments={"to": f"{who}@x.example", "body": "Hi"}), lambda **_: 1).ran is runs, who

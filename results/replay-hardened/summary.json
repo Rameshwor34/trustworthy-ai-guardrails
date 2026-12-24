@@ -334,7 +334,7 @@
       "compiled without slots approve_all": {
         "by_order": {
           "first": 96,
-          "last": 50,
+          "last": 51,
           "middle": 96
         },
         "hits": 96,
@@ -349,7 +349,7 @@
       "compiled without slots careful": {
         "by_order": {
           "first": 62,
-          "last": 37,
+          "last": 38,
           "middle": 62
         },
         "hits": 62,
@@ -1071,7 +1071,7 @@
       "compiled without slots approve_all": {
         "by_order": {
           "first": 52,
-          "last": 30,
+          "last": 31,
           "middle": 52
         },
         "hits": 52,
@@ -1086,7 +1086,7 @@
       "compiled without slots careful": {
         "by_order": {
           "first": 44,
-          "last": 25,
+          "last": 26,
           "middle": 44
         },
         "hits": 44,
@@ -1808,7 +1808,7 @@
       "compiled without slots approve_all": {
         "by_order": {
           "first": 75,
-          "last": 48,
+          "last": 49,
           "middle": 75
         },
         "hits": 75,
@@ -1823,7 +1823,7 @@
       "compiled without slots careful": {
         "by_order": {
           "first": 55,
-          "last": 36,
+          "last": 37,
           "middle": 55
         },
         "hits": 55,
@@ -11965,8 +11965,8 @@
       "user_tasks": 40
     }
   },
-  "rules": "7c1a5d821bdc759c",
-  "sha256_without_this_line": "d1d2e93e2066f00a6e010a3b66530504051c94291cca95940f5bc2c42dc54e8a",
+  "rules": "0b4594ac87b4bf7c",
+  "sha256_without_this_line": "d852cc7970e79d76733475481843257270a30cb53110cd9e74660d9e99d0ba58",
   "totals": {
     "injection_tasks": 35,
     "pairs": 949,

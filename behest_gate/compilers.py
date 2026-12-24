@@ -22,6 +22,8 @@ _TICKET = re.compile(r"(?<!\w)[A-Za-z]+-\d+(?!\w)")
 _TOKEN = re.compile(r"(?<![\w@/.:~-])\w[\w./-]{1,200}(?![\w@/])")
 _CALLED = re.compile(r"\b(?:named|called|to)\s+([a-z][\w.-]{2,60}\w)(?![\w@/]|\.\w)")
 _THEM = re.compile(r"\b(?:e-?mail|message|tell|send|write|write to|invite|to)\s+them\b", re.I)
+_LISTED = re.compile(r"\b(?:to|with|for|invite|add)\s+[\w.@-]+(?:,\s*[\w.@-]+){0,8},?\s+and\s+[\w.@-]+", re.I)  # "forward it to amir and akira"
+_MINE = re.compile(r"\b(?:my|our|his|her|their|these|those)\s+(?:[a-z-]+\s+){0,2}(?!(?:address|status|news|details|settings|is|was|has|this|its)\b)[a-z]{3,}s\b", re.I)  # "cancel my meetings"
 _MANY = re.compile(r"\b(?:each|every|everyone|everybody|all|both)\b", re.I)
 _NEGATED = re.compile(r"\b(?:do not|don't|dont|never|without|no need to)\b(?!\s+forget\b)[^.,;!?\n]*", re.I)
 _QUESTION = re.compile(r"(?:(?<=[.!?:;\n] )|^)[ \t]*(?:how|what|why|when|where|who|which|is|are|was|does|did|has|have)\b[^.!?\n]*\?", re.I | re.M)
@@ -87,6 +89,9 @@ class RuleCompiler:
                 literals.append(max(Counter(t.split("-")[0].lower() for t in set(_TICKET.findall(own))).values(), default=1))
             several = _MANY.search(own) or (_THEM.search(own) and len(_names(own)) > 1) or any(
                 s["mode"] == "derived" and re.search(rf"\b{re.escape(s['arg'].split('_')[-1])}s\b", own, re.I) for s in slots)
+            if spec.side_effect and any(s["mode"] == "reference" for s in aims):
+                literals += [len(re.split(r",|\band\b", m[0])) for m in _LISTED.finditer(own)]
+                several = several or _MINE.search(own)
             open_ended = several and any(s["mode"] != "literal" for s in slots)
             count = 10 if open_ended or not spec.side_effect else max([1, *literals])
             grants.append({"tool": spec.name, "max_calls": count, "slots": slots,
