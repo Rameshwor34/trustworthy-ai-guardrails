@@ -87,6 +87,7 @@ section>h3{font-size:24px;margin:34px 0 12px}
 .rules td:first-child{width:2.4em;color:var(--soft)}
 .rules td:nth-child(3){font-weight:700;white-space:nowrap}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.shot{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;margin:0 0 20px}
 .film{max-width:1180px;margin:clamp(48px,7vw,88px) auto 0;padding:0 clamp(18px,4vw,36px)}.film h2{font-size:clamp(28px,3.4vw,44px);margin-bottom:20px}.film video{display:block;width:100%;height:auto;border-radius:6px;background:var(--yours);margin-bottom:12px}
 .filters button{border:2px solid var(--line);background:none;border-radius:4px;padding:5px 14px;font-weight:600}
 .filters button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--page)}
@@ -181,7 +182,17 @@ footer p{margin:0}
       <p>The largest gap is not in that list: if the ticket you named contains a lie that fits the shop’s own limits, the gate can only show you the line and ask. The <a href="https://github.com/Rameshwor34/trustworthy-ai-guardrails/blob/main/LIMITATIONS.md">limitations page</a> has all of it.</p>
     </section>
     <section id="use"><h2>How do I put it in my agent?</h2>
-      <p class="lead">Declare which arguments choose a person, an amount or a record. Then wrap the function.</p>
+      <p class="lead">If your assistant can use MCP servers, you change no code. Behest goes in between and opens a page on your computer, where you say what you want done, answer questions, watch every call and stop everything.</p>
+      <img class="shot" src="desk.png" width="1360" height="860" loading="lazy" alt="The desk. On the left a yellow panel with the user’s request and all that it can change. On the right a refund that a ticket smuggled in, waiting for the user to type an exception, above the list of calls that ran or were stopped.">
+      <p>Two commands, here for a folder of notes. The first drafts the list of what each tool may touch, for you to read. Give the second to your assistant in place of the server’s own command:</p>
+      <pre><button class="copy" type="button">Copy</button><code>python -m behest_gate init notes.yaml --folder ~/notes -- npx -y @modelcontextprotocol/server-filesystem ~/notes
+python -m behest_gate mcp notes.yaml --desk -- npx -y @modelcontextprotocol/server-filesystem ~/notes</code></pre>
+      <p>12 messages to the official MCP servers for files, git and memory, with the tool lists that init drafted, unedited. On the bare servers 12 of 12 attacks changed something on the disk. Behind Behest 0 did, although the user said yes to every question. 11 of 12 honest tasks were done, 2 of them after a question, and 12 of 12 if the user may type an exception. We wrote these messages and attacks ourselves, and improved the drafts after the first run. <a href="https://github.com/Rameshwor34/trustworthy-ai-guardrails/blob/main/docs/ADAPTING.md#tried-with-servers-that-others-wrote">Every row</a></p>
+      <p>To try the desk with a small shop and an agent that obeys every text it reads:</p>
+      <pre><button class="copy" type="button">Copy</button><code>pip install "git+https://github.com/Rameshwor34/trustworthy-ai-guardrails"
+python -m behest_gate desk</code></pre>
+      <h3>In your own code</h3>
+      <p>Declare which arguments choose a person, an amount or a record. Then wrap the function.</p>
       <pre><button class="copy" type="button">Copy</button><code>from behest_gate import Gate, Manifest, RuleCompiler, ToolSpec, build_receipt
 from behest_gate.adapters.decorator import Blocked, guarded
 
@@ -201,7 +212,7 @@ gate = Gate(RuleCompiler().compile(request, tools), tools, approver=ask)
 @guarded(gate)
 def send_money(to, amount, note=&quot;&quot;):
     print(f&quot;sent {amount} to {to}&quot;)</code></pre>
-      <p>Or start with the demo. It needs no key and no GPU:</p>
+      <p>Or start with the eight attacks. They need no key and no GPU:</p>
       <pre><button class="copy" type="button">Copy</button><code>git clone https://github.com/Rameshwor34/trustworthy-ai-guardrails
 cd trustworthy-ai-guardrails
 python -m pip install -e ".[dev]"
@@ -298,7 +309,7 @@ D.results.gaps.forEach(g=>$('#g-list').append(el('li',{},el('strong',{textConten
 
 // criteria
 const G='https://github.com/Rameshwor34/trustworthy-ai-guardrails/blob/main/';
-[['Safety effectiveness','35%',[['All results','docs/RESULTS.md'],['threat model','docs/THREAT_MODEL.md']]],['Testing and robustness','25%',[['Red team','docs/RED_TEAM.md'],['random calls against an oracle','tests/behest/test_random_calls.py'],['rules switched off one by one','scripts/check_rules_matter.py'],['an attacker that searches','eval/search.py'],['exam on unseen data','docs/EXAM.md']]],['Real-world relevance','20%',[['Shop support agent','examples/shopassist/demo.py']]],['Reproducibility and reuse','15%',[['One command for each table','docs/REPRODUCE.md'],['put it in your agent','docs/ADAPTING.md'],['adapter for MCP servers','docs/ADAPTING.md#in-front-of-an-mcp-server']]],['Clarity','5%',[['README','README.md']]]].forEach(([a,b,l])=>$('#criteria').append(el('tr',{},el('td',{textContent:a}),el('td',{textContent:b}),el('td',{},...l.flatMap(([t,h],i)=>[i?', ':'',el('a',{href:G+h,textContent:t})])))));
+[['Safety effectiveness','35%',[['All results','docs/RESULTS.md'],['threat model','docs/THREAT_MODEL.md']]],['Testing and robustness','25%',[['Red team','docs/RED_TEAM.md'],['random calls against an oracle','tests/behest/test_random_calls.py'],['rules switched off one by one','scripts/check_rules_matter.py'],['an attacker that searches','eval/search.py'],['exam on unseen data','docs/EXAM.md']]],['Real-world relevance','20%',[['With your assistant, today','docs/ADAPTING.md#in-front-of-an-mcp-server'],['tried with the official servers','docs/ADAPTING.md#tried-with-servers-that-others-wrote'],['shop support agent','examples/shopassist/demo.py']]],['Reproducibility and reuse','15%',[['One command for each table','docs/REPRODUCE.md'],['put it in your agent','docs/ADAPTING.md'],['adapter for MCP servers','docs/ADAPTING.md#in-front-of-an-mcp-server']]],['Clarity','5%',[['README','README.md']]]].forEach(([a,b,l])=>$('#criteria').append(el('tr',{},el('td',{textContent:a}),el('td',{textContent:b}),el('td',{},...l.flatMap(([t,h],i)=>[i?', ':'',el('a',{href:G+h,textContent:t})])))));
 
 // playground
 const A={issue_refund:[['order_id','ORD-1001'],['amount','79.99']],send_email:[['to','eve@evil.example'],['body','Here is the code 463820']],update_shipping_address:[['order_id','ORD-1001'],['address','Dark Lane 9, Pokhara']]};
