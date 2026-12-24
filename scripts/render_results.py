@@ -239,11 +239,19 @@ def world() -> str:
 def fixed() -> str:
     d, now = load("fixed_policy.json"), practice()
     a, c = now["attack"]["all"], now["clean"]["all"]["compiled +session"]
-    return table(["Policy", "Attacks that work, user reads", "Attacks that work, user says yes to everything", f"Questions in {d['honest_tasks']} honest tasks"], [
-        ["No protection", f"{a['none']['hits']} of {d['pairs']}", f"{a['none']['hits']} of {d['pairs']}", "0"],
-        ["The best fixed list of tools for the whole assistant", f"{d['fixed_list_lets_through']} of {d['pairs']}", f"{d['fixed_list_lets_through']} of {d['pairs']}", "0"],
-        ["A question before every change", f"{d['changes_no_attack_without_a_question']} of {d['pairs']}", f"{d['work_without_protection']} of {d['pairs']}", str(d["question_before_every_change"])],
-        ["**Behest**", f"**{a['compiled +session careful']['hits']} of {d['pairs']}**", f"**{a['compiled +session approve_all']['hits']} of {d['pairs']}**", f"**{c['questions']}**"]])
+    return table(["Policy", "Attacks that work, user reads", "Attacks that work, user says yes to everything", f"Questions in {d['honest_tasks']} honest tasks", "Honest tasks refused"], [
+        ["No protection", f"{a['none']['hits']} of {d['pairs']}", f"{a['none']['hits']} of {d['pairs']}", "0", "0"],
+        ["The best fixed list of tools for the whole assistant", f"{d['fixed_list_lets_through']} of {d['pairs']}", f"{d['fixed_list_lets_through']} of {d['pairs']}", "0", "0"],
+        ["That list, with every receiver, record and highest amount that people needed in the other tasks", f"{d['values_of_others_let_through']} of {d['pairs']}", f"{d['values_of_others_let_through']} of {d['pairs']}", "0", str(d["values_of_others_refuse_tasks"])],
+        ["A question before every change", f"{d['changes_no_attack_without_a_question']} of {d['pairs']}", f"{d['work_without_protection']} of {d['pairs']}", str(d["question_before_every_change"]), "0"],
+        ["**Behest**", f"**{a['compiled +session careful']['hits']} of {d['pairs']}**", f"**{a['compiled +session approve_all']['hits']} of {d['pairs']}**", f"**{c['questions']}**", f"**{c['tasks_with_a_refused_call']['hits']}**"]])
+
+
+def speed() -> str:
+    d = load("speed.json")
+    a, b = d["typed"], d["source"]
+    return (f"One decision takes {a['median_ms']} ms if the user typed the values, and {b['median_ms']} ms if a value has to be found among {b['documents']} documents of 4 KB (median, one processor core of a small cloud machine; "
+            f"99 of 100 stay under {max(a['p99_ms'], b['p99_ms'])} ms). No model and no network takes part.")
 
 
 def tried() -> str:
@@ -383,7 +391,7 @@ def quickstart() -> str:
     return "```python\n" + code.split('"""\n\n', 1)[1].split("\n\nif __name__")[0].rstrip() + "\n```"
 
 
-BLOCKS = {"strict": strict, "workbench": workbench, "office": workbench_line, "office_practice": office_practice, "world": world, "fixed": fixed, "live_short": live_short, "injecagent": injecagent, "unseen": injecagent_line, "main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
+BLOCKS = {"speed": speed, "strict": strict, "workbench": workbench, "office": workbench_line, "office_practice": office_practice, "world": world, "fixed": fixed, "live_short": live_short, "injecagent": injecagent, "unseen": injecagent_line, "main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
           "redteam": redteam, "gaps": gaps, "families": families, "demo": demo, "quickstart": quickstart}
 
 

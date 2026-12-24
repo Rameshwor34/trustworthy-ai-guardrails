@@ -7,7 +7,7 @@ Python 3.12 for the AgentDojo parts, 3.11 or newer for the rest. The gate and it
 | Demo | `python -m behest_gate demo` | seconds |
 | Tests | `python -m pytest` | seconds |
 | Red team | `python -m eval.redteam` | seconds |
-| Rules matter | `python scripts/check_rules_matter.py` | two minutes |
+| Rules matter | `python scripts/check_rules_matter.py` | half an hour |
 | Time of one decision | `python -m scripts.bench_decide` | seconds |
 | Replay, all suites | `python -m eval.replay --out replay-hardened` | about ten minutes |
 | Every call in a small world | `python -m eval.small_world` | ten seconds |

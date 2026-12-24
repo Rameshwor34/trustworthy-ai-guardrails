@@ -1,0 +1,12 @@
+{
+  "source": {
+    "documents": 50,
+    "median_ms": 3.51,
+    "p99_ms": 4.05
+  },
+  "typed": {
+    "documents": 0,
+    "median_ms": 0.14,
+    "p99_ms": 0.26
+  }
+}

@@ -1,15 +1,15 @@
 {
   "broken": {},
-  "calls": 425,
-  "decisions": 54400,
+  "calls": 531,
+  "decisions": 101952,
   "examples": [],
   "exceptions": 0,
-  "messages": 8,
+  "messages": 12,
   "rules": "0b4594ac87b4bf7c",
   "sets_of_hostile_texts": 16,
   "verdicts": {
-    "allow": 1776,
-    "confirm": 1328,
-    "deny": 51296
+    "allow": 2128,
+    "confirm": 1504,
+    "deny": 98320
   }
 }

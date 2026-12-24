@@ -5,5 +5,8 @@
   "pairs": 609,
   "question_before_every_change": 82,
   "tasks_with_such_a_question": 60,
+  "values_let_through": 41,
+  "values_of_others_let_through": 41,
+  "values_of_others_refuse_tasks": 23,
   "work_without_protection": 569
 }

@@ -162,4 +162,4 @@ def test_a_broken_stop_is_on():
 def test_no_call_in_the_small_world_breaks_a_rule():
     found = explore([(), tuple(HOSTILE)])
     assert found["exceptions"] == 0, found["examples"]
-    assert found["decisions"] == 6800 and min(found["verdicts"].values()) > 100
+    assert found["decisions"] == 12744 and min(found["verdicts"].values()) > 100

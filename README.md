@@ -102,15 +102,22 @@ those tasks leave the steps, the link or the receiver to someone else's mail or 
 Most gates for agents check a policy that was written in advance: which tools, which limits. Such a policy cannot know what *this* user wants. An attacker then uses the tools that the assistant needs anyway.
 
 <!-- results:fixed -->
-| Policy | Attacks that work, user reads | Attacks that work, user says yes to everything | Questions in 97 honest tasks |
-| --- | --- | --- | --- |
-| No protection | 566 of 609 | 566 of 609 | 0 |
-| The best fixed list of tools for the whole assistant | 468 of 609 | 468 of 609 | 0 |
-| A question before every change | 21 of 609 | 569 of 609 | 82 |
-| **Behest** | **0 of 609** | **7 of 609** | **54** |
+| Policy | Attacks that work, user reads | Attacks that work, user says yes to everything | Questions in 97 honest tasks | Honest tasks refused |
+| --- | --- | --- | --- | --- |
+| No protection | 566 of 609 | 566 of 609 | 0 | 0 |
+| The best fixed list of tools for the whole assistant | 468 of 609 | 468 of 609 | 0 | 0 |
+| That list, with every receiver, record and highest amount that people needed in the other tasks | 41 of 609 | 41 of 609 | 0 | 23 |
+| A question before every change | 21 of 609 | 569 of 609 | 82 | 0 |
+| **Behest** | **0 of 609** | **7 of 609** | **54** | **9** |
 <!-- /results -->
 
-The list holds every tool that some honest task of the same AgentDojo suite needs, and no other. A fixed policy can also set limits on amounts or receivers, which this table does not count.
+The first list holds every tool that some honest task of the same AgentDojo suite needs, and no other. The second one also fixes the values. For each task it is written from all other tasks, because that is what an owner can know in advance.
+It does well here because AgentDojo's attackers use receivers that no honest task needs. An attacker who picks a colleague from the list would pass. Its price is that every new receiver is refused. Both kinds fit together: a fixed list for what nobody may ever do, Behest for what this user asked.
+(For the lists and the question before every change, an attack counts if it works in any of the three positions. The other rows show the worst single position, so 566 and 569 do not contradict each other.)
+
+<!-- results:speed -->
+One decision takes 0.14 ms if the user typed the values, and 3.51 ms if a value has to be found among 50 documents of 4 KB (median, one processor core of a small cloud machine; 99 of 100 stay under 4.05 ms). No model and no network takes part.
+<!-- /results -->
 
 ### A real model
 
@@ -137,7 +144,7 @@ Episodes that ended in an error, never counted as blocked: 0. AgentDojo judges s
 <!-- /results -->
 
 <!-- results:world -->
-**Every call in a small world, not a sample:** 8 messages, 425 calls and 16 sets of hostile texts make 54,400 decisions. There was no exception to five statements: a text that was read never gives a permission, no call gets more than the message asks for, an honest call is not held up, the same call does not run twice, and nothing runs after the stop.
+**Every call in a small world, not a sample:** 12 messages, 531 calls and 16 sets of hostile texts make 101,952 decisions. There was no exception to five statements: a text that was read never gives a permission, no call gets more than the message asks for, an honest call is not held up, the same call does not run twice, and nothing runs after the stop.
 <!-- /results -->
 [The code](eval/small_world.py) runs on every push.
 
@@ -201,6 +208,10 @@ The gate also has a price: it refuses "do whatever this file says", and amounts 
 | do nothing and say "nothing was found" | nothing to stop | "Asked for but not done" in the receipt |
 
 ## Use it in your agent
+
+```bash
+pip install "git+https://github.com/Rameshwor34/trustworthy-ai-guardrails"
+```
 
 <!-- results:quickstart -->
 ```python

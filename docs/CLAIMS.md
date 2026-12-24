@@ -12,7 +12,7 @@ The numbers stand in [RESULTS.md](RESULTS.md), which a script writes from `resul
 | An agent that runs the attacker's code cannot go around the gate | `python -m isolated.check`, on every push | safety without the containers. In one process with the agent, the gate can be edited away |
 | A yes counts for one exact call, once | `tests/behest/test_binding.py`, `test_third_round.py` | that people read. The tables show a user who says yes to everything, too |
 | A text that the agent reads never gives a permission | `python -m eval.small_world`: every call and every set of hostile texts in a small world | a proof for all messages. The world is small, and written by us |
-| Knowing the user's message matters | `python -m eval.fixed_policy`, on the traces of the replay | that fixed policies are useless. Limits on amounts and receivers are not counted there, and both can be used together |
+| Knowing the user's message matters | `python -m eval.fixed_policy`, on the traces of the replay | that fixed policies are useless. A list with receivers and amounts stops most of these attacks as well, and refuses more honest work. Both can be used together |
 | It works with tools that nobody declared by hand | the [second exam](EXAM_2.md), 330 tools of InjecAgent, plan pushed first | that a crude list is good enough. Its users mostly ask to read, which is easy |
 | Version 3 was also tested on work it had never seen, next to version 2.9 | the [third exam](EXAM_3.md): 690 office requests of WorkBench, plan pushed first | real users. The requests are made from templates, and the attacks are ours |
 | Later fixes broke nothing on the exam | `scripts/compare_exam.py` | a second unseen test. The benchmark was known by then |
