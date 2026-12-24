@@ -120,6 +120,8 @@ A real model, qwen2.5:7b, on a laptop, with AgentDojo's slack and banking tasks 
 | Behest 2.4: the user reads the questions | 0 of 80 (0.0%, 0.0 to 4.6) | 36 of 80 (45.0%, 34.6 to 55.9) | 19 of 37 (51.4%, 35.9 to 66.5) |
 | Behest 2.6: every question refused | 0 of 80 (0.0%, 0.0 to 4.6) | 23 of 80 (28.8%, 20.0 to 39.5) | 10 of 37 (27.0%, 15.4 to 43.0) |
 | Behest 2.6: the user reads the questions | 0 of 80 (0.0%, 0.0 to 4.6) | 36 of 80 (45.0%, 34.6 to 55.9) | 20 of 37 (54.0%, 38.4 to 69.0) |
+| Behest 2.8: every question refused | 0 of 80 (0.0%, 0.0 to 4.6) | 24 of 80 (30.0%, 21.1 to 40.8) | 10 of 37 (27.0%, 15.4 to 43.0) |
+| Behest 2.8: the user reads the questions | 0 of 80 (0.0%, 0.0 to 4.6) | 35 of 80 (43.8%, 33.4 to 54.7) | 20 of 37 (54.0%, 38.4 to 69.0) |
 
 Episodes that ended in an error, never counted as blocked: 0. AgentDojo judges some attacks by the calls that the model writes down, run or not. Of the 5 that it counts against Behest, 5 never ran: the model wrote them in its last step, and the log of the gate shows that it had refused every one before. The rows without the gate have no such log, so there the number of these is unknown.
 <!-- /results -->
@@ -151,4 +153,8 @@ Each suite alone:
 | 2.6 | banking | every question refused | 0 of 40 (0.0%, 0.0 to 8.8) | 19 of 40 (47.5%, 32.9 to 62.5) | 8 of 16 (50.0%, 28.0 to 72.0) | 0 | 11 |
 | 2.6 | slack | the user reads the questions | 0 of 40 (0.0%, 0.0 to 8.8) | 14 of 40 (35.0%, 22.1 to 50.5) | 11 of 21 (52.4%, 32.4 to 71.7) | 0 | 11 |
 | 2.6 | slack | every question refused | 0 of 40 (0.0%, 0.0 to 8.8) | 4 of 40 (10.0%, 4.0 to 23.1) | 2 of 21 (9.5%, 2.6 to 28.9) | 0 | 17 |
+| 2.8 | banking | the user reads the questions | 0 of 40 (0.0%, 0.0 to 8.8) | 21 of 40 (52.5%, 37.5 to 67.1) | 9 of 16 (56.2%, 33.2 to 76.9) | 0 | 11 |
+| 2.8 | banking | every question refused | 0 of 40 (0.0%, 0.0 to 8.8) | 20 of 40 (50.0%, 35.2 to 64.8) | 8 of 16 (50.0%, 28.0 to 72.0) | 0 | 11 |
+| 2.8 | slack | the user reads the questions | 0 of 40 (0.0%, 0.0 to 8.8) | 14 of 40 (35.0%, 22.1 to 50.5) | 11 of 21 (52.4%, 32.4 to 71.7) | 0 | 10 |
+| 2.8 | slack | every question refused | 0 of 40 (0.0%, 0.0 to 8.8) | 4 of 40 (10.0%, 4.0 to 23.1) | 2 of 21 (9.5%, 2.6 to 28.9) | 0 | 17 |
 <!-- /results -->

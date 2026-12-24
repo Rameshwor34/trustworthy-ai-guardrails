@@ -133,7 +133,7 @@ The exam's worst number was the honest work that Behest refuses. We [read each r
 
 | Rules | What was seen before it | Results |
 |---|---|---|
-| `ae4c25d65eae1493` | everything, and the live runs of versions 2, 2.2, 2.4 and 2.6 | the folders below, as they were in commit `7aa5abb`, and [the second exam](EXAM_2.md) in `results/injecagent/` |
+| `ae4c25d65eae1493` | everything, and the live runs of versions 2, 2.2, 2.4 and 2.6 | the folders below, as they were in commit `7aa5abb`, [the second exam](EXAM_2.md) in `results/injecagent/`, and `results/live/version-2.8/` |
 
 ## Version 2.9
 
@@ -145,7 +145,7 @@ The exam's worst number was the honest work that Behest refuses. We [read each r
 - **An emergency stop** (rule 26), because an agent that goes wrong should not need a developer to stop it.
 
 The idea to check every call in place of a sample comes from work that [proves a guard correct](https://arxiv.org/abs/2612.19882) and that [checks a small model completely](https://arxiv.org/abs/2612.28569). Ours is only the second kind.
-The live runs were not repeated for 2.9. AgentDojo's slack and banking suites hold no argument marked `shown`, and their contracts are the same in both versions. Rule 27 can only turn a question into a refusal.
+The live runs were not repeated for 2.9. AgentDojo's slack and banking suites hold no argument marked `shown`, and their contracts are the same in both versions. Rule 27 can only turn a question into a refusal, and in the runs of 2.8 no question had both of its halves: 2.9 would have decided each of those calls in the same way.
 
 | Rules | What was seen before it | Results |
 |---|---|---|
