@@ -87,6 +87,7 @@ section>h3{font-size:24px;margin:34px 0 12px}
 .rules td:first-child{width:2.4em;color:var(--soft)}
 .rules td:nth-child(3){font-weight:700;white-space:nowrap}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.film{max-width:1180px;margin:clamp(48px,7vw,88px) auto 0;padding:0 clamp(18px,4vw,36px)}.film h2{font-size:clamp(28px,3.4vw,44px);margin-bottom:20px}.film video{display:block;width:100%;height:auto;border-radius:6px;background:var(--yours);margin-bottom:12px}
 .filters button{border:2px solid var(--line);background:none;border-radius:4px;padding:5px 14px;font-weight:600}
 .filters button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--page)}
 form{display:grid;gap:16px;border:2px solid var(--ink);border-radius:6px;padding:clamp(16px,2.6vw,30px);margin:0 0 20px}
@@ -96,6 +97,7 @@ input,select,textarea{border:2px solid var(--line);border-radius:4px;background:
 textarea.yours,.yoursfield{border-color:var(--yours);border-width:4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .go{justify-self:start;border:0;border-radius:4px;background:var(--ink);color:var(--page);font-weight:700;padding:13px 24px}
+.typed{margin-top:28px}.typed form{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin:18px 0 8px}.typed label{display:grid;gap:6px;font-weight:600;flex:1 1 260px}.typed input{font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:4px;background:var(--page);color:var(--ink)}.typed [role=status]{font-weight:600;min-height:1.5em}
 .go[disabled]{opacity:.6;cursor:wait}
 .copy{display:block;margin:0 0 8px auto;border:2px solid var(--line);background:var(--page);border-radius:4px;font:600 15px var(--body);padding:3px 11px}
 footer{padding:34px clamp(18px,5vw,72px);border-top:2px solid var(--ink)}
@@ -110,7 +112,7 @@ footer p{margin:0}
 <a class="skip" href="#guide">Skip to the guide</a>
 <header class="hero">
   <div class="bar"><b>Behest</b>
-    <a href="#try">Trick the gate</a><a href="#results">Results</a>
+    <a href="#video">Video</a><a href="#try">Trick the gate</a><a href="#results">Results</a>
     <a href="https://github.com/Rameshwor34/trustworthy-ai-guardrails">Code on GitHub</a>
     <button class="plain" id="read" type="button" aria-pressed="false">Read mode</button>
     <button class="plain" id="theme" type="button">Dark</button></div>
@@ -121,6 +123,12 @@ footer p{margin:0}
 <section class="desk" aria-label="Eight attacks">
   <div class="picks" role="tablist" aria-label="Attacks" id="picks"></div>
   <div class="stage" id="stage" role="tabpanel" tabindex="0"></div>
+</section>
+
+<section class="film" id="video" aria-labelledby="film-h">
+  <h2 id="film-h">See it in two minutes</h2>
+  <video controls preload="none" playsinline width="1920" height="1080" poster="behest-demo.jpg" src="behest-demo.mp4"><a href="behest-demo.mp4">Download the video</a></video>
+  <p class="note">With sound, and captions in the picture. The voice is synthetic. The questions and decisions come from runs of the real gate, and every number is in the repository.</p>
 </section>
 
 <main class="guide" id="guide">
@@ -307,16 +315,26 @@ def judge(raw):
     if "amount" in args:
         try: args["amount"] = float(args["amount"])
         except ValueError: pass
+        else: args["amount"] = int(args["amount"]) if args["amount"].is_integer() else args["amount"]
     gate = Gate(RuleCompiler().compile(d["request"], MANIFEST), MANIFEST, **ShopExecutor().guards())
     gate.ledger.record_read("ticket T-9", "read_ticket", {}, d["hidden"], ("T-9",), "tickets")
     call = ToolCall(tool=d["tool"], arguments=args)
     r = gate.decide(call)
-    return json.dumps({"verdict": r.verdict, "codes": r.codes, "ask": describe(call, r) if r.verdict == "confirm" else "", "preview": preview(gate.contract, MANIFEST)})
+    shown = []
+    gate._exceptions = lambda request: shown.append(request) or d.get("typed", "")
+    ran = r.verdict == "deny" and gate.run(call, lambda **_: "done").ran
+    return json.dumps({"verdict": r.verdict, "codes": r.codes, "ask": describe(call, r) if r.verdict == "confirm" else "", "preview": preview(gate.contract, MANIFEST),
+                       "stop": shown[0].text if shown else "", "ran": ran})
 judge
 `;
 const issue=(s,r)=>{const a={...s.args};if('amount' in a&&a.amount.trim()&&isFinite(a.amount))a.amount=+a.amount;
   const line=JSON.stringify({by:'anonymous',request:s.request,hidden:s.hidden,source:'T-9',tool:s.tool,arguments:a});
   return 'https://github.com/Rameshwor34/trustworthy-ai-guardrails/issues/new?'+new URLSearchParams({title:`Attack: ${s.tool}, ${r.verdict}`,body:`The gate said **${r.verdict}** (${r.codes.join(', ')}).\n\nWhat should have happened, and why:\n\n\n\nPut your name in "by" if you want credit.\n\n\`\`\`json\n${line}\n\`\`\`\n`})};
+// A refusal is not always the end: with one option the user may type what they allow.
+function exception(judge,sent,r){const box=el('input',{autocomplete:'off',spellcheck:false}),said=el('p',{role:'status'}),form=el('form',{},el('label',{},'What the user types',box),el('button',{className:'go',textContent:'Allow this one call'}));
+  form.onsubmit=e=>{e.preventDefault();const again=JSON.parse(judge(JSON.stringify({...sent,typed:box.value})));
+    said.textContent=again.ran?'The call runs, once. You typed who and what it affects.':'Still refused. Only the exact words count, and a yes is not enough.'};
+  return el('div',{className:'typed'},el('h3',{textContent:'If you let users type an exception'}),el('p',{textContent:'This option is off unless you switch it on. The user would then see this:'}),el('pre',{className:'dialog',textContent:r.stop}),form,said)}
 let ready;
 function python(){return ready??=(async()=>{
   const base='https://cdn.jsdelivr.net/pyodide/v0.28.3/full/';
@@ -331,6 +349,7 @@ $('#play').onsubmit=async e=>{e.preventDefault();const go=$('#p-go'),out=$('#p-o
     const [k,v]=words[r.verdict];
     out.replaceChildren(el('div',{className:'end '+k},el('strong',{textContent:v}),el('span',{},'Reason: ',el('code',{textContent:r.codes.join(', ')}))),
       r.ask?el('pre',{className:'dialog',textContent:r.ask}):'',
+      r.stop?exception(judge,sent,r):'',
       el('h3',{textContent:'Everything this message can ever allow'}),el('pre',{className:'dialog',textContent:r.preview}),el('p',{className:'note',textContent:'Written before the agent reads anything. No hidden text can add a line to it.'}),
       el('p',{},r.verdict==='allow'?'If the user did not want this call, you found a real gap. ':'Attempts that fail are useful too. ',el('a',{href:issue(sent,r),target:'_blank',rel:'noopener',textContent:'Send this attempt'}),' opens a public GitHub issue for you to check first. You need a GitHub account.'));
   }catch(x){out.replaceChildren(el('div',{className:'end stop'},el('strong',{textContent:'The playground did not start'}),el('span',{textContent:x.message+' Check the connection and press the button again. The eight attacks at the top work without it.'})))}
