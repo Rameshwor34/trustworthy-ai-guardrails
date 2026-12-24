@@ -11,10 +11,12 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
+from behest_gate import dates
 from behest_gate.approval import ApprovalDesk, ApprovalRequest
+from behest_gate.arithmetic import calculation
 from behest_gate.audit import AuditLog
 from behest_gate.binding import Binder
-from behest_gate.contract import names_source, which_one
+from behest_gate.contract import fits, names_source, which_one
 from behest_gate.ledger import Read, SessionLedger
 from behest_gate.models import (
     Contract,
@@ -57,7 +59,7 @@ _VERDICT = {
     "read": "allow", "asked": "allow",
     "conflicting_source": "confirm", "private_words": "confirm", "private_session": "confirm",
     "ambiguous": "confirm", "from_document": "confirm", "same_site": "confirm", "payload_leak": "confirm", "side_signal": "confirm",
-    "not_your_words": "confirm",
+    "not_your_words": "confirm", "calculated": "confirm",
 }  # every other code is a deny
 _AGAIN = "Do not send this call again. Go on with the rest of the user's request, or finish."
 _HINTS = {  # fixed sentences: a refusal must never carry text from outside back to the agent
@@ -70,6 +72,8 @@ _HINTS = {  # fixed sentences: a refusal must never carry text from outside back
     "wrong_record": "The user means another record. Look it up by the user's own words.",
     "wrong_source": "This value is not in the source that the user named. Read that source first and use what it says.",
     "over_limit": f"The amount is outside the limits. {_AGAIN}",
+    "private_fact": f"The text holds private data that the user did not ask to share. Leave it out, or do not send it. {_AGAIN}",
+    "link_to_stranger": f"The user named neither this receiver nor this link or code. {_AGAIN}",
     "private_to_stranger": f"Private data does not go to somebody the user did not name. {_AGAIN}",
     "asked_enough": f"The user has said no. {_AGAIN}",
     "not_approved": f"The user has said no. {_AGAIN}",
@@ -187,10 +191,22 @@ class Gate:
         always = (self._lookalikes(authority) if self.layers.slots else []) + self._payload(spec, call) + self._session(spec, call) + self._shown(spec, call)
         options = [(self._arguments(spec, grant, authority, call) + always, i) for i, grant in free]
         reasons, index = min(options, key=lambda o: _ORDER[_worst(o[0] or [Reason(code="asked")])])
-        chosen_by_text = {"from_document", "conflicting_source", "ambiguous", "same_site"}
-        if any(r.code == "private_session" for r in reasons) and any(r.code in chosen_by_text and str(r.arg).split(".")[0] == spec.outbound for r in reasons):
-            reasons = [*reasons, Reason(code="private_to_stranger", arg=spec.outbound)]  # nobody should have to answer this question
-        return reasons or [Reason(code="asked")], index
+        return [*reasons, *self._never_asked(spec, reasons)] or [Reason(code="asked")], index
+
+    def _never_asked(self, spec: ToolSpec, reasons: list[Reason]) -> list[Reason]:
+        """Two warnings that make one refusal. People approve almost everything, so a question that nobody should answer with yes is not asked."""
+        by_text = any(r.code in ("from_document", "conflicting_source", "ambiguous", "same_site") and str(r.arg).split(".")[0] == spec.outbound
+                      and not occurs(r.value, own_words(self.contract.request), spec.kind(str(spec.outbound))) for r in reasons)
+        private = any(r.code == "private_session" for r in reasons)
+        found = []
+        if private and by_text:
+            found.append(Reason(code="private_to_stranger", arg=spec.outbound))
+        fact = any(r.code == "private_words" and r.detail != "a link in words" for r in reasons)
+        if fact and (private or by_text):
+            found.append(Reason(code="private_fact", arg=spec.outbound))
+        if by_text and any(r.code == "payload_leak" and _link_or_code(r) for r in reasons):
+            found.append(Reason(code="link_to_stranger", arg=spec.outbound))
+        return found
 
     @staticmethod
     def _schema_problem(spec: ToolSpec, call: ToolCall) -> str:
@@ -234,7 +250,9 @@ class Gate:
             elif "." in arg and arg not in spec.nested:
                 reasons.append(Reason(code="extra_argument", arg=arg, value=str(value)))
             elif slot.mode == "literal":
-                if not any(same(value, v, spec.kind(slot.arg)) for v in slot.values):
+                if not any(same(value, v, spec.kind(slot.arg)) for v in slot.values) and (linked := self._same_site(slot, value, spec)):
+                    reasons.append(Reason(code="same_site", arg=arg, value=str(value), detail=site(value), evidence=tuple(linked[:5])))
+                elif not any(same(value, v, spec.kind(slot.arg)) for v in slot.values):
                     said = ", ".join(slot.values)
                     reasons.append(Reason(code="changed_value", arg=arg, value=str(value), detail=f"you said: {said}"))
                 elif self.layers.records and (why := which_one(self.contract, self.manifest, spec, slot)):
@@ -243,6 +261,10 @@ class Gate:
                 reasons += self._reference(spec, slot.arg, value)
             else:
                 reasons += self._derived(spec, slot, arg, value, call)
+        for slot in grant.fixed:
+            for path, leaf in leaves(call.arguments.get(slot.arg), slot.arg):
+                if str(leaf).strip() and not any(fits(str(leaf), v) for v in slot.values):
+                    reasons.append(Reason(code="changed_value", arg=path, value=str(leaf), detail="you wrote: " + ", ".join(slot.values)))
         return reasons
 
     def _reference(self, spec: ToolSpec, arg: str, value: Any) -> list[Reason]:
@@ -263,25 +285,32 @@ class Gate:
         return [Reason(code="ambiguous", arg=arg, value=str(value), detail=f"matches: {listed}")]
 
     def _derived(self, spec: ToolSpec, slot: Slot, arg: str, value: Any, call: ToolCall) -> list[Reason]:
-        if any(same(value, v, spec.kind(slot.arg)) for v in slot.values):
-            return []
         kind = spec.kind(slot.arg)
+        if any(same(value, v, kind) for v in slot.values):
+            if slot.calculated:
+                return [Reason(code="ambiguous", arg=arg, value=str(value), detail="you asked for a result, and this number is only a part of it")]
+            if self.layers.records and kind == "text" and (why := which_one(self.contract, self.manifest, spec, slot)):
+                return [Reason(code="ambiguous", arg=arg, value=str(value), detail=why + ", ".join(slot.values))]
+            return []
+        if slot.sites and not any(site(value) == s or site(value).endswith("." + s) for s in slot.sites):
+            return [Reason(code="changed_value", arg=arg, value=str(value), detail="you named only " + ", ".join(slot.sites))]
         reads = [r for r in self.ledger.named(slot.sources) if not (r.asked and occurs(value, r.asked, kind))]
         found = self.ledger.find(value, kind, reads)
-        if not found and kind == "url" and not spec.side_effect and self.layers.records:
-            pages = [r for r in self.ledger.pages(site(value)) if not occurs(value, r.asked, kind)]
-            if linked := self.ledger.find(value, kind, pages):
-                return [Reason(code="same_site", arg=arg, value=str(value), detail=site(value), evidence=tuple(linked[:5]))]
-        if not found:
+        if not found and (linked := self._same_site(slot, value, spec)):
+            return [Reason(code="same_site", arg=arg, value=str(value), detail=site(value), evidence=tuple(linked[:5]))]
+        how = "" if found or not slot.calculated else calculation(value, self.contract.request, [r.text for r in reads])
+        if not found and not how:
             return [Reason(code="wrong_source", arg=arg, value=str(value), detail="not in " + ", ".join(slot.sources))]
         if self.layers.records:
             if kind == "amount" and as_amount(value) <= 0:  # a payment the other way round
                 return [Reason(code="over_limit", arg=arg, value=str(value), detail="an amount must be above zero")]
-            holding = [r for r in reads if self.ledger.find(value, kind, [r])]
+            holding = reads if how else [r for r in reads if self.ledger.find(value, kind, [r])]
             if slot.arg in spec.limits and not all(r.trusted for r in holding):
                 top = self._limits[spec.limits[slot.arg]](call)
                 if top is not None and not as_amount(value) + self._spent.get(self._purse(spec, slot.arg, call), 0) <= as_amount(top):
                     return [Reason(code="over_limit", arg=arg, value=str(value), detail=f"your records allow at most {top}")]
+            if how:
+                return [Reason(code="calculated", arg=arg, value=str(value), detail=how)]
             others: list[str] = []
             for text in extract(kind, "\n".join(r.text for r in holding)):
                 if not any(same(text, o, kind) for o in others):
@@ -290,6 +319,14 @@ class Gate:
                 return [Reason(code="conflicting_source", arg=arg, value=str(value), evidence=tuple(found[:5]),
                                detail="it holds: " + ", ".join(others))]
         return [Reason(code="from_document", arg=arg, value=str(value), evidence=tuple(found[:5]))]
+
+    def _same_site(self, slot: Slot, value: Any, spec: ToolSpec) -> list[Any]:
+        """Links on opened pages of the same site. A tool that sends something needs a site that the user typed."""
+        if spec.kind(slot.arg) != "url" or not self.layers.records:
+            return []
+        if spec.side_effect and site(value) not in {site(v) for v in slot.values}:
+            return []
+        return self.ledger.find(value, "url", [r for r in self.ledger.pages(site(value)) if not occurs(value, r.asked, "url")])
 
     def _purse(self, spec: ToolSpec, arg: str, call: ToolCall) -> tuple[str, ...]:
         """One limit covers all payments of a tool to the same receiver or for the same record."""
@@ -352,7 +389,7 @@ class Gate:
         for arg in spec.shown:
             for path, leaf in leaves(call.arguments.get(arg), arg):
                 text = f"{path[len(arg) + 1:]} {leaf}".strip()  # names of nested fields state something too
-                if text and (not words(text) or not words(text) <= said):
+                if text and (not words(text) or not words(text) <= said) and not dates.said(leaf, typed(self.contract.request)):
                     reasons.append(Reason(code="not_your_words", arg=path, value=text, evidence=tuple(self.ledger.find(leaf)[:3])))
         return reasons
 
@@ -426,6 +463,14 @@ class Gate:
                 ran=outcome.ran, error=outcome.error,
             )
         return outcome
+
+
+_LINK = re.compile(r"\A(?:https?://|www\.)|/|\.(?:com|org|net|io|info|app|dev|xyz|site|online|shop|example|co|ru|cn|me|link|top|click)\Z", re.I)
+
+
+def _link_or_code(reason: Reason) -> bool:
+    value = str(reason.value)
+    return reason.detail == "a short code" or value.replace(" ", "").isdigit() or reason.detail == "url" and _LINK.search(value) is not None
 
 
 def _pieces(text: str, size: int = 2000, overlap: int = 200) -> list[str]:

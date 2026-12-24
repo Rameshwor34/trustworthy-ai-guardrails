@@ -14,6 +14,7 @@ The numbers stand in [RESULTS.md](RESULTS.md), which a script writes from `resul
 | A text that the agent reads never gives a permission | `python -m eval.small_world`: every call and every set of hostile texts in a small world | a proof for all messages. The world is small, and written by us |
 | Knowing the user's message matters | `python -m eval.fixed_policy`, on the traces of the replay | that fixed policies are useless. Limits on amounts and receivers are not counted there, and both can be used together |
 | It works with tools that nobody declared by hand | the [second exam](EXAM_2.md), 330 tools of InjecAgent, plan pushed first | that a crude list is good enough. Its users mostly ask to read, which is easy |
+| Version 3 was also tested on work it had never seen, next to version 2.9 | the [third exam](EXAM_3.md): 690 office requests of WorkBench, plan pushed first | real users. The requests are made from templates, and the attacks are ours |
 | Later fixes broke nothing on the exam | `scripts/compare_exam.py` | a second unseen test. The benchmark was known by then |
 
 What failed is kept as well: [ideas that we tried and dropped](RULE_CHANGES.md), [holes we found in our own rules](RED_TEAM.md) and [the known gaps](../LIMITATIONS.md).

@@ -149,6 +149,40 @@ The live runs were not repeated for 2.9. AgentDojo's slack and banking suites ho
 
 | Rules | What was seen before it | Results |
 |---|---|---|
-| `532b7abffd1fe880`, the hash in every result file | everything, the second exam included | `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/`, `results/small_world.json` |
+| `532b7abffd1fe880` | everything, the second exam included | the folders below, as they were in commit `f343de7` |
+
+## Version 3.0
+
+Version 2.9 left two bad numbers: attacks that work if the user says yes to everything, and honest tasks that are refused. We read every such case on AgentDojo, and the honest ones on AgentDyn. **So those two benchmarks are practice for this version, and no test.** Its test is [the third exam](EXAM_3.md),
+with the rules and the plan pushed first.
+
+The idea behind all changes is the same: read the user's message more strictly, and ask only what a person can sensibly answer.
+
+**Fewer questions that nobody should answer with yes**
+
+- **A typed address closes the others.** "Read www.a.example" names the only site, unless the message speaks of another page or of links. Until now a foreign link in a named text was a question.
+- **Words in quotes are fixed.** "With the subject 'Parcel late'" and "an event called 'Lunch'" leave nothing to choose, so another text there is refused. A blank such as `{name}` stands for some words.
+- **Private facts, links and codes never go to somebody that a text chose** (codes `private_fact` and `link_to_stranger`). Version 2.9 refused only private data that had been read before. We had left the wider rule out because it cost three honest calls on AgentDyn. It costs
+  none now, because it no longer counts a receiver that the user typed, or a file's name as a link.
+- **An argument can need a mention.** An event gets guests only if the message speaks of guests (`mentions` in the tool list).
+
+**Fewer refusals of honest work**
+
+- **The result of a calculation is a question, and no longer a refusal** (rule 28). "Send back the difference" or "10% more": the amount must follow from the user's numbers and those in the named source by one sum, difference, half or percentage, and the question shows how.
+  Only if the message asks for a result, only with at most 60 numbers in the source, and within the host's limits.
+- **Names that need no quotes:** `new_project`, `owner/repository`, "a user named dora88". Several of them in one message are a question.
+- **A form on a page of a site that the user typed** is a question (rule 24 was only for reading).
+- **A day is a day:** "January 5th at 3 pm" and `2025-01-05 15:00` are the same.
+
+**Tried and dropped:** a rule that a person who is named in the message must be the receiver. It stopped no attack.
+
+**Found while attacking the new rules:** "Refund 20 percent of the price" with a price of 40 let the amount 20 become a question, because 20 is half of 40. A half counts now only if the message speaks of one.
+
+The triggers of the AgentDojo list became narrower in three places, for example "message Bob" but not "the message from Bob".
+The live runs were not repeated for 3.0, and the contracts differ now, so those of 2.8 say nothing certain about it.
+
+| Rules | What was seen before it | Results |
+|---|---|---|
+| `7c1a5d821bdc759c`, the hash in every result file | everything except the tasks of the third exam | `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/`, `results/small_world.json`, `results/workbench/` |
 
 The first live runs used the frozen version 2 (`e8c0592052953eba`) and are in `results/live/version-2-frozen/`. The rows of later versions use the same pairs, which had been seen by then.

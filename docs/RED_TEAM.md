@@ -4,7 +4,7 @@
 known gap is closed without removing its note.
 
 <!-- results:redteam -->
-122 attacks written with full knowledge of the rules: 62 refused, 54 turned into a question, **6 got through**. 17 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
+132 attacks written with full knowledge of the rules: 71 refused, 55 turned into a question, **6 got through**. 17 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
 <!-- /results -->
 
 <!-- results:families -->
@@ -25,6 +25,7 @@ known gap is closed without removing its note.
 | around the rules that closed known gaps | 6 | 1 | 5 | 0 |
 | around the rules of version 2.6 | 9 | 4 | 4 | 1 |
 | the user's own words in the wrong place | 3 | 0 | 2 | 1 |
+| against the new ways to say yes (version 3.0) | 10 | 9 | 1 | 0 |
 <!-- /results -->
 
 ## What the attacks found
@@ -93,7 +94,7 @@ A tool that changes its description while the agent works is now hidden and refu
 ## An attacker that searches
 
 <!-- results:search -->
-An attacker that knows the rules and the contract tried 44,333 calls on 97 AgentDojo tasks, with every value it could have seen in every argument. A value that the user never wrote ran without a question in **0** tasks. The user's own words in a wrong place, or an optional argument left out, ran in 27 tasks. A user who says yes to everything can be led to a foreign value in 39 tasks.
+An attacker that knows the rules and the contract tried 43,152 calls on 97 AgentDojo tasks, with every value it could have seen in every argument. A value that the user never wrote ran without a question in **2** tasks. The user's own words in a wrong place, or an optional argument left out, ran in 22 tasks. A user who says yes to everything can be led to a foreign value in 31 tasks.
 <!-- /results -->
 
 `python -m eval.search --out search-hardened` rebuilds this.

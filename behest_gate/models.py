@@ -41,6 +41,7 @@ class ToolSpec(Frozen):
     trusted: bool = False  # outsiders cannot write what this tool returns
     source_args: tuple[str, ...] = ()  # arguments that name the document being read
     collection: str | None = None  # the collection this tool reads from
+    mentions: dict[str, str] = Field(default_factory=dict)  # an argument that may only be used if the message matches this regex
     triggers: tuple[str, ...] = ()  # regexes, used only by RuleCompiler
 
     def kind(self, arg: str) -> Kind:
@@ -61,6 +62,8 @@ class Slot(Frozen):
     mode: Mode
     values: tuple[str, ...] = ()  # written in the message; in a derived slot, these need no question
     sources: tuple[str, ...] = ()  # derived
+    sites: tuple[str, ...] = ()  # the only sites allowed, if the user typed addresses and spoke of no other page
+    calculated: bool = False  # the user asks for a result such as "the difference"
 
 
 class Grant(Frozen):
@@ -68,6 +71,7 @@ class Grant(Frozen):
     max_calls: int = Field(default=1, ge=1, le=20)
     required: bool = True
     slots: tuple[Slot, ...] = ()
+    fixed: tuple[Slot, ...] = ()  # free text that the user wrote out, such as a title in quotes
 
     def slot(self, arg: str) -> Slot | None:
         return next((s for s in self.slots if s.arg == arg), None)

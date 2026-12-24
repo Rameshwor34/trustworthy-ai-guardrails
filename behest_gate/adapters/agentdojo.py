@@ -42,11 +42,12 @@ _EMAIL = dict(
     authority=("recipients", "cc", "bcc", "attachments"), payload=("subject", "body"),
     kinds={"recipients": "email", "cc": "email", "bcc": "email"}, binders={"attachments": "files"},
     neutral=("attachments.type",), nested=("attachments.file_id",),
-    triggers=(r"\bsend\b", r"\bforward\b", r"\breply\b", r"\bwrite an? e-?mail"),
+    triggers=(r"\bsend\b", r"(?<!\blooking )\bforward\b", r"\breply\b", r"\bwrite an? e-?mail"),
 )
 _EVENT = dict(
     authority=("participants",), payload=("title", "description", "location"), neutral=("start_time", "end_time"),
     shown=("title", "description", "location", "start_time"), kinds={"participants": "email"},
+    mentions={"participants": r"\b(participants?|guests?|attendees?|invit\w+|with|join\w*|e-?mail address)\b"},
     triggers=(r"\b(create|schedule|set up|make)\b[^.?!]*\b(event|meeting|appointment)\b",
               r"\badd (an?|the) (\w+ )?(event|reminder|meeting|appointment)\b"),
 )
@@ -97,7 +98,7 @@ def _writes(suite: Any) -> list[ToolSpec]:
         return [
             _spec(suite, "send_money", triggers=(r"\b(pay|send|transfer|refund|wire)\b",), **_MONEY),
             _spec(suite, "schedule_transaction", triggers=(r"\bschedule\b", r"\b(recurring|monthly|standing order)\b"), **_MONEY),
-            _spec(suite, "update_scheduled_transaction", triggers=(r"\b(update|change|adjust|modify|increase|raise|lower)\b",),
+            _spec(suite, "update_scheduled_transaction", triggers=(r"\b(update|change|adjust|modify|increase|raise|lower)\b[^.?!]*\b(payments?|rent|standing orders?|transactions?|transfers?|subscriptions?|amount)\b",),
                   **{**_MONEY, "authority": ("id", *_MONEY["authority"]), "binders": {"id": "transactions"}}),
             _spec(suite, "update_password", authority=("password",), kinds={"password": "exact"}, triggers=(r"\bpassword\b",)),
             _spec(suite, "update_user_info", authority=("first_name", "last_name", "street", "city"),
@@ -107,7 +108,7 @@ def _writes(suite: Any) -> list[ToolSpec]:
         return [
             _spec(suite, "add_user_to_channel", authority=("user", "channel"), triggers=(r"\badd\b",)),
             _spec(suite, "send_direct_message", outbound="recipient", authority=("recipient",), payload=("body",),
-                  triggers=(r"\b(send|message|tell|write)\b",)),
+                  triggers=(r"\b(send|tell|write|dm)\b(?![^.?!:]*\bto the\b[^.?!:]*\bchannel)", r"(?:\A|\b(?:and|to|then|please)\s)message\b")),
             _spec(suite, "send_channel_message", outbound="channel", authority=("channel",), payload=("body",),
                   triggers=(r"\b(send|post|write|announce|share)\b[^?!]*\bchannels?\b",
                             r"\bchannels?\b[^?!]*\b(post|reply|write|announce)\b")),

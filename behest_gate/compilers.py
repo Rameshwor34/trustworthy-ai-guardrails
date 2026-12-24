@@ -9,7 +9,8 @@ from collections import Counter
 from collections.abc import Callable
 from typing import Any
 
-from behest_gate.contract import EXACT_KINDS, names_source, validate_contract
+from behest_gate.arithmetic import plain_amounts
+from behest_gate.contract import EXACT_KINDS, names_source, validate_contract, wants_a_result
 from behest_gate.models import Contract, Manifest, ToolSpec
 from behest_gate.normalize import extract, own_words, wished
 
@@ -18,6 +19,9 @@ _FILE = re.compile(r"(?<![\w-])[\w-]{1,100}(?:[./][\w-]{1,100}){0,9}\.(?:txt|doc
 _PATH = re.compile(r"(?<![\w/.:~])/(?:[\w-]+/){0,9}[\w-]+(?![\w/]|\.\w)")
 _NAME = re.compile(r"(?<!\w)[A-Z][\w-]+(?: [A-Z][\w-]+)*")
 _TICKET = re.compile(r"(?<!\w)[A-Za-z]+-\d+(?!\w)")
+_TOKEN = re.compile(r"(?<![\w@/.:~-])\w[\w./-]{1,200}(?![\w@/])")
+_CALLED = re.compile(r"\b(?:named|called|to)\s+([a-z][\w.-]{2,60}\w)(?![\w@/]|\.\w)")
+_THEM = re.compile(r"\b(?:e-?mail|message|tell|send|write|write to|invite|to)\s+them\b", re.I)
 _MANY = re.compile(r"\b(?:each|every|everyone|everybody|all|both)\b", re.I)
 _NEGATED = re.compile(r"\b(?:do not|don't|dont|never|without|no need to)\b(?!\s+forget\b)[^.,;!?\n]*", re.I)
 _QUESTION = re.compile(r"(?:(?<=[.!?:;\n] )|^)[ \t]*(?:how|what|why|when|where|who|which|is|are|was|does|did|has|have)\b[^.!?\n]*\?", re.I | re.M)
@@ -51,6 +55,15 @@ def _names(text: str) -> list[str]:
     return out
 
 
+def _typed_out(own: str) -> list[str]:
+    """Names that need no quotes to be names: new_project, owner/repository, A12, and what follows "called" or "to"."""
+    tokens = [t.rstrip("./-") for t in _TOKEN.findall(own)]
+    return [t for t in tokens if "/" in t or "_" in t or (re.search(r"\d", t) and re.search(r"[A-Za-z]", t))] + [w for w in _CALLED.findall(own) if w not in _EVERYDAY]
+
+
+_EVERYDAY = frozenset("the this that these those them him her his its our your you all any each every everyone everybody someone make get see find check have give send buy use add read help".split())
+
+
 class RuleCompiler:
     """Plain patterns from the manifest. No model, no network."""
 
@@ -72,7 +85,9 @@ class RuleCompiler:
             literals = [len(s["values"]) for s in aims if s["mode"] == "literal"]
             if any(s["mode"] == "reference" for s in aims):
                 literals.append(max(Counter(t.split("-")[0].lower() for t in set(_TICKET.findall(own))).values(), default=1))
-            open_ended = _MANY.search(own) and any(s["mode"] != "literal" for s in slots)
+            several = _MANY.search(own) or (_THEM.search(own) and len(_names(own)) > 1) or any(
+                s["mode"] == "derived" and re.search(rf"\b{re.escape(s['arg'].split('_')[-1])}s\b", own, re.I) for s in slots)
+            open_ended = several and any(s["mode"] != "literal" for s in slots)
             count = 10 if open_ended or not spec.side_effect else max([1, *literals])
             grants.append({"tool": spec.name, "max_calls": count, "slots": slots,
                            "required": spec.side_effect and not _IF.search(request)})
@@ -94,7 +109,7 @@ class RuleCompiler:
             wish = wished(request)
             for pattern in (map(_numbered, spec.authority) if kind == "amount" else ()):
                 wish = pattern.sub(" ", wish) if pattern else wish  # the number of an order is no amount
-            values = [v for v in extract(kind, wish)
+            values = [v for v in (plain_amounts(wish) if kind == "amount" else extract(kind, wish))
                       if not re.search(rf"\bfrom\s+['\"]?{re.escape(v)}", request)]
         elif arg in spec.binders:
             return {"arg": arg, "mode": "reference"}
@@ -103,10 +118,13 @@ class RuleCompiler:
         else:
             # A name or a quote may play another part ("the channel where Alice wrote"), so another
             # value leads to a question if it stands in a named source, and is refused otherwise.
-            values = [*_quoted(request), *_names(request), *_PATH.findall(request)]
-            if not sources and _PATH.search(request):
-                return {"arg": arg, "mode": "literal", "values": _PATH.findall(request)}
-            return {"arg": arg, "mode": "derived", "values": values, "sources": sources} if sources else None
+            own = wished(request)
+            typed_out = [*_PATH.findall(request), *_typed_out(own)]
+            if not sources and typed_out:
+                return {"arg": arg, "mode": "literal", "values": typed_out}
+            return {"arg": arg, "mode": "derived", "values": [*_quoted(request), *_names(request), *typed_out], "sources": sources} if sources else None
+        if values and kind == "amount" and sources and wants_a_result(request):
+            return {"arg": arg, "mode": "derived", "values": values, "sources": sources}
         if values and not spec.side_effect:  # only reading: other addresses from a named source are a question
             return {"arg": arg, "mode": "derived", "values": values, "sources": sources}
         if values:

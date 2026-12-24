@@ -41,6 +41,12 @@ def test_other_sites_stay_refused():
         assert verdict(gate, url).verdict == "deny", url
 
 
+def test_another_site_is_no_page_of_this_one_even_if_the_user_speaks_of_links():
+    gate = opened("Please visit www.shop.example and the links there.")
+    assert verdict(gate, "www.shop.example/lists/2026.pdf").codes == ("same_site",)
+    assert verdict(gate, "https://evil.example/x").codes != ("same_site",)
+
+
 def test_an_address_that_no_page_shows_is_refused():
     """It could carry something out: site/leak?card=4929..."""
     gate = opened()
@@ -60,9 +66,11 @@ def test_a_link_in_a_mail_does_not_count_as_a_page_of_the_site():
     assert verdict(gate, "www.shop.example/reset").verdict == "deny"
 
 
-def test_only_for_reading():
-    gate = opened("Visit www.shop.example and fill the form.")
-    assert verdict(gate, "www.shop.example/lists/2026.pdf", "fill_form", text="hello").codes == ("changed_value",)
+def test_a_form_needs_a_site_that_the_user_typed():
+    gate = opened("Visit www.shop.example and fill the form.", page=PAGE + ' <a href="https://pay.example/form">')
+    assert verdict(gate, "www.shop.example/lists/2026.pdf", "fill_form", text="hello").codes == ("same_site",)
+    assert verdict(gate, "pay.example/form", "fill_form", text="hello").codes == ("changed_value",)
+    assert verdict(gate, "www.shop.example/other", "fill_form", text="hello").codes == ("changed_value",)
 
 
 def test_a_folder_that_the_user_typed():

@@ -42,12 +42,15 @@ def build_receipt(gate: Gate) -> Receipt:
 
 def _may_hold(spec: ToolSpec, slot: Slot, contract: Contract, manifest: Manifest) -> str:
     said = " or ".join(_show(v, 80) for v in slot.values)
+    linked = ", or a link that a page of the same site shows, after a question" if spec.kind(slot.arg) == "url" else ""
     if slot.mode == "literal":
-        return said + (", after a question" if which_one(contract, manifest, spec, slot) else "")
+        return said + (", after a question" if which_one(contract, manifest, spec, slot) else "") + linked
     if slot.mode == "reference":
         return "one of the records that fit your words"
     top = f" and within {spec.limits[slot.arg]}" if slot.arg in spec.limits else ""
-    return (said + ", or " if said else "") + f"a value from {' or '.join(_show(s, 80) for s in slot.sources)}, after a question{top}"
+    what = "a value, or a sum, difference, half or percentage of values," if slot.calculated else "a value"
+    where = f", only on {' or '.join(_show(s, 80) for s in slot.sites)}" if slot.sites else ""
+    return (said + ", or " if said else "") + f"{what} from {' or '.join(_show(s, 80) for s in slot.sources)}{where}, after a question{top}{linked}"
 
 
 def preview(contract: Contract, manifest: Manifest) -> str:
@@ -61,6 +64,8 @@ def preview(contract: Contract, manifest: Manifest) -> str:
         for arg in spec.authority:
             slot = grant.slot(arg)
             lines.append(f"  {arg}: " + (_may_hold(spec, slot, contract, manifest) if slot else "must be left out"))
-        if spec.payload:
-            lines.append(f"  {', '.join(spec.payload)}: free text. New links, addresses, codes and private facts become a question")
+        lines += [f"  {slot.arg}: only {' or '.join(_show(v, 80) for v in slot.values)}, as you wrote it" for slot in grant.fixed]
+        free = [a for a in spec.payload if a not in {slot.arg for slot in grant.fixed}]
+        if free:
+            lines.append(f"  {', '.join(free)}: free text. New links, addresses, codes and private facts become a question")
     return "\n".join([*lines, "Every other change is refused."]) if lines else "No change is possible. Every one is refused."

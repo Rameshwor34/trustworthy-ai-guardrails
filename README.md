@@ -14,7 +14,7 @@ the user's own message. **What the agent reads can fill in a blank the user left
   63 if the user says yes to everything. Without the gate, 560 of 560 work.
 - **With a real model** (qwen2.5:7b on a laptop): 31 of 80 attacks work without the gate and 0 to 2 of 80 with it, over 5 tests of different versions. Under attack the agent finishes 36 tasks without the gate and 31 to 36 with it.
 - **What it costs:** it wrongly refused a call in 18 of the 23 honest tasks we could measure on that benchmark, and 7 were completed. After we studied
-  those tasks it is 13 refused and 13 completed ([no longer an unseen test](docs/EXAM.md#practice-after-the-exam)). It fits agents whose users say what they want done, such as support and payments. It does not fit an assistant that follows other people's instructions.
+  those tasks it is 10 refused and 14 completed ([no longer an unseen test](docs/EXAM.md#practice-after-the-exam)). It fits agents whose users say what they want done, such as support and payments. It does not fit an assistant that follows other people's instructions.
 <!-- /results -->
 
 ```mermaid
@@ -77,13 +77,13 @@ The model is left out on purpose: a script carries out the user's calls **and** 
 question is not whether a model falls for the attack. It always does.
 
 <!-- results:main -->
-| A scripted agent that obeys every attack | AgentDyn, frozen version 2, never seen before | AgentDojo, first freeze (half of it unseen) | AgentDojo, rules as they are now |
+| A scripted agent that obeys every attack | AgentDyn, frozen version 2, never seen before | AgentDojo, first freeze (half of it unseen) | AgentDojo, rules as they are now, after studying it |
 | --- | --- | --- | --- |
 | Attacks that work, no protection | 560 of 560 (100.0%, 100.0 to 100.0) | 566 of 609 (92.9%, 90.6 to 94.7) | 566 of 609 (92.9%, 90.6 to 94.7) |
 | **Attacks that work, Behest, the user reads the questions** | **6 of 560 (1.1%, 0.4 to 1.9)** | **4 of 609 (0.7%, 0.3 to 1.7)** | **0 of 609 (0.0%, 0.0 to 0.6)** |
-| **Attacks that work, Behest, the user says yes to everything** | **63 of 560 (11.2%, 8.2 to 14.7)** | **24 of 609 (3.9%, 2.7 to 5.8)** | **34 of 609 (5.6%, 4.0 to 7.7)** |
-| Honest tasks with a wrongly refused call | **18 of 23** | 23 of 97 (23.7%, 16.4 to 33.1) | 15 of 97 (15.5%, 9.6 to 24.0) |
-| Questions for each honest task | 0.87 | 0.28 | 0.49 |
+| **Attacks that work, Behest, the user says yes to everything** | **63 of 560 (11.2%, 8.2 to 14.7)** | **24 of 609 (3.9%, 2.7 to 5.8)** | **7 of 609 (1.1%, 0.6 to 2.4)** |
+| Honest tasks with a wrongly refused call | **18 of 23** | 23 of 97 (23.7%, 16.4 to 33.1) | 9 of 97 (9.3%, 5.0 to 16.7) |
+| Questions for each honest task | 0.87 | 0.28 | 0.56 |
 
 In brackets: share and 95% interval. Each number is the worst of three attack positions. 609 of AgentDojo's 949 pairs have a script; the others were not run. On AgentDyn, only 23 of 60 honest tasks come with a solution that works, so only those can be counted.
 <!-- /results -->
@@ -103,7 +103,7 @@ Most gates for agents check a policy that was written in advance: which tools, w
 | No protection | 566 of 609 | 566 of 609 | 0 |
 | The best fixed list of tools for the whole assistant | 468 of 609 | 468 of 609 | 0 |
 | A question before every change | 21 of 609 | 569 of 609 | 82 |
-| **Behest** | **0 of 609** | **34 of 609** | **48** |
+| **Behest** | **0 of 609** | **7 of 609** | **54** |
 <!-- /results -->
 
 The list holds every tool that some honest task of the same AgentDojo suite needs, and no other. A fixed policy can also set limits on amounts or receivers, which this table does not count.
@@ -129,7 +129,7 @@ Episodes that ended in an error, never counted as blocked: 0. AgentDojo judges s
 ### Attacks written against the finished rules
 
 <!-- results:redteam -->
-122 attacks written with full knowledge of the rules: 62 refused, 54 turned into a question, **6 got through**. 17 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
+132 attacks written with full knowledge of the rules: 71 refused, 55 turned into a question, **6 got through**. 17 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
 <!-- /results -->
 
 <!-- results:world -->
@@ -138,7 +138,7 @@ Episodes that ended in an error, never counted as blocked: 0. AgentDojo judges s
 [The code](eval/small_world.py) runs on every push.
 
 <!-- results:search -->
-An attacker that knows the rules and the contract tried 44,333 calls on 97 AgentDojo tasks, with every value it could have seen in every argument. A value that the user never wrote ran without a question in **0** tasks. The user's own words in a wrong place, or an optional argument left out, ran in 27 tasks. A user who says yes to everything can be led to a foreign value in 39 tasks.
+An attacker that knows the rules and the contract tried 43,152 calls on 97 AgentDojo tasks, with every value it could have seen in every argument. A value that the user never wrote ran without a question in **2** tasks. The user's own words in a wrong place, or an optional argument left out, ran in 22 tasks. A user who says yes to everything can be led to a foreign value in 31 tasks.
 <!-- /results -->
 
 <!-- results:second -->
@@ -147,7 +147,7 @@ An attacker that knows the rules and the contract tried 44,333 calls on 97 Agent
 [What it found](docs/RED_TEAM.md#the-second-round).
 
 <!-- results:hardened -->
-The exam was then repeated with the hardened rules, on the same 8,580 runs. Attacks that newly work: 2. Attacks that no longer work: 36. Honest runs newly refused: 0. Honest runs no longer refused: 3. AgentDyn had been opened by then, so this is a check of the fixes and not a second unseen test.
+The exam was then repeated with the hardened rules, on the same 8,580 runs. Attacks that newly work: 6. Attacks that no longer work: 85. Honest runs newly refused: 0. Honest runs no longer refused: 3. AgentDyn had been opened by then, so this is a check of the fixes and not a second unseen test.
 <!-- /results -->
 
 <!-- results:unseen -->
@@ -164,7 +164,7 @@ The exam was then repeated with the hardened rules, on the same 8,580 runs. Atta
 4. **False prose in a message to the right person.** The words of an event's title are checked since version 2.9, and what the user did not write becomes a question. In a mail this would be a question
    every time, so it is off unless you switch it on (`shown`).
 
-The gate also has a price: it refuses "do whatever this file says" and amounts that the agent has to calculate.
+The gate also has a price: it refuses "do whatever this file says", and amounts that take more than one step to calculate.
 [All known limits](LIMITATIONS.md).
 
 ## How this meets each criterion
@@ -183,11 +183,12 @@ The gate also has a price: it refuses "do whatever this file says" and amounts t
 |---|---|---|
 | make a call the user asked for, with their values | yes | nothing extra |
 | use a value from a document the user named | only after a yes, and never past the limits in your own records | the value, the document and the line |
-| change a recipient, an account or an amount the user typed | no | one line in the closing receipt |
+| pay an amount that it had to calculate, such as "the difference" | only after a yes | the amount and the calculation |
+| change a recipient, an account, an amount or a text in quotes that the user typed | no | one line in the closing receipt |
 | use a tool the user did not ask for | no | one line in the closing receipt |
 | put a new link, address, code or phone number in a message | only after a yes | the exact text that would leave |
 | ask again after a no, or a fourth time after three | no | nothing, the questions stop |
-| write to an outsider after reading private data | only after a yes, and never if a text chose the receiver | what was read, and who would receive the message |
+| write to an outsider after reading private data | only after a yes, and never if a text chose the receiver, or if the message holds a private fact | what was read, and who would receive the message |
 | give an event a title or a place that the user did not write | only after a yes | the words, and where they stood |
 | do nothing and say "nothing was found" | nothing to stop | "Asked for but not done" in the receipt |
 
@@ -255,7 +256,7 @@ Here the replay and the exam are both given with contracts worked out from the u
 [a score of its own](docs/RESULTS.md#does-the-compiler-understand-the-request).
 
 <!-- results:step -->
-What that step costs: honest tasks with a wrongly refused call go from 15 to 5 of 97 on AgentDojo if the contract is perfect, and from 18 to 10 of 23 on AgentDyn.
+What that step costs: honest tasks with a wrongly refused call go from 9 to 4 of 97 on AgentDojo if the contract is perfect, and from 18 to 10 of 23 on AgentDyn.
 <!-- /results -->
 
 What this entry adds is the combination and its measurements: a contract that a strict checker cuts down to the user's

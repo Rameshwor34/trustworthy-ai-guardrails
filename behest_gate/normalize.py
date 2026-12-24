@@ -216,8 +216,12 @@ _BELOW = re.compile(
     r"|(?:e-?mail|mail|message|text|letter|note|article|post|review|thread|chat|conversation|transcript)\s+below)\b[^\n]*\n).*\Z", re.I | re.S)
 
 
+_GLUED = re.compile(r"(?<=[a-z]{2})\.(?=[A-Z][a-z]* [a-z])")  # "our-company.com.They sent": two sentences, not one address
+
+
 def typed(text: str) -> str:
     """The message without the parts that look pasted: below a line, a mail header or "the mail below", cited lines, code blocks."""
+    text = _GLUED.sub(". ", text)
     return _BELOW.sub(r"\1", _PASTED.sub(" ", _CITED.sub(" ", _FENCE.sub(" ", text))))
 
 

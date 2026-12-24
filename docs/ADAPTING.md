@@ -8,6 +8,7 @@
    | `payload` | free text that leaves with the call | `subject`, `body` |
    | `neutral` | harmless | page size |
    | `shown` | payload or neutral, but it states something: the user's own words, or a question | the title of an event |
+   | `mentions` | an argument that is allowed only if the message matches a pattern | `{"guests": r"\b(with\|invite)\b"}` |
    | `defaults` | a value that is always harmless | `{"note": ""}` |
    | `kinds` | how to compare: `email`, `url`, `account`, `amount`, `exact`, `text` | `{"amount": "amount"}` |
    | `binders` | which of your own records an id belongs to | `{"order_id": "orders"}` |

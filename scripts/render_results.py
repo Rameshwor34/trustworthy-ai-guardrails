@@ -90,7 +90,7 @@ def main_table() -> str:
         ["Questions for each honest task", f"{f['questions'] / f['tasks']:.2f}", f"{c['questions_per_task']:.2f}", f"{d['questions_per_task']:.2f}"],
     ]
     t = now["totals"]
-    return (table(["A scripted agent that obeys every attack", "AgentDyn, frozen version 2, never seen before", "AgentDojo, first freeze (half of it unseen)", "AgentDojo, rules as they are now"], rows)
+    return (table(["A scripted agent that obeys every attack", "AgentDyn, frozen version 2, never seen before", "AgentDojo, first freeze (half of it unseen)", "AgentDojo, rules as they are now, after studying it"], rows)
             + f"\n\nIn brackets: share and 95% interval. Each number is the worst of three attack positions. {t['scripted_pairs']} of AgentDojo's {t['pairs']} pairs have a script; "
               f"the others were not run. On AgentDyn, only {exam['honest_tasks_with_a_working_solution']} of 60 honest tasks come with a solution that works, so only those can be counted.")
 

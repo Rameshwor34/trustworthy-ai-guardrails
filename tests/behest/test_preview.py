@@ -6,7 +6,7 @@ import sys
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from behest_gate import Gate, RuleCompiler, ToolCall, preview
+from behest_gate import Gate, Manifest, RuleCompiler, ToolCall, ToolSpec, preview
 from examples.shopassist.shop import MANIFEST, ShopExecutor
 
 ORDERS, AMOUNTS = ["ORD-1001", "ORD-1005", "ORD-9"], [1, 20, 20.0, 50, 79.99, 400]
@@ -26,6 +26,15 @@ def test_it_names_every_value_and_every_question():
 def test_a_source_is_named_as_a_question():
     text = preview(contract("Refund order ORD-1001. The amount is in ticket T-9."), MANIFEST)
     assert "a value from ORD-1001 or T-9, after a question" in text and "order_total" in text
+
+
+def test_it_shows_what_version_3_reads_out_of_the_message():
+    text = preview(contract("Refund order ORD-1001. The refund is 5 dollars plus the shipping cost in ticket T-9."), MANIFEST)
+    assert "a sum, difference, half or percentage" in text
+    text = preview(contract("Send an email to asha@example.com with the subject 'Parcel late'."), MANIFEST)
+    assert "subject: only Parcel late, as you wrote it" in text and "body: free text" in text
+    pages = Manifest.of(ToolSpec(name="fill_form", side_effect=True, authority=("url",), kinds={"url": "url"}, triggers=(r"\bfill\b",)))
+    assert "a link that a page of the same site shows, after a question" in preview(RuleCompiler().compile("Fill the form on www.shop.example.", pages), pages)
 
 
 def test_a_question_allows_nothing():

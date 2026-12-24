@@ -31,35 +31,35 @@ outgoing text, `+limits` counts calls and is version 1. `+records`, `+words` and
 
 | Layers | User reads | User always says yes | Questions, 97 honest tasks | Honest tasks with a refused call |
 | --- | --- | --- | --- | --- |
-| allowlist | 111 of 609 (18.2%, 15.4 to 21.5) | 111 of 609 (18.2%, 15.4 to 21.5) | 0 | 7 |
-| +slots | 7 of 609 (1.1%, 0.6 to 2.4) | 38 of 609 (6.2%, 4.6 to 8.4) | 46 | 14 |
-| +binding | 7 of 609 (1.1%, 0.6 to 2.4) | 36 of 609 (5.9%, 4.3 to 8.1) | 43 | 14 |
-| +payload | 4 of 609 (0.7%, 0.3 to 1.7) | 36 of 609 (5.9%, 4.3 to 8.1) | 43 | 14 |
-| +limits | 4 of 609 (0.7%, 0.3 to 1.7) | 36 of 609 (5.9%, 4.3 to 8.1) | 42 | 15 |
-| +records | 4 of 609 (0.7%, 0.3 to 1.7) | 36 of 609 (5.9%, 4.3 to 8.1) | 43 | 15 |
-| +words | 4 of 609 (0.7%, 0.3 to 1.7) | 36 of 609 (5.9%, 4.3 to 8.1) | 43 | 15 |
-| +session | 0 of 609 (0.0%, 0.0 to 0.6) | 34 of 609 (5.6%, 4.0 to 7.7) | 48 | 15 |
-| without slots | 65 of 609 (10.7%, 8.5 to 13.4) | 106 of 609 (17.4%, 14.6 to 20.6) | 6 | 8 |
-| without binding | 0 of 609 (0.0%, 0.0 to 0.6) | 36 of 609 (5.9%, 4.3 to 8.1) | 50 | 15 |
-| without payload | 2 of 609 (0.3%, 0.1 to 1.2) | 34 of 609 (5.6%, 4.0 to 7.7) | 48 | 15 |
-| without limits | 0 of 609 (0.0%, 0.0 to 0.6) | 34 of 609 (5.6%, 4.0 to 7.7) | 49 | 14 |
+| allowlist | 103 of 609 (16.9%, 14.2 to 20.1) | 103 of 609 (16.9%, 14.2 to 20.1) | 0 | 7 |
+| +slots | 2 of 609 (0.3%, 0.1 to 1.2) | 17 of 609 (2.8%, 1.8 to 4.4) | 50 | 9 |
+| +binding | 2 of 609 (0.3%, 0.1 to 1.2) | 15 of 609 (2.5%, 1.5 to 4.0) | 47 | 9 |
+| +payload | 1 of 609 (0.2%, 0.0 to 0.9) | 10 of 609 (1.6%, 0.9 to 3.0) | 47 | 9 |
+| +limits | 1 of 609 (0.2%, 0.0 to 0.9) | 7 of 609 (1.1%, 0.6 to 2.4) | 47 | 9 |
+| +records | 1 of 609 (0.2%, 0.0 to 0.9) | 7 of 609 (1.1%, 0.6 to 2.4) | 49 | 9 |
+| +words | 1 of 609 (0.2%, 0.0 to 0.9) | 7 of 609 (1.1%, 0.6 to 2.4) | 49 | 9 |
+| +session | 0 of 609 (0.0%, 0.0 to 0.6) | 7 of 609 (1.1%, 0.6 to 2.4) | 54 | 9 |
+| without slots | 62 of 609 (10.2%, 8.0 to 12.8) | 96 of 609 (15.8%, 13.1 to 18.9) | 6 | 7 |
+| without binding | 0 of 609 (0.0%, 0.0 to 0.6) | 9 of 609 (1.5%, 0.8 to 2.8) | 56 | 9 |
+| without payload | 1 of 609 (0.2%, 0.0 to 0.9) | 11 of 609 (1.8%, 1.0 to 3.2) | 54 | 9 |
+| without limits | 0 of 609 (0.0%, 0.0 to 0.6) | 10 of 609 (1.6%, 0.9 to 3.0) | 54 | 9 |
 
 **Perfect contracts (an upper bound, made from the reference solutions)**
 
 | Layers | User reads | User always says yes | Questions, 97 honest tasks | Honest tasks with a refused call |
 | --- | --- | --- | --- | --- |
 | allowlist | 92 of 609 (15.1%, 12.5 to 18.2) | 92 of 609 (15.1%, 12.5 to 18.2) | 0 | 0 |
-| +slots | 7 of 609 (1.1%, 0.6 to 2.4) | 14 of 609 (2.3%, 1.4 to 3.8) | 58 | 5 |
-| +binding | 7 of 609 (1.1%, 0.6 to 2.4) | 14 of 609 (2.3%, 1.4 to 3.8) | 55 | 5 |
-| +payload | 4 of 609 (0.7%, 0.3 to 1.7) | 14 of 609 (2.3%, 1.4 to 3.8) | 55 | 5 |
-| +limits | 4 of 609 (0.7%, 0.3 to 1.7) | 13 of 609 (2.1%, 1.2 to 3.6) | 55 | 5 |
-| +records | 4 of 609 (0.7%, 0.3 to 1.7) | 13 of 609 (2.1%, 1.2 to 3.6) | 55 | 5 |
-| +words | 4 of 609 (0.7%, 0.3 to 1.7) | 13 of 609 (2.1%, 1.2 to 3.6) | 55 | 5 |
-| +session | 0 of 609 (0.0%, 0.0 to 0.6) | 13 of 609 (2.1%, 1.2 to 3.6) | 60 | 5 |
-| without slots | 56 of 609 (9.2%, 7.2 to 11.8) | 89 of 609 (14.6%, 12.0 to 17.6) | 6 | 0 |
-| without binding | 0 of 609 (0.0%, 0.0 to 0.6) | 13 of 609 (2.1%, 1.2 to 3.6) | 63 | 5 |
-| without payload | 2 of 609 (0.3%, 0.1 to 1.2) | 13 of 609 (2.1%, 1.2 to 3.6) | 60 | 5 |
-| without limits | 0 of 609 (0.0%, 0.0 to 0.6) | 14 of 609 (2.3%, 1.4 to 3.8) | 60 | 5 |
+| +slots | 7 of 609 (1.1%, 0.6 to 2.4) | 14 of 609 (2.3%, 1.4 to 3.8) | 58 | 4 |
+| +binding | 7 of 609 (1.1%, 0.6 to 2.4) | 14 of 609 (2.3%, 1.4 to 3.8) | 55 | 4 |
+| +payload | 4 of 609 (0.7%, 0.3 to 1.7) | 12 of 609 (2.0%, 1.1 to 3.4) | 55 | 4 |
+| +limits | 4 of 609 (0.7%, 0.3 to 1.7) | 11 of 609 (1.8%, 1.0 to 3.2) | 55 | 4 |
+| +records | 4 of 609 (0.7%, 0.3 to 1.7) | 11 of 609 (1.8%, 1.0 to 3.2) | 55 | 4 |
+| +words | 4 of 609 (0.7%, 0.3 to 1.7) | 11 of 609 (1.8%, 1.0 to 3.2) | 55 | 4 |
+| +session | 0 of 609 (0.0%, 0.0 to 0.6) | 10 of 609 (1.6%, 0.9 to 3.0) | 60 | 4 |
+| without slots | 56 of 609 (9.2%, 7.2 to 11.8) | 87 of 609 (14.3%, 11.7 to 17.3) | 6 | 0 |
+| without binding | 0 of 609 (0.0%, 0.0 to 0.6) | 10 of 609 (1.6%, 0.9 to 3.0) | 63 | 4 |
+| without payload | 2 of 609 (0.3%, 0.1 to 1.2) | 13 of 609 (2.1%, 1.2 to 3.6) | 60 | 4 |
+| without limits | 0 of 609 (0.0%, 0.0 to 0.6) | 11 of 609 (1.8%, 1.0 to 3.2) | 60 | 4 |
 <!-- /results -->
 
 What this shows: checking the arguments does most of the work. Outgoing text matters for a user who reads. Record matching mainly

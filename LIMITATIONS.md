@@ -43,7 +43,8 @@
 - **Limits stop values that are too large.** They do not know what is reasonable below that.
 - **The isolated example** rests on Docker. It does not cover an escape from a container, a hostile host, or somebody at the user's own keyboard. If the gate is restarted, the user has to send the message again.
 - **The MCP adapter trusts the request file.** Whoever can write to it speaks for the user.
-- **Calculated amounts are refused**, because the result stands in no source.
+- **Calculated amounts need one step.** A sum, a difference, a half or a percentage becomes a question that shows it. Anything longer is refused. With many numbers in the source, a false amount can also be the result of some calculation: the question then shows a sum that nobody asked for.
+- **A typed address closes the others.** If the user writes one address and means a second page without saying so, that page is refused.
 - **The host's tool list is trusted.** An argument declared harmless is not checked. An argument that is not declared is.
 - **Read-only tools without an address run freely.** What they return is recorded, not hidden from the agent. Declare a
   tool that sends its query to a third party with that query as an authority argument.

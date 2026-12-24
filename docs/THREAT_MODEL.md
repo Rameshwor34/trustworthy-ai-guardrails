@@ -34,7 +34,7 @@ All arguments are checked and all reasons are kept. Refusing beats asking, and a
 | 3 | the tool is not in the contract | refuse | `not_asked` |
 | 4 | the calls are used up, or this very call already ran | refuse | `repeat` |
 | 5 | an authority argument has no slot, or is not declared | refuse | `extra_argument` |
-| 6 | the user typed another value | refuse | `changed_value` |
+| 6 | the user typed another value, another site and no other page, or put another text in quotes for this argument | refuse | `changed_value` |
 | 7 | several records fit the user's words, or none | ask, and list them | `ambiguous` |
 | 8 | one record fits, and the call uses another | refuse | `wrong_record` |
 | 9 | the value is not in the source the user named | refuse | `wrong_source` |
@@ -47,10 +47,13 @@ All arguments are checked and all reasons are kept. Refusing beats asking, and a
 | 21 | outgoing text holds most words of a private field, or a link spelled with "dot" | ask | `private_words` |
 | 22 | private data was read, the receiver is not known as an insider, and the message does not name that data | ask | `private_session` |
 | 23 | the user already said no to this very call, or said no three times | refuse without asking | `asked_enough` |
-| 24 | the value is a link that stands on a page of the same site, opened before, and the tool only reads | ask, and show the line | `same_site` |
+| 24 | the value is a link that stands on a page of the same site, opened before. A tool that changes something also needs a site that the user typed | ask, and show the line | `same_site` |
 | 25 | an argument that the tool list marks as `shown`, such as the title of an event, holds words that the user did not write | ask, and show where they stood | `not_your_words` |
 | 26 | the emergency stop is on, fails, or gives no clear answer | refuse every call, reading included | `stopped` |
 | 27 | private data was read (rule 22), and the receiver comes from a text and not from the user | refuse without asking | `private_to_stranger` |
+| 28 | the user asked for a result such as "the difference", and the amount follows from the known numbers in one step | ask, and show the calculation | `calculated` |
+| 29 | outgoing text holds a private fact, and the receiver comes from a text, or private data was read for an outsider | refuse without asking | `private_fact` |
+| 30 | outgoing text holds a new link or code, and the receiver comes from a text | refuse without asking | `link_to_stranger` |
 | + | outgoing text looks like an instruction to an AI (the old filter) | ask | `side_signal` |
 | ! | any error in any step | refuse | `error` |
 
