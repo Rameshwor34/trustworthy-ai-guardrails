@@ -1,5 +1,6 @@
 """The isolated gate over real sockets, without Docker. That the networks are really apart is checked by isolated/check.py."""
 
+import contextlib
 import json
 import socket
 import threading
@@ -40,7 +41,8 @@ def connect(user, service, message, yes_if, key=KEY):
     wire, questions = Wire(ours), []
     lines = wire.lines()
     wire.send({"key": key})
-    wire.send({"message": message})
+    with contextlib.suppress(OSError):  # with a wrong key the gate may hang up before this line
+        wire.send({"message": message})
     if not json.loads(next(lines, "{}")).get("ready"):
         return None
 
