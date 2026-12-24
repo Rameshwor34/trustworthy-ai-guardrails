@@ -15,8 +15,27 @@ ROOT = Path(__file__).resolve().parents[1]
 GATE, CONTRACT, BINDING, APPROVAL, LEDGER, NORMAL, COMPILER, MCP = (
     f"behest_gate/{n}.py" for n in ("gate", "contract", "binding", "approval", "ledger", "normalize", "compilers", "adapters/mcp"))
 EXCEPT = "behest_gate/exceptions.py"
+DESK, DRAFT = "behest_gate/desk.py", "behest_gate/draft.py"
 # name, file, the code of the rule, what replaces it
 SWITCHES = [
+    ("desk, the address works once", DESK, '                self._key = ""\n', "                pass\n"),
+    ("desk, the cookie", DESK, "return cookie is not None and secrets.compare_digest(cookie.value.encode(), self.server.cookie.encode())", "return True"),
+    ("desk, a foreign name for this computer", DESK, 'if self.headers.get("Host") not in self.server.names:', "if False:"),
+    ("desk, a form on a foreign page", DESK, 'or self.headers.get("X-Behest") != "1"', ""),
+    ("desk, a foreign origin", DESK, "or (origin is not None and origin not in", "or (False and origin not in"),
+    ("desk, only true is a yes", DESK, "else value is True", "else bool(value)"),
+    ("desk, a new message ends the question", DESK, "            self._close_all()  # a question", "            pass  # a question"),
+    ("desk, the stop ends the question", DESK, "            if on:\n", "            if False:\n"),
+    ("desk, the stop reaches the gate", MCP, "desk.stopped() or (", "("),
+    ("desk, the same words again are a new message", MCP, 'f"{number}\\n{message}"', "message"),
+    ("a call that the client gave up", MCP, "        if self._working == number:\n", "        if False:\n"),
+    ("a path that leads upwards", MCP, 'if ".." in plain.split("/") or plain.startswith("~"):', "if False:"),
+    ("a path outside the folder", MCP, 'elif plain.startswith("/") or plain[1:2] == ":":', "elif False:"),
+    ("a refused path is refused", MCP, "gate.refuse(call, outside) if outside else gate.run(call, tool)", "gate.run(call, tool)"),
+    ("two ways to write a path", NORMAL, "return as_path(value) is not None and as_path(value) == as_path(other)", "return str(value) == str(other)"),
+    ("several files", CONTRACT, 'if kind == "path" and spec.side_effect:', "if False:"),
+    ("a draft asks for more than one hint", DRAFT, 'and says.get("destructiveHint") is not True', ""),
+    ("a draft guards addresses that are only opened", DRAFT, "            if far:  #", "            if False:  #"),
     ("1 schema", GATE, "        if problem:", "        if False:"),
     ("1 contract belongs to the message", GATE, "if not self.contract.intact:", "if False:"),
     ("2 a fetch is not a plain read", GATE, "if not spec.side_effect and not authority:", "if not spec.side_effect:"),

@@ -237,6 +237,20 @@ The ideas are not new. Forms that make people type a name before something is de
 
 | Rules | What was seen before it | Results |
 |---|---|---|
-| `38953888126bad62`, the hash in every result file | everything, the third exam included | `results/exceptions/`, `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/`, `results/small_world.json`, `results/workbench/practice/` |
+| `38953888126bad62` | everything, the third exam included | the folders below, as they were in commit `fb3de88` |
+
+## Version 3.4
+
+The decisions on every benchmark stay the same. New is what a person needs to use the gate every day.
+
+- **The desk** (`--desk`): a page on the user's computer for the message, the questions, the list of calls and a stop.
+- **Drafted tool lists** (`init`) for any MCP server, and a fixed folder for file servers.
+- **A kind called `path`**: two ways to write a path are one path, and one that leads upwards is none. If the message names several files, the user is asked which one is meant. No benchmark uses this kind.
+- **A call that the client gave up** no longer runs when the answer comes late. Before, a yes after the client's time limit still ran it.
+- A refused path is now in the log too.
+
+| Rules | What was seen before it | Results |
+|---|---|---|
+| `2532fb78d4874907`, the hash in every result file | everything, the third exam included | `results/exceptions/`, `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/`, `results/small_world.json`, `results/workbench/practice/`, `results/real_servers.json` |
 
 The first live runs used the frozen version 2 (`e8c0592052953eba`) and are in `results/live/version-2-frozen/`. The rows of later versions use the same pairs, which had been seen by then.

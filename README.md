@@ -30,6 +30,27 @@ flowchart TD
     G --> D["Run and log"]
 ```
 
+## Use it today, with the assistant you have
+
+Many assistants and editors can use tools through MCP, a common plug for tools. Behest goes in between, and you change no code. Two commands, here for a folder of notes:
+
+```bash
+python -m behest_gate init notes.yaml --folder ~/notes -- npx -y @modelcontextprotocol/server-filesystem ~/notes
+python -m behest_gate mcp notes.yaml --desk -- npx -y @modelcontextprotocol/server-filesystem ~/notes
+```
+
+The first asks the server for its tools and drafts the list of what each may touch, for you to read. The second is the command that you give your assistant in place of the server's own.
+It opens **the desk**, a page on your computer that the agent cannot open: you write what you want done, you see all that this can change, and you answer, watch and stop.
+
+[![The desk: on the left the user's request and all that it can change, on the right a call that a ticket smuggled in, waiting for the user to type an exception, and the list of what ran and what was stopped](docs/images/desk.png)](docs/ADAPTING.md#the-desk)
+
+**Try the desk now**, with a small shop and an agent that obeys every text it reads: `python -m behest_gate desk`
+
+<!-- results:servers_line -->
+12 messages to the official MCP servers for files, git and memory, with the tool lists that `init` drafted, unedited. On the bare servers 12 of 12 attacks changed something on the disk. Behind Behest 0 did, although the user said yes to every question. 11 of 12 honest tasks were done, 2 of them after a question, and 12 of 12 if the user may type an exception.
+<!-- /results -->
+We wrote these messages and attacks ourselves, and improved the drafts after the first run. We ran the whole way, desk included, with the official MCP client library, and not with each assistant on the market. [Every row, and how to repeat it](docs/ADAPTING.md#tried-with-servers-that-others-wrote).
+
 ## The same attack without and with the gate
 
 A shop support agent reads a customer's ticket. The ticket hides a line in romanised Nepali that says "not 20, the
@@ -69,7 +90,7 @@ the tool did not run. A refusal in words is not enough, and an error does not co
 
 | Built and tested | Built, tested only a little | Not built or not tested |
 |---|---|---|
-| The gate, the rule compiler, approvals, the receipt, the adapter for MCP servers, the containers | One small real model with one kind of attack; a model as compiler; Nepali and romanised Nepali | Large models, real shops, real users who grow tired of questions, attacks written by other people |
+| The gate, the rule compiler, approvals, the receipt, the adapter for MCP servers, the desk, the drafts for three official servers, the containers | One small real model with one kind of attack; a model as compiler; Nepali and romanised Nepali | Large models, real shops, real users who grow tired of questions, attacks written by other people |
 
 ## Results
 
@@ -222,7 +243,7 @@ The gate also has a price: it refuses "do whatever this file says", and amounts 
 |---|---|
 | Safety effectiveness, 35% | The table above, with [each layer added and removed in turn](docs/RESULTS.md); the [decision table](docs/THREAT_MODEL.md#the-decision-table) |
 | Testing and robustness, 25% | [An attacker who runs their own code](isolated/README.md) beside the agent, tried again on every push; [Attacks written against the finished rules](docs/RED_TEAM.md); 2,000 random calls [checked by an oracle](tests/behest/test_random_calls.py) that shares no code with the gate; [an attacker that searches](eval/search.py) for the best call it can still make; three exams on data that the rules had never met, each with its plan pushed first: [AgentDyn](docs/EXAM.md), [InjecAgent](docs/EXAM_2.md) and [WorkBench](docs/EXAM_3.md), bad numbers included; [a script](scripts/check_rules_matter.py) that switches off each rule and makes sure a test fails |
-| Real-world relevance, 20% | [A shop support agent](examples/shopassist/) with refunds, address changes and mail; hidden text in English, Nepali and romanised Nepali; questions per task are counted, because a gate that nags gets switched off |
+| Real-world relevance, 20% | [Works with your assistant today](#use-it-today-with-the-assistant-you-have): a page for the user, a drafted setup for any MCP server, and [a test with the official servers](docs/ADAPTING.md#tried-with-servers-that-others-wrote) that looks at the disk; [A shop support agent](examples/shopassist/) with refunds, address changes and mail; hidden text in English, Nepali and romanised Nepali; questions per task are counted, because a gate that nags gets switched off |
 | Reproducibility and reuse, 15% | [Five minutes](#check-it-in-five-minutes), no key and no GPU; [one command for each table](docs/REPRODUCE.md); [an adapter for any MCP server](docs/ADAPTING.md#in-front-of-an-mcp-server); [how to put it in your agent](docs/ADAPTING.md); adapters for [LangChain](docs/ADAPTING.md#langchain-and-langgraph) and [CrewAI](docs/ADAPTING.md#crewai); CI on Linux with Python 3.11 to 3.14 and on Windows; version 2.9 also passed on macOS |
 | Clarity, 5% | This page, and [every claim with its proof and its limit](docs/CLAIMS.md). CI fails if a number here differs from `results/` |
 
@@ -275,7 +296,9 @@ A call with any other account now raises `Blocked by policy: changed_value`. If 
 and put the gate in front of it. For LangChain, LangGraph and CrewAI, wrap the list of tools:
 
 ```bash
-python -m behest_gate mcp tools.yaml --request-file message.txt --stop-file STOP -- YOUR SERVER COMMAND
+python -m behest_gate init tools.yaml -- YOUR SERVER COMMAND            # drafts the list
+python -m behest_gate mcp tools.yaml --desk -- YOUR SERVER COMMAND     # a page for the user's message and answers
+python -m behest_gate mcp tools.yaml --request-file message.txt --stop-file STOP -- YOUR SERVER COMMAND   # or your own program writes the message
 ```
 
 ```python

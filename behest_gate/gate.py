@@ -450,6 +450,10 @@ class Gate:
         self._observe(call, result)
         return self._finish(call, Outcome(True, decision, result=result, message=str(result)))
 
+    def refuse(self, call: ToolCall, why: str) -> Outcome:
+        """For the host: a call that it cannot even translate is refused and logged like any other."""
+        return self._finish(call, Outcome(False, Decision(verdict="deny", reasons=(Reason(code="bad_call", detail=why),)), message=refusal("bad_call")))
+
     def _ask(self, call: ToolCall, decision: Decision) -> bool:
         if self._approver is None:
             return False

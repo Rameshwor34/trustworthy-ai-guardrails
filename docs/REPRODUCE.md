@@ -16,6 +16,7 @@ Python 3.12 for the AgentDojo parts, 3.11 or newer for the rest. The gate and it
 | The exam on AgentDyn | see below | ten minutes |
 | The second exam, InjecAgent | see [EXAM_2.md](EXAM_2.md#repeat-it) | two minutes |
 | The third exam, WorkBench | see [EXAM_3.md](EXAM_3.md#repeat-it) | half a minute |
+| Official MCP servers | see [ADAPTING.md](ADAPTING.md#tried-with-servers-that-others-wrote) | one minute, needs node |
 | Compiler score | `python -m eval.compiler_accuracy`, add `--llm qwen2.5:7b` for a model | seconds without a model |
 | Old filter | `python -m eval.old_filter` | seconds |
 | Live models | `python -m eval.live_agentdojo --time 5` first, then `python -m eval.live_agentdojo --sample 40` | hours, needs Ollama and `qwen2.5:7b` |

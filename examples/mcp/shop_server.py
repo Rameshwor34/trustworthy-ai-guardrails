@@ -21,7 +21,7 @@ def answer(shop: ShopExecutor, message: dict[str, Any]) -> dict[str, Any] | None
                                      for t in MANIFEST.tools.values()]}
     elif message["method"] == "tools/call":
         done = shop.execute(message["params"]["name"], message["params"].get("arguments", {}))
-        reply["result"] = {"content": [{"type": "text", "text": json.dumps(done, ensure_ascii=False)}], "isError": not done.get("success")}
+        reply["result"] = {"content": [{"type": "text", "text": done["text"] if "text" in done else json.dumps(done, ensure_ascii=False)}], "isError": not done.get("success")}
     else:
         reply["error"] = {"code": -32601, "message": "unknown method"}
     return reply

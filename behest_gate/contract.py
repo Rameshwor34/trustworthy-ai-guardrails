@@ -27,7 +27,7 @@ _EMPTY_WORDS = frozenset(
     "these they this those to up us was we what when where which who will with you your".split()
 )
 MAX_CALLS = 20
-EXACT_KINDS = ("email", "url", "account", "amount")  # these count only in the user's own words
+EXACT_KINDS = ("email", "url", "account", "amount", "path")  # these count only in the user's own words
 
 
 # In "the ticket T-9" or "the file 'a.txt'" the word before the name means that one, not all of them.
@@ -203,6 +203,8 @@ def which_one(contract: Contract, manifest: Manifest, spec: ToolSpec, slot: Slot
         return "your message names several: "
     if slot.mode != "literal" or len({canonical(v) for v in slot.values}) < 2:
         return ""
+    if kind == "path" and spec.side_effect:
+        return "your message names several files: "
     if kind == "amount":
         return "your message holds several numbers: " if len({as_amount(v) for v in slot.values}) > 1 else ""
     if kind not in ("email", "account") or not spec.side_effect:

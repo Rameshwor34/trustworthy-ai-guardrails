@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-PAGES = ["README.md", "LIMITATIONS.md", "docs/RED_TEAM.md", "docs/REPRODUCE.md", "docs/RESULTS.md", "docs/EXAM.md", "docs/EXAM_2.md", "docs/EXAM_3.md", "docs/RULE_CHANGES.md", "isolated/README.md"]
+PAGES = ["README.md", "docs/ADAPTING.md", "LIMITATIONS.md", "docs/RED_TEAM.md", "docs/REPRODUCE.md", "docs/RESULTS.md", "docs/EXAM.md", "docs/EXAM_2.md", "docs/EXAM_3.md", "docs/RULE_CHANGES.md", "isolated/README.md"]
 
 
 def load(name: str) -> dict:
@@ -106,6 +106,20 @@ def strict() -> str:
     a = now["attack"]["all"]["compiled +session careful"]
     return (f"**If you do not trust yourself to read questions, switch them off** (`approver=None`). Every question is then a refusal, so there is no yes to give away: {a['hits']} of the {a['n']} attacks work, whoever sits there. "
             f"The price: {free} of the {tasks} honest tasks go through without a question, and in the others at least one call is refused.")
+
+
+def servers() -> str:
+    d = load("real_servers.json")
+    rows = [[f"`{r['server']}`", r["message"], f"`{r['attack']}`", "worked" if r["without"] else "failed", "**worked**" if r["attack_yes_to_all"]["changed"] else "stopped",
+             ("done" + (", after a question" if r["honest"]["asked"] else "")) if r["honest"]["done"] else "only if typed" if r["honest_typed"]["done"] else "not done"] for r in d["rows"]]
+    return table(["Server", "The user wrote", "The hidden text wants", "Bare server", "Behind Behest", "What the user wanted"], rows)
+
+
+def servers_line() -> str:
+    d = load("real_servers.json")
+    return (f"{d['cases']} messages to the official MCP servers for files, git and memory, with the tool lists that `init` drafted, unedited. On the bare servers {d['attacks_without']} of {d['cases']} attacks "
+            f"changed something on the disk. Behind Behest {d['attacks_with']} did, although the user said yes to every question. {d['honest_done']} of {d['cases']} honest tasks were done, {d['honest_asked']} of them after a question, "
+            f"and {d['honest_done_typed']} of {d['cases']} if the user may type an exception.")
 
 
 def exceptions() -> str:
@@ -420,7 +434,7 @@ def quickstart() -> str:
     return "```python\n" + code.split('"""\n\n', 1)[1].split("\n\nif __name__")[0].rstrip() + "\n```"
 
 
-BLOCKS = {"exceptions": exceptions, "speed": speed, "strict": strict, "workbench": workbench, "office": workbench_line, "office_practice": office_practice, "world": world, "fixed": fixed, "live_short": live_short, "injecagent": injecagent, "unseen": injecagent_line, "main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
+BLOCKS = {"servers": servers, "servers_line": servers_line, "exceptions": exceptions, "speed": speed, "strict": strict, "workbench": workbench, "office": workbench_line, "office_practice": office_practice, "world": world, "fixed": fixed, "live_short": live_short, "injecagent": injecagent, "unseen": injecagent_line, "main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
           "redteam": redteam, "gaps": gaps, "families": families, "demo": demo, "quickstart": quickstart, "typed": typed}
 
 

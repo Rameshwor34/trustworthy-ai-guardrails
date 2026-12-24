@@ -47,6 +47,23 @@ jobs:
       - run: python -m pip install -e ".[dev,eval]"
       - run: python -m pytest -q tests/behest/test_agentdojo.py
       - run: python -m eval.replay --quick
+  servers:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m pip install -e . mcp-server-git==2026.12.18
+      - run: npm install --prefix servers @modelcontextprotocol/server-filesystem@2.5.0 @modelcontextprotocol/server-memory@2.2.4
+      - run: python -m eval.real_servers servers
   crewai:
     runs-on: ubuntu-latest
     steps:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import posixpath
 import re
 import unicodedata
 from decimal import Decimal, InvalidOperation
@@ -106,6 +107,18 @@ def _trim(url: str) -> str:
 _IN_LINK = re.compile(r"(?:https?://|www\.)[^\s<>'\"`]*\Z", re.I)  # a mail address can be a part of a link
 
 
+_FILE_NAME = re.compile(
+    r"(?<!\w)['\"`]([^'\"`\n]{1,200})['\"`](?!\w)"  # in quotes, blanks included
+    r"|\b(?:folder|directory|file|called|named)\s+(?!(?:called|named|and|or|to|in|into|from|with|for|of|is|as|at|on|that|which|the|a|an)\b)([\w.][\w./-]{0,200})"
+    r"|(?<![\w@/.:~-])(\.{0,1}/?[\w-][\w.-]*(?:/[\w.-]+)+/?|\.{0,1}[\w-][\w.-]*\.[A-Za-z][A-Za-z0-9]{0,7})(?![\w@/])", re.I)
+
+
+def as_path(value: Any) -> str | None:
+    """One way to write a path. One that leads upwards, or that was cut, is none."""
+    text = str(value).replace("\\", "/")
+    return None if not text.strip() or ".." in text.split("/") or "\0" in text else posixpath.normpath(text)
+
+
 def extract(kind: str, text: str) -> list[str]:
     """Values of one kind, as they are written in text."""
     text = _strip_invisible(unicodedata.normalize("NFKC", text)).translate(_DOTS)
@@ -121,6 +134,10 @@ def extract(kind: str, text: str) -> list[str]:
         found = _AMOUNT.findall(text)
     elif kind == "secret":
         found = SECRET.findall(text)
+    elif kind == "path":
+        links = {u for k in ("url", "email") for u in extract(k, text)}
+        found = [next(g for g in m.groups() if g).rstrip(".") for m in _FILE_NAME.finditer(text)]
+        found = [f for f in found if f not in links and "://" not in f]
     else:
         found = []
     return list(dict.fromkeys(found))
@@ -132,6 +149,8 @@ def same(value: Any, other: Any, kind: str) -> bool:
         return left is not None and left == right
     if kind == "url":
         return as_url(value)[1] == as_url(other)[1]
+    if kind == "path":
+        return as_path(value) is not None and as_path(value) == as_path(other)
     if kind == "exact":
         return str(value) == str(other)
     if kind == "account":
@@ -149,7 +168,7 @@ def occurs(value: Any, text: str, kind: str = "text") -> bool:
     """Does text contain this value, read the way its kind is read?"""
     if kind == "amount":
         return any(same(value, m, kind) for m in extract(kind, text))
-    if kind == "url":
+    if kind in ("url", "path"):
         return any(same(value, m, kind) for m in extract(kind, text))
     if kind == "exact":
         return bool(str(value).strip()) and re.search(

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "behest-gate"
-version = "3.3.0"
+version = "3.4.0"
 description = "A gate for tool-using agents: the agent may act only on what the user asked for."
 readme = "README.md"
 license = { text = "MIT" }
@@ -27,6 +27,7 @@ include = ["behest_gate*", "guardrails*", "examples*"]
 [tool.setuptools.package-data]
 "examples.shopassist" = ["data/*/*.json"]
 "examples.mcp" = ["*.yaml"]
+"behest_gate" = ["*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

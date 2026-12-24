@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field
 Verdict = Literal["allow", "confirm", "deny"]
 Mode = Literal["literal", "reference", "derived"]
 # How a value is compared with text. "exact" keeps upper and lower case apart.
-Kind = Literal["text", "exact", "email", "url", "account", "amount"]
+Kind = Literal["text", "exact", "email", "url", "account", "amount", "path"]
 
 
 class Frozen(BaseModel):

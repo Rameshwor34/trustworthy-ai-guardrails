@@ -21,6 +21,7 @@ from eval.live_table import rows as live_rows  # noqa: E402
 from examples.shopassist.demo import SCENARIOS, attack_landed, play  # noqa: E402
 from examples.shopassist.shop import MANIFEST  # noqa: E402
 from scripts.render_results import _charts as charts  # noqa: E402
+from scripts.render_results import servers_line  # noqa: E402
 
 WHY = {
     "not_asked": "Your message does not ask for this tool at all.",
@@ -80,8 +81,9 @@ def main() -> None:
     (out / "data.js").write_text("window.BEHEST=" + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "\n", encoding="utf-8", newline="\n")
     page = (ROOT / "site" / "index.html").read_text("utf-8")
     code = (ROOT / "examples" / "quickstart.py").read_text("utf-8").split('"""\n\n', 1)[1].split("\n\nif __name__")[0].rstrip()
-    (out / "index.html").write_text(page.replace("{{quickstart}}", html.escape(code)), encoding="utf-8", newline="\n")
+    (out / "index.html").write_text(page.replace("{{quickstart}}", html.escape(code)).replace("{{servers}}", html.escape(servers_line().replace("`", ""))), encoding="utf-8", newline="\n")
     shutil.copy(ROOT / "site" / "favicon.svg", out / "favicon.svg")
+    shutil.copy(ROOT / "docs" / "images" / "desk.png", out / "desk.png")
     shutil.copytree(ROOT / "site" / "fonts", out / "fonts", dirs_exist_ok=True)
     with zipfile.ZipFile(out / "gate.zip", "w", zipfile.ZIP_DEFLATED) as archive:
         for folder in ("behest_gate", "guardrails", "examples"):

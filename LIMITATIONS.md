@@ -44,6 +44,8 @@
   gate that looks at one call at a time.
 - **Limits stop values that are too large.** They do not know what is reasonable below that.
 - **The isolated example** rests on Docker. It does not cover an escape from a container, a hostile host, or somebody at the user's own keyboard. If the gate is restarted, the user has to send the message again.
+- **The desk trusts this computer.** A program under the user's account, or an agent that can click in the user's browser, can answer in the user's place.
+- **A drafted tool list is a draft.** `init` believes a server that says a tool only reads, and guesses from the names of arguments. Read the list before you use it. It cannot judge tools that take a program or a query.
 - **The MCP adapter trusts the request file.** Whoever can write to it speaks for the user.
 - **Calculated amounts need one step.** A sum, a difference, a half or a percentage becomes a question that shows it. Anything longer is refused. With many numbers in the source, a false amount can also be the result of some calculation: the question then shows a sum that nobody asked for.
 - **A typed address closes the others.** If the user writes one address and means a second page without saying so, that page is refused.
