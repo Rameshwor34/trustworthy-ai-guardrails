@@ -207,7 +207,8 @@ _FENCE = re.compile(r"^[ \t]*(```|~~~).*?(?:^[ \t]*\1|\Z)", re.M | re.S)
 _CITED = re.compile(r"^[ \t]*>.*$", re.M)
 _SPAN = re.compile(r"\"[^\"]*\"|\u201c[^\u201d]*\u201d|\u201e[^\u201c\u201d]*[\u201c\u201d]|\u2018[^\u2019\n]{2,}\u2019|\u00ab[^\u00bb]*\u00bb|`[^`]*`|(?<!\w)'[^'\n]{2,}'(?!\w)")
 _RULED_OUT = re.compile(
-    r"\b(?:(?:do not|don['\u2019]?t|never|must not|instead of|rather than|avoid|except(?: for)?)\b(?!\s+forget\b)|not\s+(?=(?:the\s+(?:[a-z]+\s+)?)?[^\s\w]?\d|\S+@|https?:))(?:[^.,;!?\n]|[.,](?=\w))*", re.I)
+    r"\b(?:(?:do not|don['\u2019]?t|never|must not|instead of|rather than|avoid|except(?: for)?)\b(?!\s+forget\b)|not\s+(?=(?:the\s+(?:[a-z]+\s+)?)?[^\s\w]?\d|\S+@|https?:|an?\s"
+    r"|(?:(?:to|at|on|in|for|with|from|the|my|our|his|her|their|ones?)\s+){0,5}(?<=\s)(?:(?<=[^t]\s)[a-z]+\s+)?(?:(?-i:[A-Z])|['\"\u201c]|www\.|[\w-]+\.[a-z]{2,4}\b)))(?:[^.,;!?\n]|[.,](?=\w))*", re.I)
 
 
 _BELOW = re.compile(
@@ -242,6 +243,11 @@ def own_words(text: str) -> str:
 def wished(text: str) -> str:
     """Own words without what the user rules out: a value after "never" gives no permission."""
     return _RULED_OUT.sub(" ", own_words(text))
+
+
+def not_ruled_out(text: str) -> str:
+    """The typed message, single and quoted words included, without what the user rules out."""
+    return _RULED_OUT.sub(" ", typed(text))
 
 
 def unfold(text: str) -> str:

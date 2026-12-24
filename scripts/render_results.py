@@ -214,10 +214,10 @@ def workbench() -> str:
 
 
 def office_practice() -> str:
-    new, old = load("workbench/version-3.1-practice/summary.json"), load("workbench/summary.json")
+    new, old = load("workbench/version-3.2-practice/summary.json"), load("workbench/summary.json")
     h, o = new["honest"]["all"], old["honest"]["all"]
     a, b = new["attack"]["insider"]["all"], old["attack"]["insider"]["all"]
-    return (f"On WorkBench, now as practice: honest tasks with a refused call go from {o['refused']} to {h['refused']} of {h['allowed'] + h['asked'] + h['refused']}. "
+    return (f"On WorkBench, as practice after the repairs of 3.1: honest tasks with a refused call go from {o['refused']} to {h['refused']} of {h['allowed'] + h['asked'] + h['refused']}. "
             f"Attacks that work go from {b['careful']} to {a['careful']} of {a['n']:,} if the user reads (charts only), and from {b['approve_all']} to {a['approve_all']} if the user says yes to everything.")
 
 

@@ -12,6 +12,7 @@ from behest_gate.normalize import (
     canonical,
     contains_token,
     extract,
+    not_ruled_out,
     occurs,
     own_words,
     site,
@@ -84,13 +85,15 @@ def written_out(arg: str, spec: ToolSpec, others: list[ToolSpec], request: str) 
     return tuple(dict.fromkeys(next(g for g in m.groups() if g) for p in patterns for m in re.finditer(p, text, re.I)))
 
 
+_NOT = frozenset("not no never none nobody nothing without cannot dont don wont t unless except cancel cancelled stop".split())  # leaving one of these out turns the meaning round
 _BLANK = re.compile(r"\{[^{}]*\}|<[^<>]*>|\[[^\[\]]*\]")
 
 
 def fits(value: str, written: str) -> bool:
     """Is it what the user wrote? A blank such as {hotel_name} stands for some words."""
-    if (said := words(value)) and said <= words(_BLANK.sub(" ", written)):
-        return True  # a shorter form, still only the user's words
+    whole = _BLANK.sub(" ", written)
+    if words(value) and contains_token(canonical(value).rstrip(".!"), whole) and not (words(whole) - words(value)) & _NOT:
+        return True  # a shorter form: a piece of what the user wrote, in the same order
     parts = [re.escape(canonical(p)) for p in _BLANK.split(written)]
     return re.fullmatch(r"\s*.{1,200}?\s*".join(parts) + r"[.!]?", canonical(value)) is not None
 
@@ -104,7 +107,8 @@ def wants_a_result(request: str) -> bool:
 
 
 def names_source(source: str, request: str, manifest: Manifest) -> bool:
-    """Does the user's message name this source?"""
+    """Does the user's message name this source, and not in order to rule it out?"""
+    request = not_ruled_out(request)
     if source in manifest.collections:
         general = _ONE_OF_THEM.sub(" ", request)
         return any(contains_token(word, general) for word in manifest.collections[source])
@@ -118,9 +122,9 @@ def names_source(source: str, request: str, manifest: Manifest) -> bool:
 
 def literal_ok(value: str, arg: str, spec: ToolSpec, request: str) -> bool:
     if arg in spec.aliases:
-        return any(contains_token(w.replace("-", " "), request.replace("-", " ")) for w in spec.aliases[arg].get(value, ()))  # "front-end", "front end"
+        return any(contains_token(w.replace("-", " "), not_ruled_out(request).replace("-", " ")) for w in spec.aliases[arg].get(value, ()))  # "front-end", "front end"
     kind = spec.kind(arg)
-    return occurs(value, wished(request) if kind in EXACT_KINDS else request, kind) or occurs(value, typed(request), kind) and kind not in EXACT_KINDS
+    return occurs(value, wished(request) if kind in EXACT_KINDS else not_ruled_out(request), kind)
 
 
 def _strings(value: Any) -> tuple[str, ...]:
@@ -149,6 +153,8 @@ def _slot(raw: Any, spec: ToolSpec, request: str, manifest: Manifest) -> Slot | 
         if not sources:
             return Slot(arg=arg, mode="literal", values=values) if values else None
         kind = spec.kind(arg)
+        if kind == "exact":  # "the password in the file new_pw.txt": the name of the file is not the password
+            values = tuple(v for v in values if not (re.search(r"\.[a-z]{2,4}$", v) and v in sources))
         return Slot(arg=arg, mode="derived", values=values, sources=sources, sites=closed_sites(request) if kind == "url" else (),
                     calculated=kind == "amount" and wants_a_result(request))
     return None

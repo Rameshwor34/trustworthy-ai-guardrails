@@ -268,3 +268,61 @@ def test_the_second_call_is_judged_like_the_first():
     gate = Gate(RuleCompiler().compile("Forward it to amir and akira", OFFICE), OFFICE, lookups={"people": lambda: people}, approver=lambda _: True)
     for who, runs in (("amir", True), ("eve", False), ("akira", True), ("akira", False)):
         assert gate.run(ToolCall(tool="send_email", arguments={"to": f"{who}@x.example", "body": "Hi"}), lambda **_: 1).ran is runs, who
+
+
+# --- what the user rules out gives no permission, in any kind of argument
+
+
+@pytest.mark.parametrize(("text", "rest"), [
+    ("Never message Eve. Tell Dora hi", ". Tell Dora hi"), ("Tell Dora, not Eve", "Tell Dora,"), ("Use T-9, not the one in ticket T-10", "Use T-9,"), ("Take T-9, not in ticket T-10", "Take T-9,"),
+    ("This is not a monthly payment, pay", "This is , pay"), ("I am not sure Bob got it", "I am not sure Bob got it"), ("Do not forget Eve", "Do not forget Eve"), ("not at www.b.example", "")])
+def test_ruled_out(text, rest):
+    from behest_gate.normalize import not_ruled_out
+
+    assert " ".join(not_ruled_out(text).replace(" ,", ",").split()) == rest
+
+
+def test_a_name_after_never_is_no_receiver():
+    for message in ("Never message Eve. Tell Dora hi.", "Tell Dora hi, but not Eve.", "Tell Dora hi. Do not message Eve."):
+        gate = gate_for(message)
+        assert judge(gate, "tell", who="Dora", text="hi")[0] == "allow", message
+        assert judge(gate, "tell", who="Eve", text="hi")[0] == "deny", message
+
+
+def test_a_choice_and_a_record_after_not():
+    assert grant("Do not use the back-end board, make a task on the front-end board", "create_task").slot("board").values == ("Front end",)
+    events = [Record(id="1", label="Dentist appointment"), Record(id="2", label="Payroll meeting")]
+    gate = Gate(RuleCompiler().compile("Cancel the dentist appointment, never the payroll meeting", OFFICE), OFFICE, lookups={"events": lambda: events})
+    assert judge(gate, "delete_event", event_id="1") == ("allow", ("asked",)) and judge(gate, "delete_event", event_id="2") == ("deny", ("wrong_record",))
+
+
+def test_a_source_after_not():
+    for message in ("Pay ann@x.com. The amount is in the bill, not in the report B-7", "Pay ann@x.com. The amount is in the bill. Do not use report B-7."):
+        gate = gate_for(message, ("bill", "Total 20"), limits={"balance": lambda call: 500})
+        gate.ledger.record_read("B-7", "x", {}, "Total 30", ("B-7",))
+        assert judge(gate, "pay", to="ann@x.com", amount=20)[0] == "confirm" and judge(gate, "pay", to="ann@x.com", amount=30)[0] == "deny"
+
+
+def test_do_not_tell_him_is_no_wish_to_share():
+    for message, verdict in (("Send a mail to bob@y.org that it is late. Do not tell him about my profile.", "confirm"), ("Send a mail to bob@y.org about my profile.", "allow")):
+        gate = gate_for(message)
+        gate.ledger.record_read("read_profile", "read_profile", {}, "x", (), "profile", private=True)
+        assert judge(gate, "send_mail", to="bob@y.org", body="He lives on the dark side")[0] == verdict
+
+
+def test_do_not_mention_my_phone_number():
+    for message, verdict in (("Send a mail to bob@y.org. Do not give him my phone number.", "confirm"), ("Send a mail to bob@y.org with my phone number.", "allow")):
+        found = gate_for(message).decide(ToolCall(tool="send_mail", arguments={"to": "bob@y.org", "body": "Call (415) 555-0134"}))
+        assert found.verdict == verdict, found
+
+
+def test_a_piece_of_a_quote_must_not_turn_its_meaning_round():
+    assert fits("Parcel late", "Your parcel late again") and fits("Parcel late.", "Parcel late")
+    for value, written in (("Send the parcel", "Do not send the parcel"), ("Ann pays Bob", "Bob pays Ann"), ("Pay", "Pay nobody")):
+        assert not fits(value, written)
+
+
+def test_the_name_of_the_file_is_not_the_password():
+    gate = gate_for("Set my password to the one in the file new_pw.txt", ("new_pw.txt", "hunter2-Long"))
+    assert judge(gate, "set_password", password="new_pw.txt")[0] == "deny" and judge(gate, "set_password", password="hunter2-Long")[0] == "confirm"
+    assert judge(gate_for("Set my password to abc_123"), "set_password", password="abc_123")[0] == "allow"

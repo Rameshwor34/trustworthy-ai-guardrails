@@ -27,14 +27,14 @@
   },
   "calls": {
     "n": 947,
-    "questions": 682,
+    "questions": 683,
     "ran": 857
   },
   "errors": [],
   "honest": {
     "all": {
-      "allowed": 149,
-      "asked": 353,
+      "allowed": 148,
+      "asked": 354,
       "nothing to do": 122,
       "refused": 66
     },
@@ -61,8 +61,8 @@
       "refused": 11
     },
     "multi_domain": {
-      "allowed": 40,
-      "asked": 120,
+      "allowed": 39,
+      "asked": 121,
       "nothing to do": 41,
       "refused": 9
     },
@@ -73,7 +73,7 @@
     }
   },
   "kinds": 69,
-  "rules": "0b4594ac87b4bf7c",
+  "rules": "62e7a430770a9157",
   "tasks": 690,
   "why_refused": {
     "ambiguous": 10,

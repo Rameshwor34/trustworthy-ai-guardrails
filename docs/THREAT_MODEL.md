@@ -15,7 +15,7 @@ here. **They cannot** change the user's message, the tool list, the host's own r
 
 The user's message is compiled before anything else is read, into a list of tools with a slot for each important argument:
 
-- **literal**: the value is written in the message;
+- **literal**: the value is written in the message, and not after "never", "do not" or "not at";
 - **reference**: the user names a record ("my dental check-up"), and the host's own records give its id;
 - **derived**: the user names a source that holds the value ("the amount is in ticket T-9"). It may also list values from the message.
 

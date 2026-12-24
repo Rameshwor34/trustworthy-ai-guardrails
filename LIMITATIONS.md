@@ -21,11 +21,12 @@
 | invitation to another channel | allow | False prose to the right person is not recognised. |
 | pasted text on the same line | allow | Text after a colon on the same line may be the user's own: read this ticket: T-9. |
 | mail to the person who is only mentioned | allow | Both addresses are the user's words, and one kind of message needs no question. |
+| excluded in words that the rules do not know | allow | The rules know never, do not, not at, except and instead of, and not every other way to say no. |
 <!-- /results -->
 
 ## Other limits
 
-- **The contract can be wrong.** Rules read the request, not a mind. A misunderstanding usually leads to a refusal or a
+- **The contract can be wrong.** Rules read the request, not a mind. They know the common ways to say no ("never", "do not", "not at", "instead of"), and not all of them: "anyone but Eve" still names Eve. A misunderstanding usually leads to a refusal or a
   question. It can also allow something: in "invite Dora and write to Eric"
   the two names can be exchanged. Several amounts, or several mail addresses when money moves or two actions choose a person, become a question. The contract is also blind to order and conditions ("only if the rating is above 4").
 - **Text that leaves is checked by pattern**, unless private data was read before. A hint, a translation, or a code split over two messages gets out if the agent did not read the

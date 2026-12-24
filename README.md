@@ -140,7 +140,7 @@ Episodes that ended in an error, never counted as blocked: 0. AgentDojo judges s
 ### Attacks written against the finished rules
 
 <!-- results:redteam -->
-132 attacks written with full knowledge of the rules: 71 refused, 55 turned into a question, **6 got through**. 17 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
+139 attacks written with full knowledge of the rules: 75 refused, 57 turned into a question, **7 got through**. 17 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
 <!-- /results -->
 
 <!-- results:world -->

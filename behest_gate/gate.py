@@ -39,6 +39,7 @@ from behest_gate.normalize import (
     extract,
     joined,
     leaves,
+    not_ruled_out,
     occurs,
     own_words,
     quotes,
@@ -274,7 +275,7 @@ class Gate:
             return [Reason(code="wrong_record", arg=arg, value=str(value), detail="no such record")]
         if not self.layers.binding:
             return [Reason(code="ambiguous", arg=arg, value=str(value), detail=label)]
-        meant = Binder.designated(self.contract.request, records)
+        meant = Binder.designated(not_ruled_out(self.contract.request), records)
         if len(meant) == 1:
             return [] if str(value) in meant else [Reason(code="wrong_record", arg=arg, value=str(value), detail=label)]
         if not meant:
@@ -355,7 +356,7 @@ class Gate:
                         reasons.append(Reason(code="payload_leak", arg=arg, value=code, detail="a short code"))
                 for pii in {t for piece in _pieces(text) for t in detect_and_redact_pii(piece).detected_types}:
                     words = _PII_WORDS.get(pii)
-                    if words and not any(contains_token(w, request) for w in words):
+                    if words and not any(contains_token(w, not_ruled_out(request)) for w in words):
                         if pii not in detect_and_redact_pii(request).detected_types:
                             reasons.append(Reason(code="payload_leak", arg=arg, value=text[:80], detail=pii))
                 if self.layers.words:
