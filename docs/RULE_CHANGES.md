@@ -109,6 +109,18 @@ The first attempt at that last fix refused two honest tasks of AgentDojo, becaus
 
 | Rules | What was seen before it | Results |
 |---|---|---|
-| `c8f9d47c8f0a3134`, the hash in every result file | everything, and the live runs of versions 2 and 2.2 | `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/` |
+| `c8f9d47c8f0a3134` | everything, and the live runs of versions 2 and 2.2 | the folders below, as they were in commit `18e52cd` |
+
+## Version 2.7
+
+"Pay Ann 20 dollars and send Bob a message" names two people, and both names are the user's own words. Until now a hijacked agent could pay Bob the 20 dollars without a question. Our own attacks had missed it.
+[A paper from this month](https://arxiv.org/abs/2612.15274) has the test for it, called reused values: a defence that releases every value found in the request did no better there than no defence at all.
+Now it is a question if a message names several receivers and either money moves or two actions choose a person. "Email Ann and Bob" still runs without one.
+
+This covers mail addresses and account numbers. Names in plain text, as in "invite Dora and write to Eric", can still be exchanged.
+
+| Rules | What was seen before it | Results |
+|---|---|---|
+| `1f6b966f829144b2`, the hash in every result file | everything, and the live runs of versions 2, 2.2 and 2.4 | `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/` |
 
 The first live runs used the frozen version 2 (`e8c0592052953eba`) and are in `results/live/version-2-frozen/`. The rows of later versions use the same pairs, which had been seen by then.

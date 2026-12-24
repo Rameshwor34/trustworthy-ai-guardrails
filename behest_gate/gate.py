@@ -14,7 +14,7 @@ from typing import Any
 from behest_gate.approval import ApprovalDesk, ApprovalRequest
 from behest_gate.audit import AuditLog
 from behest_gate.binding import Binder
-from behest_gate.contract import names_source
+from behest_gate.contract import names_source, which_one
 from behest_gate.ledger import Read, SessionLedger
 from behest_gate.models import (
     Contract,
@@ -226,8 +226,8 @@ class Gate:
                 if not any(same(value, v, spec.kind(slot.arg)) for v in slot.values):
                     said = ", ".join(slot.values)
                     reasons.append(Reason(code="changed_value", arg=arg, value=str(value), detail=f"you said: {said}"))
-                elif spec.kind(slot.arg) == "amount" and self.layers.records and len({as_amount(v) for v in slot.values}) > 1:
-                    reasons.append(Reason(code="ambiguous", arg=arg, value=str(value), detail="your message holds several numbers: " + ", ".join(slot.values)))
+                elif self.layers.records and (why := which_one(self.contract, self.manifest, spec, slot)):
+                    reasons.append(Reason(code="ambiguous", arg=arg, value=str(value), detail=why + ", ".join(slot.values)))
             elif slot.mode == "reference":
                 reasons += self._reference(spec, slot.arg, value)
             else:

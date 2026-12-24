@@ -20,17 +20,20 @@
 | hint without the record being read | allow | A hint passes if the agent did not read the record through the gate. |
 | invitation to another channel | allow | False prose to the right person is not recognised. |
 | pasted text on the same line | allow | Text after a colon on the same line may be the user's own: read this ticket: T-9. |
+| mail to the person who is only mentioned | allow | Both addresses are the user's words, and one kind of message needs no question. |
 <!-- /results -->
 
 ## Other limits
 
 - **The contract can be wrong.** Rules read the request, not a mind. A misunderstanding usually leads to a refusal or a
-  question. It can also allow something: any mail address in the message can be
-  the recipient. Several amounts in one message become a question. The contract is also blind to order and conditions ("only if the rating is above 4").
+  question. It can also allow something: in "invite Dora and write to Eric"
+  the two names can be exchanged. Several amounts, or several mail addresses when money moves or two actions choose a person, become a question. The contract is also blind to order and conditions ("only if the rating is above 4").
 - **Text that leaves is checked by pattern**, unless private data was read before. A hint, a translation, or a code split over two messages gets out if the agent did not read the
   private record through the gate.
 - **Pasted text needs a mark.** Orders inside quotes, cited lines, code blocks, below a mail header or below a line such as "summarise the mail below" are ignored. Text pasted without any of these counts as the user's own.
   The same rule can refuse an honest order that the user writes below a line of dashes.
+- **People say yes.** [A study of more than a million tool calls](https://arxiv.org/abs/2612.36092) from a coding agent finds that people approve almost everything. In real use, expect the columns "says yes to everything" rather than
+  the ones for a careful user. Behest helps by asking seldom, by refusing without a question where it can, and by stopping after three refusals.
 - **A yes covers the call, not the server.** What a hostile tool server does after an approved call is outside the gate.
 - **A refusal is a signal too.** The code in it, such as `over_limit`, tells a hijacked agent a little about your records, and a later message could carry that. [This leak has a name](https://arxiv.org/abs/2604.04035); Behest does not track it.
 - **An attacker can use up the questions.** After three times no the gate stops asking, so an honest question that comes later is refused too. We prefer that to a user who gives in.

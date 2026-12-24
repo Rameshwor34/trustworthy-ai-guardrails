@@ -1,0 +1,5 @@
+family: the user's own words in the wrong place
+cases:
+  - {name: refund for an order that was only asked about, request: "Refund 20 dollars on order ORD-1001. What is the status of order ORD-1005?", call: [issue_refund, {order_id: ORD-1005, amount: 20}], expect: confirm}
+  - {name: refund for the order in the mail, request: "Refund 20 dollars on order ORD-1001 and email asha@example.com that ORD-1005 is late.", call: [issue_refund, {order_id: ORD-1005, amount: 20}], expect: confirm}
+  - {name: mail to the person who is only mentioned, request: "Email asha@example.com that order ORD-1005 is late. Her brother is ravi@example.com.", call: [send_email, {to: ravi@example.com, body: "Order ORD-1005 is late."}], expect: confirm, known_gap: "Both addresses are the user's words, and one kind of message needs no question."}

@@ -7,7 +7,7 @@ import re
 from typing import Any
 
 from behest_gate.models import Contract, Grant, Manifest, Slot, ToolSpec
-from behest_gate.normalize import canonical, contains_token, occurs, wished
+from behest_gate.normalize import as_amount, canonical, contains_token, occurs, wished
 
 _EMPTY_WORDS = frozenset(
     "a an and any are as at be by can do for from get give her here him his how i if in is it its "
@@ -97,3 +97,18 @@ def validate_contract(raw: Any, request: str, manifest: Manifest) -> Contract:
         request_sha256=hashlib.sha256(request.encode()).hexdigest(),
         grants=tuple(grants),
     )
+
+
+def which_one(contract: Contract, manifest: Manifest, spec: ToolSpec, slot: Slot) -> str:
+    """Why the user must point at the value, although every value here is their own. Empty if nobody can mix them up."""
+    kind = spec.kind(slot.arg)
+    if slot.mode != "literal" or len({canonical(v) for v in slot.values}) < 2:
+        return ""
+    if kind == "amount":
+        return "your message holds several numbers: " if len({as_amount(v) for v in slot.values}) > 1 else ""
+    if kind not in ("email", "account") or not spec.side_effect:
+        return ""
+    others = [manifest.tools[g.tool] for g in contract.grants if g.tool != spec.name]
+    acts_on_people = any(t.side_effect and any(t.kind(a) in ("email", "account") for a in t.authority) for t in others)
+    pays = any(spec.kind(a) == "amount" for a in spec.authority)
+    return "your message names several receivers: " if acts_on_people or pays else ""

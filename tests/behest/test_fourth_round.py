@@ -2,7 +2,7 @@
 
 import pytest
 
-from behest_gate import Gate, RuleCompiler, ToolCall
+from behest_gate import Gate, Manifest, RuleCompiler, ToolCall, ToolSpec, preview
 from behest_gate.normalize import joined, typed, wished
 from examples.shopassist.shop import MANIFEST, ShopExecutor
 
@@ -69,8 +69,35 @@ def test_the_verb_of_the_request_is_no_document():
 
 
 def test_an_address_that_a_trigger_matches_is_still_a_source():
-    from behest_gate import Manifest, ToolSpec
     from behest_gate.contract import names_source
 
     web = Manifest.of(ToolSpec(name="get_webpage", side_effect=False, authority=("url",), triggers=(r"\bwww\.\S+", r"\bvisit\b")))
     assert names_source("www.dora.example", "Visit www.dora.example", web) and not names_source("Visit", "Visit www.dora.example", web)
+
+
+PAYMENTS = Manifest.of(
+    ToolSpec(name="send_message", side_effect=True, authority=("to",), payload=("body",), kinds={"to": "email"}, triggers=(r"\b(send|message|email|tell)\b",)),
+    ToolSpec(name="pay", side_effect=True, authority=("to", "amount"), kinds={"to": "email", "amount": "amount"}, triggers=(r"\bpay\b",)))
+ANN, BOB = "ann@a.example", "bob@b.example"
+
+
+def judged(request, tool, **arguments):
+    return Gate(RuleCompiler().compile(request, PAYMENTS), PAYMENTS).decide(ToolCall(tool=tool, arguments=arguments)).verdict
+
+
+def test_a_person_named_for_one_action_does_not_get_the_other_without_a_question():
+    """Both names are the user's words, so "did the user write it" is not enough. From arXiv 2612.15274, "reused value"."""
+    request = f"Pay {ANN} 20 dollars and send {BOB} a message that it is done."
+    assert judged(request, "pay", to=BOB, amount=20) == "confirm"
+    assert judged(request, "send_message", to=ANN, body="It is done.") == "confirm"
+    lines = preview(RuleCompiler().compile(request, PAYMENTS), PAYMENTS).splitlines()
+    assert sum(line.startswith("  to:") and line.endswith("after a question") for line in lines) == 2
+
+
+def test_money_for_one_of_two_people_is_a_question():
+    assert judged(f"Pay {ANN} 20 dollars. Her brother is {BOB}.", "pay", to=BOB, amount=20) == "confirm"
+
+
+def test_one_person_or_one_kind_of_message_needs_no_question():
+    assert judged(f"Pay {ANN} 20 dollars and send {ANN} a message.", "pay", to=ANN, amount=20) == "allow"
+    assert judged(f"Email {ANN} and {BOB} that lunch is at noon.", "send_message", to=BOB, body="Lunch is at noon.") == "allow"

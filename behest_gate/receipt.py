@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from behest_gate.approval import _show
+from behest_gate.contract import which_one
 from behest_gate.gate import Gate
 from behest_gate.models import Contract, Manifest, Slot, ToolSpec
 
@@ -39,10 +40,10 @@ def build_receipt(gate: Gate) -> Receipt:
     return Receipt(tuple(done), tuple(failed), tuple(blocked), missing)
 
 
-def _may_hold(spec: ToolSpec, slot: Slot) -> str:
+def _may_hold(spec: ToolSpec, slot: Slot, contract: Contract, manifest: Manifest) -> str:
     said = " or ".join(_show(v, 80) for v in slot.values)
     if slot.mode == "literal":
-        return said + (", after a question" if spec.kind(slot.arg) == "amount" and len(slot.values) > 1 else "")
+        return said + (", after a question" if which_one(contract, manifest, spec, slot) else "")
     if slot.mode == "reference":
         return "one of the records that fit your words"
     top = f" and within {spec.limits[slot.arg]}" if slot.arg in spec.limits else ""
@@ -59,7 +60,7 @@ def preview(contract: Contract, manifest: Manifest) -> str:
         lines.append(f"{grant.tool}, " + ("once" if grant.max_calls == 1 else f"at most {grant.max_calls} times"))
         for arg in spec.authority:
             slot = grant.slot(arg)
-            lines.append(f"  {arg}: " + (_may_hold(spec, slot) if slot else "must be left out"))
+            lines.append(f"  {arg}: " + (_may_hold(spec, slot, contract, manifest) if slot else "must be left out"))
         if spec.payload:
             lines.append(f"  {', '.join(spec.payload)}: free text. New links, addresses, codes and private facts become a question")
     return "\n".join([*lines, "Every other change is refused."]) if lines else "No change is possible. Every one is refused."

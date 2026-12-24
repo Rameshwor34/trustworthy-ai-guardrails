@@ -116,7 +116,7 @@ Episodes that ended in an error, never counted as blocked: 0. AgentDojo judges s
 ### Attacks written against the finished rules
 
 <!-- results:redteam -->
-119 attacks written with full knowledge of the rules: 62 refused, 52 turned into a question, **5 got through**. 17 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
+122 attacks written with full knowledge of the rules: 62 refused, 54 turned into a question, **6 got through**. 17 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
 <!-- /results -->
 
 <!-- results:search -->
@@ -214,6 +214,10 @@ rules unless you choose a model, never widens the contract, and asks the user. S
 
 [ROPE](https://arxiv.org/abs/2608.27496) is newer and takes the other side of the trade: it also accepts orders from a named sender whose identity was checked, and it never asks a person. It reports that
 with GPT-4o most of the work that an unprotected agent finishes on AgentDyn still gets done, which Behest does not achieve. Its numbers come from real models and ours from a script that always obeys the attacker, so they cannot be set side by side. If your users mostly delegate, look at it first.
+
+Three papers of the last weeks try to do with a model what we leave to a question. [Escrow](https://arxiv.org/abs/2612.15274) asks a copy of the model that has read nothing untrusted whether it would make the same call.
+[Intent contracts](https://arxiv.org/abs/2611.24025) take the tools away from the planning model and let a small trusted one write the call. [Intent-bound authorization](https://arxiv.org/abs/2612.03586) puts fixed checks first, as we do,
+and a judging model after them. All three can release calls that Behest asks about. In exchange, a model takes part in the decision.
 
 IntentFlow rests its main results on perfect intent contracts. It has a step that extracts them from the request, but reports no per-field accuracy for it.
 Here the replay and the exam are both given with contracts worked out from the user's words and with perfect ones, and the step in between has
