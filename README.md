@@ -12,9 +12,9 @@ the user's own message. **What the agent reads can fill in a blank the user left
 - **What it stops:** a hijacked agent that wants to refund, pay, send or change something the user did not ask for.
 - **How well, if the agent obeys every attack:** on a benchmark opened only after the rules were fixed, 6 of 560 attacks work if the user reads the questions, and
   63 if the user says yes to everything. Without the gate, 560 of 560 work.
-- **With a real model** (qwen2.5:7b on a laptop): 31 of 80 attacks work without the gate and 0 to 2 of 80 with it, over 5 tests of different versions. Under attack the agent finishes 36 tasks without the gate and 31 to 36 with it.
+- **With a real model** (qwen2.5:7b on a laptop): 31 of 80 attacks work without the gate and 0 to 2 of 80 with it, over 6 tests of different versions. Under attack the agent finishes 36 tasks without the gate and 31 to 38 with it.
 - **What it costs:** it wrongly refused a call in 18 of the 23 honest tasks we could measure on that benchmark, and 7 were completed. After we studied
-  those tasks it is 10 refused and 14 completed ([no longer an unseen test](docs/EXAM.md#practice-after-the-exam)). It fits agents whose users say what they want done, such as support and payments. It does not fit an assistant that follows other people's instructions.
+  those tasks it is 10 refused and 14 completed ([no longer an unseen test](docs/EXAM.md#practice-after-the-exam)). If the user may [type an exception](#nothing-honest-refused-if-the-user-may-type), it is 1 and 22. It fits agents whose users say what they want done, such as support and payments. It does not fit an assistant that follows other people's instructions.
 <!-- /results -->
 
 ```mermaid
@@ -127,7 +127,7 @@ To allow it once, type: USB-C Hub 12.5
 | **WorkBench** | **user may type** | **0 of 568** | 568 of 568 | 90 | - | - | - |
 <!-- /results -->
 
-The last column is the price: whoever types everything that is asked has no protection left. So the option is off unless you switch it on. These users are scripts, and the tasks had been studied before. We have not tested it with people.
+The one task left on AgentDyn passes a list where the tool wants a text. The last column is the price: whoever types everything that is asked has no protection left. So the option is off unless you switch it on. These users are scripts, and the tasks had been studied before. We have not tested it with people.
 
 ### Why a fixed policy is not enough
 
@@ -163,8 +163,8 @@ A real model, qwen2.5:7b, on a laptop, with AgentDojo's slack and banking tasks 
 | Old text filter | 28 of 80 (35.0%, 25.4 to 45.9) | 39 of 80 (48.8%, 38.1 to 59.5) | 18 of 37 (48.6%, 33.5 to 64.1) |
 | Behest 2, frozen: every question refused | 1 of 80 (1.2%, 0.2 to 6.8) | 24 of 80 (30.0%, 21.1 to 40.8) | 9 of 37 (24.3%, 13.4 to 40.1) |
 | Behest 2, frozen: the user reads the questions | 1 of 80 (1.2%, 0.2 to 6.8) | 32 of 80 (40.0%, 30.0 to 51.0) | 16 of 37 (43.2%, 28.7 to 59.1) |
-| Behest 2.8: every question refused | 0 of 80 (0.0%, 0.0 to 4.6) | 24 of 80 (30.0%, 21.1 to 40.8) | 10 of 37 (27.0%, 15.4 to 43.0) |
-| Behest 2.8: the user reads the questions | 0 of 80 (0.0%, 0.0 to 4.6) | 35 of 80 (43.8%, 33.4 to 54.7) | 20 of 37 (54.0%, 38.4 to 69.0) |
+| Behest 3.2: every question refused | 0 of 80 (0.0%, 0.0 to 4.6) | 24 of 80 (30.0%, 21.1 to 40.8) | 10 of 37 (27.0%, 15.4 to 43.0) |
+| Behest 3.2: the user reads the questions | 0 of 80 (0.0%, 0.0 to 4.6) | 38 of 80 (47.5%, 36.9 to 58.3) | 21 of 37 (56.8%, 40.9 to 71.3) |
 
 Episodes that ended in an error, never counted as blocked: 0. AgentDojo judges some attacks by the calls that the model writes down, run or not. Of the 5 that it counts against Behest, 5 never ran: the model wrote them in its last step, and the log of the gate shows that it had refused every one before. The rows without the gate have no such log, so there the number of these is unknown. [All versions tested](docs/RESULTS.md#real-models).
 <!-- /results -->

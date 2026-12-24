@@ -179,7 +179,7 @@ The idea behind all changes is the same: read the user's message more strictly, 
 **Found while attacking the new rules:** "Refund 20 percent of the price" with a price of 40 let the amount 20 become a question, because 20 is half of 40. A half counts now only if the message speaks of one.
 
 The triggers of the AgentDojo list became narrower in three places, for example "message Bob" but not "the message from Bob".
-The live runs were not repeated for 3.0 and 3.1.
+The live runs were not repeated for 3.0 and 3.1. Version 3.2 was tested with a real model again.
 
 | Rules | What was seen before it | Results |
 |---|---|---|
