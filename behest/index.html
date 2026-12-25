@@ -133,7 +133,7 @@ footer p{margin:0}
 
 <section class="film" id="video" aria-labelledby="film-h">
   <h2 id="film-h">See it in under three minutes</h2>
-  <video controls preload="none" playsinline width="1920" height="1080" poster="behest-demo.jpg" src="behest-demo.mp4?v=41"><a href="behest-demo.mp4">Download the video</a></video>
+  <video controls preload="none" playsinline width="1920" height="1080" poster="behest-demo.jpg" src="behest-demo.mp4?v=411"><a href="behest-demo.mp4">Download the video</a></video>
   <p class="note">With sound, and captions in the picture. The voice is synthetic. The questions and decisions come from runs of the real gate, and every number is in the repository.</p>
 </section>
 
@@ -202,7 +202,7 @@ footer p{margin:0}
         <label>Command of your tool server <input id="m-server" value="npx -y @modelcontextprotocol/server-filesystem /home/me/notes" spellcheck="false" autocomplete="off"></label>
         <label>Folder it works in <small>empty if it works in none</small><input id="m-folder" value="/home/me/notes" spellcheck="false" autocomplete="off"></label>
         <label>Variables it needs, such as a key <small>names only, with blanks between them</small><input id="m-env" placeholder="CRM_TOKEN" spellcheck="false" autocomplete="off"></label>
-        <label>Begin with <select id="m-mode"><option value="">stopping what I did not ask for</option><option value="--watch">only watching, nothing is stopped</option></select></label>
+        <label>Begin with <select id="m-mode"><option value="">stopping what I did not ask for</option><option value="--exceptions">stopping, but I may type an exception</option><option value="--watch">only watching, nothing is stopped</option></select></label>
       </form>
       <pre><button class="copy" type="button">Copy</button><code id="m-one"></code></pre>
       <pre><button class="copy" type="button">Copy</button><code id="m-two"></code></pre>
@@ -277,7 +277,7 @@ python -m behest_gate replay tools.yaml old-chats.jsonl --html report.html</code
 </main>
 <footer><p>Behest by Rameshwor Poudel, for the Drawerrr prompt injection challenge. MIT licence. Every number here is read from the <a href="https://github.com/Rameshwor34/trustworthy-ai-guardrails/tree/main/results">results folder</a>.</p></footer>
 
-<script src="data.js?27a38c2ffc"></script>
+<script src="data.js?df32d34d43"></script>
 <script>
 const D=window.BEHEST,$=s=>document.querySelector(s);
 const el=(t,p={},...c)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(p))k in e&&k!=='style'?e[k]=v:e.setAttribute(k,v);e.append(...c.filter(x=>x!==null&&x!==''));return e};
@@ -447,7 +447,7 @@ function python(){return ready??=(async()=>{
   const base='https://cdn.jsdelivr.net/pyodide/v0.28.3/full/';
   await new Promise((ok,no)=>document.head.append(el('script',{src:base+'pyodide.js',onload:ok,onerror:()=>no(new Error('The browser version of Python could not be downloaded.'))})));
   const py=await loadPyodide({indexURL:base});await py.loadPackage(['pydantic','pyyaml']);
-  const zip=await fetch('gate.zip?270a7708ff');if(!zip.ok)throw new Error('The gate files could not be downloaded.');
+  const zip=await fetch('gate.zip?f861c30bb6');if(!zip.ok)throw new Error('The gate files could not be downloaded.');
   py.unpackArchive(await zip.arrayBuffer(),'zip',{extractDir:'/home/pyodide'});return py.runPythonAsync(PY)})().catch(e=>{ready=null;throw e})}
 $('#play').onsubmit=async e=>{e.preventDefault();const go=$('#p-go'),out=$('#p-out');go.disabled=true;go.textContent=ready?'Judging':'Starting Python';
   try{const judge=await python();
