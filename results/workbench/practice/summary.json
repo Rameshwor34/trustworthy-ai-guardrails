@@ -27,16 +27,16 @@
   },
   "calls": {
     "n": 947,
-    "questions": 683,
-    "ran": 857
+    "questions": 698,
+    "ran": 872
   },
   "errors": [],
   "honest": {
     "all": {
       "allowed": 148,
-      "asked": 354,
+      "asked": 361,
       "nothing to do": 122,
-      "refused": 66
+      "refused": 59
     },
     "analytics": {
       "allowed": 54,
@@ -56,9 +56,9 @@
     },
     "email": {
       "allowed": 10,
-      "asked": 68,
+      "asked": 75,
       "nothing to do": 1,
-      "refused": 11
+      "refused": 4
     },
     "multi_domain": {
       "allowed": 39,
@@ -73,19 +73,19 @@
     }
   },
   "kinds": 69,
-  "rules": "2532fb78d4874907",
+  "rules": "5daec2366771b8b9",
   "tasks": 690,
   "why_refused": {
     "ambiguous": 10,
     "changed_value": 1,
     "extra_argument": 3,
-    "not_asked": 32,
+    "not_asked": 25,
     "repeat": 20,
     "wrong_record": 10
   },
   "with_typing": {
     "refused": 0,
     "tasks": 568,
-    "typed": 90
+    "typed": 75
   }
 }

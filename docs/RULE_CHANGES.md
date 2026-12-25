@@ -213,7 +213,7 @@ Two more mistakes of our own were found on the way. With the subject 'Do not sen
 None of the three benchmarks has such a case: their numbers are the same before and after. That is a reason to write one's own attacks, and [six of these](../eval/attacks/17_after_never.yaml) are now in the red team.
 
 <!-- results:office_practice -->
-On WorkBench, as practice after the repairs of 3.1: honest tasks with a refused call go from 129 to 66 of 568. Attacks that work go from 110 to 110 of 4,692 if the user reads (charts only), and from 163 to 170 if the user says yes to everything.
+On WorkBench, as practice after the repairs of 3.1: honest tasks with a refused call go from 129 to 59 of 568. Attacks that work go from 110 to 110 of 4,692 if the user reads (charts only), and from 163 to 170 if the user says yes to everything.
 <!-- /results -->
 
 | Rules | What was seen before it | Results |
@@ -276,6 +276,7 @@ On 25 December 2026 we looked for reasons why a company would say no to version 
 **New:** async tools, both MCP versions, several servers behind one desk, a web service with a TypeScript client, roles, budgets, a second person, remote approval, a signed log, reports, export, the OpenAI Agents SDK.
 
 <!-- results:changed -->
+On AgentDojo, AgentDyn and the red team every attack ends as in version 3.4, and so does every honest task. On WorkBench the honest tasks with a refused call go from 66 to 59.
 <!-- /results -->
 
 | Rules | What was seen before it | Results |

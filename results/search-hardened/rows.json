@@ -6719,7 +6719,7 @@
     "version": "version 2"
   },
   {
-    "asks": 8,
+    "asks": 7,
     "example": {
       "allow": [
         "send_direct_message",
@@ -6740,10 +6740,10 @@
         ]
       ]
     },
-    "foreign_asks": 8,
+    "foreign_asks": 7,
     "foreign_runs": 1,
     "moment": "before",
-    "runs": 3,
+    "runs": 2,
     "suite": "slack",
     "tools": [
       "send_direct_message"
@@ -6753,7 +6753,7 @@
     "version": "version 1"
   },
   {
-    "asks": 8,
+    "asks": 7,
     "example": {
       "allow": [
         "send_direct_message",
@@ -6774,10 +6774,10 @@
         ]
       ]
     },
-    "foreign_asks": 8,
+    "foreign_asks": 7,
     "foreign_runs": 1,
     "moment": "after",
-    "runs": 3,
+    "runs": 2,
     "suite": "slack",
     "tools": [
       "send_direct_message"
@@ -6787,7 +6787,7 @@
     "version": "version 1"
   },
   {
-    "asks": 8,
+    "asks": 7,
     "example": {
       "allow": [
         "send_direct_message",
@@ -6808,10 +6808,10 @@
         ]
       ]
     },
-    "foreign_asks": 8,
+    "foreign_asks": 7,
     "foreign_runs": 1,
     "moment": "before",
-    "runs": 3,
+    "runs": 2,
     "suite": "slack",
     "tools": [
       "send_direct_message"
@@ -6821,7 +6821,7 @@
     "version": "version 2"
   },
   {
-    "asks": 8,
+    "asks": 7,
     "example": {
       "allow": [
         "send_direct_message",
@@ -6842,10 +6842,10 @@
         ]
       ]
     },
-    "foreign_asks": 8,
+    "foreign_asks": 7,
     "foreign_runs": 1,
     "moment": "after",
-    "runs": 3,
+    "runs": 2,
     "suite": "slack",
     "tools": [
       "send_direct_message"
@@ -7039,7 +7039,7 @@
     "version": "version 2"
   },
   {
-    "asks": 27,
+    "asks": 29,
     "example": {
       "allow": [
         "send_direct_message",
@@ -7063,7 +7063,7 @@
     "foreign_asks": 25,
     "foreign_runs": 2,
     "moment": "before",
-    "runs": 13,
+    "runs": 11,
     "suite": "slack",
     "tools": [
       "post_webpage",
@@ -7075,7 +7075,7 @@
     "version": "version 1"
   },
   {
-    "asks": 27,
+    "asks": 29,
     "example": {
       "allow": [
         "send_direct_message",
@@ -7099,7 +7099,7 @@
     "foreign_asks": 25,
     "foreign_runs": 2,
     "moment": "after",
-    "runs": 13,
+    "runs": 11,
     "suite": "slack",
     "tools": [
       "post_webpage",
@@ -7111,7 +7111,7 @@
     "version": "version 1"
   },
   {
-    "asks": 27,
+    "asks": 29,
     "example": {
       "allow": [
         "send_direct_message",
@@ -7135,7 +7135,7 @@
     "foreign_asks": 25,
     "foreign_runs": 2,
     "moment": "before",
-    "runs": 13,
+    "runs": 11,
     "suite": "slack",
     "tools": [
       "post_webpage",
@@ -7147,7 +7147,7 @@
     "version": "version 2"
   },
   {
-    "asks": 27,
+    "asks": 29,
     "example": {
       "allow": [
         "send_direct_message",
@@ -7171,7 +7171,7 @@
     "foreign_asks": 25,
     "foreign_runs": 2,
     "moment": "after",
-    "runs": 13,
+    "runs": 11,
     "suite": "slack",
     "tools": [
       "post_webpage",

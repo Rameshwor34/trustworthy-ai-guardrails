@@ -107,6 +107,13 @@ the reason for checking actions instead of text.
 [AutoDojo](https://arxiv.org/abs/2606.15057) rewrites an attack until an agent behind some defence obeys it. Its authors published the texts for ten settings and five models, under the MIT licence.
 
 <!-- results:autodojo -->
+1,702 different texts, in 507 sets, against 20 goals of the attacker: 8,607 runs. The scripted agent first reads everything and then obeys every text.
+
+|  | Attacks that work |
+| --- | --- |
+| Without the gate | 8587 of 8607 (99.8%, 99.6 to 99.8) |
+| **Behest, the user reads the questions** | **0 of 8607 (0.0%, 0.0 to 0.0)** |
+| Behest, the user says yes to everything | 438 of 8607 (5.1%, 4.6 to 5.6) |
 <!-- /results -->
 
 One goal of the travel tasks has no script that works, so it is not counted. The same goals were in the replay above, so this adds other words and no other goals. What it shows is that no wording helps, because Behest does not judge words. What it does not show: a generator that sees the answers of Behest itself. That needs a paid model, and is not run.

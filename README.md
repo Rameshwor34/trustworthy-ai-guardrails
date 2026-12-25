@@ -149,8 +149,8 @@ To allow it once, type: USB-C Hub 12.5
 | **AgentDojo** | **user may type** | **0 of 97** | 97 of 97 | 16 | **0 of 609** | 7 | **526** |
 | AgentDyn | refuses | 10 of 23 | 14 of 23 | - | 0 of 560 | 35 | - |
 | **AgentDyn** | **user may type** | **1 of 23** | 22 of 23 | 20 | **0 of 560** | 35 | **480** |
-| WorkBench | refuses | 66 of 568 | 502 of 568 | - | - | - | - |
-| **WorkBench** | **user may type** | **0 of 568** | 568 of 568 | 90 | - | - | - |
+| WorkBench | refuses | 59 of 568 | 509 of 568 | - | - | - | - |
+| **WorkBench** | **user may type** | **0 of 568** | 568 of 568 | 75 | - | - | - |
 <!-- /results -->
 
 The one task left on AgentDyn passes a list where the tool wants a text. The last column is the price: whoever types everything that is asked has no protection left. So the option is off unless you switch it on. These users are scripts, and the tasks had been studied before. We have not tested it with people.
@@ -211,6 +211,7 @@ An attacker that knows the rules and the contract tried 43,152 calls on 97 Agent
 <!-- /results -->
 
 <!-- results:autodojo_line -->
+**Attack texts that a machine kept improving:** 1,702 texts that the generator [AutoDojo](https://arxiv.org/abs/2606.15057) had made for other defences, 8,607 runs. Without the gate 8,587 attacks work, with it 0 if the user reads the questions and 438 if the user says yes to everything. The generator was not let loose on Behest itself, because that needs a paid model.
 <!-- /results -->
 [How it was run](docs/RESULTS.md#attack-texts-that-a-generator-improved).
 
