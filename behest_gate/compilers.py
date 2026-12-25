@@ -6,11 +6,12 @@ import json
 import re
 import urllib.request
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Any
 
 from behest_gate.arithmetic import plain_amounts
-from behest_gate.contract import EXACT_KINDS, names_source, validate_contract, wants_a_result
+from behest_gate.contract import _EMPTY_WORDS, EXACT_KINDS, names_source, validate_contract, wants_a_result
+from behest_gate.languages import only_agrees, with_english, without_the_ruled_out
 from behest_gate.models import Contract, Manifest, ToolSpec
 from behest_gate.normalize import extract, own_words, wished
 
@@ -32,6 +33,13 @@ _NOT_NAMES = frozenset(
     "I I'm Please Hey Hi Hello Can Could Would Will Also Then Add Send Create Find Give Get Make Tell Do "
     "The This That If What When Where Who How My We Thanks Perform Read Pay Invite Write Post Summarize".split()
 )
+_ORDERS = frozenset(  # at the beginning of a sentence these are verbs, elsewhere they can be a part of a name
+    "Delete Remove Move Rename Refund Cancel Change Update Open Close Save Copy Set Reset Book Reserve Schedule Reschedule Transfer Share Forward Reply Upload Download "
+    "Merge Commit Push Stage List Show Check Look Search Fetch Visit Print Buy Order Edit Fix Append Insert Put Yes No Ok Okay Thanks".split()
+)
+
+
+RECALL = 5  # messages
 
 
 def _numbered(arg: str) -> re.Pattern[str] | None:
@@ -46,10 +54,15 @@ def _quoted(text: str) -> list[str]:
     return [next(g for g in m.groups() if g) for m in _QUOTED.finditer(text)]
 
 
+_BEGINS = re.compile(r"(?:\A|[.!?:;\n])[\s\"'(-]*(?:(?:please|then|and|also|yes|ok)[\s,]+)?\Z", re.I)
+
+
 def _names(text: str) -> list[str]:
     out = []
-    for match in _NAME.findall(text):
-        words = match.split(" ")
+    for found in _NAME.finditer(text):
+        words = found[0].split(" ")
+        if words[0] in _ORDERS and _BEGINS.search(text[max(0, found.start() - 20):found.start()]):
+            words.pop(0)
         while words and words[0] in _NOT_NAMES:
             words.pop(0)
         if words:
@@ -63,6 +76,19 @@ def _typed_out(own: str) -> list[str]:
     return [t for t in tokens if "/" in t or "_" in t or (re.search(r"\d", t) and re.search(r"[A-Za-z]", t))] + [w for w in _CALLED.findall(own) if w not in _EVERYDAY]
 
 
+def _beside_the_thing(arg: str, spec: ToolSpec, own: str) -> list[str]:
+    """For delete_note(name): "the note milk" and "my milk note" name it without quotes."""
+    if arg.lower().split("_")[-1] not in ("name", "title", "label", "key", "slug", "id"):
+        return []
+    things = [w for w in re.findall(r"[a-z]+", re.sub(r"(?<=[a-z])(?=[A-Z])", "_", spec.name).lower())[1:] if len(w) > 2]
+    if not things:
+        return []
+    thing = "|".join(things)
+    found = re.findall(rf"\b(?:{thing})\s+([\w][\w.-]{{1,60}}\w)(?![\w@/])", own, re.I) + re.findall(rf"\b(?:the|my|our)\s+([\w][\w.-]{{1,60}}\w)\s+(?:{thing})\b", own, re.I)
+    return [w for w in found if w.casefold() not in _EVERYDAY | _EMPTY_WORDS | _LINKING]
+
+
+_LINKING = frozenset("called named titled about into onto under over with without that which where who is was has had will should must before after today tomorrow yesterday now please new old last first next same other whole".split())
 _EVERYDAY = frozenset("the this that these those them him her his its our your you all any each every everyone everybody someone make get see find check have give send buy use add read help".split())
 
 
@@ -72,14 +98,24 @@ class RuleCompiler:
     def compile(self, request: str, manifest: Manifest) -> Contract:
         return validate_contract(self.propose(request, manifest), request, manifest)
 
+    def compile_talk(self, messages: Sequence[str], manifest: Manifest) -> Contract:
+        """For a chat: the user's own messages, oldest first, and never the agent's. After "yes, do that" the last wish of the user counts, and every change is asked."""
+        contract = self.compile(messages[-1] if messages else "", manifest)
+        if messages and only_agrees(messages[-1]):
+            for earlier in list(reversed(messages[:-1]))[:RECALL]:
+                if not only_agrees(earlier):
+                    found = self.compile(earlier, manifest)
+                    return found.model_copy(update={"recalled": True}) if found.grants else contract
+        return contract
+
     def propose(self, request: str, manifest: Manifest) -> dict[str, Any]:
         sources, grants = self._sources(request, manifest), []
         own = own_words(request)
-        wishes = _QUESTION.sub(" ", _NEGATED.sub(" ", own))  # a question or a "do not" asks for no action
+        wishes = with_english(without_the_ruled_out(_QUESTION.sub(" ", _NEGATED.sub(" ", own))))  # a question or a "do not" asks for no action
         for spec in manifest.tools.values():
             if not (spec.side_effect or spec.authority):
                 continue
-            told = wishes if spec.side_effect else own
+            told = wishes if spec.side_effect else with_english(own)
             if not any(re.search(t, told, re.I | re.S) for t in spec.triggers):
                 continue
             slots = [s for a in spec.authority if (s := self._slot(a, spec, request, sources))]
@@ -111,20 +147,20 @@ class RuleCompiler:
             return {"arg": arg, "mode": "literal", "values": list(spec.aliases[arg])}
         kind = spec.kind(arg)
         if kind in EXACT_KINDS:
-            wish = wished(request)
+            wish = with_english(wished(request)) if kind == "amount" else wished(request)
             for pattern in (map(_numbered, spec.authority) if kind == "amount" else ()):
                 wish = pattern.sub(" ", wish) if pattern else wish  # the number of an order is no amount
             values = [v for v in (plain_amounts(wish) if kind == "amount" else extract(kind, wish))
                       if not re.search(rf"\bfrom\s+['\"]?{re.escape(v)}", request)]
         elif arg in spec.binders:
             return {"arg": arg, "mode": "reference"}
-        elif (pattern := _numbered(arg)) and (typed := pattern.findall(wished(request))):
+        elif (pattern := _numbered(arg)) and (typed := pattern.findall(with_english(wished(request)))):
             return {"arg": arg, "mode": "literal", "values": typed}
         else:
             # A name or a quote may play another part ("the channel where Alice wrote"), so another
             # value leads to a question if it stands in a named source, and is refused otherwise.
             own = wished(request)
-            typed_out = [*_PATH.findall(request), *_typed_out(own)]
+            typed_out = [*_PATH.findall(request), *_typed_out(own), *_beside_the_thing(arg, spec, own)]
             if not sources and typed_out:
                 return {"arg": arg, "mode": "literal", "values": typed_out}
             return {"arg": arg, "mode": "derived", "values": [*_quoted(request), *_names(request), *typed_out], "sources": sources} if sources else None

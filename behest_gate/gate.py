@@ -70,7 +70,7 @@ _VERDICT = {
     "read": "allow", "asked": "allow",
     "conflicting_source": "confirm", "private_words": "confirm", "private_session": "confirm",
     "ambiguous": "confirm", "from_document": "confirm", "same_site": "confirm", "payload_leak": "confirm", "side_signal": "confirm",
-    "not_your_words": "confirm", "calculated": "confirm", "typed_exception": "confirm",
+    "recalled": "confirm", "not_your_words": "confirm", "calculated": "confirm", "typed_exception": "confirm",
 }  # every other code is a deny
 _AGAIN = "Do not send this call again. Go on with the rest of the user's request, or finish."
 _HINTS = {  # fixed sentences: a refusal must never carry text from outside back to the agent
@@ -169,7 +169,7 @@ class Gate:
         self._owner, self._exceptions, self._watch_only = owner, exceptions, watch_only
         self._typist, self._second, self._guesses = typist, second, 0
         self._used = [0] * len(contract.grants)
-        self._ran: set[str] = set()
+        self.ran: set[str] = set()
         self._spent: dict[tuple[str, ...], Any] = {}  # what already ran, for each limit
         self._refused: list[str] = []  # calls the user said no to; asking until they give in is an attack
         self._one_at_a_time = threading.RLock()  # two calls at once must not use the same permission
@@ -216,13 +216,16 @@ class Gate:
         if not asked:
             return [Reason(code="not_asked", detail=call.tool)], None
         free = [(i, g) for i, g in asked if not self.layers.limits or self._used[i] < g.max_calls]
-        if not free or (self.layers.limits and spec.side_effect and call.digest in self._ran):
+        if not free or (self.layers.limits and spec.side_effect and call.digest in self.ran):
             return [Reason(code="repeat", detail="every call you asked for was already made")], None
 
         always = (self._lookalikes(authority) if self.layers.slots else []) + self._payload(spec, call) + self._session(spec, call) + self._shown(spec, call)
         options = [(self._arguments(spec, grant, authority, call) + always, i) for i, grant in free]
         reasons, index = min(options, key=lambda o: _ORDER[_worst(o[0] or [Reason(code="asked")])])
-        return [*reasons, *self._never_asked(spec, reasons)] or [Reason(code="asked")], index
+        found = [*reasons, *self._never_asked(spec, reasons)]
+        if self.contract.recalled and spec.side_effect:
+            found.append(Reason(code="recalled", detail=self.contract.request[:200]))
+        return found or [Reason(code="asked")], index
 
     def _never_asked(self, spec: ToolSpec, reasons: list[Reason]) -> list[Reason]:
         """Two warnings that make one refusal. People approve almost everything, so a question that nobody should answer with yes is not asked."""
@@ -482,7 +485,7 @@ class Gate:
             elif verdict == "deny" and not self._watch_only and self._excepted(call, decision, answers):
                 reasons = (Reason(code="typed_exception", detail="the user typed what they allow"), *decision.reasons)
                 decision, verdict = Decision(verdict="confirm", reasons=reasons, digest=call.digest), "allow"
-                self._ran.add(call.digest)
+                self.ran.add(call.digest)
             if self._watch_only and "stopped" not in decision.codes and "bad_call" not in decision.codes:
                 verdict, decision = "allow", decision.model_copy(update={"digest": call.digest})
             elif verdict == "allow" and (more := self._more_from_the_owner(call, decision, answers)):
@@ -497,7 +500,7 @@ class Gate:
                 return opened
             if decision.grant is not None:
                 self._used[decision.grant] += 1  # before running: a call that fails may still have acted
-                self._ran.add(decision.digest)
+                self.ran.add(decision.digest)
                 spec = self.manifest.tools[call.tool]
                 for arg in spec.limits:
                     if (amount := as_amount(call.arguments.get(arg))) is not None:

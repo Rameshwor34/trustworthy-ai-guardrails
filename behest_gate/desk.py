@@ -90,7 +90,7 @@ class Desk:
             self._count += 1
             self._log.appendleft({"n": self._count, "time": time.strftime("%H:%M:%S"), "tool": "Behest", "ran": False, "failed": False, "arguments": [], "code": "notice", "why": _show(text, 400)})
 
-    def note(self, call: ToolCall, outcome: Outcome) -> None:
+    def note(self, call: ToolCall, outcome: Outcome, hint: str = "") -> None:
         codes = outcome.decision.codes
         reason = next((r for r in outcome.decision.reasons if r.code not in _FINE), outcome.decision.reasons[0] if outcome.decision.reasons else None)
         why = _WHY.get(reason.code, "It is against a rule.") if reason else ""
@@ -102,7 +102,7 @@ class Desk:
             self._count += 1
             self._log.appendleft({
                 "n": self._count, "time": time.strftime("%H:%M:%S"), "tool": _show(call.tool, 80), "ran": outcome.ran, "failed": bool(outcome.error),
-                "arguments": [[_show(k, 60), _show(v, 160)] for k, v in call.arguments.items()], "code": codes[0] if codes else "", "why": why})
+                "arguments": [[_show(k, 60), _show(v, 160)] for k, v in call.arguments.items()], "code": codes[0] if codes else "", "why": why, "hint": _show(hint, 240) if hint else ""})
 
     # --- for the page ---------------------------------------------------------------
 

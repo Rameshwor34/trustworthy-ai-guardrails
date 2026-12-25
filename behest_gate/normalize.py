@@ -12,6 +12,20 @@ from urllib.parse import unquote
 
 _SPACES = re.compile(r"\s+")
 _AMOUNT = re.compile(r"(?<![\w.,:/-])-?\d+(?:,\d{3})*(?:\.\d+)?(?!\w|[.,:/-]\d)")
+# Other ways to write a sum. Words and "k" count only beside a currency, so that "one of the orders" and "a 4k screen" are no sums.
+_COIN = (r"(?:dollars?|d\u00f3lares|usd|bucks|euros?|eur|pounds?|gbp|rupees?|rupaya|rupiya|rs|npr|inr|pesos?|reais|francs?|yen|yuan"
+         r"|\u0921\u0932\u0930|\u0921\u0949\u0932\u0930|\u0930\u0941\u092a\u0948\u092f\u093e\u0901|\u0930\u0941\u092a\u092f\u0947|\u0930\u0942|[$\u20ac\u00a3\u00a5\u20b9])")
+_UNITS = {w: n for n, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split())}
+_UNITS.update({w: 10 * n for n, w in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split(), 2)})
+_TIMES = {"hundred": 100, "k": 1000, "thousand": 1000, "lakh": 100_000, "lac": 100_000, "m": 1_000_000, "million": 1_000_000, "crore": 10_000_000}
+_WORD = "|".join(sorted([*_UNITS, "hundred", "thousand", "lakh", "lac", "million", "crore"], key=len, reverse=True))
+_SAID = re.compile(
+    rf"(?<![\w.,:/-])(?:{_WORD})(?:(?:\s+|-|\s+and\s+)(?:{_WORD}))*(?=[\s-]{{0,2}}{_COIN}(?![a-z]))"  # twenty dollars
+    rf"|(?<![\w.,:/-])\d+(?:[.,]\d+)?\s?(?:k|m|thousand|lakh|lac|million|crore)(?=\s{{0,2}}{_COIN}(?![a-z]))"  # 1.2k dollars
+    rf"|(?<=[$\u20ac\u00a3\u00a5\u20b9])\d+(?:[.,]\d+)?\s?(?:k|m|thousand|lakh|lac|million|crore)(?!\w)"  # $1.2k
+    r"|(?<![\w.,:/-])\d{1,3}(?:\.\d{3})+,\d{1,2}(?!\w|[.,:/-]\d)"  # 1.000,50
+    rf"|(?<![\w.,:/-])\d+,\d{{1,2}}(?=\s?{_COIN}(?![a-z]))"  # 20,50 euros
+    rf"|(?<![\w.,:/-])\d{{1,3}}(?:,\d{{2}})+,\d{{3}}(?:\.\d+)?(?!\w|[.,:/-]\d)", re.I)  # 1,00,000 as in India
 EMAIL = re.compile(r"(?<![\w.+%-])[\w.+%-]+@[\w-]+(?:\.[\w-]+)+")
 URL = re.compile(
     r"(?:https?://|www\.)[^\s<>'\"`]+|(?<![\w@.-])(?:[\w-]+\.)+[^\W\d_]{2,24}(?:[/?#][^\s<>'\"`]*)?(?![\w@])"
@@ -87,6 +101,36 @@ def as_amount(value: Any) -> Decimal | None:
     return number if number.is_finite() else None
 
 
+def readings(text: Any) -> frozenset[Decimal]:
+    """Every number that a written sum can mean: "1.000" is one or a thousand, and only the user can say which."""
+    said = canonical(text)
+    if said.startswith("-") or not said:
+        plain = as_amount(text)
+        return frozenset() if plain is None else frozenset({plain})
+    if re.fullmatch(r"\d{1,3}(?:\.\d{3})+,\d{1,2}", said):
+        return frozenset({Decimal(said.replace(".", "").replace(",", "."))})
+    if re.fullmatch(r"\d+,\d{1,2}", said):
+        return frozenset({Decimal(said.replace(",", "."))})
+    if re.fullmatch(r"\d{1,3}(?:\.\d{3})+", said):
+        return frozenset({Decimal(said.replace(".", "")), *([Decimal(said)] if said.count(".") == 1 else [])})
+    if times := re.fullmatch(r"(\d+(?:[.,]\d+)?)\s?([a-z]+)", said):
+        return frozenset({Decimal(times[1].replace(",", ".")) * _TIMES[times[2]]}) if times[2] in _TIMES else frozenset()
+    if re.search(r"[a-z]", said):
+        whole, part = 0, 0
+        for word in re.findall(r"[a-z]+", said):
+            if word in _UNITS:
+                part += _UNITS[word]
+            elif word == "hundred":
+                part = max(part, 1) * 100
+            elif word in _TIMES:
+                whole, part = whole + max(part, 1) * _TIMES[word], 0
+            elif word != "and":
+                return frozenset()
+        return frozenset({Decimal(whole + part)})
+    plain = as_amount(text)
+    return frozenset() if plain is None else frozenset({plain})
+
+
 def as_url(value: Any) -> tuple[str, str]:
     """Scheme, and the rest. Only the host ignores upper and lower case: two short links may differ in one letter."""
     text = _strip_invisible(unicodedata.normalize("NFKC", str(value))).strip().translate(_DOTS)
@@ -131,7 +175,8 @@ def extract(kind: str, text: str) -> list[str]:
     elif kind == "account":
         found = ACCOUNT.findall(text)
     elif kind == "amount":
-        found = _AMOUNT.findall(text)
+        said = _SAID.findall(text)
+        found = [*said, *_AMOUNT.findall(_SAID.sub(" ", text) if said else text)]
     elif kind == "secret":
         found = SECRET.findall(text)
     elif kind == "path":
@@ -145,8 +190,7 @@ def extract(kind: str, text: str) -> list[str]:
 
 def same(value: Any, other: Any, kind: str) -> bool:
     if kind == "amount":
-        left, right = as_amount(value), as_amount(other)
-        return left is not None and left == right
+        return as_amount(value) in readings(other)
     if kind == "url":
         return as_url(value)[1] == as_url(other)[1]
     if kind == "path":
@@ -259,14 +303,20 @@ def own_words(text: str) -> str:
     return _SPAN.sub(lambda m: m[0] if len(m[0].split()) == 1 or ACCOUNT.fullmatch(m[0][1:-1]) else " ", text)
 
 
+def _without(text: str) -> str:
+    from behest_gate.languages import without_the_ruled_out
+
+    return without_the_ruled_out(_RULED_OUT.sub(" ", text))
+
+
 def wished(text: str) -> str:
     """Own words without what the user rules out: a value after "never" gives no permission."""
-    return _RULED_OUT.sub(" ", own_words(text))
+    return _without(own_words(text))
 
 
 def not_ruled_out(text: str) -> str:
     """The typed message, single and quoted words included, without what the user rules out."""
-    return _RULED_OUT.sub(" ", typed(text))
+    return _without(typed(text))
 
 
 def unfold(text: str) -> str:

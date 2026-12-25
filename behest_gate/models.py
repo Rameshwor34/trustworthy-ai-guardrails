@@ -82,6 +82,7 @@ class Contract(Frozen):
     request: str
     request_sha256: str
     grants: tuple[Grant, ...] = ()
+    recalled: bool = False  # the user only said "yes, do that", and the request is an earlier message of theirs: every change is a question
 
     @property
     def intact(self) -> bool:

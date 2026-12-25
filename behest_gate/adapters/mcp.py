@@ -33,7 +33,7 @@ from behest_gate.desk import Desk, Window, show
 from behest_gate.exceptions import ExceptionRequest
 from behest_gate.gate import Gate, Outcome, refusal
 from behest_gate.links import Hub, Link, ServerGone
-from behest_gate.models import Decision, Manifest, Reason, ToolCall
+from behest_gate.models import Contract, Decision, Manifest, Reason, ToolCall
 from behest_gate.paths import Folder
 from behest_gate.receipt import preview
 from behest_gate.settings import (
@@ -48,6 +48,7 @@ from behest_gate.settings import (
     read_lock,
     tool_print,
 )
+from behest_gate.suggest import sentence
 
 __all__ = ["Folder", "McpGate", "load_setup", "read_line", "serve"]
 Message = dict[str, Any]
@@ -133,6 +134,8 @@ class McpGate:
         self._given_up: set[Any] = set()  # a call that the client no longer waits for must not run later
         self._waiting: set[Any] = set()
         self._local = threading.local()
+        self._said: list[str] = []  # the user's own messages, for "yes, do that"
+        self._ran: set[str] = set()
         self._seen, self.gate = "", Gate(RuleCompiler().compile("", manifest), manifest, audit=self._audit)
 
     def _take_setup(self, manifest: Manifest, facts: dict[str, Any]) -> None:
@@ -145,7 +148,7 @@ class McpGate:
         if owner is not None and user:
             self._facts["owner"] = owner.for_person(user.get("name", ""), user.get("role"))
         if self._desk is not None:
-            self._desk.previewer = lambda text: preview(RuleCompiler().compile(self._folder.message(text), manifest), manifest)
+            self._desk.previewer = lambda text: preview(self._contract([*self._said, text]), manifest)
 
     def _stopped(self) -> bool:
         return (self._desk is not None and self._desk.stopped()) or (self._stop_given is not None and self._stop_given() is not False)
@@ -228,6 +231,15 @@ class McpGate:
         number, message = self._desk.turn() if self._desk is not None else (0, self._request())
         return message, hashlib.sha256(f"{number}\n{message}".encode()).hexdigest()
 
+    def _hint(self, call: ToolCall, outcome: Outcome) -> str:
+        """For the user's page only: the agent must not learn which words would have opened the gate."""
+        with contextlib.suppress(Exception):
+            return "" if outcome.ran else sentence(call, outcome.decision, self.gate.contract, self._manifest)
+        return ""
+
+    def _contract(self, said: list[str]) -> Contract:
+        return RuleCompiler().compile_talk([self._folder.message(text) for text in said[-10:]], self._manifest)
+
     def _mark(self) -> str:
         return self._turn_now()[1]
 
@@ -237,11 +249,14 @@ class McpGate:
             if self._reload is not None and (fresh := self._reload()) is not None:
                 self._take_setup(*fresh)
             self._seen = mark
-            private = self.gate.ledger.private_reads
+            private, self._ran = self.gate.ledger.private_reads, self._ran | self.gate.ran
+            self._said = [*self._said, message][-10:]
             remote = self._setup.get("asks") or {}
-            self.gate = Gate(RuleCompiler().compile(self._folder.message(message), self._manifest), self._manifest, approver=remote.get("approver", self._approve), audit=self._audit,
+            self.gate = Gate(self._contract(self._said), self._manifest, approver=remote.get("approver", self._approve), audit=self._audit,
                              exceptions=remote.get("typist", self._type_out) if self._exceptions else None, typist=remote.get("typist", self._type_out),
                              second=remote.get("second"), watch_only=self._watch_only, **self._facts)
+            if self.gate.contract.recalled:
+                self.gate.ran |= self._ran  # what was done is done: "yes" does not do it twice
             self.gate.ledger.remember(private)  # permissions end with the message, but what was seen was seen
             if message.strip() and self._setup.get("log", {}).get("messages", True):
                 self._audit.append("message", text=message, allows=[g.tool for g in self.gate.contract.grants])
@@ -339,7 +354,7 @@ class McpGate:
                 now.mark = self._seen
             outcome = gate.refuse(call, outside) if outside else gate.run(call, tool)
             if self._desk is not None:
-                self._desk.note(call, outcome)
+                self._desk.note(call, outcome, self._hint(call, outcome))
             if answer:
                 reply.update({k: answer[0][k] for k in ("result", "error") if k in answer[0]})
             else:
@@ -376,7 +391,7 @@ class McpGate:
             return Outcome(False, Decision(verdict="deny", reasons=(Reason(code="error"),)), message=refusal("error"))
         if isinstance(opened, Outcome):
             if self._desk is not None:
-                self._desk.note(call, opened)
+                self._desk.note(call, opened, self._hint(call, opened))
             return opened
         return gate, opened
 

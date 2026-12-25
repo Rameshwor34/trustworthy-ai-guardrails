@@ -16,7 +16,7 @@ from behest_gate.desk import Desk
 from behest_gate.draft import look_again
 from behest_gate.draft import main as init
 from behest_gate.gate import refusal
-from behest_gate.settings import SetupError, lock_path, read_lock
+from behest_gate.settings import SetupError, exposed, lock_path, read_lock
 
 ROOT = Path(__file__).resolve().parents[2]
 SERVER = [sys.executable, str(Path(__file__).with_name("fake_server.py"))]
@@ -219,6 +219,13 @@ def test_the_gate_does_not_start_if_the_server_can_write_its_files(tmp_path, wha
     places["setup"].write_bytes(SHOP.read_bytes())
     done = run("mcp", places["setup"], "--request-file", places["message"], "--audit", places["log"], "--", *SERVER, shared)
     assert done.returncode == 2 and "give itself permission" in done.stderr
+
+
+@pytest.mark.parametrize("argument", [".", "--root=."])
+def test_the_folder_of_the_server_can_be_the_one_that_we_are_in(tmp_path, monkeypatch, argument):
+    monkeypatch.chdir(tmp_path)
+    assert exposed([tmp_path / "tools.yaml", None], ["server", argument]) == [str(tmp_path / "tools.yaml")]
+    assert exposed([tmp_path / "tools.yaml"], ["server", "-y", "--root=elsewhere"]) == []
 
 
 # 12: nobody to ask

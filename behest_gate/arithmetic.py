@@ -6,7 +6,7 @@ import re
 from collections.abc import Iterable, Iterator
 from decimal import ROUND_HALF_UP, Decimal
 
-from behest_gate.normalize import as_amount, extract, own_words
+from behest_gate.normalize import as_amount, extract, own_words, readings
 
 MOST = 60  # numbers from texts; with more of them, almost any amount could be reached
 _PERCENT = re.compile(r"(-?\d+(?:\.\d+)?)\s*(?:%|percent\b|per cent\b)", re.I)
@@ -24,8 +24,8 @@ def plain_amounts(text: str) -> list[str]:
 
 
 def _numbers(texts: Iterable[str]) -> list[Decimal]:
-    found = [as_amount(a) for text in texts for a in plain_amounts(text)]
-    return list(dict.fromkeys(n for n in found if n is not None and n > 0))
+    found = [n for text in texts for a in plain_amounts(text) for n in sorted(readings(a))]
+    return list(dict.fromkeys(n for n in found if n > 0))
 
 
 def _formulas(said: list[Decimal], read: list[Decimal], rates: list[Decimal], halves: bool) -> Iterator[tuple[Decimal, str]]:

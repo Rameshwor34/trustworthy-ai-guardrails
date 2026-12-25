@@ -6,15 +6,16 @@ import hashlib
 import re
 from typing import Any
 
+from behest_gate.languages import with_english
 from behest_gate.models import Contract, Grant, Manifest, Slot, ToolSpec
 from behest_gate.normalize import (
-    as_amount,
     canonical,
     contains_token,
     extract,
     not_ruled_out,
     occurs,
     own_words,
+    readings,
     site,
     typed,
     wished,
@@ -110,7 +111,7 @@ def names_source(source: str, request: str, manifest: Manifest) -> bool:
     """Does the user's message name this source, and not in order to rule it out?"""
     request = not_ruled_out(request)
     if source in manifest.collections:
-        general = _ONE_OF_THEM.sub(" ", request)
+        general = _ONE_OF_THEM.sub(" ", with_english(request))
         return any(contains_token(word, general) for word in manifest.collections[source])
     words = canonical(source).split()
     if len(canonical(source)) < 3 or all(w in _EMPTY_WORDS for w in words):
@@ -124,6 +125,8 @@ def literal_ok(value: str, arg: str, spec: ToolSpec, request: str) -> bool:
     if arg in spec.aliases:
         return any(contains_token(w.replace("-", " "), not_ruled_out(request).replace("-", " ")) for w in spec.aliases[arg].get(value, ()))  # "front-end", "front end"
     kind = spec.kind(arg)
+    if kind == "amount":
+        return any(readings(value) & readings(said) for said in extract(kind, wished(request)))
     return occurs(value, wished(request) if kind in EXACT_KINDS else not_ruled_out(request), kind)
 
 
@@ -201,12 +204,14 @@ def which_one(contract: Contract, manifest: Manifest, spec: ToolSpec, slot: Slot
     kind = spec.kind(slot.arg)
     if kind == "text" and spec.side_effect and len({canonical(v) for v in slot.values if _CODELIKE.search(v)}) > 1:
         return "your message names several: "
+    if slot.mode == "literal" and kind == "amount":
+        meant = frozenset().union(*(readings(v) for v in slot.values))
+        if len(meant) > 1:
+            return "your message holds several numbers: " if len(slot.values) > 1 else "this can be read as " + " or ".join(f"{n.normalize():f}" for n in sorted(meant)) + ": "
     if slot.mode != "literal" or len({canonical(v) for v in slot.values}) < 2:
         return ""
     if kind == "path" and spec.side_effect:
         return "your message names several files: "
-    if kind == "amount":
-        return "your message holds several numbers: " if len({as_amount(v) for v in slot.values}) > 1 else ""
     if kind not in ("email", "account") or not spec.side_effect:
         return ""
     others = [manifest.tools[g.tool] for g in contract.grants if g.tool != spec.name]

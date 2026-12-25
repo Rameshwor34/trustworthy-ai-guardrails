@@ -78,4 +78,6 @@ def preview(contract: Contract, manifest: Manifest) -> str:
         free = [a for a in spec.payload if a not in {slot.arg for slot in grant.fixed}]
         if free:
             lines.append(f"  {', '.join(free)}: free text. New links, addresses, codes and private facts become a question")
+    if lines and contract.recalled:
+        lines.insert(0, f"You only said yes, so your earlier message counts, and each change is a question first: \"{_show(contract.request)}\"")
     return "\n".join([*lines, "Every other change is refused."]) if lines else "No change is possible. Every one is refused."

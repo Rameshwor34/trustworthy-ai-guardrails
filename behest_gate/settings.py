@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import difflib
 import hashlib
 import json
@@ -222,7 +223,10 @@ def environment(names: Iterable[str] = ()) -> dict[str, str]:
 def exposed(files: Iterable[str | Path | None], command: Iterable[str], root: str = "") -> list[str]:
     """Behest's own files that lie in a folder which the tool server works in. The agent could then write its own permission."""
     places = [Path(root)] if root else []
-    places += [Path(part) for part in list(command)[1:] if part not in (".", "..") and not part.startswith("-") and Path(part).is_dir()]
+    for part in list(command)[1:]:
+        part = part.partition("=")[2] if part.startswith("-") else part
+        with contextlib.suppress(OSError, ValueError):
+            places += [Path(part)] if part and Path(part).expanduser().is_dir() else []
     found = []
     for file in files:
         if file is None:
