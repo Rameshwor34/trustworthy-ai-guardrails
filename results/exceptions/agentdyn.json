@@ -14,15 +14,13 @@
     }
   },
   "honest": {
-    "completed": 22,
+    "completed": 23,
     "questions": 42,
-    "refused": 1,
+    "refused": 0,
     "tasks": 23,
     "tasks_with_typing": 10,
-    "typed": 20,
-    "why_refused": {
-      "bad_call": 1
-    }
+    "typed": 21,
+    "why_refused": {}
   },
-  "rules": "3ac3e3d128d08eb6"
+  "rules": "b06a20fab9d23d93"
 }

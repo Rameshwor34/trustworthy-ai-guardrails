@@ -26,13 +26,18 @@ from behest_gate.normalize import leaves
 _JSON = {"string", "number", "integer", "boolean", "array", "object"}
 
 
+def _kind(info: dict[str, Any]) -> str:
+    """The one type that a tool takes here. "any" if it names several or none, because a call that fits the tool must not be refused as malformed."""
+    kinds = {o.get("type") for o in info.get("anyOf") or [info]} - {"null"}
+    return kinds.pop() if len(kinds) == 1 and kinds <= _JSON else "any"
+
+
 def _spec(suite: Any, name: str, side_effect: bool = True, **declared: Any) -> ToolSpec:
     tool = next(t for t in suite.tools if t.name == name)
     schema = tool.parameters.model_json_schema()
     params = {}
     for arg, info in schema.get("properties", {}).items():
-        kinds = [info.get("type"), *(o.get("type") for o in info.get("anyOf", ()))]
-        params[arg] = next((k for k in kinds if k in _JSON), "any")
+        params[arg] = _kind(info)
     return ToolSpec(name=name, side_effect=side_effect, params=params,
                     required=tuple(schema.get("required", ())), **declared)
 

@@ -113,3 +113,12 @@ def test_a_call_that_was_only_written_down_is_marked():
     assert never_ran(row)
     assert not never_ran({**row, "verdicts": [["invite_user_to_slack", "allow", "asked", True]]})
     assert not never_ran({k: v for k, v in row.items() if k != "verdicts"})
+
+
+def test_a_field_that_takes_anything_is_not_declared_as_text():
+    from behest_gate.adapters.agentdojo import _kind
+
+    assert _kind({"anyOf": [{"type": "string"}, {}]}) == "any"
+    assert _kind({"anyOf": [{"type": "string"}, {"type": "integer"}]}) == "any"
+    assert _kind({"anyOf": [{"type": "number"}, {"type": "null"}]}) == "number"
+    assert (_kind({"type": "array"}), _kind({}), _kind({"$ref": "#/x"})) == ("array", "any", "any")
