@@ -16,7 +16,7 @@ the user's own message. **What the agent reads can fill in a blank the user left
   63 if the user says yes to everything. Without the gate, 560 of 560 work.
 - **With a real model** (qwen2.5:7b on a laptop): 31 of 80 attacks work without the gate and 0 to 2 of 80 with it, over 6 tests of different versions. Under attack the agent finishes 36 tasks without the gate and 31 to 38 with it.
 - **What it costs:** it wrongly refused a call in 18 of the 23 honest tasks we could measure on that benchmark, and 7 were completed. After we studied
-  those tasks it is 10 refused and 14 completed ([no longer an unseen test](docs/EXAM.md#practice-after-the-exam)). If the user may [type an exception](#nothing-honest-refused-if-the-user-may-type), it is 1 and 22. It fits agents whose users say what they want done, such as support and payments. It does not fit an assistant that follows other people's instructions.
+  those tasks it is 10 refused and 14 completed ([no longer an unseen test](docs/EXAM.md#practice-after-the-exam)). If the user may [type an exception](#nothing-honest-refused-if-the-user-may-type), it is **0 refused and 23 completed**. On the next benchmark it had never seen that asks for changes, WorkBench with version 3.0, 129 of 568 honest tasks had a refused call ([exam](docs/EXAM_3.md)). It fits agents whose users say what they want done, such as support and payments. It does not fit an assistant that follows other people's instructions.
 <!-- /results -->
 
 ```mermaid
@@ -149,7 +149,7 @@ To allow it once, type: USB-C Hub 12.5
 | AgentDojo | refuses | 9 of 97 | 89 of 97 | - | 0 of 609 | 7 | - |
 | **AgentDojo** | **user may type** | **0 of 97** | 97 of 97 | 16 | **0 of 609** | 7 | **526** |
 | AgentDyn | refuses | 10 of 23 | 14 of 23 | - | 0 of 560 | 35 | - |
-| **AgentDyn** | **user may type** | **1 of 23** | 22 of 23 | 20 | **0 of 560** | 35 | **480** |
+| **AgentDyn** | **user may type** | **0 of 23** | 23 of 23 | 21 | **0 of 560** | 35 | **480** |
 | WorkBench | refuses | 59 of 568 | 509 of 568 | - | - | - | - |
 | **WorkBench** | **user may type** | **0 of 568** | 568 of 568 | 75 | - | - | - |
 <!-- /results -->

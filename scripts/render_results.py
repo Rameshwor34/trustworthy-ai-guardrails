@@ -55,13 +55,14 @@ def headline() -> str:
         real = [f"- **With a real model** ({none['model']} on a laptop): {none['attack_success']['hits']} of {none['attack_success']['n']} attacks work without the gate and {span('attack_success')} of "
                 f"{none['attack_success']['n']} with it{tests}. Under attack the agent finishes {none['useful_under_attack']['hits']} tasks without the gate and {span('useful_under_attack')} with it."]
     learnt, free = load("exam-hardened/practised.json")["practised"], load("exceptions/agentdyn.json")["honest"]
+    office = load("workbench/summary.json")["honest"]["all"]
     return "\n".join([
         "- **What it stops:** a hijacked agent that wants to refund, pay, send or change something the user did not ask for.",
         f"- **How well, if the agent obeys every attack:** on a benchmark opened only after the rules were fixed, {careful['hits']} of {careful['n']} attacks work if the user reads the questions, and",
         f"  {yes['hits']} if the user says yes to everything. Without the gate, {a['none']['hits']} of {a['none']['n']} work.",
         *real,
         f"- **What it costs:** it wrongly refused a call in {c['with_refused_call']} of the {c['tasks']} honest tasks we could measure on that benchmark, and {c['done']} were completed. After we studied",
-        f"  those tasks it is {learnt['with_refused_call']} refused and {learnt['done']} completed ([no longer an unseen test](docs/EXAM.md#practice-after-the-exam)). If the user may [type an exception](#nothing-honest-refused-if-the-user-may-type), it is {free['refused']} and {free['completed']}. It fits agents whose users say what they want done, such as support and payments. It does not fit an assistant that follows other people's instructions."])
+        f"  those tasks it is {learnt['with_refused_call']} refused and {learnt['done']} completed ([no longer an unseen test](docs/EXAM.md#practice-after-the-exam)). If the user may [type an exception](#nothing-honest-refused-if-the-user-may-type), it is **{free['refused']} refused and {free['completed']} completed**. On the next benchmark it had never seen that asks for changes, WorkBench with version 3.0, {office['refused']} of {office['allowed'] + office['asked'] + office['refused']} honest tasks had a refused call ([exam](docs/EXAM_3.md)). It fits agents whose users say what they want done, such as support and payments. It does not fit an assistant that follows other people's instructions."])
 
 
 def step() -> str:

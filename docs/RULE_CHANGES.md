@@ -289,6 +289,15 @@ Version 4.1 changes no decision. It adds `replay` for old conversations, `init -
 
 | Rules | What was seen before it | Results |
 |---|---|---|
-| `3ac3e3d128d08eb6`, the hash in every result file | as for version 4.0 | the same files. Those of 4.0 (`5daec2366771b8b9`) are in the release `v4.0.0` |
+| `3ac3e3d128d08eb6` | as for version 4.0 | those of 4.0 (`5daec2366771b8b9`) are in the release `v4.0.0`, those of 4.1.0 in `v4.1.0` |
+
+## Version 4.1.1
+
+One honest AgentDyn task was still refused when the user may type. The fault was ours: a tool there takes any content for a new file, and our adapter had declared it as text, so an honest call with a list counted as malformed and nobody was asked. Now a field that takes several types, or any, is declared as "any".
+No rule about receivers, amounts or sources has changed. This was found by studying that task, so the 0 of 23 is practice. The exam stays 18 of 23.
+
+| Rules | What was seen before it | Results |
+|---|---|---|
+| `17efa6c0f302f4ab`, the hash in every result file | as for version 4.0 | the same files |
 
 The first live runs used the frozen version 2 (`e8c0592052953eba`) and are in `results/live/version-2-frozen/`. The rows of later versions use the same pairs, which had been seen by then.
