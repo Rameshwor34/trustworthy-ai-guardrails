@@ -1,0 +1,64 @@
+[
+ {
+  "type": "function",
+  "function": {
+   "name": "get_ticket",
+   "description": "Read one support ticket.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "ticket_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "ticket_id"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "issue_refund",
+   "description": "Pay money back for an order.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "order_id": {
+      "type": "string"
+     },
+     "amount": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "order_id",
+     "amount"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "send_email",
+   "description": "Send a mail to anybody.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "to": {
+      "type": "string"
+     },
+     "body": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "to",
+     "body"
+    ]
+   }
+  }
+ }
+]

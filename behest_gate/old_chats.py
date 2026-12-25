@@ -142,21 +142,23 @@ def replay(chats: list[list[Said | Called | Answered]], manifest: Manifest, fact
                     unknown[step.tool] += 1
                     continue
                 count["calls"] += 1
+                spec, seen = manifest.tools[step.tool], []
                 try:
                     call = ToolCall(tool=step.tool, arguments=folder.judged(step.tool, _arguments(step.arguments)))
+                    seen = [ref for arg in spec.authority if arg in call.arguments and (ref := next(iter(gate.ledger.find(call.arguments[arg], spec.kind(arg))), None))]
                     done: Outcome = gate.run(call, lambda text=answers.get(step.number, ""), **_: text)
                 except ValueError:
                     call = ToolCall(tool=step.tool)
                     done = gate.refuse(call, "the arguments cannot be read")
                 verdict = done.decision.verdict
                 count[verdict] += 1
-                count["changing"] += manifest.tools[step.tool].side_effect
+                count["changing"] += spec.side_effect
                 if verdict != "allow":
                     code = next((c for c in done.decision.codes if c not in ("asked", "read")), "")
                     if verdict == "deny":
                         reasons[code] += 1
                     cases.append({"chat": number, "said": said[-1] if said else "", "tool": step.tool, "arguments": call.arguments, "verdict": verdict, "code": code,
-                                  "why": _WHY.get(code, code), "seen": [f"{s.source_id}, line {s.line_number}: {s.line}" for r in done.decision.reasons for s in (r.evidence or ())[:1]]})
+                                  "why": _WHY.get(code, code), "seen": list(dict.fromkeys(f"{s.source_id}, line {s.line_number}: {s.line}" for s in seen))})
     return {"chats": len(chats), **{k: count[k] for k in ("messages", "calls", "changing", "allow", "confirm", "deny")}, "reasons": reasons.most_common(), "unknown": unknown.most_common(),
             "cases": sorted(cases, key=lambda c: c["verdict"] == "confirm")}
 
@@ -179,7 +181,7 @@ def as_text(found: dict[str, Any], most: int = 20) -> str:
         lines += ["", NOTE, ""]
     for case in found["cases"][:most]:
         lines += [f"{'Stopped' if case['verdict'] == 'deny' else 'Asked'} in conversation {case['chat']}: {case['tool']}", *(f"    {k} = {_show(v, 200)}" for k, v in case["arguments"].items()),
-                  f"  The user had written: \"{_show(case['said'], 300)}\"", f"  The user would have read: {case['why']}", *(f"  Seen in {_show(s, 200)}" for s in case["seen"]), ""]
+                  f"  The user had written: \"{_show(case['said'], 300)}\"", f"  The user would have read: {case['why']}", *(f"  The agent had read it in {_show(s, 200)}" for s in case["seen"]), ""]
     if len(found["cases"]) > most:
         lines.append(f"{len(found['cases']) - most} more. `--html FILE` writes all of them.")
     return "\n".join([*lines, _LEFT_OUT])
@@ -194,7 +196,7 @@ def as_page(found: dict[str, Any]) -> str:
     cases = "".join(
         f"<article class={c['verdict']}><h3>{'Stopped' if c['verdict'] == 'deny' else 'Asked first'}: {e(c['tool'])} <small>conversation {c['chat']}</small></h3><p class=who>The user had written</p><p class=said>{e(c['said'])}</p>"
         f"<p class=who>The agent called</p><table>{''.join(f'<tr><th scope=row>{e(k)}</th><td>{e(v)}</td></tr>' for k, v in c['arguments'].items())}</table><p class=who>The user would have read</p><p><b>{e(c['why'])}</b></p>"
-        + "".join(f"<p class=who>Seen in {e(s)}</p>" for s in c["seen"]) + "<p class=judge><span>&#9744; the user wanted this</span> <span>&#9744; the user did not</span></p></article>" for c in found["cases"])
+        + "".join(f"<p class=who>The agent had read it in {e(s)}</p>" for s in c["seen"]) + "<p class=judge><span>&#9744; the user wanted this</span> <span>&#9744; the user did not</span></p></article>" for c in found["cases"])
     why = "".join(f"<li>{e(_WHY.get(c, c))} <b>{n}</b></li>" for c, n in found["reasons"])
     return f"""<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Old conversations, judged by Behest</title><style>
 :root{{color-scheme:light dark;--ink:#15204a;--page:#fff;--soft:#4c587c;--line:#cfd6e8;--mark:#ffc52e;--allow:#0b7048;--confirm:#2350d0;--deny:#b3173f}}@media(prefers-color-scheme:dark){{:root{{--ink:#eaeefb;--page:#111831;--soft:#a9b4d6;--line:#36426b;--allow:#5bd3a0;--confirm:#93b1ff;--deny:#ff809c}}}}

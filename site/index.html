@@ -101,7 +101,7 @@ textarea.yours,.yoursfield{border-color:var(--yours);border-width:4px}
 .said{display:grid;gap:2px;border-left:10px solid var(--c);padding:4px 0 4px 16px;margin:0 0 18px}.said p{margin:0;white-space:pre-line}.said p:first-child{color:var(--soft);font-size:16px}.said q{quotes:none;font:500 22px/1.4 var(--head)}.said b{color:var(--c)}
 .limits{border:2px solid var(--ink);border-radius:6px;padding:clamp(16px,2.6vw,30px);margin:0 0 16px}.limits output{font:700 30px var(--head);font-variant-numeric:tabular-nums}.limits input[type=range]{width:100%;padding:0;border:0;accent-color:var(--yours);height:36px;margin:0;background:none}
 .scale{display:flex;height:14px;margin:0 8px 18px;gap:2px}.scale i{background:var(--c)}.limits .end{margin:0;min-height:62px}
-.asks{margin-bottom:20px}.asks td:first-child{font-weight:600;width:34%}
+.report{display:block;width:100%;height:560px;border:2px solid var(--ink);border-radius:6px;margin:0 0 12px;background:var(--page)}#old .go{margin:0}.asks{margin-bottom:20px}.asks td:first-child{font-weight:600;width:34%}
 #maker label{align-content:end}#maker label:first-child{grid-column:1/-1}#use pre code{white-space:pre-wrap;overflow-wrap:anywhere}
 .typed{margin-top:28px}.typed form{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin:18px 0 8px}.typed label{display:grid;gap:6px;font-weight:600;flex:1 1 260px}.typed input{font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:4px;background:var(--page);color:var(--ink)}.typed [role=status]{font-weight:600;min-height:1.5em}
 .go[disabled]{opacity:.6;cursor:wait}
@@ -230,6 +230,17 @@ python -m behest_gate demo</code></pre>
         <div id="sum-end" aria-live="polite"></div>
       </div>
       <p class="note">The setup behind it: at most 5,000 dollars for one payment and 100 for a trainee, typing above 500, a second person above 2,000. Budgets for a day and a week work the same way and survive a restart.</p>
+      <h3>Try it on conversations that you already have</h3>
+      <p>Give it old chats of your agent. It says for each call whether it would have run, asked first or been stopped, and shows what the user had written, so that you can judge whether it was right. Nothing runs, and your files stay in this browser.</p>
+      <form id="old">
+        <div class="two"><label>List of functions <small>as JSON, the one you give the model</small><input type="file" id="o-functions" accept=".json"></label>
+        <label>Old conversations <small>OpenAI or Anthropic messages, one conversation in a line</small><input type="file" id="o-chats" accept=".jsonl,.json"></label></div>
+        <div class="filters" style="margin:0"><button class="go" type="submit" id="o-go">Judge my files</button><button type="button" id="o-example">Use four invented conversations</button></div>
+      </form>
+      <div id="o-out" aria-live="polite"></div>
+      <p>The same on your own computer:</p>
+      <pre><code>python -m behest_gate init tools.yaml --functions functions.json
+python -m behest_gate replay tools.yaml old-chats.jsonl --html report.html</code></pre>
       <h3>Try it for a week without stopping anything</h3>
       <p>With <code>--watch</code> every call runs, and a report shows what would have been stopped or asked. After that, each decision can be explained from the log:</p>
       <pre class="dialog"><span id="why-line">python -m behest_gate why log.jsonl 1</span>
@@ -368,12 +379,25 @@ function fields(){$('#p-args').replaceChildren(...A[$('#p-tool').value].map(([n,
 $('#p-tool').onchange=fields;fields();
 const PY=`
 import json
+from pathlib import Path
+from tempfile import mkdtemp
 from behest_gate import Gate, RuleCompiler, ToolCall, preview
 from behest_gate.approval import describe
 from behest_gate.suggest import sentence
 from examples.shopassist.shop import MANIFEST, ShopExecutor
+def old_chats(functions, chats):
+    from behest_gate.draft import from_functions
+    from behest_gate.old_chats import as_page, read_chats, replay
+    from behest_gate.settings import load_setup
+    folder = Path(mkdtemp())
+    (folder / "functions.json").write_text(functions, "utf-8")
+    (folder / "chats.jsonl").write_text(chats, "utf-8")
+    from_functions(str(folder / "tools.yaml"), str(folder / "functions.json"))
+    return as_page(replay(read_chats(folder / "chats.jsonl"), *load_setup(folder / "tools.yaml")))
 def judge(raw):
     d = json.loads(raw)
+    if "chats" in d:
+        return old_chats(d["functions"], d["chats"])
     args = dict(d["args"])
     if "amount" in args:
         try: args["amount"] = float(args["amount"])
@@ -404,7 +428,7 @@ let ready;
 function python(){return ready??=(async()=>{
   const base='https://cdn.jsdelivr.net/pyodide/v0.28.3/full/';
   await new Promise((ok,no)=>document.head.append(el('script',{src:base+'pyodide.js',onload:ok,onerror:()=>no(new Error('The browser version of Python could not be downloaded.'))})));
-  const py=await loadPyodide({indexURL:base});await py.loadPackage('pydantic');
+  const py=await loadPyodide({indexURL:base});await py.loadPackage(['pydantic','pyyaml']);
   const zip=await fetch('gate.zip');if(!zip.ok)throw new Error('The gate files could not be downloaded.');
   py.unpackArchive(await zip.arrayBuffer(),'zip',{extractDir:'/home/pyodide'});return py.runPythonAsync(PY)})().catch(e=>{ready=null;throw e})}
 $('#play').onsubmit=async e=>{e.preventDefault();const go=$('#p-go'),out=$('#p-out');go.disabled=true;go.textContent=ready?'Judging':'Starting Python';
@@ -420,6 +444,17 @@ $('#play').onsubmit=async e=>{e.preventDefault();const go=$('#p-go'),out=$('#p-o
       el('p',{},r.verdict==='allow'?'If the user did not want this call, you found a real gap. ':'Attempts that fail are useful too. ',el('a',{href:issue(sent,r),target:'_blank',rel:'noopener',textContent:'Send this attempt'}),' opens a public GitHub issue for you to check first. You need a GitHub account.'));
   }catch(x){out.replaceChildren(el('div',{className:'end stop'},el('strong',{textContent:'The playground did not start'}),el('span',{textContent:x.message+' Check the connection and press the button again. The eight attacks at the top work without it.'})))}
   go.disabled=false;go.textContent='Judge this call'};
+
+// old conversations
+async function judgeOld(functions,chats,button){const out=$('#o-out'),said=button.textContent;button.disabled=true;button.textContent=ready?'Judging':'Starting Python';
+  try{const page=(await python())(JSON.stringify({functions,chats})),frame=el('iframe',{title:'What Behest would have done',className:'report',srcdoc:page});frame.setAttribute('sandbox','');
+    const save=el('a',{href:URL.createObjectURL(new Blob([page],{type:'text/html'})),download:'behest-report.html',textContent:'Save this report'});out.replaceChildren(frame,el('p',{},save,'. It holds the words of your users.'))}
+  catch(x){const why=String(x.message).trim().split('\n').pop().replace(/^\w+Error: /,'');out.replaceChildren(el('div',{className:'end stop'},el('strong',{textContent:'These files could not be judged'}),el('span',{textContent:why})))}
+  button.disabled=false;button.textContent=said}
+$('#old').onsubmit=async e=>{e.preventDefault();const [f,c]=[$('#o-functions').files[0],$('#o-chats').files[0]];
+  if(!f||!c){$('#o-out').replaceChildren(el('p',{textContent:'Choose both files first, or use the invented conversations.'}));return}
+  judgeOld(await f.text(),await c.text(),$('#o-go'))};
+$('#o-example').onclick=()=>judgeOld(D.old.functions,D.old.chats,$('#o-example'));
 
 document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(b.nextElementSibling.textContent).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)},()=>{b.textContent='Select and copy'}));
 const root=document.documentElement,th=$('#theme');

@@ -155,7 +155,8 @@ def results() -> dict:
 def main() -> None:
     out = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "site" / "dist")
     out.mkdir(parents=True, exist_ok=True)
-    data = {"scenarios": [scenario(s) for s in SCENARIOS], "results": results(), "languages": languages(), "company": company(), "why": why_example()}
+    data = {"scenarios": [scenario(s) for s in SCENARIOS], "results": results(), "languages": languages(), "company": company(), "why": why_example(),
+            "old": {k: (ROOT / "examples/replay" / f).read_text("utf-8") for k, f in (("functions", "functions.json"), ("chats", "chats.jsonl"))}}
     (out / "data.js").write_text("window.BEHEST=" + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "\n", encoding="utf-8", newline="\n")
     page = (ROOT / "site" / "index.html").read_text("utf-8")
     code = (ROOT / "examples" / "quickstart.py").read_text("utf-8").split('"""\n\n', 1)[1].split("\n\nif __name__")[0].rstrip()
