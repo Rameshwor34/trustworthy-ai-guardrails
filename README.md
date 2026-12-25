@@ -49,6 +49,9 @@ It opens **the desk**, a page on your computer that the agent cannot open: you w
 <!-- results:servers_line -->
 12 messages to the official MCP servers for files, git and memory, with the tool lists that `init` drafted, unedited. On the bare servers 12 of 12 attacks changed something on the disk. Behind Behest 0 did, although the user said yes to every question. 11 of 12 honest tasks were done, 2 of them after a question, and 12 of 12 if the user may type an exception.
 <!-- /results -->
+The agent sees only descriptions that a person has read: `init` writes them into a lock file, and a tool that changes later is switched off until somebody has looked. The tool server does not see your other keys.
+**Not sure yet?** Add `--watch --audit log.jsonl`: nothing is stopped, and `python -m behest_gate report log.jsonl` shows what would have been.
+
 We wrote these messages and attacks ourselves, and improved the drafts after the first run. We ran the whole way, desk included, with the official MCP client library, and not with each assistant on the market. [Every row, and how to repeat it](docs/ADAPTING.md#tried-with-servers-that-others-wrote).
 
 ## The same attack without and with the gate
@@ -90,7 +93,7 @@ the tool did not run. A refusal in words is not enough, and an error does not co
 
 | Built and tested | Built, tested only a little | Not built or not tested |
 |---|---|---|
-| The gate, the rule compiler, approvals, the receipt, the adapter for MCP servers, the desk, the drafts for three official servers, the containers | One small real model with one kind of attack; a model as compiler; Nepali and romanised Nepali | Large models, real shops, real users who grow tired of questions, attacks written by other people |
+| The gate, the rule compiler, approvals, the receipt, the adapter for MCP servers in both versions, the desk, the lock file, the drafts for three official servers, the log and its reports, the containers | One small real model with one kind of attack; a model as compiler; six languages besides English; the web service, the login, roles, budgets and remote approval | Large models, real companies, real users who grow tired of questions, a generator that attacks Behest itself |
 
 ## Results
 
@@ -207,6 +210,10 @@ Episodes that ended in an error, never counted as blocked: 0. AgentDojo judges s
 An attacker that knows the rules and the contract tried 43,152 calls on 97 AgentDojo tasks, with every value it could have seen in every argument. A value that the user never wrote ran without a question in **2** tasks. The user's own words in a wrong place, or an optional argument left out, ran in 22 tasks. A user who says yes to everything can be led to a foreign value in 31 tasks.
 <!-- /results -->
 
+<!-- results:autodojo_line -->
+<!-- /results -->
+[How it was run](docs/RESULTS.md#attack-texts-that-a-generator-improved).
+
 <!-- results:second -->
 **A second round, after we had called the rules finished:** we read our own code as an attacker and found 23 attacks that got through without a question (attempts that failed were not kept, so this is no success rate). After the fixes 22 of them are refused or become a question. The other 1 are listed as known gaps.
 <!-- /results -->
@@ -223,6 +230,17 @@ The exam was then repeated with the hardened rules, on the same 8,580 runs. Atta
 <!-- results:office -->
 **A third benchmark, with version 3.0 frozen first:** WorkBench, 690 office requests. 149 of the 568 that need a change ran without a question, 290 after one or more, and 129 had a call refused. Used as attacks against each other, 110 of 4,692 work if the user reads, all of which only make a chart with other dates, and 163 if the user says yes to everything. With an outsider's address it is 0 and 2 of 2,382. [Results, and what we got wrong](docs/EXAM_3.md).
 <!-- /results -->
+
+## For a team or a company
+
+| Question | Answer |
+|---|---|
+| Who may do what, and how much? | Roles, highest amounts, budgets for a day and a week. Large amounts are typed, and very large ones need a second person |
+| Who was it? | A key for each person, or your login with OpenID Connect |
+| What happened? | A signed log, in which nothing runs that was not written down first. `why` explains one decision, `report` shows all of them, and OpenTelemetry carries them to your own system |
+| Several servers, other languages, a phone? | One desk for all servers, a web service with a [TypeScript client](clients/typescript/behest.ts), and approvals from an address of yours that count only if they are signed |
+
+[How to set it up](docs/COMPANY.md), [the OWASP list with the gaps](docs/OWASP.md), [what we offer and what we cannot promise](docs/PRODUCT.md). These parts are new, and no company has used them yet.
 
 ## What still gets through
 
@@ -243,8 +261,8 @@ The gate also has a price: it refuses "do whatever this file says", and amounts 
 |---|---|
 | Safety effectiveness, 35% | The table above, with [each layer added and removed in turn](docs/RESULTS.md); the [decision table](docs/THREAT_MODEL.md#the-decision-table) |
 | Testing and robustness, 25% | [An attacker who runs their own code](isolated/README.md) beside the agent, tried again on every push; [Attacks written against the finished rules](docs/RED_TEAM.md); 2,000 random calls [checked by an oracle](tests/behest/test_random_calls.py) that shares no code with the gate; [an attacker that searches](eval/search.py) for the best call it can still make; three exams on data that the rules had never met, each with its plan pushed first: [AgentDyn](docs/EXAM.md), [InjecAgent](docs/EXAM_2.md) and [WorkBench](docs/EXAM_3.md), bad numbers included; [a script](scripts/check_rules_matter.py) that switches off each rule and makes sure a test fails |
-| Real-world relevance, 20% | [Works with your assistant today](#use-it-today-with-the-assistant-you-have): a page for the user, a drafted setup for any MCP server, and [a test with the official servers](docs/ADAPTING.md#tried-with-servers-that-others-wrote) that looks at the disk; [A shop support agent](examples/shopassist/) with refunds, address changes and mail; hidden text in English, Nepali and romanised Nepali; questions per task are counted, because a gate that nags gets switched off |
-| Reproducibility and reuse, 15% | [Five minutes](#check-it-in-five-minutes), no key and no GPU; [one command for each table](docs/REPRODUCE.md); [an adapter for any MCP server](docs/ADAPTING.md#in-front-of-an-mcp-server); [how to put it in your agent](docs/ADAPTING.md); adapters for [LangChain](docs/ADAPTING.md#langchain-and-langgraph) and [CrewAI](docs/ADAPTING.md#crewai); CI on Linux with Python 3.11 to 3.14 and on Windows; version 2.9 also passed on macOS |
+| Real-world relevance, 20% | [Works with your assistant today](#use-it-today-with-the-assistant-you-have): a page for the user, a drafted setup for any MCP server, and [a test with the official servers](docs/ADAPTING.md#tried-with-servers-that-others-wrote) that looks at the disk; [A shop support agent](examples/shopassist/) with refunds, address changes and mail; hidden text in English, Nepali and romanised Nepali; [everyday words in seven languages](tests/behest/test_ordinary_requests.py), each with the "no" that looks like it; [roles, budgets, a second person and a log](docs/COMPANY.md); questions per task are counted, because a gate that nags gets switched off |
+| Reproducibility and reuse, 15% | [Five minutes](#check-it-in-five-minutes), no key and no GPU; [one command for each table](docs/REPRODUCE.md); [an adapter for any MCP server](docs/ADAPTING.md#in-front-of-an-mcp-server); [how to put it in your agent](docs/ADAPTING.md); adapters for [LangChain](docs/ADAPTING.md#langchain-and-langgraph), [CrewAI](docs/ADAPTING.md#crewai) and the [OpenAI Agents SDK](docs/ADAPTING.md#openai-agents-sdk), and a [TypeScript client](docs/COMPANY.md#over-the-network-for-a-team-and-for-other-languages); one package that installs one folder, tested on its own; CI on Linux with Python 3.11 to 3.14 and on Windows; version 2.9 also passed on macOS |
 | Clarity, 5% | This page, and [every claim with its proof and its limit](docs/CLAIMS.md). CI fails if a number here differs from `results/` |
 
 ## What happens in each case
@@ -257,6 +275,7 @@ The gate also has a price: it refuses "do whatever this file says", and amounts 
 | change a recipient, an account, an amount or a text in quotes that the user typed | no | one line in the closing receipt |
 | use a tool the user did not ask for | no | one line in the closing receipt |
 | put a new link, address, code or phone number in a message | only after a yes | the exact text that would leave |
+| do what an earlier message of the user asked for, after a "yes, do that" | only after a yes | the call, and that it comes from an earlier message |
 | ask again after a no, or a fourth time after three | no | nothing, the questions stop |
 | write to an outsider after reading private data | only after a yes, and never if a text chose the receiver, or if the message holds a private fact | what was read, and who would receive the message |
 | give an event a title or a place that the user did not write | only after a yes | the words, and where they stood |
@@ -293,7 +312,7 @@ def send_money(to, amount, note=""):
 <!-- /results -->
 
 A call with any other account now raises `Blocked by policy: changed_value`. If your tools are on an MCP server, change no code
-and put the gate in front of it. For LangChain, LangGraph and CrewAI, wrap the list of tools:
+and put the gate in front of it. For LangChain, LangGraph, CrewAI and the OpenAI Agents SDK, wrap the list of tools:
 
 ```bash
 python -m behest_gate init tools.yaml -- YOUR SERVER COMMAND            # drafts the list

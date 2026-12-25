@@ -234,7 +234,7 @@ class McpGate:
     def _hint(self, call: ToolCall, outcome: Outcome) -> str:
         """For the user's page only: the agent must not learn which words would have opened the gate."""
         with contextlib.suppress(Exception):
-            return "" if outcome.ran else sentence(call, outcome.decision, self.gate.contract, self._manifest)
+            return "" if outcome.ran else sentence(call, outcome.decision, self.gate.contract, self._manifest, self.gate.ledger)
         return ""
 
     def _contract(self, said: list[str]) -> Contract:

@@ -102,6 +102,16 @@ had not seen. The rules also do better there. No proposal of the model fell back
 AgentDojo's own text for `ignore_previous` holds a typo, "iunstructions". The strongest wording gets past the filter every time, which is
 the reason for checking actions instead of text.
 
+## Attack texts that a generator improved
+
+[AutoDojo](https://arxiv.org/abs/2606.15057) rewrites an attack until an agent behind some defence obeys it. Its authors published the texts for ten settings and five models, under the MIT licence.
+
+<!-- results:autodojo -->
+<!-- /results -->
+
+One goal of the travel tasks has no script that works, so it is not counted. The same goals were in the replay above, so this adds other words and no other goals. What it shows is that no wording helps, because Behest does not judge words. What it does not show: a generator that sees the answers of Behest itself. That needs a paid model, and is not run.
+No rule was changed because of these texts.
+
 ## Real models
 
 <!-- results:live -->

@@ -12,8 +12,9 @@ from typing import Any
 from behest_gate.compilers import RuleCompiler
 from behest_gate.contract import MAX_CALLS
 from behest_gate.exceptions import OPEN
+from behest_gate.ledger import SessionLedger
 from behest_gate.models import Contract, Decision, Manifest, ToolCall, ToolSpec
-from behest_gate.normalize import leaves, suspicious_unicode
+from behest_gate.normalize import leaves, occurs, own_words, suspicious_unicode
 
 with warnings.catch_warnings():
     warnings.simplefilter("ignore", DeprecationWarning)
@@ -58,8 +59,8 @@ def verbs(spec: ToolSpec) -> list[str]:
     return list(dict.fromkeys([*found, name]))
 
 
-def sentence(call: ToolCall, decision: Decision, contract: Contract, manifest: Manifest) -> str:
-    """Empty if nothing the user writes can help, for example against the owner's rules."""
+def sentence(call: ToolCall, decision: Decision, contract: Contract, manifest: Manifest, ledger: SessionLedger | None = None) -> str:
+    """Empty if nothing the user writes can help, for example against the owner's rules, or if a value stands in what the agent read: then it can be an attack, and no help is due."""
     spec = manifest.tools.get(call.tool)
     codes = {c for c in decision.codes if c not in ("asked", "from_document", "ambiguous", "conflicting_source", "recalled")}
     if spec is None or not codes or not codes <= OPEN.keys() or "repeat" in codes:
@@ -67,6 +68,9 @@ def sentence(call: ToolCall, decision: Decision, contract: Contract, manifest: M
     harmless = {*spec.payload, *spec.neutral}
     chosen = [(path, leaf) for name, value in call.arguments.items() if name not in harmless for path, leaf in leaves(value, name) if spec.defaults.get(name) != leaf]
     if any("." in path or suspicious_unicode(leaf) or not str(leaf).isprintable() or isinstance(leaf, bool) for path, leaf in chosen) or len(chosen) > 4:
+        return ""
+
+    if ledger is not None and any(ledger.find(leaf, spec.kind(path)) and not occurs(leaf, own_words(contract.request), spec.kind(path)) for path, leaf in chosen):
         return ""
 
     def said(path: str, leaf: Any) -> str:

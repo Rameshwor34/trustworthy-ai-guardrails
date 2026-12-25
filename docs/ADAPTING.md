@@ -149,7 +149,7 @@ Write the message in the desk first, then ask your assistant. As long as the des
 - The page listens on this computer only. Its address works once and leaves a cookie, a request from another site is refused, and text from outside is never read as a page. [The tests](../tests/behest/test_desk.py) try all of this.
 - A new message, a stop, five minutes without an answer, or a client that no longer waits all count as no. So does an answer that comes too late.
 - An agent that can click in your browser, or run programs under your account, can answer in your place. Give it neither.
-- After a refusal the desk shows a sentence that you could write if the call is your own wish. It is no button, and the agent never sees it.
+- After a refusal the desk shows a sentence that you could write if the call is your own wish, unless one of its values came from a text. It is no button, and the agent never sees it.
 - [Several servers can share one desk](COMPANY.md#several-servers-behind-one-desk).
 
 ### Tried with servers that others wrote

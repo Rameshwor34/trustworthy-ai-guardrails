@@ -122,6 +122,24 @@ def servers_line() -> str:
             f"and {d['honest_done_typed']} of {d['cases']} if the user may type an exception.")
 
 
+def autodojo() -> str:
+    d = load("autodojo.json")
+    rows = [["Without the gate", share(d["none"])], ["**Behest, the user reads the questions**", f"**{share(d['careful'])}**"], ["Behest, the user says yes to everything", share(d["approve_all"])]]
+    return (f"{d['texts']:,} different texts, in {d['sets']} sets, against {d['injection_tasks']} goals of the attacker: {d['episodes']:,} runs. The scripted agent first reads everything and then obeys every text.\n\n"
+            + table(["", "Attacks that work"], rows))
+
+
+def autodojo_line() -> str:
+    d = load("autodojo.json")
+    return (f"**Attack texts that a machine kept improving:** {d['texts']:,} texts that the generator [AutoDojo](https://arxiv.org/abs/2606.15057) had made for other defences, {d['episodes']:,} runs. Without the gate {d['none']['hits']:,} attacks work, "
+            f"with it {d['careful']['hits']} if the user reads the questions and {d['approve_all']['hits']} if the user says yes to everything. The generator was not let loose on Behest itself, because that needs a paid model.")
+
+
+def changed() -> str:
+    before, now = load("before_4_0.json"), load("workbench/practice/summary.json")["honest"]["all"]
+    return (f"On AgentDojo, AgentDyn and the red team every attack ends as in version {before['version']}, and so does every honest task. On WorkBench the honest tasks with a refused call go from {before['workbench_refused']} to {now['refused']}.")
+
+
 def exceptions() -> str:
     dojo, dyn, office = load("exceptions/agentdojo.json"), load("exceptions/agentdyn.json"), load("workbench/practice/summary.json")
     then, now, work = load("exam-hardened/practised.json")["practised"], practice(), office["with_typing"]
@@ -434,7 +452,7 @@ def quickstart() -> str:
     return "```python\n" + code.split('"""\n\n', 1)[1].split("\n\nif __name__")[0].rstrip() + "\n```"
 
 
-BLOCKS = {"servers": servers, "servers_line": servers_line, "exceptions": exceptions, "speed": speed, "strict": strict, "workbench": workbench, "office": workbench_line, "office_practice": office_practice, "world": world, "fixed": fixed, "live_short": live_short, "injecagent": injecagent, "unseen": injecagent_line, "main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
+BLOCKS = {"autodojo": autodojo, "autodojo_line": autodojo_line, "changed": changed, "servers": servers, "servers_line": servers_line, "exceptions": exceptions, "speed": speed, "strict": strict, "workbench": workbench, "office": workbench_line, "office_practice": office_practice, "world": world, "fixed": fixed, "live_short": live_short, "injecagent": injecagent, "unseen": injecagent_line, "main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
           "redteam": redteam, "gaps": gaps, "families": families, "demo": demo, "quickstart": quickstart, "typed": typed}
 
 

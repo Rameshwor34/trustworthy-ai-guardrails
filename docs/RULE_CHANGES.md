@@ -280,6 +280,6 @@ On 25 December 2026 we looked for reasons why a company would say no to version 
 
 | Rules | What was seen before it | Results |
 |---|---|---|
-| `DIGEST`, the hash in every result file | everything, the third exam included. The texts of AutoDojo were opened after these rules were finished | `results/exceptions/`, `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/`, `results/small_world.json`, `results/workbench/practice/`, `results/real_servers.json`, `results/autodojo.json` |
+| `5daec2366771b8b9`, the hash in every result file | everything, the third exam included. The texts of AutoDojo were opened after the last change to a decision, and none was changed because of them | `results/exceptions/`, `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/`, `results/small_world.json`, `results/workbench/practice/`, `results/real_servers.json`, `results/autodojo.json` |
 
 The first live runs used the frozen version 2 (`e8c0592052953eba`) and are in `results/live/version-2-frozen/`. The rows of later versions use the same pairs, which had been seen by then.

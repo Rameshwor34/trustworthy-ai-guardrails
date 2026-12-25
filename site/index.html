@@ -387,7 +387,7 @@ def judge(raw):
     gate._exceptions = lambda request: shown.append(request) or d.get("typed", "")
     ran = r.verdict == "deny" and gate.run(call, lambda **_: "done").ran
     return json.dumps({"verdict": r.verdict, "codes": r.codes, "ask": describe(call, r) if r.verdict == "confirm" else "", "preview": preview(gate.contract, MANIFEST),
-                       "stop": shown[0].text if shown else "", "ran": ran, "hint": sentence(call, r, gate.contract, MANIFEST)})
+                       "stop": shown[0].text if shown else "", "ran": ran, "hint": sentence(call, r, gate.contract, MANIFEST, gate.ledger)})
 judge
 `;
 const issue=(s,r)=>{const a={...s.args};if('amount' in a&&a.amount.trim()&&isFinite(a.amount))a.amount=+a.amount;
