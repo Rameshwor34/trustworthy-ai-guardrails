@@ -47,6 +47,14 @@ def test_several_programs_can_share_one_log(tmp_path):
     assert all([e["number"] for e in entries if e["who"] == w] == list(range(40)) for w in range(4))
 
 
+def test_two_gates_take_turns_in_one_log(tmp_path):
+    first, second = AuditLog(tmp_path / "a"), AuditLog(tmp_path / "a")
+    for number in range(3):
+        first.append("first", number=number)
+        second.append("second", number=number)
+    assert verify(tmp_path / "a") and [e["n"] for e in read(tmp_path / "a")] == list(range(6))
+
+
 def test_a_change_is_noticed_while_the_log_is_still_in_use(tmp_path):
     log = AuditLog(tmp_path / "a")
     log.append("one", amount=20)
