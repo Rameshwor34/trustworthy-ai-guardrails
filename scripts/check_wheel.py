@@ -44,8 +44,9 @@ def main() -> int:
             if done.returncode or "refund" not in done.stdout:
                 print(f"{command} failed:\n{done.stdout}{done.stderr}")
                 return 1
-        parts = json.loads(subprocess.run([python, "-m", "pip", "inspect"], capture_output=True, text=True, check=True).stdout)["installed"]
-    parts = sorted((p["metadata"] for p in parts if p["metadata"]["name"] != "pip"), key=lambda m: m["name"].lower())
+        ask = "import json; from importlib.metadata import distributions as d; print(json.dumps([{'name': x.name, 'version': x.version} for x in d()]))"
+        parts = json.loads(subprocess.run([python, "-c", ask], cwd=place, capture_output=True, text=True, check=True).stdout)
+    parts = sorted((p for p in parts if p["name"] != "pip"), key=lambda p: p["name"].lower())
     if chosen.parts:
         components = [{"type": "library", "name": m["name"], "version": m["version"], "purl": f"pkg:pypi/{m['name'].lower().replace('_', '-')}@{m['version']}"} for m in parts]
         Path(chosen.parts).write_text(json.dumps({"bomFormat": "CycloneDX", "specVersion": "1.5", "version": 1, "components": components}, indent=1) + "\n", encoding="utf-8")
