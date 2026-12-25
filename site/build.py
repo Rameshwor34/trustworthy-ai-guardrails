@@ -160,6 +160,7 @@ def main() -> None:
     page = (ROOT / "site" / "index.html").read_text("utf-8")
     code = (ROOT / "examples" / "quickstart.py").read_text("utf-8").split('"""\n\n', 1)[1].split("\n\nif __name__")[0].rstrip()
     (out / "index.html").write_text(page.replace("{{quickstart}}", html.escape(code)).replace("{{servers}}", html.escape(servers_line().replace("`", ""))), encoding="utf-8", newline="\n")
+    shutil.copy(ROOT / "site" / "test.html", out / "test.html")
     shutil.copy(ROOT / "site" / "favicon.svg", out / "favicon.svg")
     shutil.copy(ROOT / "docs" / "images" / "desk.png", out / "desk.png")
     shutil.copytree(ROOT / "site" / "fonts", out / "fonts", dirs_exist_ok=True)
@@ -170,10 +171,11 @@ def main() -> None:
                     info = zipfile.ZipInfo(path.relative_to(ROOT).as_posix(), (2026, 1, 1, 0, 0, 0))
                     info.compress_type = zipfile.ZIP_DEFLATED
                     archive.writestr(info, path.read_bytes())
-    page = (out / "index.html").read_text("utf-8")  # a browser must not combine a new page with old files from its cache
-    for name in ("data.js", "gate.zip", "desk.png"):
-        page = page.replace(f'"{name}"', f'"{name}?{hashlib.sha256((out / name).read_bytes()).hexdigest()[:10]}"').replace(f"'{name}'", f"'{name}?{hashlib.sha256((out / name).read_bytes()).hexdigest()[:10]}'")
-    (out / "index.html").write_text(page, encoding="utf-8", newline="\n")
+    for file in ("index.html", "test.html"):  # a browser must not combine a new page with old files from its cache
+        page = (out / file).read_text("utf-8")
+        for name in ("data.js", "gate.zip", "desk.png"):
+            page = page.replace(f'"{name}"', f'"{name}?{hashlib.sha256((out / name).read_bytes()).hexdigest()[:10]}"').replace(f"'{name}'", f"'{name}?{hashlib.sha256((out / name).read_bytes()).hexdigest()[:10]}'")
+        (out / file).write_text(page, encoding="utf-8", newline="\n")
     print(f"wrote {out}")
 
 

@@ -1,6 +1,25 @@
 # Ten minutes with a real person
 
-No real user has tried Behest yet. This is a plan for three to five people. It is too few for a statistic and enough to find the worst mistakes.
+This is a plan for three to five people. It is too few for a statistic and enough to find the worst mistakes.
+
+<!-- results:people -->
+Nobody has done the test yet, so there is nothing to report.
+<!-- /results -->
+
+## With a link
+
+Send people [this page](https://rameshwor34.github.io/trustworthy-ai-guardrails/behest/test.html). It works on a phone and leads through five tasks with the real gate. Nothing leaves the page by itself: at the end it makes one line of text, and the person sends it back to you.
+
+```bash
+python scripts/people.py add            # paste that line
+python scripts/render_results.py        # fills in the table above
+```
+
+The answers go into `results/people.json`: the words, the seconds and what was understood. No names. Publish them even if they are bad. If somebody says yes to the wrong amount, that is the most useful line of all.
+
+Do not explain anything before they are done, and do not count yourself.
+
+## Side by side, with the desk
 
 **Before:** `python -m behest_gate desk` on your computer. Open an empty note for each person. Tell them: "We test the program and not you. Say aloud what you think." Then help with nothing.
 
@@ -13,5 +32,3 @@ No real user has tried Behest yet. This is a plan for three to five people. It i
 | 5. "What can this program not protect you from?" | Their answer, word for word |
 
 **After:** What was confusing? Would they switch it off after a day? Why?
-
-**Write the result** into `results/people.json`: for each person the words they typed, done or not, seconds, and whether they read the question. No names and nothing else about them. Publish it even if it is bad. If somebody says yes to an attack, that is the most useful line of all.

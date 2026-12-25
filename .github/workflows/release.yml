@@ -1,6 +1,6 @@
 name: Release
 # Runs for a tag such as v4.0.0. It builds the package, lists its parts and signs both, so that anybody can check with
-# `gh attestation verify` that the file was built from this repository. A person then publishes it.
+# `gh attestation verify` that the file was built from this repository. Publish the release on GitHub with a new tag: the files are added to it.
 on:
   push:
     tags: ["v*"]
@@ -28,3 +28,16 @@ jobs:
         with:
           name: dist
           path: dist/
+  attach:  # with a right to write that the build itself does not have
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with:
+          name: dist
+          path: dist/
+      - run: gh release upload "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY"

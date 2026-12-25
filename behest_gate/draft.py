@@ -203,6 +203,48 @@ def main(target: str, command: list[str], folder: str | None = None, names: list
     return 0
 
 
+_NAMES = re.compile(r"(?:^|_)(?:id|name|key|number|ref|reference)$")
+_READS = re.compile(r"^(?:get|read|list|search|find|fetch|look_?up|show|view|query|count|describe)(?:_|$)")
+
+
+def as_tools(given: Any) -> list[dict[str, Any]]:
+    """A list of functions as OpenAI, Anthropic or MCP write them, in the form of MCP. Nobody says there which of them only read, so the name has to do."""
+    given = given.get("tools") or given.get("functions") if isinstance(given, dict) else given
+    tools = []
+    for item in given if isinstance(given, list) else ():
+        made = item.get("function", item) if isinstance(item, dict) else {}
+        if not isinstance(made, dict) or not isinstance(made.get("name"), str):
+            continue  # a tool of the model's provider, such as hosted search: its calls never pass here
+        schema = made.get("inputSchema") or made.get("input_schema") or made.get("parameters") or {}
+        tools.append({"name": made["name"], "description": made.get("description") or "", "inputSchema": schema, "annotations": made.get("annotations") or {"readOnlyHint": bool(_READS.match(_snake(made["name"])))}})
+    if not tools:
+        raise ValueError("no function with a name was found in this file")
+    return tools
+
+
+def from_functions(target: str, source: str) -> int:
+    path = Path(target)
+    if path.exists():
+        print(f"{path} is there already. Choose another name, so that no list of yours is lost.", file=sys.stderr)
+        return 2
+    tools = as_tools(json.loads(Path(source).read_text("utf-8-sig")))
+    setup, checks = draft(tools)
+    reads = [n for n, s in setup["tools"].items() if not s["side_effect"]]
+    for spec in (setup["tools"][n] for n in reads):  # "the amount is in ticket T-9": the argument that names what was read
+        if named := [a for a in spec["neutral"] if _NAMES.search(_snake(a)) and spec.get("params", {}).get(a) == "string"]:
+            spec.setdefault("source_args", named)
+    checks[""] = [f"by their names these tools only read, so their calls are not stopped. Is that true? {', '.join(reads)}"] if reads else []
+    bad = _tell(tools)
+    path.write_text(as_text(setup, checks).replace("what the server says about its own tools", "your list of functions"), encoding="utf-8")
+    load_setup(path)
+    changing = [n for n in setup["tools"] if n not in reads]
+    print(f"Wrote {path}: {len(tools)} tools, {len(changing)} of them change something ({', '.join(changing) or 'none'}).")
+    if bad:
+        print(f"Take these out unless you wrote them yourself: {', '.join(bad)}")
+    print(f"Read the lines with CHECK. Then try it on conversations that you already have:\n  python -m behest_gate replay {path} OLD-CHATS.jsonl")
+    return 0
+
+
 def look_again(target: str, command: list[str], accept: list[str], yes: bool = False) -> int:
     """After an update of the server: show what changed, and keep it only if a person says so."""
     _, facts = load_setup(target)

@@ -6,8 +6,10 @@ Try it
   python -m behest_gate desk
 Set it up
   python -m behest_gate init TOOLS.yaml [--folder FOLDER] [--env NAME ...] -- SERVER COMMAND
+  python -m behest_gate init TOOLS.yaml --functions FILE.json                     from the function list that you give the model
   python -m behest_gate read TOOLS.yaml [--accept TOOL ...] -- SERVER COMMAND     after an update of the server
   python -m behest_gate check TOOLS.yaml                                          say in plain words what the setup means
+  python -m behest_gate replay TOOLS.yaml OLD-CHATS.jsonl [--html FILE]           what it would have done in conversations that you already have
 Use it
   python -m behest_gate mcp TOOLS.yaml (--desk | --request-file FILE) [--watch] [--audit LOG] [--key FILE] [--exceptions] -- SERVER COMMAND
   python -m behest_gate serve TOOLS.yaml ACCESS.yaml [--audit LOG] [-- SERVER COMMAND]   over the network, for teams and other languages
@@ -41,7 +43,10 @@ def _mcp(options: argparse.Namespace, command: list[str]) -> int:
 
 
 def _init(options: argparse.Namespace, command: list[str]) -> int:
-    from behest_gate.draft import main
+    from behest_gate.draft import from_functions, main
+
+    if options.functions:
+        return from_functions(options.tools, options.functions)
 
     return main(options.tools, command, options.folder, options.env)
 
@@ -62,6 +67,26 @@ def _check(options: argparse.Namespace, _: list[str]) -> int:
         print("Descriptions: nobody has read them yet. `python -m behest_gate read` shows them and remembers them")
     elif lock is not None and (missing := [t for t in manifest.tools if t not in lock["tools"]]):
         print(f"Descriptions: not read yet, so switched off: {', '.join(missing)}")
+    return 0
+
+
+def _replay(options: argparse.Namespace, _: list[str]) -> int:
+    from behest_gate.audit import AuditLog
+    from behest_gate.old_chats import as_page, as_text, read_chats, replay
+    from behest_gate.settings import load_setup
+
+    manifest, facts = load_setup(options.tools)
+    hide = facts["hider"].tree if facts.get("hider") else None
+    log = AuditLog(options.audit, hide=hide, context=lambda: {"rules": facts["version"], "session": "replay"}) if options.audit else None
+    if log is not None:
+        log.append("gate started", setup=Path(options.tools).name, watch_only=True, tools=sorted(manifest.tools))
+    found = replay(read_chats(options.chats), manifest, facts, log)
+    found = hide(found) if hide else found
+    if options.html:
+        Path(options.html).write_text(as_page(found), encoding="utf-8")
+        print(f"Wrote {options.html}. It holds the words of your users.")
+    else:
+        print(as_text(found))
     return 0
 
 
@@ -162,10 +187,14 @@ def _parser() -> argparse.ArgumentParser:
     init = command("init", _init, "tools")
     init.add_argument("--folder", help="the folder that a file server works in")
     init.add_argument("--env", nargs="+", default=[], metavar="NAME", help="variables that the server needs, such as a key. It sees no others")
+    init.add_argument("--functions", metavar="FILE", help="a JSON list of functions as OpenAI, Anthropic or MCP write them, in place of a server")
     again = command("read", _read, "tools")
     again.add_argument("--accept", nargs="+", default=[], metavar="TOOL", help="a tool whose description gives orders, and that you want all the same")
     again.add_argument("--yes", action="store_true", help="you have read the descriptions")
     command("check", _check, "tools")
+    old = command("replay", _replay, "tools", "chats")
+    old.add_argument("--html", metavar="FILE", help="a page with every call that would have been stopped or asked")
+    old.add_argument("--audit", metavar="FILE", help="write a log too, for `why`, `learn` and `report`")
     mcp = command("mcp", _mcp, "tools")
     message = mcp.add_mutually_exclusive_group(required=True)
     message.add_argument("--request-file", help="where your program writes what the user typed")

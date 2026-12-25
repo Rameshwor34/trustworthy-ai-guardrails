@@ -48,6 +48,9 @@ def numbers(entries: Iterable[Entry]) -> dict[str, Any]:
         if entry["ran"] and entry["verdict"] == "deny":  # only while watching
             days[day]["would stop"] += 1
             tools[tool]["would stop"] += 1
+        elif entry["ran"] and entry["verdict"] == "confirm" and not entry.get("answers"):  # nobody was asked: the same
+            days[day]["would ask"] += 1
+            tools[tool]["would ask"] += 1
         if not entry["ran"] or entry["verdict"] == "deny":
             reasons[why_code(entry)] += 1
         if entry.get("person"):
@@ -76,7 +79,7 @@ def warnings(found: dict[str, Any]) -> list[str]:
     return out
 
 
-_COLUMNS = ("ran", "failed", "stopped", "would stop", "questions")
+_COLUMNS = ("ran", "failed", "stopped", "would stop", "would ask", "questions")
 
 
 def as_text(found: dict[str, Any]) -> str:
