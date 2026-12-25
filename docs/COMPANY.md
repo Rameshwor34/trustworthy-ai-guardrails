@@ -2,6 +2,19 @@
 
 Everything here is optional and off until you write it into the setup file. Each part has tests, and we name them. No company has run it yet, so test it on your own data first.
 
+## Before you connect anything
+
+```bash
+python -m behest_gate init tools.yaml --functions functions.json                    # the function list that you give the model: OpenAI, Anthropic or MCP
+python -m behest_gate replay tools.yaml old-chats.jsonl --html report.html          # what Behest would have done in conversations that you already have
+```
+
+Nothing runs and nothing leaves your computer. The file holds one conversation in each line, as a list of messages of the OpenAI or Anthropic API. For each call that would have been stopped or asked, the report shows what the user had written,
+what the agent called, and where the agent had read the value. Whether the stop was right is for you to say: only you know what the user wanted. Try it with [four invented conversations](../examples/replay/).
+
+The list drafted from functions guesses from a tool's name whether it only reads, because nobody says so there. Read the line with CHECK. Budgets for a day or a week are not counted, and an answer of the agent is never taken for the user's word.
+With `--audit new-log.jsonl` you can also use `why`, `learn` and `report` on the result.
+
 ## Before you start
 
 ```bash
@@ -129,7 +142,7 @@ python -m behest_gate verify logs/ --head HASH --public log.pub
 ## Where each part is tested
 
 [The holes in the MCP path](../tests/behest/test_mcp_holes.py), [the log and the reports](../tests/behest/test_log.py), [budgets, roles, the second person and async tools](../tests/behest/test_people.py),
-[the service, the login, remote approval and TypeScript](../tests/behest/test_service.py), [everyday words and other languages](../tests/behest/test_ordinary_requests.py).
+[the service, the login, remote approval and TypeScript](../tests/behest/test_service.py), [everyday words and other languages](../tests/behest/test_ordinary_requests.py), [old conversations](../tests/behest/test_old_chats.py).
 
 ## Not there yet
 

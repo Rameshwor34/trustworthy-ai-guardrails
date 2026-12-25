@@ -281,6 +281,14 @@ On AgentDojo, AgentDyn and the red team every attack ends as in version 3.4, and
 
 | Rules | What was seen before it | Results |
 |---|---|---|
-| `5daec2366771b8b9`, the hash in every result file | everything, the third exam included. The texts of AutoDojo were opened after the last change to a decision, and none was changed because of them | `results/exceptions/`, `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/`, `results/small_world.json`, `results/workbench/practice/`, `results/real_servers.json`, `results/autodojo.json` |
+| `5daec2366771b8b9` | everything, the third exam included. The texts of AutoDojo were opened after the last change to a decision, and none was changed because of them | `results/exceptions/`, `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/`, `results/small_world.json`, `results/workbench/practice/`, `results/real_servers.json`, `results/autodojo.json` |
+
+## Version 4.1
+
+Version 4.1 changes no decision. It adds `replay` for old conversations, `init --functions`, a column for what would have been asked, and the test page for people. The benchmarks were run again, because the hash covers every file of the package.
+
+| Rules | What was seen before it | Results |
+|---|---|---|
+| `3ac3e3d128d08eb6`, the hash in every result file | as for version 4.0 | the same files. Those of 4.0 (`5daec2366771b8b9`) are in the release `v4.0.0` |
 
 The first live runs used the frozen version 2 (`e8c0592052953eba`) and are in `results/live/version-2-frozen/`. The rows of later versions use the same pairs, which had been seen by then.

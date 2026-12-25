@@ -10,7 +10,7 @@
 |---|---|
 | Does it stop attacks? | [Three benchmarks, the bad numbers included](RESULTS.md) |
 | Does it get in the way? | Yes, sometimes. On a benchmark it had never seen it refused a call in 18 of 23 honest tasks, most of them delegated work. [All limits](../LIMITATIONS.md) |
-| Can we try it without risk? | Yes: `--watch` stops nothing and writes a report |
+| Can we try it without risk? | Yes. `replay` judges conversations that you already have and runs nothing. `--watch` stands in the live system, stops nothing and writes a report. [How](COMPANY.md#before-you-connect-anything) |
 | Roles, login, two people, budgets, export to our security system | [Built and tested here, not yet used by a company](COMPANY.md) |
 | How does it map to OWASP? | [A table with the gaps](OWASP.md) |
 | Who else uses it? | Nobody yet. You would be the first |
@@ -19,7 +19,7 @@
 
 The code stays free under the MIT licence. What could be paid for is work around it.
 
-1. **Trial, four weeks.** We write the tool list for one assistant together, watch for two weeks, look at the report, then switch it on. You get the report either way.
+1. **Trial, four weeks.** We write the tool list for one assistant together, judge your old conversations with it, watch for two weeks, look at the report, then switch it on. You get the report either way.
 2. **Yearly support.** Repairs within an agreed time, updates of tool lists when servers change, new languages and phrases from your own refused requests, a yearly test with new attacks.
 
 The price is open. It depends on what one wrong refund or one leaked record costs you, and the trial is there to find that out. We name no value for the project, because without customers any number would be invented.

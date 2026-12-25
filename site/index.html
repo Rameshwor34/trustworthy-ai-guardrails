@@ -101,7 +101,7 @@ textarea.yours,.yoursfield{border-color:var(--yours);border-width:4px}
 .said{display:grid;gap:2px;border-left:10px solid var(--c);padding:4px 0 4px 16px;margin:0 0 18px}.said p{margin:0;white-space:pre-line}.said p:first-child{color:var(--soft);font-size:16px}.said q{quotes:none;font:500 22px/1.4 var(--head)}.said b{color:var(--c)}
 .limits{border:2px solid var(--ink);border-radius:6px;padding:clamp(16px,2.6vw,30px);margin:0 0 16px}.limits output{font:700 30px var(--head);font-variant-numeric:tabular-nums}.limits input[type=range]{width:100%;padding:0;border:0;accent-color:var(--yours);height:36px;margin:0;background:none}
 .scale{display:flex;height:14px;margin:0 8px 18px;gap:2px}.scale i{background:var(--c)}.limits .end{margin:0;min-height:62px}
-.report{display:block;width:100%;height:560px;border:2px solid var(--ink);border-radius:6px;margin:0 0 12px;background:var(--page)}#old .go{margin:0}.asks{margin-bottom:20px}.asks td:first-child{font-weight:600;width:34%}
+.report{display:block;width:100%;height:560px;border:2px solid var(--ink);border-radius:6px;margin:0 0 12px;background:var(--page)}#old .go{margin:0;border-color:var(--ink);background:var(--ink);color:var(--page);padding:5px 18px}.asks{margin-bottom:20px}.asks td:first-child{font-weight:600;width:34%}
 #maker label{align-content:end}#maker label:first-child{grid-column:1/-1}#use pre code{white-space:pre-wrap;overflow-wrap:anywhere}
 .typed{margin-top:28px}.typed form{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin:18px 0 8px}.typed label{display:grid;gap:6px;font-weight:600;flex:1 1 260px}.typed input{font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:4px;background:var(--page);color:var(--ink)}.typed [role=status]{font-weight:600;min-height:1.5em}
 .go[disabled]{opacity:.6;cursor:wait}
@@ -132,8 +132,8 @@ footer p{margin:0}
 </section>
 
 <section class="film" id="video" aria-labelledby="film-h">
-  <h2 id="film-h">See it in two minutes</h2>
-  <video controls preload="none" playsinline width="1920" height="1080" poster="behest-demo.jpg" src="behest-demo.mp4"><a href="behest-demo.mp4">Download the video</a></video>
+  <h2 id="film-h">See it in under three minutes</h2>
+  <video controls preload="none" playsinline width="1920" height="1080" poster="behest-demo.jpg" src="behest-demo.mp4?v=41"><a href="behest-demo.mp4">Download the video</a></video>
   <p class="note">With sound, and captions in the picture. The voice is synthetic. The questions and decisions come from runs of the real gate, and every number is in the repository.</p>
 </section>
 
@@ -241,7 +241,7 @@ python -m behest_gate demo</code></pre>
       <p>The same on your own computer:</p>
       <pre><code>python -m behest_gate init tools.yaml --functions functions.json
 python -m behest_gate replay tools.yaml old-chats.jsonl --html report.html</code></pre>
-      <h3>Try it for a week without stopping anything</h3>
+      <h3>Then for a week, without stopping anything</h3>
       <p>With <code>--watch</code> every call runs, and a report shows what would have been stopped or asked. After that, each decision can be explained from the log:</p>
       <pre class="dialog"><span id="why-line">python -m behest_gate why log.jsonl 1</span>
 

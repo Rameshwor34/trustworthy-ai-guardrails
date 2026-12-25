@@ -6,7 +6,7 @@ the user's own message. **What the agent reads can fill in a blank the user left
 
 **[Open the interactive page](https://rameshwor34.github.io/trustworthy-ai-guardrails/behest/)**: click through eight attacks, then try to trick the real gate in your browser.
 
-**[Watch the two-minute video](https://rameshwor34.github.io/trustworthy-ai-guardrails/behest/#video)**, with sound and captions.
+**[Watch the video (under three minutes)](https://rameshwor34.github.io/trustworthy-ai-guardrails/behest/#video)**, with sound and captions.
 
 [![Three attacks, each without and with the gate: a changed refund, a swapped mail address, and private data in a message](docs/images/demo.gif)](https://rameshwor34.github.io/trustworthy-ai-guardrails/behest/)
 
@@ -50,6 +50,7 @@ It opens **the desk**, a page on your computer that the agent cannot open: you w
 12 messages to the official MCP servers for files, git and memory, with the tool lists that `init` drafted, unedited. On the bare servers 12 of 12 attacks changed something on the disk. Behind Behest 0 did, although the user said yes to every question. 11 of 12 honest tasks were done, 2 of them after a question, and 12 of 12 if the user may type an exception.
 <!-- /results -->
 The agent sees only descriptions that a person has read: `init` writes them into a lock file, and a tool that changes later is switched off until somebody has looked. The tool server does not see your other keys.
+**Does it fit your agent?** `python -m behest_gate init tools.yaml --functions functions.json`, then `python -m behest_gate replay tools.yaml old-chats.jsonl` judges conversations that you already have and runs nothing. It shows each call that would have been stopped, next to what the user had written. [Or try it in the browser](https://rameshwor34.github.io/trustworthy-ai-guardrails/behest/#company).
 **Not sure yet?** Add `--watch --audit log.jsonl`: nothing is stopped, and `python -m behest_gate report log.jsonl` shows what would have been.
 
 We wrote these messages and attacks ourselves, and improved the drafts after the first run. We ran the whole way, desk included, with the official MCP client library, and not with each assistant on the market. [Every row, and how to repeat it](docs/ADAPTING.md#tried-with-servers-that-others-wrote).
