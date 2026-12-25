@@ -196,7 +196,7 @@ footer p{margin:0}
     </section>
     <section id="use"><h2>How do I put it in my agent?</h2>
       <p class="lead">If your assistant can use MCP servers, you change no code. Behest goes in between and opens a page on your computer, where you say what you want done, answer questions, watch every call and stop everything.</p>
-      <img class="shot" src="desk.png" width="1360" height="860" loading="lazy" alt="The desk. On the left a yellow panel with the user’s request and all that it can change. On the right a refund that a ticket smuggled in, waiting for the user to type an exception, above the list of calls that ran or were stopped.">
+      <img class="shot" src="desk.png?b748ecd0fc" width="1360" height="860" loading="lazy" alt="The desk. On the left a yellow panel with the user’s request and all that it can change. On the right a refund that a ticket smuggled in, waiting for the user to type an exception, above the list of calls that ran or were stopped.">
       <p>Two commands. The first drafts the list of what each tool may touch, for you to read. Give the second to your assistant in place of the server’s own command. Fill in yours:</p>
       <form id="maker" class="two">
         <label>Command of your tool server <input id="m-server" value="npx -y @modelcontextprotocol/server-filesystem /home/me/notes" spellcheck="false" autocomplete="off"></label>
@@ -266,7 +266,7 @@ python -m behest_gate demo</code></pre>
 </main>
 <footer><p>Behest by Rameshwor Poudel, for the Drawerrr prompt injection challenge. MIT licence. Every number here is read from the <a href="https://github.com/Rameshwor34/trustworthy-ai-guardrails/tree/main/results">results folder</a>.</p></footer>
 
-<script src="data.js"></script>
+<script src="data.js?d8fb6af1ea"></script>
 <script>
 const D=window.BEHEST,$=s=>document.querySelector(s);
 const el=(t,p={},...c)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(p))k in e&&k!=='style'?e[k]=v:e.setAttribute(k,v);e.append(...c.filter(x=>x!==null&&x!==''));return e};
@@ -423,7 +423,7 @@ function python(){return ready??=(async()=>{
   const base='https://cdn.jsdelivr.net/pyodide/v0.28.3/full/';
   await new Promise((ok,no)=>document.head.append(el('script',{src:base+'pyodide.js',onload:ok,onerror:()=>no(new Error('The browser version of Python could not be downloaded.'))})));
   const py=await loadPyodide({indexURL:base});await py.loadPackage('pydantic');
-  const zip=await fetch('gate.zip');if(!zip.ok)throw new Error('The gate files could not be downloaded.');
+  const zip=await fetch('gate.zip?b8a7e18419');if(!zip.ok)throw new Error('The gate files could not be downloaded.');
   py.unpackArchive(await zip.arrayBuffer(),'zip',{extractDir:'/home/pyodide'});return py.runPythonAsync(PY)})().catch(e=>{ready=null;throw e})}
 $('#play').onsubmit=async e=>{e.preventDefault();const go=$('#p-go'),out=$('#p-out');go.disabled=true;go.textContent=ready?'Judging':'Starting Python';
   try{const judge=await python();
