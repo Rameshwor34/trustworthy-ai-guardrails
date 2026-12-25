@@ -24,6 +24,16 @@ The code stays free under the MIT licence. What could be paid for is work around
 
 The price is open. It depends on what one wrong refund or one leaked record costs you, and the trial is there to find that out. We name no value for the project, because without customers any number would be invented.
 
+## Or fund the next step
+
+If you want this to exist but do not need it yourself today, these are the pieces that are missing, in this order. Each ends with something public.
+
+1. **A security review by somebody outside**, with the report published and what it finds repaired.
+2. **A first real integration**, with the numbers from real users: how often it asked, how often it was wrong, and what it stopped.
+3. **Upkeep for a fixed time:** a yearly exam on requests it has never seen, attacks from a generator that works against Behest itself, and the word lists checked by native speakers.
+
+Say which piece matters to you, in an [issue](https://github.com/Rameshwor34/trustworthy-ai-guardrails/issues) with the word "trial". We then agree on what is done, by when, and what it costs.
+
 ## What we cannot promise
 
 - That nothing gets through. [What still does](../README.md#what-still-gets-through).
