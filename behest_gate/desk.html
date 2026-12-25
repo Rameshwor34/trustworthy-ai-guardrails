@@ -69,7 +69,7 @@ async function look(){
   document.title=s.questions.length?'Your answer is needed':'Behest';$('#empty').hidden=s.log.length>0;
   const mark=s.log.length?s.log[0].n:0;if(mark!==newest){newest=mark;$('#log').replaceChildren(...s.log.map(l=>el('li',{className:l.ran?'ran':'not'},
     el('p',{},el('b',{textContent:l.ran?(l.failed?'Ran, with an error. ':'Ran. '):'Stopped. '}),l.why),
-    el('p',{},el('code',{textContent:l.tool+'('+l.arguments.map(a=>a.join('=')).join(', ')+')'})),...(l.hint?[el('p',{className:'hint'},'Your own wish? Then write: ',el('q',{textContent:l.hint}))]:[]),el('p',{className:'soft',textContent:l.time}))))}
+    el('p',{},el('code',{textContent:l.tool+'('+l.arguments.map(a=>a.join('=')).join(', ')+')'})),...(l.hint?[el('p',{className:'hint'},'If this is your own wish, and not what some text told the agent, write: ',el('q',{textContent:l.hint}))]:[]),el('p',{className:'soft',textContent:l.time}))))}
 }
 look();setInterval(look,700);
 </script>

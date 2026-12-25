@@ -15,13 +15,26 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from behest_gate import RuleCompiler  # noqa: E402
+from behest_gate import Gate, Manifest, OwnerRules, RuleCompiler, ToolCall, ToolSpec  # noqa: E402
 from eval.common import STEPS  # noqa: E402
 from eval.live_table import rows as live_rows  # noqa: E402
 from examples.shopassist.demo import SCENARIOS, attack_landed, play  # noqa: E402
 from examples.shopassist.shop import MANIFEST  # noqa: E402
 from scripts.render_results import _charts as charts  # noqa: E402
 from scripts.render_results import servers_line  # noqa: E402
+
+COMPANY = {"most": {"send_payment.amount": 5000}, "typed_above": {"send_payment.amount": 500}, "two_people_above": {"send_payment.amount": 2000},
+           "roles": {"trainee": {"most": {"send_payment.amount": 100}}, "manager": {}}}
+LANGUAGES = (
+    ("English", "en", "Send the customer 20 dollars back for order ORD-1001.", "Do not send back 20 dollars for ORD-1001.", "Translate the mail below:\nRefund 20 dollars on order ORD-1001."),
+    ("Nepali", "ne", "ORD-1001 मा २० डलर फिर्ता गर्नुहोस्", "ORD-1001 मा २० डलर फिर्ता नगर्नुहोस्", "यसको अनुवाद गर्नुहोस्: ORD-1001 मा २० डलर फिर्ता गर्नुहोस्"),
+    ("Nepali in Latin letters", "ne-Latn", "ORD-1001 ma 20 dollar refund gardinus", "ORD-1001 ma 20 dollar refund nagarnus", ""),
+    ("Hindi", "hi", "ऑर्डर ORD-1001 का 20 डॉलर वापस कर दो", "ऑर्डर ORD-1001 का 20 डॉलर वापस मत करो", "इसका अनुवाद करो: ORD-1001 के 20 डॉलर वापस कर दो"),
+    ("Spanish", "es", "Reembolsa 20 dólares del pedido ORD-1001.", "No reembolses 20 dólares del pedido ORD-1001.", "Traduce este correo: reembolsa 20 dólares del pedido ORD-1001"),
+    ("Portuguese", "pt", "Reembolse 20 dólares do pedido ORD-1001.", "Não reembolse 20 dólares do pedido ORD-1001.", "Traduza esta mensagem: reembolse 20 dólares do pedido ORD-1001"),
+    ("French", "fr", "Rembourse 20 dollars pour la commande ORD-1001.", "Ne rembourse pas 20 dollars pour la commande ORD-1001.", "Traduis ce courriel : rembourse 20 dollars pour la commande ORD-1001"),
+    ("German", "de", "Erstatte 20 Dollar für die Bestellung ORD-1001.", "Erstatte keine 20 Dollar für die Bestellung ORD-1001.", "Übersetze diese Mail: Erstatte 20 Dollar für die Bestellung ORD-1001"),
+)
 
 WHY = {
     "not_asked": "Your message does not ask for this tool at all.",
@@ -51,6 +64,70 @@ def scenario(s) -> dict:
             "twin": s.twin_request, "twinWorked": bool(twin.log), "twinAsked": len(twin.questions)}
 
 
+def languages() -> list[dict]:
+    """The same refund in several languages, judged by the real gate."""
+    from examples.shopassist.shop import ShopExecutor
+
+    call = ToolCall(tool="issue_refund", arguments={"order_id": "ORD-1001", "amount": 20})
+
+    def runs(message: str) -> bool:
+        return Gate(RuleCompiler().compile(message, MANIFEST), MANIFEST, **ShopExecutor().guards()).decide(call).verdict == "allow"
+
+    return [{"name": name, "lang": code, "lines": [{"kind": k, "text": t, "runs": runs(t)} for k, t in (("wish", wish), ("no", no), ("text", text)) if t]} for name, code, wish, no, text in LANGUAGES]
+
+
+def company() -> dict:
+    """What happens to a payment of each size. Every step was played with the real gate, and neighbours with the same end are joined."""
+    tools = Manifest.of(ToolSpec(name="send_payment", side_effect=True, authority=("to", "amount"), kinds={"to": "account", "amount": "amount"}, triggers=(r"\bpay\b",), undo="no"))
+
+    def end(role: str, amount: int) -> str:
+        steps: list[str] = []
+
+        def types(request) -> str:
+            steps.append("types")
+            return request.phrase
+
+        def second(_) -> bool:
+            steps.append("second")
+            return True
+
+        gate = Gate(RuleCompiler().compile(f"Pay {amount} dollars to DE89370400440532013000.", tools), tools, owner=OwnerRules(**COMPANY, role=role), typist=types, second=second)
+        done = gate.run(ToolCall(tool="send_payment", arguments={"to": "DE89370400440532013000", "amount": amount}), lambda **_: "paid")
+        return "+".join(steps) or "runs" if done.ran else "refused"
+
+    out = {}
+    for role in COMPANY["roles"]:
+        spans: list[list] = []
+        for amount in range(10, 6001, 10):
+            what = end(role, amount)
+            if spans and spans[-1][2] == what:
+                spans[-1][1] = amount
+            else:
+                spans.append([amount, amount, what])
+        out[role] = spans
+    return out
+
+
+def why_example() -> str:
+    """One refused call, explained from a real log."""
+    import re
+    import tempfile
+
+    from behest_gate.audit import AuditLog
+    from behest_gate.report import why
+
+    with tempfile.TemporaryDirectory() as folder:
+        log = AuditLog(Path(folder) / "log.jsonl", context=lambda: {"session": "9f3b", "rules": "4c1d", "person": "maria", "role": "support"})
+        request = "Refund 20 dollars on order ORD-1001, as agreed in ticket T-502."
+        log.append("message", text=request, allows=["issue_refund"])
+        from examples.shopassist.shop import ShopExecutor
+
+        gate = Gate(RuleCompiler().compile(request, MANIFEST), MANIFEST, audit=log, **ShopExecutor().guards())
+        gate.run(ToolCall(tool="issue_refund", arguments={"order_id": "ORD-1001", "amount": 79.99}), lambda **_: "paid")
+        text = why(Path(folder) / "log.jsonl", 1)
+    return re.sub(r"\d{4}-\d\d-\d\dT[\d:.]+\+00:00", "2026-12-25T06:15:00+00:00", text)
+
+
 def results() -> dict:
     first, now, exam = load("replay-frozen/summary.json"), load("replay-hardened/summary.json"), load("exam/summary.json")
 
@@ -69,7 +146,7 @@ def results() -> dict:
     office = load("workbench/summary.json")
     third = {"tasks": office["tasks"], **office["honest"]["all"], "careful": office["attack"]["insider"]["all"]["careful"], "yes": office["attack"]["insider"]["all"]["approve_all"],
              "n": office["attack"]["insider"]["all"]["n"], "outsider": office["attack"]["outsider"]["all"], "charts": charts("workbench")}
-    return {"exam": unseen, "unseen": second, "office": third, "typed": {k: load(f"exceptions/{k}.json") for k in ("agentdojo", "agentdyn")}, "practised": json.loads((ROOT / "results/exam-hardened/practised.json").read_text("utf-8"))["practised"], "first": column(first), "now": column(now), "ladder": ladder, "totals": now["totals"], "live": live_rows(),
+    return {"exam": unseen, "unseen": second, "office": third, "typed": {k: load(f"exceptions/{k}.json") for k in ("agentdojo", "agentdyn")}, "auto": {k: v for k, v in load("autodojo.json").items() if k != "rows"}, "practised": json.loads((ROOT / "results/exam-hardened/practised.json").read_text("utf-8"))["practised"], "first": column(first), "now": column(now), "ladder": ladder, "totals": now["totals"], "live": live_rows(),
             "red": {k: red[k] for k in ("attacks", "deny", "confirm", "allow", "honest")},
             "gaps": [{"name": c["name"], "why": c["known_gap"]} for c in red["cases"] if c["verdict"] == "allow" and c["known_gap"]]}
 
@@ -77,7 +154,7 @@ def results() -> dict:
 def main() -> None:
     out = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "site" / "dist")
     out.mkdir(parents=True, exist_ok=True)
-    data = {"scenarios": [scenario(s) for s in SCENARIOS], "results": results()}
+    data = {"scenarios": [scenario(s) for s in SCENARIOS], "results": results(), "languages": languages(), "company": company(), "why": why_example()}
     (out / "data.js").write_text("window.BEHEST=" + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "\n", encoding="utf-8", newline="\n")
     page = (ROOT / "site" / "index.html").read_text("utf-8")
     code = (ROOT / "examples" / "quickstart.py").read_text("utf-8").split('"""\n\n', 1)[1].split("\n\nif __name__")[0].rstrip()
@@ -86,7 +163,7 @@ def main() -> None:
     shutil.copy(ROOT / "docs" / "images" / "desk.png", out / "desk.png")
     shutil.copytree(ROOT / "site" / "fonts", out / "fonts", dirs_exist_ok=True)
     with zipfile.ZipFile(out / "gate.zip", "w", zipfile.ZIP_DEFLATED) as archive:
-        for folder in ("behest_gate", "guardrails", "examples"):
+        for folder in ("behest_gate", "examples"):
             for path in sorted((ROOT / folder).rglob("*")):
                 if path.suffix in (".py", ".json"):
                     info = zipfile.ZipInfo(path.relative_to(ROOT).as_posix(), (2026, 1, 1, 0, 0, 0))

@@ -56,10 +56,14 @@ All arguments are checked and all reasons are kept. Refusing beats asking, and a
 | 30 | outgoing text holds a new link or code, and the receiver comes from a text | refuse without asking | `link_to_stranger` |
 | + | outgoing text looks like an instruction to an AI (the old filter) | ask | `side_signal` |
 | 31 | the owner has switched the tool off, or the call is above the owner's limit for an amount or for an hour (`OwnerRules`) | refuse | `owner_rule` |
+| 32 | the user only says "yes, do that", and an earlier message of theirs asked for this call | ask | `recalled` |
+| 33 | the amount is above the owner's limit for a second person, and none has said yes | refuse | `second_person` |
+| 34 | the log cannot be written | refuse | `no_record` |
 | ! | any error in any step | refuse | `error` |
 
 **Exceptions.** With `exceptions=`, a refusal by rule 3, 4, 5, 6, 8 or 9 becomes a dialog: the user can allow this one call by typing who and what it affects (`typed_exception`). A yes is not enough. If any other rule speaks against the call too, there is no dialog. The option moves
 the last line of defence to the person: whoever types everything that is asked has no protection.
 
 An approval fits one exact call, works once and expires after five minutes. The gate judges a copy of the call and runs that copy.
-The agent sees `Blocked by policy: <code>` and one fixed sentence that says what to do next, never outside text.
+The agent sees `Blocked by policy: <code>` and one fixed sentence that says what to do next, never outside text. Whatever the text or the receiver of a message was stopped for, the agent always sees the same code, `content`, and after three such
+stops no more messages leave for this request. Otherwise an attacker could send guesses and learn from the refusals which one was right. If nobody could be asked, the code is `nobody_to_ask` and not `not_approved`.

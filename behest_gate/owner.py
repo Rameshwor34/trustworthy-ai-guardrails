@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import sqlite3
 import threading
 import time
 from collections.abc import Callable, Iterable, Mapping
@@ -21,6 +20,8 @@ class Store:
     """What already ran, in a small database, so that a budget survives a restart and counts for all gates."""
 
     def __init__(self, path: str | Path = ":memory:") -> None:
+        import sqlite3  # here, because Python in a browser has no database
+
         self._lock = threading.RLock()
         self._db = sqlite3.connect(str(path), check_same_thread=False, timeout=30, isolation_level=None)
         self._db.execute("CREATE TABLE IF NOT EXISTS ran (at REAL, tool TEXT, name TEXT, amount TEXT, person TEXT)")

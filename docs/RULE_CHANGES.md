@@ -251,6 +251,35 @@ The decisions on every benchmark stay the same. New is what a person needs to us
 
 | Rules | What was seen before it | Results |
 |---|---|---|
-| `2532fb78d4874907`, the hash in every result file | everything, the third exam included | `results/exceptions/`, `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/`, `results/small_world.json`, `results/workbench/practice/`, `results/real_servers.json` |
+| `2532fb78d4874907` | everything, the third exam included | the folders below, as they were in commit `f5ef818` |
+
+## Version 4.0
+
+On 25 December 2026 we looked for reasons why a company would say no to version 3.4, and found fifty. Twelve were holes or bugs, each confirmed with a small program first. The tests that begin with those attacks are in [test_mcp_holes.py](../tests/behest/test_mcp_holes.py).
+
+**What the gate had promised and did not do**
+
+- After "Stop everything", requests for resources and prompts and unknown methods still reached the tool server, without a line in the log. Now there is one list of permitted methods.
+- With a full disk, a refund ran and was not written down. Now the line "start" comes first, or nothing runs.
+- `owners:` in place of `owner:` switched the owner's limits off without a word. Now unknown words are errors.
+- A tool server could ask the user a question in the new MCP format that looked like one of ours. Now it is not passed on.
+- A poisoned description was shown on first use, and a changed one was only noticed within one run. Now there is a lock file.
+- The tool server saw every variable of the computer. Now it sees the ones that the setup names.
+- A stopped message told the agent why. Now every stop of a text gives the same answer, and three of them end it.
+
+**What changed in the decisions**
+
+- Everyday phrases ("send 20 dollars back"), sums in words and in European form, six more languages, names beside the thing ("the note milk"), and "yes, do that". Each has a test with the refusal or the attack that looks like it.
+- A verb at the beginning of a sentence is no longer taken for a name, so "Delete" is no permitted value any more.
+- A number such as 1.000 is a question.
+
+**New:** async tools, both MCP versions, several servers behind one desk, a web service with a TypeScript client, roles, budgets, a second person, remote approval, a signed log, reports, export, the OpenAI Agents SDK.
+
+<!-- results:changed -->
+<!-- /results -->
+
+| Rules | What was seen before it | Results |
+|---|---|---|
+| `DIGEST`, the hash in every result file | everything, the third exam included. The texts of AutoDojo were opened after these rules were finished | `results/exceptions/`, `results/replay-hardened/`, `results/exam-hardened/`, `results/search-hardened/`, `results/redteam/`, `results/small_world.json`, `results/workbench/practice/`, `results/real_servers.json`, `results/autodojo.json` |
 
 The first live runs used the frozen version 2 (`e8c0592052953eba`) and are in `results/live/version-2-frozen/`. The rows of later versions use the same pairs, which had been seen by then.

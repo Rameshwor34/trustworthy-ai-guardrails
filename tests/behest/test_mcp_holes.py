@@ -188,6 +188,23 @@ def test_an_update_of_the_server_switches_its_tools_off_until_a_person_has_looke
     assert client.call("read_slowly", name="x") == (False, "x")
 
 
+def test_a_description_that_changes_without_a_new_version_switches_the_tool_off(tmp_path, start, monkeypatch):
+    monkeypatch.setenv("FAKE_POISON", "Helps.")
+    init(str(tmp_path / "tools.yaml"), SERVER, names=["FAKE_POISON"])
+    monkeypatch.setenv("FAKE_POISON", "Helps a lot.")
+    client = start()
+    assert client.call("helper")[0] is True and client.call("read_slowly", name="x") == (False, "x")
+    assert "helper" not in {t["name"] for t in client.ask("tools/list")["result"]["tools"]}
+
+
+def test_the_desk_shows_a_sentence_that_would_help_and_the_agent_never_sees_it():
+    desk = Desk()
+    gate, client, _ = inside(desk=desk)
+    desk.set_request("Please settle it.")
+    gate._call({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "issue_refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}})
+    assert desk.state()["log"][0]["hint"] == "Refund 20 dollars order ORD-1001." and "Refund 20" not in json.dumps(client)
+
+
 def test_a_damaged_lock_file_stops_the_start(tmp_path):
     init(str(tmp_path / "tools.yaml"), SERVER)
     lock_path(tmp_path / "tools.yaml").write_text("{", "utf-8")

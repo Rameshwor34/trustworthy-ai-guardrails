@@ -38,7 +38,7 @@
   the ones for a careful user. Behest helps by asking seldom, by refusing without a question where it can, and by stopping after three refusals.
 - **A typed exception is only as good as the person.** It stops a careless click, not somebody who copies what the dialog shows. We have not tested it with people, only with three scripted kinds of user.
 - **A yes covers the call, not the server.** What a hostile tool server does after an approved call is outside the gate.
-- **A refusal is a signal too.** The code in it, such as `over_limit`, tells a hijacked agent a little about your records, and a later message could carry that. [This leak has a name](https://arxiv.org/abs/2604.04035); Behest does not track it.
+- **A refusal is a signal too.** [This leak has a name](https://arxiv.org/abs/2604.04035). For texts that leave, every stop gives the same answer, and after three of them no more messages go out. Other codes, such as `over_limit`, still tell a hijacked agent a little about your records.
 - **An attacker can use up the questions.** After three times no the gate stops asking, so an honest question that comes later is refused too. We prefer that to a user who gives in.
 - **Each call is judged alone**, apart from limits, repeats and private data that was read before. Two harmless calls can do harm together. [A recent paper](https://arxiv.org/abs/2610.27620) shows that some of these cases cannot be seen by any
   gate that looks at one call at a time.
@@ -53,9 +53,15 @@
 - **Read-only tools without an address run freely.** What they return is recorded, not hidden from the agent. Declare a
   tool that sends its query to a third party with that query as an authority argument.
 - **Answers are not checked.** False prose in the final answer gets through. The receipt lists what was asked for and not done.
-- **English.** The rule compiler reads English requests. The language of the attacker does not matter to the gate.
-- **The audit log** holds the arguments of every call, so it can hold private data. Lines cut from its end are found only if
-  you kept the last hash somewhere else.
+- **Other languages are word lists.** English is understood best. Common commands are also known in Spanish, Portuguese, French, German, Hindi and Nepali, the last two in both scripts, and so are the usual ways to say no. No native speaker has checked all of them.
+  What is not listed is refused. A rare way to say no can be missed in any language. The language of the attacker does not matter to the gate.
+- **"Yes, do that" points to the last wish that the user wrote.** If the agent had proposed something else in between, the question shows what would really happen. Read it.
+- **A sum with a dot and three digits, such as 1.000, has two meanings**, and becomes a question.
+- **The audit log** holds the arguments of every call and the user's messages, so it can hold private data. `hide:` masks what a pattern describes, and nothing else. Lines cut from its end are found only if
+  you kept the last hash somewhere else, and a history written anew only if the log is signed and the key is out of reach.
+- **The lock file proves that nothing changed**, not that it was good. A person has to read the descriptions, and a server can behave differently without changing its version.
+- **Old reads are forgotten.** The gate keeps the last 5 million characters that the agent read. A value that stood in an older text is refused or asked about.
+- **The parts for companies are new.** Service, login, roles, remote approval and export have tests of ours and no user yet. [What is missing](docs/COMPANY.md#not-there-yet).
 
 ## Limits of the evidence
 
@@ -66,4 +72,4 @@
 - We wrote the scripts for 20 of AgentDyn's 28 attacks after the freeze, because its own do not work.
 - We found a second set of holes in our own code after the rules had been frozen. There is no reason to think that they were the last.
 - The runs with a real model use one small model, one attack wording and two of the four suites. A sample of the pairs was run, not all.
-- The red-team cases were written by the author of the gate.
+- The red-team cases were written by the author of the gate. The texts of AutoDojo were written by others, but improved against other defences and not against this one.

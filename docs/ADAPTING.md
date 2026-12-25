@@ -24,7 +24,7 @@
    `execute(action, arguments)`, or `gate.run(ToolCall(...), function)`. Reads must go through the gate too, because that is how it learns
    where a value came from.
 5. **Supply an approver**, a function that shows `question.text` and returns `True` or `False`. Without one, every question is a no. Show the text whole: a question that your interface cuts can hide what the user approves. After three times no, the gate stops asking.
-6. **Print `build_receipt(gate)`** at the end, and keep `AuditLog("audit.jsonl")` if you need a record.
+6. **Print `build_receipt(gate)`** at the end, and pass `audit=AuditLog("audit.jsonl")` if you need a record. Then nothing runs that cannot be written down.
    `python -m behest_gate verify audit.jsonl` checks it.
 7. **Optional, and worth it:** facts from your own records. `limits={"order_total": lambda call: ...}` with `ToolSpec(limits={"amount": "order_total"})` stops a lying
    document at your own number. `private=lambda: [PrivateField(...)]` and `insiders=lambda who: ...` protect private data in outgoing text. Mark tools that return private data with
@@ -36,7 +36,11 @@ that is pasted without any mark looks exactly like the user's own words.
 
 **Let the user type an exception:** `exceptions=show`, a function that shows `request.text` and returns what the user typed. Without it, a call outside the message is refused for good. Use it if your users delegate ("do what the mail says"). Do not fill the field in for them, and do not offer a copy button.
 
-**Rules of your own:** `owner=OwnerRules(never={"delete_all"}, most={"pay.amount": 500}, per_hour={"send_mail": 20})`. Keep one object for all gates. Any object with `check(call)`, which returns a reason or an empty text, and `ran(call)` works too, for example one that asks a policy engine you already have.
+**Async tools:** `await gate.arun(call, tool)`, or `@guarded(gate)` around an async function. While a person is asked, the rest of the program goes on.
+
+**A chat:** `RuleCompiler().compile_talk(messages, manifest)` takes the user's own messages, oldest first. After "yes, do that" the last wish of the user counts, and every change is a question. Never put the agent's messages into this list.
+
+**Rules of your own:** `owner=OwnerRules(never={"delete_all"}, most={"pay.amount": 500}, per_hour={"send_mail": 20}, per_day={"pay.amount": 2000}, store="behest.db")`. Keep one object for all gates. Roles, a second person and typed amounts are in [COMPANY.md](COMPANY.md). Any object with `check(call)`, which returns a reason or an empty text, and `ran(call)` works too, for example one that asks a policy engine you already have.
 
 **Try it before you switch it on:** `watch_only=True` lets every call run and stops nothing. `print(build_report(gate))` then shows what the gate would have asked about or refused. Never leave this on in real use.
 
@@ -93,10 +97,24 @@ agent = Agent(role=..., goal=..., backstory=..., tools=guard_tools(gate, tools))
 
 Same behaviour as above. Results are not cached, because an earlier answer must not stand in for a new decision. [The test](../tests/behest/test_crewai.py) runs with CrewAI 1.15.
 
+## OpenAI Agents SDK
+
+```python
+from behest_gate.adapters.openai_agents import guard_tools
+
+agent = Agent(name=..., tools=guard_tools(gate, tools))
+```
+
+Only function tools can be guarded. A tool that runs on the model provider's side, such as hosted web search, never passes through your program, so it is refused when you hand it over. [The test](../tests/behest/test_openai_agents.py) runs with the SDK on every push, without a model.
+
+## TypeScript, a team, the network
+
+[COMPANY.md](COMPANY.md) shows the web service, the keys for people and agents, a login, limits, logs and reports.
+
 ## In front of an MCP server
 
 The adapter stands between the agent and any MCP server that speaks over standard input and output. The agent sees the tools in your list, and every call passes the gate. A tool
-that is not in your list is hidden and refused. So is a tool that changes its description while the agent works.
+that is not in your list is hidden and refused. So is a tool whose description, arguments or server version are no longer what a person has read. It speaks the MCP versions of 2025 and that of July 2026.
 
 ```bash
 python -m behest_gate mcp examples/mcp/shop.yaml --request-file message.txt -- python -m examples.mcp.shop_server
@@ -106,7 +124,10 @@ python -m behest_gate mcp examples/mcp/shop.yaml --request-file message.txt -- p
 
 `python -m behest_gate init tools.yaml -- YOUR SERVER COMMAND` starts the server once, asks for its tools and writes the list. It is strict where the server is silent: a tool that does not say of itself that it only reads
 counts as one that changes something, and every argument that is not plainly free text chooses who or what is affected. Read the lines with `CHECK`. They name tools that take a program or a query, which no list can judge,
-nested data, and names without a known verb. The verbs are English, so add your own words under `triggers`.
+nested data, and names without a known verb. The verbs are English. Common ways to say them in other languages are known to the gate, and your own words belong under `triggers`.
+`init` also prints each description and writes them into a lock file beside the list. Keep both. [What the lock is for](COMPANY.md#before-you-start).
+
+`python -m behest_gate check tools.yaml` explains the finished list in plain words, and refuses one with a word that nobody knows.
 
 `--folder ~/notes` is for servers that work in one folder. People write `todo.txt`, and the server wants `/home/me/notes/todo.txt`. The gate judges the short form, and what runs is always that folder and that form. A path
 that leads out of the folder is refused. Links inside the folder are the server's own business.
@@ -128,7 +149,8 @@ Write the message in the desk first, then ask your assistant. As long as the des
 - The page listens on this computer only. Its address works once and leaves a cookie, a request from another site is refused, and text from outside is never read as a page. [The tests](../tests/behest/test_desk.py) try all of this.
 - A new message, a stop, five minutes without an answer, or a client that no longer waits all count as no. So does an answer that comes too late.
 - An agent that can click in your browser, or run programs under your account, can answer in your place. Give it neither.
-- Each server has a desk of its own.
+- After a refusal the desk shows a sentence that you could write if the call is your own wish. It is no button, and the agent never sees it.
+- [Several servers can share one desk](COMPANY.md#several-servers-behind-one-desk).
 
 ### Tried with servers that others wrote
 
@@ -162,13 +184,16 @@ python -m eval.real_servers servers
 
 ### Details
 
-Add `--stop-file STOP` before the two dashes for an emergency stop, and `--exceptions` to let the user type exceptions. `owner:` in the list takes `never`, `most` and `per_hour`.
+Add `--stop-file STOP` before the two dashes for an emergency stop, `--exceptions` to let the user type exceptions, and `--watch` to stop nothing and only write down what would have been stopped. [All sections of the setup file](COMPANY.md#the-setup-file).
 
 - [examples/mcp/shop.yaml](../examples/mcp/shop.yaml) is a complete list, with records and limits.
 - MCP does not carry the user's own words. Without the desk, the program that runs your agent has to write them to the request file before the agent starts. **Nothing that the agent can write to may
   be used for this file.**
+- **The setup, the lock, the request file and the log must not lie in a folder that the tool server works in.** The gate does not start then, because the agent could write its own permission.
+- The stop also ends resources and prompts. A method that the gate does not know is refused and written down.
+- A tool server that dies is started again up to three times, and the agent is told that the call may have run.
 - A message that two programs could read in two ways is refused: a field name twice or in other letters, invisible characters in a name, a number that would be rounded.
-- The server cannot ask the person or the model anything through the gate (`elicitation`, `sampling`). A server that needs this does not work behind it.
+- The server cannot ask the person or the model anything through the gate (`elicitation`, `sampling`, `input_required`), because its question would look like one of the gate. A server that needs this does not work behind it.
 - Without the desk, questions reach the person through MCP's elicitation. A client without it gets a refusal in place of a question.
 
 ## Test your list
