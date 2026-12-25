@@ -1,11 +1,11 @@
 import time
 from typing import Any, Dict
 
-from examples.shopassist.backend.agents.agent import AgentDecisionEngine
-from examples.shopassist.backend.agents.evidence import compact_observation
-from examples.shopassist.backend.agents.executor import AgentActionExecutor
-from examples.shopassist.backend.agents.state import AgentState
-from examples.shopassist.backend.agents.prompts import FINAL_ANSWER_SYSTEM_PROMPT
+from ..agents.agent import AgentDecisionEngine
+from ..agents.evidence import compact_observation
+from ..agents.executor import AgentActionExecutor
+from ..agents.state import AgentState
+from ..agents.prompts import FINAL_ANSWER_SYSTEM_PROMPT
 
 
 MAX_ITERATIONS = 6

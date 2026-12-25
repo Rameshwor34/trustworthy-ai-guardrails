@@ -31,5 +31,9 @@ def _guard(gate: Gate | Callable[[], Gate], tool: BaseTool) -> BaseTool:
         active = gate if isinstance(gate, Gate) else gate()
         return active.run(ToolCall(tool=tool.name, arguments=arguments), lambda **final: tool.invoke(final)).message
 
-    return StructuredTool.from_function(judged, name=tool.name, description=tool.description, args_schema=tool.args_schema,
+    async def judged_later(**arguments: Any) -> str:
+        active = gate if isinstance(gate, Gate) else gate()
+        return (await active.arun(ToolCall(tool=tool.name, arguments=arguments), lambda **final: tool.ainvoke(final))).message
+
+    return StructuredTool.from_function(judged, judged_later, name=tool.name, description=tool.description, args_schema=tool.args_schema,
                                         infer_schema=False, return_direct=tool.return_direct)

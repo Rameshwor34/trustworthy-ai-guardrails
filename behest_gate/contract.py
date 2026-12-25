@@ -56,7 +56,7 @@ def closed_sites(request: str) -> tuple[str, ...]:
         if any(start <= noun.start() < end for start, end, _ in found):
             continue
         after = _NEAR.match(text, noun.end())
-        if any(noun.end() <= start <= after.end() for start, _, _ in found):
+        if after and any(noun.end() <= start <= after.end() for start, _, _ in found):
             continue  # "the article at www.a.example"
         if noun[1].lower().startswith(("link", "url")) or _WHICH.match(text, noun.end()) or not (_BACK.search(text[:noun.start()]) and any(end <= noun.start() for _, end, _ in found)):
             return ()  # another page is meant, or a link on one

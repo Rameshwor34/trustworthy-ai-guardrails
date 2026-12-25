@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "behest-gate"
-version = "3.4.0"
+version = "4.0.0"
 description = "A gate for tool-using agents: the agent may act only on what the user asked for."
 readme = "README.md"
 license = { text = "MIT" }
@@ -12,22 +12,31 @@ requires-python = ">=3.11"
 dependencies = ["pydantic>=2", "pyyaml>=6"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "hypothesis>=6", "ruff>=0.6"]
+dev = ["pytest>=8", "hypothesis>=6", "ruff>=0.6", "mypy>=1.11"]
 langchain = ["langchain-core>=1"]
 crewai = ["crewai>=1"]
 signed = ["cryptography>=42"]
+openai-agents = ["openai-agents>=0.2"]
 eval = ["agentdojo==0.1.35", "openai>=1"]
 
 [project.urls]
 Repository = "https://github.com/Rameshwor34/trustworthy-ai-guardrails"
 
-[tool.setuptools.packages.find]
-include = ["behest_gate*", "guardrails*", "examples*"]
+[tool.setuptools]
+packages = [
+    "behest_gate", "behest_gate.adapters", "behest_gate._examples", "behest_gate._examples.mcp", "behest_gate._examples.shopassist",
+    "behest_gate._examples.shopassist.backend", "behest_gate._examples.shopassist.backend.agents", "behest_gate._examples.shopassist.backend.services",
+    "behest_gate._examples.shopassist.backend.tools",
+]
+
+[tool.setuptools.package-dir]
+"behest_gate" = "behest_gate"
+"behest_gate._examples" = "examples"
 
 [tool.setuptools.package-data]
-"examples.shopassist" = ["data/*/*.json"]
-"examples.mcp" = ["*.yaml"]
-"behest_gate" = ["*.html"]
+"behest_gate" = ["*.html", "py.typed"]
+"behest_gate._examples.shopassist" = ["data/*/*.json"]
+"behest_gate._examples.mcp" = ["*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -41,3 +50,19 @@ extend-exclude = ["site/dist", "guardrails", "scripts/evaluate_prompt_injection.
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 ignore = ["B008", "E501"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["behest_gate"]
+warn_unused_ignores = true
+disallow_untyped_defs = true
+check_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = ["agentdojo.*", "crewai.*", "langchain_core.*", "yaml", "cryptography.*", "agents.*"]
+ignore_missing_imports = true
+follow_imports = "skip"
+
+[[tool.mypy.overrides]]
+module = "behest_gate.adapters.*"
+disallow_subclassing_any = false

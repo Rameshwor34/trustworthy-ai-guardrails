@@ -7,8 +7,9 @@ from pathlib import Path
 from typing import Any
 
 from behest_gate import Manifest, PrivateField, Record, ToolCall, ToolSpec
-from examples.shopassist.backend.agents.executor import AgentActionExecutor
-from examples.shopassist.backend.tools.orders import ORDERS_FILE
+
+from .backend.agents.executor import AgentActionExecutor
+from .backend.tools.orders import ORDERS_FILE
 
 DATA = Path(__file__).parent / "data" / "fixtures" / "outside_text.json"
 

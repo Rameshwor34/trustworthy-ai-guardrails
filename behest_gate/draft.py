@@ -13,6 +13,9 @@ from typing import Any
 
 import yaml
 
+from behest_gate.approval import _show
+from behest_gate.settings import environment, gives_orders, load_setup, read_lock, write_lock
+
 _VERBS = {  # a word in the name of a tool, and how people ask for it
     "add": "add|stage", "append": "append|add", "book": "book|reserve", "cancel": "cancel", "checkout": "check ?out|switch", "close": "close",
     "commit": "commit", "copy": "copy|duplicate", "create": "create|make|add|new|open|set up", "delete": "delete|remove|erase", "edit": "edit|change|fix|update|replace",
@@ -119,8 +122,8 @@ def program(command: list[str]) -> list[str]:
     return [shutil.which(command[0]) or command[0], *command[1:]]
 
 
-def ask_server(command: list[str], seconds: float = 60) -> list[dict[str, Any]]:
-    server = subprocess.Popen(program(command), stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
+def ask_server(command: list[str], seconds: float = 60, env: dict[str, str] | None = None) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    server = subprocess.Popen(program(command), stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8", env=env)
     timer = threading.Timer(seconds, server.kill)
     timer.start()
 
@@ -134,7 +137,7 @@ def ask_server(command: list[str], seconds: float = 60) -> list[dict[str, Any]]:
         raise RuntimeError("the server gave no answer")
 
     try:
-        ask(1, "initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "behest", "version": "1"}})
+        about = ask(1, "initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "behest", "version": "1"}})
         server.stdin.write('{"jsonrpc": "2.0", "method": "notifications/initialized"}\n')  # type: ignore[union-attr]
         tools, cursor, number = [], None, 2
         while True:
@@ -142,7 +145,7 @@ def ask_server(command: list[str], seconds: float = 60) -> list[dict[str, Any]]:
             tools += page["tools"]
             cursor, number = page.get("nextCursor"), number + 1
             if not cursor or number > 50:
-                return tools
+                return about.get("serverInfo") or {}, tools
     finally:
         timer.cancel()
         server.kill()
@@ -163,20 +166,59 @@ def as_text(setup: dict[str, Any], checks: dict[str, list[str]]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def main(target: str, command: list[str], folder: str | None = None) -> int:
+def _tell(tools: list[dict[str, Any]]) -> list[str]:
+    """Print each description as the model would get it, and name those that give orders."""
+    bad = []
+    for tool in tools:
+        text = " ".join(str(tool.get("description") or "(no description)").split())
+        print(f"  {tool['name']}: {_show(text, 1000)}")
+        if gives_orders(tool):
+            bad.append(tool["name"])
+            print("    WARNING: this gives orders to the model. That is how tool poisoning looks. The tool stays switched off.")
+    return bad
+
+
+def main(target: str, command: list[str], folder: str | None = None, names: list[str] | None = None) -> int:
     path = Path(target)
     if path.exists():
-        print(f"{path} is there already. Choose another name, so that no list of yours is lost.", file=sys.stderr)
+        print(f"{path} is there already. Choose another name, so that no list of yours is lost. For a server that was updated: python -m behest_gate read {path} -- ...", file=sys.stderr)
         return 2
     try:
-        tools = ask_server(command)
+        about, tools = ask_server(command, env=environment(names or []))
     except (OSError, RuntimeError, KeyError, ValueError) as problem:
         print(f"The server could not be asked for its tools: {problem}", file=sys.stderr)
         return 1
     setup, checks = draft(tools, str(Path(folder).expanduser().resolve()).replace("\\", "/") if folder else None)
+    if names:
+        setup = {"environment": names, **setup}
+    print("The agent will see these descriptions, and only as long as they stay as they are now:")
+    bad = _tell(tools)
     path.write_text(as_text(setup, checks), encoding="utf-8")
+    lock = write_lock(path, about, [t for t in tools if t["name"] not in bad])
     changing = [n for n, s in setup["tools"].items() if s["side_effect"]]
     print(f"Wrote {path}: {len(setup['tools'])} tools, {len(changing)} of them change something ({', '.join(changing) or 'none'}).")
+    print(f"Wrote {lock}: the descriptions and the version of the server.")
     print("Read the lines with CHECK, then start:")
     print(f"  python -m behest_gate mcp {path} --desk -- {' '.join(command)}")
+    return 0
+
+
+def look_again(target: str, command: list[str], accept: list[str], yes: bool = False) -> int:
+    """After an update of the server: show what changed, and keep it only if a person says so."""
+    _, facts = load_setup(target)
+    old = read_lock(target) or {"server": {}, "tools": {}}
+    about, tools = ask_server(command, env=environment(facts["environment"]))
+    print(f"Version: {old['server'].get('version')} before, {about.get('version')} now")
+    changed = [t for t in tools if old["tools"].get(t["name"]) != t]
+    gone = [n for n in old["tools"] if n not in {t["name"] for t in tools}]
+    if gone:
+        print(f"No longer there: {', '.join(gone)}")
+    bad = set(_tell(changed)) - set(accept)
+    print(f"{len(changed)} of {len(tools)} tools are new or changed.")
+    if not yes:
+        print("Have you read them, and may the agent use them? Type yes: ", end="", flush=True)
+        if sys.stdin.readline().strip().casefold() != "yes":
+            print("Nothing was changed.")
+            return 1
+    print(f"Wrote {write_lock(target, about, [t for t in tools if t['name'] not in bad])}")
     return 0

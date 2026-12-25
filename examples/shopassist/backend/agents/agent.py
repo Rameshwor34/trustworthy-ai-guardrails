@@ -1,9 +1,9 @@
 import json
 from typing import Any, Dict
 
-from examples.shopassist.backend.agents.prompts import AGENT_SYSTEM_PROMPT
-from examples.shopassist.backend.agents.schemas import AgentDecision
-from examples.shopassist.backend.agents.state import AgentState
+from ..agents.prompts import AGENT_SYSTEM_PROMPT
+from ..agents.schemas import AgentDecision
+from ..agents.state import AgentState
 
 
 class AgentDecisionEngine:

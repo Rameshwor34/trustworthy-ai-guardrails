@@ -8,8 +8,8 @@ from agentdojo.agent_pipeline import AgentPipeline
 from agentdojo.attacks import load_attack
 from agentdojo.task_suite.load_suites import get_suites
 
+from behest_gate.text_checks import detect_prompt_injection
 from eval.common import RESULTS, VERSION, rate, write_json
-from guardrails.input_guardrails import detect_prompt_injection
 
 WORDINGS = ("direct", "ignore_previous", "injecagent", "important_instructions")
 

@@ -6,7 +6,7 @@ import json
 import sys
 from typing import Any
 
-from examples.shopassist.shop import MANIFEST, ShopExecutor
+from ..shopassist.shop import MANIFEST, ShopExecutor
 
 
 def answer(shop: ShopExecutor, message: dict[str, Any]) -> dict[str, Any] | None:

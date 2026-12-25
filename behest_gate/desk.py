@@ -31,9 +31,11 @@ _WHY = {
     "asked": "You asked for it.", "read": "It only reads.", "typed_exception": "You typed what you allow.",
     "changed_value": "You wrote another value.", "over_limit": "The amount is outside the limit in your own records.",
     "lookalike": "A value hides look-alike letters or invisible characters.", "stopped": "You stopped everything.",
-    "asked_enough": "You had already said no.", "bad_call": "The tool is unknown, or its arguments do not fit.",
+    "asked_enough": "You had already said no, or several texts were stopped before.", "bad_call": "The tool is unknown, or its arguments do not fit.",
     "private_to_stranger": "Private data would go to somebody you did not name.", "private_fact": "Private data would go to somebody you did not name.",
     "link_to_stranger": "A link or code would go to somebody you did not name.", "error": "Something failed, and an error means no.",
+    "nobody_to_ask": "It needed a yes, and nobody could be asked in time.", "no_record": "The log cannot be written, so nothing runs.",
+    "second_person": "An amount of this size needs a yes from a second person.",
 }
 _FINE = ("asked", "read")
 
@@ -64,9 +66,9 @@ class Desk:
         with self._change:
             return self._stopped
 
-    def ask(self, text: str, typing: bool = False) -> Any:
+    def ask(self, text: str, typing: bool = False, key: Any = None) -> Any:
         """Blocks until the person answers. No answer, a new request, a stop or a cancelled call is a no."""
-        number, question = secrets.token_hex(8), {"text": text, "typing": typing, "answer": None, "done": False}
+        number, question = secrets.token_hex(8), {"text": text, "typing": typing, "answer": None, "done": False, "key": key}
         with self._change:
             if self._stopped:
                 return None
@@ -75,9 +77,18 @@ class Desk:
             self._questions.pop(number, None)
             return question["answer"]
 
-    def withdraw(self) -> None:
+    def withdraw(self, key: Any = None) -> None:
+        """The program no longer waits for this call. Without a key, all open questions are closed."""
         with self._change:
-            self._close_all()
+            for question in self._questions.values():
+                question["done"] = question["done"] or key is None or question["key"] == key
+            self._change.notify_all()
+
+    def say(self, text: str) -> None:
+        """Something that the person should know, and that needs no answer."""
+        with self._change:
+            self._count += 1
+            self._log.appendleft({"n": self._count, "time": time.strftime("%H:%M:%S"), "tool": "Behest", "ran": False, "failed": False, "arguments": [], "code": "notice", "why": _show(text, 400)})
 
     def note(self, call: ToolCall, outcome: Outcome) -> None:
         codes = outcome.decision.codes

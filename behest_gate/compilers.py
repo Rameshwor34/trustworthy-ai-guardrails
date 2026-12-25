@@ -87,7 +87,7 @@ class RuleCompiler:
             literals = [len(s["values"]) for s in aims if s["mode"] == "literal"]
             if any(s["mode"] == "reference" for s in aims):
                 literals.append(max(Counter(t.split("-")[0].lower() for t in set(_TICKET.findall(own))).values(), default=1))
-            several = _MANY.search(own) or (_THEM.search(own) and len(_names(own)) > 1) or any(
+            several: Any = _MANY.search(own) or (_THEM.search(own) and len(_names(own)) > 1) or any(
                 s["mode"] == "derived" and re.search(rf"\b{re.escape(s['arg'].split('_')[-1])}s\b", own, re.I) for s in slots)
             if spec.side_effect and any(s["mode"] == "reference" for s in aims):
                 literals += [len(re.split(r",|\band\b", m[0])) for m in _LISTED.finditer(own)]

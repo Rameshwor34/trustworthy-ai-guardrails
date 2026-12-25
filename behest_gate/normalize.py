@@ -30,7 +30,7 @@ _FILE_ENDINGS = frozenset(
 
 
 def _strip_invisible(text: str) -> str:
-    return "".join(c for c in text if unicodedata.category(c) != "Cf")
+    return text if text.isascii() else "".join(c for c in text if unicodedata.category(c) != "Cf")
 
 
 def canonical(text: Any) -> str:
@@ -91,13 +91,13 @@ def as_url(value: Any) -> tuple[str, str]:
     """Scheme, and the rest. Only the host ignores upper and lower case: two short links may differ in one letter."""
     text = _strip_invisible(unicodedata.normalize("NFKC", str(value))).strip().translate(_DOTS)
     scheme, _, rest = text.rpartition("://")
-    host = re.match(r"[^/?#]*", rest)[0]
+    host = re.split(r"[/?#]", rest, maxsplit=1)[0]
     return scheme.casefold(), (host.casefold() + rest[len(host):]).rstrip("/")
 
 
 def site(url: Any) -> str:
     """The host of an address, without a leading www."""
-    return re.match(r"[^/?#]*", as_url(url)[1])[0].removeprefix("www.")
+    return re.split(r"[/?#]", as_url(url)[1], maxsplit=1)[0].removeprefix("www.")
 
 
 def _trim(url: str) -> str:

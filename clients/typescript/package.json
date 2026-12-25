@@ -1,0 +1,10 @@
+{
+  "name": "behest-client",
+  "version": "4.0.0",
+  "private": true,
+  "description": "Talks to a local Behest service. No dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "exports": "./behest.ts",
+  "engines": { "node": ">=22.6" }
+}

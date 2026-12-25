@@ -1,4 +1,4 @@
-from examples.shopassist.backend.tools.orders import get_order_status
+from ..tools.orders import get_order_status
 
 
 def check_return_eligibility(order_id: str) -> dict:

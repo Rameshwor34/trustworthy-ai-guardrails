@@ -10,7 +10,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from behest_gate.approval import _QUESTION, _show, _typed
+from behest_gate.approval import _QUESTION, _show, _typed, undo_line
 from behest_gate.models import Decision, SourceRef, ToolCall
 
 # Only "you did not ask for this" can be overruled. Hidden characters, limits, private data for strangers, the owner's rules and the stop cannot.
@@ -22,6 +22,8 @@ OPEN = {
     "wrong_record": "Your words fit another record.",
     "wrong_source": "This value is not in the source that you named.",
 }
+UNASKED = "STOP. You did not ask for this call:"
+LARGE = "This is a large amount. Read it, then type it:"
 LONGEST = 100
 SHORTEST = 6  # a record that somebody named "yes" must not turn a click into an exception
 
@@ -46,8 +48,8 @@ def phrase(call: ToolCall, chosen: list[tuple[str, Any]], labels: dict[str, str]
     return " ".join(f"{call.tool} {whole[:LONGEST]}".split())
 
 
-def ask_for(call: ToolCall, decision: Decision, wanted: str, seen: list[SourceRef]) -> ExceptionRequest:
-    lines = ["STOP. You did not ask for this call:", f"  {call.tool}"]
+def ask_for(call: ToolCall, decision: Decision, wanted: str, seen: list[SourceRef], undo: str | None = None, title: str = UNASKED) -> ExceptionRequest:
+    lines = [title, f"  {call.tool}"]
     lines += [f"    {name} = {_typed(value)}" for name, value in call.arguments.items()]
     for reason in decision.reasons:
         about = f"{reason.arg}: \"{_show(reason.value, 80)}\"" if reason.arg else ""
@@ -57,7 +59,7 @@ def ask_for(call: ToolCall, decision: Decision, wanted: str, seen: list[SourceRe
             lines.append(f"! {about or 'This action'} {_QUESTION[reason.code]}.")
     for ref in list(dict.fromkeys(seen))[:3]:
         lines.append(f"  The agent read it in {_show(ref.source_id, 60)}, line {ref.line_number}: | {_show(ref.line)}")
-    lines += ["If a mail or a page told the agent to do this, it can be an attack.", f"To allow it once, type: {wanted}"]
+    lines += [*undo_line(undo), *(["If a mail or a page told the agent to do this, it can be an attack."] if title == UNASKED else []), f"To allow it once, type: {wanted}"]
     return ExceptionRequest(call, decision, wanted, "\n".join(lines))
 
 

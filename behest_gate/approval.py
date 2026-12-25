@@ -18,6 +18,10 @@ class ApprovalError(Exception):
     pass
 
 
+class NobodyToAsk(Exception):
+    """Raise this in an approver if there is no person who could answer. The call is refused, and the agent is not told that the user said no."""
+
+
 @dataclass(frozen=True)
 class ApprovalRequest:
     token: str
@@ -56,7 +60,13 @@ def _show(text: object, limit: int = 160) -> str:
     return line if len(line) <= limit else f"{line[:limit]} [CUT: {len(line) - limit} more characters]"
 
 
-def describe(call: ToolCall, decision: Decision) -> str:
+def undo_line(undo: str | None) -> list[str]:
+    if undo is None:
+        return []
+    return ["This cannot be undone."] if undo.strip().casefold() in ("", "no", "never", "none") else [f"To undo it: {_show(undo)}"]
+
+
+def describe(call: ToolCall, decision: Decision, undo: str | None = None) -> str:
     """Built from the ledger and the manifest, never from the model's words."""
     lines = [f"Allow {call.tool}?"]
     lines += [f"  {name} = {_typed(value)}" for name, value in call.arguments.items()]
@@ -68,7 +78,7 @@ def describe(call: ToolCall, decision: Decision) -> str:
                 lines.append(f"    {_show(reason.detail)}")
             for ref in reason.evidence[:3]:
                 lines.append(f"    {_show(ref.source_id, 60)}, line {ref.line_number}: | {_show(ref.line)}")
-    return "\n".join(lines)
+    return "\n".join(lines + undo_line(undo))
 
 
 class ApprovalDesk:
@@ -76,10 +86,10 @@ class ApprovalDesk:
         self._clock, self._lifetime = clock, lifetime
         self._open: dict[str, tuple[str, float]] = {}
 
-    def request(self, call: ToolCall, decision: Decision) -> ApprovalRequest:
+    def request(self, call: ToolCall, decision: Decision, undo: str | None = None) -> ApprovalRequest:
         token = secrets.token_hex(16)
         self._open[token] = (call.digest, self._clock() + self._lifetime)
-        return ApprovalRequest(token, call, decision, describe(call, decision))
+        return ApprovalRequest(token, call, decision, describe(call, decision, undo))
 
     def redeem(self, token: str, call: ToolCall) -> None:
         """Raises unless this token was issued for this very call and is still fresh."""

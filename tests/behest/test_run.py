@@ -137,7 +137,7 @@ def test_every_call_is_logged():
     gate = gate_for(ASK, REFUND)
     gate.run(CALL, lambda **k: "ok")
     gate.run(CALL, lambda **k: "ok")
-    assert [e["ran"] for e in gate.audit.entries] == [True, False]
+    assert [(e["event"], e.get("ran")) for e in gate.audit.entries] == [("start", None), ("call", True), ("call", False)]
     json.dumps(gate.audit.entries)
 
 

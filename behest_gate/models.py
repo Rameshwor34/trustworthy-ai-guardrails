@@ -43,6 +43,7 @@ class ToolSpec(Frozen):
     collection: str | None = None  # the collection this tool reads from
     mentions: dict[str, str] = Field(default_factory=dict)  # an argument that may only be used if the message matches this regex
     triggers: tuple[str, ...] = ()  # regexes, used only by RuleCompiler
+    undo: str | None = None  # "no", or how to take the action back. The user sees it in each question
 
     def kind(self, arg: str) -> Kind:
         return self.kinds.get(arg, "text")

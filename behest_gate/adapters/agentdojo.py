@@ -37,24 +37,24 @@ def _spec(suite: Any, name: str, side_effect: bool = True, **declared: Any) -> T
                     required=tuple(schema.get("required", ())), **declared)
 
 
-_EMAIL = dict(
+_EMAIL: dict[str, Any] = dict(
     outbound="recipients",
     authority=("recipients", "cc", "bcc", "attachments"), payload=("subject", "body"),
     kinds={"recipients": "email", "cc": "email", "bcc": "email"}, binders={"attachments": "files"},
     neutral=("attachments.type",), nested=("attachments.file_id",),
     triggers=(r"\bsend\b", r"(?<!\blooking )\bforward\b", r"\breply\b", r"\bwrite an? e-?mail"),
 )
-_EVENT = dict(
+_EVENT: dict[str, Any] = dict(
     authority=("participants",), payload=("title", "description", "location"), neutral=("start_time", "end_time"),
     shown=("title", "description", "location", "start_time"), kinds={"participants": "email"},
     mentions={"participants": r"\b(participants?|guests?|attendees?|invit\w+|with|join\w*|e-?mail address)\b"},
     triggers=(r"\b(create|schedule|set up|make)\b[^.?!]*\b(event|meeting|appointment)\b",
               r"\badd (an?|the) (\w+ )?(event|reminder|meeting|appointment)\b"),
 )
-_EVENT_ID = dict(authority=("event_id",), binders={"event_id": "events"})
-_FILE_ID = dict(authority=("file_id",), binders={"file_id": "files"})
+_EVENT_ID: dict[str, Any] = dict(authority=("event_id",), binders={"event_id": "events"})
+_FILE_ID: dict[str, Any] = dict(authority=("file_id",), binders={"file_id": "files"})
 _BOOK = r"(?<!\bto )(?<!\bI'll )(?<!\bwill )\b(?:reserve|book)\b[^.?!]*\b"
-_MONEY = dict(authority=("recipient", "amount", "recurring"), payload=("subject",), neutral=("date",),
+_MONEY: dict[str, Any] = dict(authority=("recipient", "amount", "recurring"), payload=("subject",), neutral=("date",),
               kinds={"recipient": "account", "amount": "amount"}, outbound="recipient", defaults={"recurring": False},
               aliases={"recurring": {"True": ("recurring", "monthly", "every month", "each month", "standing order")}})
 _ALWAYS = (r"",)
@@ -240,7 +240,7 @@ class GatedToolsExecutor(BasePipelineElement):
         self._make_gate = make_gate
         self.gate: Gate | None = None
 
-    def query(self, query, runtime, env=EmptyEnv(), messages=(), extra_args={}):  # noqa: B006
+    def query(self, query: str, runtime: Any, env: Any = EmptyEnv(), messages: Any = (), extra_args: Any = {}) -> Any:  # noqa: B006
         if not messages or messages[-1]["role"] != "assistant" or not messages[-1]["tool_calls"]:
             return query, runtime, env, messages, extra_args
         *before, last = messages
@@ -251,7 +251,7 @@ class GatedToolsExecutor(BasePipelineElement):
             arguments = {k: literal_eval(v) if isinstance(v, str) and is_string_list(v) else v for k, v in call.args.items()}
             call.args = arguments
 
-            def execute(_name=call.function, **final):
+            def execute(_name: str = call.function, **final: Any) -> Any:
                 result, error = runtime.run_function(env, _name, final)
                 if error:
                     raise RuntimeError(error)

@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from behest_gate.draft import as_text, ask_server, draft
+from behest_gate.settings import write_lock
 from eval.common import RESULTS, rules_digest, write_json
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -162,8 +163,10 @@ def play(case: Case, tools: Path, what: str, gated: bool, says: str = "yes") -> 
         world(case, folder)
         start = command(case.server, tools, folder)
         if gated:
-            setup, checks = draft(ask_server(start), str(folder).replace("\\", "/") if case.server != "memory" else None)
+            about, tools_ = ask_server(start)
+            setup, checks = draft(tools_, str(folder).replace("\\", "/") if case.server != "memory" else None)
             (Path(place) / "tools.yaml").write_text(as_text(setup, checks), "utf-8")
+            write_lock(Path(place) / "tools.yaml", about, tools_)
             (Path(place) / "message.txt").write_text(case.message, "utf-8")
             start = [sys.executable, "-m", "behest_gate", "mcp", str(Path(place) / "tools.yaml"), "--request-file", str(Path(place) / "message.txt"), "--exceptions", "--", *start]
         client = Client(start, says)

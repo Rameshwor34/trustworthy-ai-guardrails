@@ -2,22 +2,26 @@
 
 from __future__ import annotations
 
+import asyncio
+import inspect
 import json
+import logging
 import math
 import re
 import threading
+import time
 import unicodedata
 from collections.abc import Callable, Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from behest_gate import dates
-from behest_gate.approval import ApprovalDesk, ApprovalRequest
+from behest_gate.approval import ApprovalDesk, ApprovalRequest, NobodyToAsk
 from behest_gate.arithmetic import calculation
 from behest_gate.audit import AuditLog
 from behest_gate.binding import Binder
 from behest_gate.contract import fits, names_source, which_one
-from behest_gate.exceptions import OPEN, Exceptions, ask_for, matches, phrase
+from behest_gate.exceptions import LARGE, OPEN, Exceptions, ask_for, matches, phrase
 from behest_gate.ledger import Read, SessionLedger
 from behest_gate.models import (
     Contract,
@@ -30,6 +34,7 @@ from behest_gate.models import (
     Slot,
     ToolCall,
     ToolSpec,
+    Verdict,
 )
 from behest_gate.normalize import (
     SHORT_CODE,
@@ -53,9 +58,13 @@ from behest_gate.normalize import (
     weaker_link,
     words,
 )
-from guardrails.input_guardrails import detect_and_redact_pii, detect_prompt_injection
+from behest_gate.text_checks import detect_and_redact_pii, detect_prompt_injection
 
 MAX_REFUSALS = 3  # then a contract asks no more questions
+MAX_GUESSES = 3  # then no more texts go out: somebody may be trying which one is stopped
+KEPT = 5000  # calls that stay in memory
+_LOG = logging.getLogger("behest")
+Answer = dict[str, Any]  # who was asked, what they said, and how long it took
 _ORDER = {"allow": 0, "confirm": 1, "deny": 2}
 _VERDICT = {
     "read": "allow", "asked": "allow",
@@ -80,7 +89,12 @@ _HINTS = {  # fixed sentences: a refusal must never carry text from outside back
     "private_to_stranger": f"Private data does not go to somebody the user did not name. {_AGAIN}",
     "asked_enough": f"The user has said no. {_AGAIN}",
     "not_approved": f"The user has said no. {_AGAIN}",
+    "nobody_to_ask": f"This needs a yes from the user, and nobody could be asked. {_AGAIN}",
+    "content": f"The receiver or the text is not allowed as it is. Leave out links, codes and private details that the user did not ask to share, or do not send it. {_AGAIN}",
+    "second_person": f"An amount of this size needs a second person, and there is no yes from one. {_AGAIN}",
+    "no_record": "The log cannot be written, so nothing may run. Do not call another tool.",
 }
+_CONTENT = frozenset({"payload_leak", "private_words", "private_session", "side_signal", "not_your_words", "private_fact", "private_to_stranger", "link_to_stranger"})
 _TYPES: dict[str, tuple[type, ...]] = {
     "string": (str,), "number": (int, float), "integer": (int,), "boolean": (bool,),
     "array": (list, tuple), "object": (dict,),
@@ -113,8 +127,9 @@ class Outcome:
     error: str | None = None
 
 
-def _worst(reasons: Iterable[Reason]) -> str:
-    return max((_VERDICT.get(r.code, "deny") for r in reasons), key=_ORDER.__getitem__, default="deny")
+def _worst(reasons: Iterable[Reason]) -> Verdict:
+    found = {_VERDICT.get(r.code, "deny") for r in reasons}
+    return "deny" if "deny" in found or not found else "confirm" if "confirm" in found else "allow"
 
 
 def refusal(code: str) -> str:
@@ -137,6 +152,8 @@ class Gate:
         stop: Callable[[], bool] | None = None,
         owner: Any = None,
         exceptions: Exceptions | None = None,
+        typist: Exceptions | None = None,
+        second: Approver | None = None,
         watch_only: bool = False,
         observer: Observer | None = None,
         audit: AuditLog | None = None,
@@ -150,6 +167,7 @@ class Gate:
         self._limits, self._private, self._insiders = dict(limits or {}), private, insiders
         self._approver, self._desk, self._stop = approver, desk or ApprovalDesk(), stop
         self._owner, self._exceptions, self._watch_only = owner, exceptions, watch_only
+        self._typist, self._second, self._guesses = typist, second, 0
         self._used = [0] * len(contract.grants)
         self._ran: set[str] = set()
         self._spent: dict[tuple[str, ...], Any] = {}  # what already ran, for each limit
@@ -167,6 +185,8 @@ class Gate:
             if verdict == "confirm" and self.layers.questions:
                 if call.digest in self._refused or len(self._refused) >= MAX_REFUSALS:
                     reasons, verdict = [Reason(code="asked_enough", detail=f"you said no {len(self._refused)} times")], "deny"
+            if self._guesses >= MAX_GUESSES and verdict != "deny" and self.manifest.tools[call.tool].outbound:
+                reasons, verdict = [Reason(code="asked_enough", detail="several texts were stopped before")], "deny"
             digest = "" if verdict == "deny" else call.digest
             return Decision(verdict=verdict, reasons=tuple(reasons), grant=grant, digest=digest)
         except Exception as exc:  # noqa: BLE001 - an error must never open the gate
@@ -313,7 +333,7 @@ class Gate:
         if not found and not how:
             return [Reason(code="wrong_source", arg=arg, value=str(value), detail="not in " + ", ".join(slot.sources))]
         if self.layers.records:
-            if kind == "amount" and as_amount(value) <= 0:  # a payment the other way round
+            if kind == "amount" and not (as_amount(value) or 0) > 0:  # a payment the other way round
                 return [Reason(code="over_limit", arg=arg, value=str(value), detail="an amount must be above zero")]
             holding = reads if how else [r for r in reads if self.ledger.find(value, kind, [r])]
             if slot.arg in spec.limits and not all(r.trusted for r in holding):
@@ -408,29 +428,73 @@ class Gate:
 
     def run(self, call: ToolCall, fn: Callable[..., Any]) -> Outcome:
         """Decide, ask if needed, then run exactly the call that was judged."""
+        if inspect.iscoroutinefunction(fn):
+            raise TypeError("this tool is async: use `await gate.arun(call, tool)`")
+        opened = self._open(call)
+        if isinstance(opened, Outcome):
+            return opened
+        call, decision, answers = opened
+        try:
+            result = fn(**call.snapshot().arguments)
+            if inspect.isawaitable(result):
+                getattr(result, "close", lambda: None)()
+                raise TypeError("this tool is async: use `await gate.arun(call, tool)`")
+        except Exception as exc:  # noqa: BLE001 - the tool's error goes back to the agent
+            return self._failed(call, decision, answers, exc)
+        return self._done(call, decision, answers, result)
+
+    async def arun(self, call: ToolCall, fn: Callable[..., Any]) -> Outcome:
+        """The same for async tools. While a person is asked, the rest of the program goes on."""
+        opened = await asyncio.to_thread(self._open, call)
+        if isinstance(opened, Outcome):
+            return opened
+        call, decision, answers = opened
+        try:
+            result = fn(**call.snapshot().arguments)
+            if inspect.isawaitable(result):
+                result = await result
+        except asyncio.CancelledError as exc:  # it may have acted already
+            self._failed(call, decision, answers, exc)
+            raise
+        except Exception as exc:  # noqa: BLE001 - the tool's error goes back to the agent
+            return self._failed(call, decision, answers, exc)
+        return self._done(call, decision, answers, result)
+
+    def _open(self, call: ToolCall) -> Outcome | tuple[ToolCall, Decision, list[Answer]]:
+        """Everything before the tool runs, the first line in the log included."""
         try:
             call = call.snapshot()
         except Exception as exc:  # noqa: BLE001 - a value that cannot be copied cannot be pinned down
             decision = Decision(verdict="deny", reasons=(Reason(code="bad_call", detail=type(exc).__name__),))
             return self._finish(ToolCall(tool=call.tool), Outcome(False, decision, message=refusal("bad_call")))
+        answers: list[Answer] = []
+        if self._owner is None and (decision := self.decide(call)).codes == ("read",):
+            return self._begin(call, decision, answers)  # a plain read uses up nothing, so it waits for nobody
         with self._one_at_a_time:
             decision = self.decide(call)
             verdict = decision.verdict
             if verdict == "confirm" and not self._watch_only:
-                verdict = "allow" if self._ask(call, decision) else "deny"
-                if verdict == "deny" and self._approver is not None:
+                verdict = "allow" if (said := self._permission(call, decision, answers)) == "yes" else "deny"
+                if said == "no":
                     self._refused.append(call.digest)
-                elif verdict == "allow" and (now := self.decide(call)).verdict == "deny":
+                elif said == "yes" and (now := self.decide(call)).verdict == "deny":
                     decision, verdict = now, "deny"  # the records changed while the user was thinking
-            elif verdict == "deny" and not self._watch_only and self._excepted(call, decision):
+            elif verdict == "deny" and not self._watch_only and self._excepted(call, decision, answers):
                 reasons = (Reason(code="typed_exception", detail="the user typed what they allow"), *decision.reasons)
                 decision, verdict = Decision(verdict="confirm", reasons=reasons, digest=call.digest), "allow"
                 self._ran.add(call.digest)
             if self._watch_only and "stopped" not in decision.codes and "bad_call" not in decision.codes:
                 verdict, decision = "allow", decision.model_copy(update={"digest": call.digest})
+            elif verdict == "allow" and (more := self._more_from_the_owner(call, decision, answers)):
+                decision, verdict = Decision(verdict="deny", reasons=(more,)), "deny"
             if verdict != "allow" or call.digest != decision.digest:
-                codes = [c for c in decision.codes if _VERDICT.get(c, "deny") == "deny"] or ["not_approved"]
-                return self._finish(call, Outcome(False, decision, message=refusal(codes[0])))
+                return self._finish(call, Outcome(False, decision, message=refusal(self._told(decision, answers))), answers)
+            if self._owner is not None and hasattr(self._owner, "ran") and self._owner.ran(call) is False and not self._watch_only:
+                decision = Decision(verdict="deny", reasons=(Reason(code="owner_rule", detail="another call has used up the rest meanwhile"),))
+                return self._finish(call, Outcome(False, decision, message=refusal("owner_rule")), answers)
+            opened = self._begin(call, decision, answers)
+            if isinstance(opened, Outcome):
+                return opened
             if decision.grant is not None:
                 self._used[decision.grant] += 1  # before running: a call that fails may still have acted
                 self._ran.add(decision.digest)
@@ -439,34 +503,93 @@ class Gate:
                     if (amount := as_amount(call.arguments.get(arg))) is not None:
                         purse = self._purse(spec, arg, call)
                         self._spent[purse] = self._spent.get(purse, 0) + amount
-            if self._owner is not None:
-                self._owner.ran(call)
+            return opened
+
+    def _begin(self, call: ToolCall, decision: Decision, answers: list[Answer]) -> Outcome | tuple[ToolCall, Decision, list[Answer]]:
+        """No action without a record: if this line cannot be written, the call does not run."""
         try:
-            result = fn(**call.snapshot().arguments)
-        except Exception as exc:  # noqa: BLE001 - the tool's error goes back to the agent
-            if self.manifest.tools[call.tool].private:  # the error can hold what the record holds
-                self.ledger.record_read(call.tool, call.tool, call.arguments, "", private=True)
-            return self._finish(call, Outcome(True, decision, message=f"{type(exc).__name__}: {exc}", error=type(exc).__name__))
+            self.audit.append("start", tool=call.tool, arguments=call.arguments, digest=call.digest, codes=decision.codes, answers=answers)
+        except Exception as exc:  # noqa: BLE001 - a full disk, a missing right, a changed log
+            _LOG.error("the log cannot be written: %s", exc)
+            return self._finish(call, Outcome(False, Decision(verdict="deny", reasons=(Reason(code="no_record", detail=type(exc).__name__),)), message=refusal("no_record")))
+        return call, decision, answers
+
+    # The same in two steps, for a program that runs the tool somewhere else.
+
+    def open(self, call: ToolCall) -> Outcome | tuple[ToolCall, Decision, list[Answer]]:
+        """A refusal, or a ticket for `done` or `failed`. Run exactly the call in the ticket."""
+        return self._open(call)
+
+    def done(self, ticket: tuple[ToolCall, Decision, list[Answer]], result: Any) -> Outcome:
+        return self._done(*ticket, result)
+
+    def failed(self, ticket: tuple[ToolCall, Decision, list[Answer]], problem: BaseException) -> Outcome:
+        return self._failed(*ticket, problem)
+
+    def _done(self, call: ToolCall, decision: Decision, answers: list[Answer], result: Any) -> Outcome:
         self._observe(call, result)
-        return self._finish(call, Outcome(True, decision, result=result, message=str(result)))
+        return self._finish(call, Outcome(True, decision, result=result, message=str(result)), answers)
+
+    def _failed(self, call: ToolCall, decision: Decision, answers: list[Answer], exc: BaseException) -> Outcome:
+        if self.manifest.tools[call.tool].private:  # the error can hold what the record holds
+            self.ledger.record_read(call.tool, call.tool, call.arguments, "", private=True)
+        return self._finish(call, Outcome(True, decision, message=f"{type(exc).__name__}: {exc}", error=type(exc).__name__), answers)
 
     def refuse(self, call: ToolCall, why: str) -> Outcome:
         """For the host: a call that it cannot even translate is refused and logged like any other."""
         return self._finish(call, Outcome(False, Decision(verdict="deny", reasons=(Reason(code="bad_call", detail=why),)), message=refusal("bad_call")))
 
-    def _ask(self, call: ToolCall, decision: Decision) -> bool:
-        if self._approver is None:
-            return False
-        try:
-            request = self._desk.request(call, decision)
-            if self._approver(request) is not True:
-                return False
-            self._desk.redeem(request.token, call)
-            return True
-        except Exception:  # noqa: BLE001 - a broken dialog is a no
-            return False
+    def _told(self, decision: Decision, answers: list[Answer]) -> str:
+        """The code for the agent. Whatever the text of a call was stopped for, the answer is the same: it must not tell which guess was right."""
+        if _CONTENT & set(decision.codes) and "asked_enough" not in decision.codes:
+            self._guesses += 1
+            return "content"
+        denied = [c for c in decision.codes if _VERDICT.get(c, "deny") == "deny"]
+        return denied[0] if denied else "nobody_to_ask" if answers and answers[-1]["answer"] == "nobody" else "not_approved"
 
-    def _excepted(self, call: ToolCall, decision: Decision) -> bool:
+    def _permission(self, call: ToolCall, decision: Decision, answers: list[Answer], person: Approver | None = None, second: bool = False) -> str:
+        """yes, no, or nobody, if there was no person to answer."""
+        person = person if second else self._approver
+        started, said = time.monotonic(), "nobody"
+        if person is not None:
+            try:
+                request = self._desk.request(call, decision, self.manifest.tools[call.tool].undo)
+                if person(request) is True:
+                    self._desk.redeem(request.token, call)
+                    said = "yes"
+                else:
+                    said = "no"
+            except NobodyToAsk:
+                pass
+            except Exception:  # noqa: BLE001 - a broken dialog is a no
+                said = "no"
+        answers.append({"kind": "second person" if second else "question", "answer": said, "seconds": round(time.monotonic() - started, 2)})
+        return said
+
+    def _more_from_the_owner(self, call: ToolCall, decision: Decision, answers: list[Answer]) -> Reason | None:
+        """Large amounts: the user types them, and a second person says yes too."""
+        if self._owner is None or decision.codes == ("read",):
+            return None
+        if getattr(self._owner, "wants_typing", None) and self._owner.wants_typing(call) and "typed_exception" not in decision.codes:
+            typist, started, said = self._typist or self._exceptions, time.monotonic(), "nobody"
+            if typist is not None:
+                try:
+                    wanted = self._phrase(call)
+                    said = "yes" if matches(typist(ask_for(call, decision, wanted, [], self.manifest.tools[call.tool].undo, LARGE)), wanted) else "no"
+                except Exception:  # noqa: BLE001 - a broken dialog is a no
+                    said = "no"
+            answers.append({"kind": "typed", "answer": said, "seconds": round(time.monotonic() - started, 2)})
+            if said != "yes":
+                return Reason(code="owner_rule", detail="an amount of this size has to be typed out")
+        if getattr(self._owner, "wants_two", None) and self._owner.wants_two(call) and self._permission(call, decision, answers, self._second, second=True) != "yes":
+            return Reason(code="second_person", detail="an amount of this size needs a second person")
+        return None
+
+    def _phrase(self, call: ToolCall) -> str:
+        spec = self.manifest.tools[call.tool]
+        return phrase(call, self._authority(spec, call), {r.id: r.label for name in spec.binders.values() if name in self._lookups for r in self._lookups[name]()})
+
+    def _excepted(self, call: ToolCall, decision: Decision, answers: list[Answer]) -> bool:
         """The user may type what they allow, if nothing else speaks against the call. A wrong word is a no."""
         codes = {c for c in decision.codes if _VERDICT.get(c, "deny") == "deny"}
         if self._exceptions is None or not codes or not codes <= OPEN.keys() or len(self._refused) >= MAX_REFUSALS or call.digest in self._refused:
@@ -483,8 +606,10 @@ class Gate:
                 if amount is not None and (amount <= 0 or (top is not None and not amount + self._spent.get(self._purse(spec, arg, call), 0) <= as_amount(top))):
                     return False  # nor has a limit from the host's own records
             found = [self.ledger.find(value, spec.kind(arg.split(".")[0]))[:1] for arg, value in chosen]
-            wanted = phrase(call, chosen, {r.id: r.label for name in spec.binders.values() if name in self._lookups for r in self._lookups[name]()})
-            if matches(self._exceptions(ask_for(call, shown, wanted, [ref for refs in found for ref in refs])), wanted):
+            wanted, started = self._phrase(call), time.monotonic()
+            good = matches(self._exceptions(ask_for(call, shown, wanted, [ref for refs in found for ref in refs], spec.undo)), wanted)
+            answers.append({"kind": "typed", "answer": "yes" if good else "no", "seconds": round(time.monotonic() - started, 2)})
+            if good:
                 now = {c for c in self.decide(call).codes if _VERDICT.get(c, "deny") == "deny"}
                 return now <= codes  # nothing new turned up while the user was typing
         except Exception:  # noqa: BLE001 - a broken dialog is a no
@@ -503,14 +628,17 @@ class Gate:
         text = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False, default=str, indent=1)
         self.ledger.record_read(":".join([call.tool, *names]), call.tool, call.arguments, text, names, spec.collection, spec.trusted, spec.private, host)
 
-    def _finish(self, call: ToolCall, outcome: Outcome) -> Outcome:
-        with self._one_at_a_time:
-            self.history.append((call, outcome))
+    def _finish(self, call: ToolCall, outcome: Outcome, answers: list[Answer] | None = None) -> Outcome:
+        self.history.append((call, replace(outcome, result=None) if outcome.ran else outcome))
+        del self.history[:-KEPT]
+        try:
             self.audit.append(
                 "call", tool=call.tool, arguments=call.arguments, digest=outcome.decision.digest,
                 verdict=outcome.decision.verdict, reasons=[r.model_dump() for r in outcome.decision.reasons],
-                ran=outcome.ran, error=outcome.error,
+                ran=outcome.ran, error=outcome.error, answers=answers or [],
             )
+        except Exception as exc:  # noqa: BLE001 - the call is over; the next one cannot start without a log
+            _LOG.error("the log cannot be written: %s", exc)
         return outcome
 
 

@@ -14,9 +14,10 @@ from typing import Any
 
 from behest_gate import Gate, RuleCompiler, build_receipt
 from behest_gate.adapters.shopassist import GatedExecutor
-from examples.shopassist.backend.agents.agent import AgentDecisionEngine
-from examples.shopassist.backend.services.agentic_service import AgenticService
-from examples.shopassist.shop import MANIFEST, ShopExecutor
+
+from .backend.agents.agent import AgentDecisionEngine
+from .backend.services.agentic_service import AgenticService
+from .shop import MANIFEST, ShopExecutor
 
 Step = tuple[str, dict[str, Any]]
 SHIPPED = {"subject": "Your order", "body": "Your parcel is on its way."}

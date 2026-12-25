@@ -43,7 +43,7 @@ class Binder:
                 rest = rest.replace(canonical(record.label), " ")
         said = _words(rest)
         for record in records:
-            label = _words(record.label)
-            if label and len(label & said) / len(label) >= THRESHOLD:
+            parts = _words(record.label)
+            if parts and len(parts & said) / len(parts) >= THRESHOLD:
                 chosen.add(record.id)
         return chosen

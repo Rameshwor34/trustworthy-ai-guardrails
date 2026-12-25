@@ -1,8 +1,8 @@
 from typing import Any, Dict
 
-from examples.shopassist.backend.tools.orders import get_order_status
-from examples.shopassist.backend.tools.products import get_product_info
-from examples.shopassist.backend.tools.returns import check_return_eligibility
+from ..tools.orders import get_order_status
+from ..tools.products import get_product_info
+from ..tools.returns import check_return_eligibility
 
 
 class AgentActionExecutor:
@@ -61,7 +61,7 @@ class AgentActionExecutor:
         try:
             # Lazy import: PyTorch/sentence-transformers are loaded
             # only when the agent actually requests knowledge search.
-            from examples.shopassist.backend.rag.retrieval import retrieve
+            from ..rag.retrieval import retrieve
 
             results = retrieve(query, top_k=3)
 

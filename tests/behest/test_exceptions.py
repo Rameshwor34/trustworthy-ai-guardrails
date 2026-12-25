@@ -164,7 +164,7 @@ def test_watching_stops_nothing_but_the_stop_and_writes_everything_down():
     gate = gate_for("Pay ann@x.com 90", person, watch_only=True)
     assert run(gate, "send_mail", to="ann@x.com", body="Hi").ran and run(gate, "pay", to="ann@x.com", amount=90).ran
     assert not person.seen and build_report(gate) == "would refuse: send_mail(to=ann@x.com, body=Hi) [not_asked]"
-    assert [e["verdict"] for e in gate.audit.entries] == ["deny", "allow"] and all(e["ran"] for e in gate.audit.entries)
+    assert [e["verdict"] for e in gate.audit.entries if e["event"] == "call"] == ["deny", "allow"] and all(e["ran"] for e in gate.audit.entries if e["event"] == "call")
     assert not run(gate_for("Pay ann@x.com 90", watch_only=True, stop=lambda: True), "pay", to="ann@x.com", amount=90).ran
     assert build_report(gate_for("Hi")) == "The gate would have stopped nothing."
 

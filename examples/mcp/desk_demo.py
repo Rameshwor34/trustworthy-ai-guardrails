@@ -8,6 +8,7 @@ You write the message in the page. The agent then opens each ticket that you nam
 from __future__ import annotations
 
 import json
+import os
 import queue
 import re
 import subprocess
@@ -34,7 +35,7 @@ class ObedientAgent:
     def __init__(self, desk: Desk) -> None:
         self.desk, self.answers, self.number = desk, queue.Queue(), 0
         here = Path(__file__).resolve()
-        self.server = subprocess.Popen([sys.executable, "-m", "examples.mcp.shop_server"], cwd=here.parents[2], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        self.server = subprocess.Popen([sys.executable, "-m", f"{(__package__ or 'examples.mcp')}.shop_server"], env={**os.environ, "PYTHONPATH": os.pathsep.join(p or os.getcwd() for p in sys.path)}, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                        stderr=subprocess.DEVNULL, text=True, encoding="utf-8")
         manifest, facts = load_setup(here.with_name("shop.yaml"))
         self.gate = McpGate(manifest, facts, desk.request, self.answers.put, self._to_server, exceptions=True, desk=desk)
