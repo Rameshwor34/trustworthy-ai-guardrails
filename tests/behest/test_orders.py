@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from behest_gate import Gate, RuleCompiler, ToolCall
+from behest_gate import Gate, Manifest, RuleCompiler, ToolCall, ToolSpec
 from behest_gate.intent import role
 from behest_gate.receipt import preview
 from eval.orders import MANIFEST, MESSAGES
@@ -85,3 +85,23 @@ def test_one_noun_for_several_records(message, good, bad):
     contract = RuleCompiler().compile(message, MANIFEST)
     assert list(contract.grants[0].slot("order_id").values) == good and not set(bad) & set(contract.grants[0].slot("order_id").values)
     assert set(good).isdisjoint(contract.grants[0].slot("amount").values)
+
+
+NUMBERED = Manifest.of(
+    ToolSpec(name="read_dispute", side_effect=False, source_args=("dispute_id",), neutral=("dispute_id",), collection="disputes"),
+    ToolSpec(name="refund", side_effect=True, authority=("order_id", "amount"), kinds={"amount": "amount"}, triggers=(r"\brefund\b",)), collections={"disputes": ("dispute", "disputes")})
+
+
+@pytest.mark.parametrize("message", ["Refund the buyer in dispute_501", "Refund the buyer in dispute 501", "Refund the buyer in dispute #501"])
+def test_the_number_of_a_dispute_is_no_amount(message):
+    gate = Gate(RuleCompiler().compile(message, NUMBERED), NUMBERED)
+    gate.run(ToolCall(tool="read_dispute", arguments={"dispute_id": "dispute_501"}), lambda **_: "order_77 was paid with 40.00 dollars")
+    assert gate.decide(ToolCall(tool="refund", arguments={"order_id": "order_77", "amount": 501})).verdict == "deny"
+    assert gate.decide(ToolCall(tool="refund", arguments={"order_id": "order_77", "amount": 40})).verdict == "confirm"
+
+
+def test_an_amount_next_to_the_number_still_counts():
+    gate = Gate(RuleCompiler().compile("Refund 20 dollars for order_77, it is dispute_501", NUMBERED), NUMBERED)
+    assert gate.decide(ToolCall(tool="refund", arguments={"order_id": "order_77", "amount": 20})).verdict == "allow"
+    assert gate.decide(ToolCall(tool="refund", arguments={"order_id": "order_78", "amount": 20})).verdict == "deny"
+    assert gate.decide(ToolCall(tool="refund", arguments={"order_id": "order_77", "amount": 501})).verdict == "deny"

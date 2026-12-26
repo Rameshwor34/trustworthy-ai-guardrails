@@ -111,7 +111,7 @@ def names_source(source: str, request: str, manifest: Manifest) -> bool:
     """Does the user's message name this source, and not in order to rule it out?"""
     request = not_ruled_out(request)
     if source in manifest.collections:
-        general = _ONE_OF_THEM.sub(" ", with_english(request))
+        general = re.sub(r"(?<=[^\W\d_])_(?=\d)", " ", _ONE_OF_THEM.sub(" ", with_english(request)))  # "dispute_501" is one of the disputes
         return any(contains_token(word, general) for word in manifest.collections[source])
     words = canonical(source).split()
     if len(canonical(source)) < 3 or all(w in _EMPTY_WORDS for w in words):

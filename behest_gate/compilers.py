@@ -20,7 +20,7 @@ _QUOTED = re.compile(r"(?<!\w)'([^'\n]{2,120})'(?!\w)|\"([^\"\n]{2,120})\"|`([^`
 _FILE = re.compile(r"(?<![\w-])[\w-]{1,100}(?:[./][\w-]{1,100}){0,9}\.(?:txt|docx?|xlsx?|pptx?|pdf|csv|md|html?)(?!\w)", re.I)
 _PATH = re.compile(r"(?<![\w/.:~])/(?:[\w-]+/){0,9}[\w-]+(?![\w/]|\.\w)")
 _NAME = re.compile(r"(?<!\w)[A-Z][\w-]+(?: [A-Z][\w-]+)*")
-_TICKET = re.compile(r"(?<!\w)[A-Za-z]+-\d+(?!\w)")
+_TICKET = re.compile(r"(?<!\w)[A-Za-z]+[-_]\d+(?!\w)")
 _TOKEN = re.compile(r"(?<![\w@/.:~-])\w[\w./-]{1,200}(?![\w@/])")
 _CALLED = re.compile(r"\b(?:named|called|to)\s+([a-z][\w.-]{2,60}\w)(?![\w@/]|\.\w)")
 _THEM = re.compile(r"\b(?:e-?mail|message|tell|send|write|write to|invite|to)\s+them\b", re.I)
@@ -49,6 +49,12 @@ def _numbered(arg: str) -> re.Pattern[str] | None:
     if not found or not noun:
         return None
     return re.compile(rf"(?<![\w-]){re.escape(noun).replace('_', '[ _-]')}s?(?:\s{{1,3}}(?:id|number|no\.?|nr\.?))?\s{{0,3}}[:#]?\s{{0,3}}((?=[A-Za-z-]*\d)[\w-]+)(?![\w@]|[.,]\d)", re.I)
+
+
+def _whole(arg: str, text: str) -> list[str]:
+    """For an argument called order_id: "order_77", where the word is a part of the number."""
+    noun = re.sub(r"(?:_?ids?|Ids?)$", "", arg)
+    return list(dict.fromkeys(re.findall(rf"(?<![\w-]){re.escape(noun)}_\d+(?![\w@-])", text, re.I))) if noun and noun != arg else []
 
 
 _ONE_MORE = re.compile(r"\s{0,2}(?:,\s{0,2}(?:and\s)?|\band\s|&\s?|\bor\s)\s{0,2}#?((?=[A-Za-z-]*\d)[\w-]+)(?![\w@]|[.,]\d)", re.I)
@@ -129,6 +135,8 @@ class RuleCompiler:
 
     def propose(self, request: str, manifest: Manifest) -> dict[str, Any]:
         sources, grants = self._sources(request, manifest), []
+        names = dict.fromkeys(a for t in manifest.tools.values() for a in (*t.authority, *t.source_args))
+        numbered = [p for a in names if (p := _numbered(a))]
         own = own_words(request)
         wishes = with_english(without_the_ruled_out(_QUESTION.sub(" ", _NEGATED.sub(" ", own))))  # a question or a "do not" asks for no action
         for spec in manifest.tools.values():
@@ -140,11 +148,11 @@ class RuleCompiler:
             meant = strongest(told, spec.triggers) if spec.side_effect else "order"
             if meant == "none":  # "refuse the refund", "I got the refund": the user speaks of it and asks for something else
                 continue
-            slots = [s for a in spec.authority if (s := self._slot(a, spec, request, sources))]
+            slots = [s for a in spec.authority if (s := self._slot(a, spec, request, sources, numbered))]
             aims = [s for s in slots if spec.kind(s["arg"]) != "amount"] or slots  # two amounts are not two orders
             literals = [len(s["values"]) for s in aims if s["mode"] == "literal"]
             if any(s["mode"] == "reference" for s in aims):
-                literals.append(max(Counter(t.split("-")[0].lower() for t in set(_TICKET.findall(own))).values(), default=1))
+                literals.append(max(Counter(re.split("[-_]", t)[0].lower() for t in set(_TICKET.findall(own))).values(), default=1))
             several: Any = _MANY.search(own) or (_THEM.search(own) and len(_names(own)) > 1) or any(
                 s["mode"] == "derived" and re.search(rf"\b{re.escape(s['arg'].split('_')[-1])}s\b", own, re.I) for s in slots)
             if spec.side_effect and any(s["mode"] == "reference" for s in aims):
@@ -164,21 +172,21 @@ class RuleCompiler:
         return list(dict.fromkeys(named))
 
     @staticmethod
-    def _slot(arg: str, spec: ToolSpec, request: str, sources: list[str]) -> dict[str, Any] | None:
+    def _slot(arg: str, spec: ToolSpec, request: str, sources: list[str], numbered: Sequence[re.Pattern[str]] = ()) -> dict[str, Any] | None:
         if arg in spec.aliases:
             return {"arg": arg, "mode": "literal", "values": list(spec.aliases[arg])}
         kind = spec.kind(arg)
         if kind in EXACT_KINDS:
             wish = with_english(wished(request)) if kind == "amount" else wished(request)
-            for pattern in (map(_numbered, spec.authority) if kind == "amount" else ()):
-                wish = _records(pattern, wish)[1] if pattern else wish  # the number of an order is no amount
             if kind == "amount":
-                wish = ACCOUNT.sub(" ", wish)  # nor are the digits of an account
+                for noun in numbered:
+                    wish = _records(noun, wish)[1]  # the number of an order is no amount, and that of a dispute neither
+                wish = ACCOUNT.sub(" ", _TICKET.sub(" ", wish))  # nor are the digits of an account, or of dispute_501
             values = [v for v in (plain_amounts(wish) if kind == "amount" else extract(kind, wish))
                       if not re.search(rf"\bfrom\s+['\"]?{re.escape(v)}", request)]
         elif arg in spec.binders:
             return {"arg": arg, "mode": "reference"}
-        elif (pattern := _numbered(arg)) and (typed := _records(pattern, with_english(wished(request)))[0]):
+        elif (pattern := _numbered(arg)) and (typed := _whole(arg, wished(request)) + _records(pattern, with_english(wished(request)))[0]):
             return {"arg": arg, "mode": "literal", "values": typed}
         else:
             # A name or a quote may play another part ("the channel where Alice wrote"), so another

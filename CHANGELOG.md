@@ -7,6 +7,7 @@ What a user or a host notices. The reasons, what had been seen before each rule,
 - **Trust for single fields.** The owner says who writes each part of a result (`fields`) and which part may fill which argument (`fill`). A customer's sentence can then never become the amount, and the shop's own field needs no question. [How](docs/ADAPTING.md#one-document-two-writers).
 - **A secret in pieces** is put together again, over receivers and messages of a session. `size: {outgoing: N}` limits how much text may leave.
 - **Inside Claude Code**: `behest install claude-code`. The user's words arrive by themselves. [How, and what it does not judge](docs/ADAPTING.md#inside-claude-code).
+- **The number of a record is no amount**: `dispute_501` and "dispute 501" are never read as 501 dollars, and `order_77` is one number.
 - **The second person is somebody else**: compared by key and by name. The log names both. Up to now the same key at another address was enough.
 - **Rights can be taken away** in the middle of a task (`revoke`), each message has its own agent key, and people with the same name in the file and the login are kept apart.
 - The command `behest`, a container, `/healthz`, `/readyz` and `/metrics`. The last log lines reach the collector. Reading no longer waits while a person thinks. Results keep their form in LangChain and CrewAI. A new role leaves no tool server behind.
