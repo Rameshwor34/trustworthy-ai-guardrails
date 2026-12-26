@@ -30,6 +30,14 @@ class ApprovalRequest:
     text: str
 
 
+@dataclass(frozen=True)
+class Signed:
+    """An answer, and the person whose key signed it."""
+
+    yes: bool
+    by: str
+
+
 _QUESTION = {
     "recalled": "was asked for in an earlier message of yours, and you only said yes now",
     "in_pieces": "looks harmless alone. Together with what was sent before, it tells something private",

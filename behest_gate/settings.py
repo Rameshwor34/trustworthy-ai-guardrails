@@ -148,7 +148,7 @@ def load_setup(path: str | Path) -> tuple[Manifest, dict[str, Any]]:
         _known(raw["user"], ("name", "role"), "user")
         facts["user"] = {k: str(v) for k, v in raw["user"].items()}
     if "approvals" in raw:
-        _known(raw["approvals"], ("url", "key", "second_url", "second_key"), "approvals")
+        _known(raw["approvals"], ("url", "key", "names", "second_url", "second_key", "second_names"), "approvals")
         for url, key in (("url", "key"), ("second_url", "second_key")):
             if (url in raw["approvals"]) != (key in raw["approvals"]):
                 raise SetupError(f"approvals: {url} and {key} belong together, because only a signed answer counts")

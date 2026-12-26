@@ -15,12 +15,12 @@ import secrets
 import time
 import urllib.error
 import urllib.request
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from behest_gate.approval import NobodyToAsk
+from behest_gate.approval import NobodyToAsk, Signed
 
 WAIT_SECONDS, PAUSE_SECONDS, MOST = 300.0, 1.0, 100_000
 
@@ -36,7 +36,7 @@ class _Stay(urllib.request.HTTPRedirectHandler):
 
 
 class RemoteDesk:
-    def __init__(self, url: str, key: str, wait: float = WAIT_SECONDS, pause: float = PAUSE_SECONDS) -> None:
+    def __init__(self, url: str, key: str, wait: float = WAIT_SECONDS, pause: float = PAUSE_SECONDS, names: Iterable[str] | None = None) -> None:
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
         parts = urlsplit(url)
@@ -44,6 +44,7 @@ class RemoteDesk:
             raise ValueError("approvals: the address must begin with https://")
         public = Path(key).read_text("ascii").strip() if Path(key).is_file() else key
         self._url, self._key, self._wait, self._pause = url.rstrip("/"), Ed25519PublicKey.from_public_bytes(base64.b64decode(public)), wait, pause
+        self._names = None if names is None else {str(n).casefold() for n in names}  # who may answer here
         self._open = urllib.request.build_opener(_Stay()).open
 
     def _send(self, url: str, body: Any = None) -> tuple[int, Any]:
@@ -76,8 +77,13 @@ class RemoteDesk:
             raise NobodyToAsk from problem
         raise NobodyToAsk
 
-    def approve(self, question: Any) -> bool:
-        return self.ask(question.text)[0] is True
+    def approve(self, question: Any) -> Signed:
+        answer, by = self.ask(question.text)
+        return Signed(answer is True and (self._names is None or by.casefold() in self._names), by)
+
+    @property
+    def public(self) -> bytes:
+        return bytes(self._key.public_bytes_raw())
 
     def type_out(self, question: Any) -> str:
         try:
@@ -87,14 +93,16 @@ class RemoteDesk:
         return typed if isinstance(typed, str) else ""
 
 
-def asks(settings: dict[str, str] | None) -> dict[str, Callable[[Any], Any]]:
+def asks(settings: dict[str, Any] | None) -> dict[str, Callable[[Any], Any]]:
     """What the section `approvals` of the setup means for the gate."""
     out: dict[str, Callable[[Any], Any]] = {}
+    first = None
     if settings and "url" in settings:
-        first = RemoteDesk(settings["url"], settings["key"])
+        first = RemoteDesk(settings["url"], settings["key"], names=settings.get("names"))
         out.update(approver=first.approve, typist=first.type_out)
     if settings and "second_url" in settings:
-        if settings["second_url"] == settings.get("url") and settings["second_key"] == settings.get("key"):
+        other = RemoteDesk(settings["second_url"], settings["second_key"], names=settings.get("second_names"))
+        if first is not None and first.public == other.public:  # the same key at another address, or in another file, is the same person
             raise ValueError("approvals: the second person needs a key of their own")
-        out["second"] = RemoteDesk(settings["second_url"], settings["second_key"]).approve
+        out["second"] = other.approve
     return out

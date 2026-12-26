@@ -17,7 +17,7 @@ from dataclasses import dataclass, replace
 from typing import Any
 
 from behest_gate import dates
-from behest_gate.approval import ApprovalDesk, ApprovalRequest, NobodyToAsk
+from behest_gate.approval import ApprovalDesk, ApprovalRequest, NobodyToAsk, Signed
 from behest_gate.arithmetic import calculation
 from behest_gate.audit import AuditLog
 from behest_gate.binding import Binder
@@ -107,7 +107,7 @@ _TYPES: dict[str, tuple[type, ...]] = {
     "array": (list, tuple), "object": (dict,),
 }
 _PII_WORDS = {"phone": ("phone", "telephone", "mobile"), "identification_number": ("id", "identification")}
-Approver = Callable[[ApprovalRequest], bool]
+Approver = Callable[[ApprovalRequest], bool | Signed]
 Observer = Callable[[ToolCall, Any], Iterable[Read]]
 
 
@@ -590,8 +590,9 @@ class Gate:
             decision = Decision(verdict="deny", reasons=(Reason(code="bad_call", detail=type(exc).__name__),))
             return self._finish(ToolCall(tool=call.tool), Outcome(False, decision, message=refusal("bad_call")))
         answers: list[Answer] = []
-        if self._owner is None and (decision := self.decide(call)).codes == ("read",):
-            return self._begin(call, decision, answers)  # a plain read uses up nothing, so it waits for nobody
+        if (decision := self.decide(call)).codes == ("read",):  # a plain read uses up nothing of the message, so it waits for nobody
+            if self._owner is None or not hasattr(self._owner, "ran") or self._owner.ran(call) is not False:
+                return self._begin(call, decision, answers)
         with self._one_at_a_time:
             decision = self.decide(call)
             verdict = decision.verdict
@@ -677,11 +678,16 @@ class Gate:
     def _permission(self, call: ToolCall, decision: Decision, answers: list[Answer], person: Approver | None = None, second: bool = False) -> str:
         """yes, no, or nobody, if there was no person to answer."""
         person = person if second else self._approver
-        started, said = time.monotonic(), "nobody"
+        started, said, by = time.monotonic(), "nobody", ""
         if person is not None:
             try:
                 request = self._desk.request(call, decision, self.manifest.tools[call.tool].undo)
-                if person(request) is True:
+                answer = person(request)
+                if isinstance(answer, Signed):
+                    by, answer = answer.by.strip(), answer.yes
+                    if second and answer and not self._somebody_else(by, answers):
+                        answer = False
+                if answer is True:
                     self._desk.redeem(request.token, call)
                     said = "yes"
                 else:
@@ -690,8 +696,13 @@ class Gate:
                 pass
             except Exception:  # noqa: BLE001 - a broken dialog is a no
                 said = "no"
-        answers.append({"kind": "second person" if second else "question", "answer": said, "seconds": round(time.monotonic() - started, 2)})
+        answers.append({"kind": "second person" if second else "question", "answer": said, "seconds": round(time.monotonic() - started, 2), **({"by": by} if by else {})})
         return said
+
+    def _somebody_else(self, by: str, answers: list[Answer]) -> bool:
+        """The second person has a name, and it is neither the one who asked for this nor the one who said yes first."""
+        before = {str(getattr(self._owner, "person", "") or ""), *(str(a.get("by", "")) for a in answers if a["answer"] == "yes")} - {""}
+        return bool(by) and by.casefold() not in {b.casefold() for b in before}
 
     def _more_from_the_owner(self, call: ToolCall, decision: Decision, answers: list[Answer]) -> Reason | None:
         """Large amounts: the user types them, and a second person says yes too."""

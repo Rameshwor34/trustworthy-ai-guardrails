@@ -149,7 +149,7 @@ def why(path: str | Path, number: int) -> str:
         lines.append(f"  - {about}{_WHY.get(reason['code'], reason['code'])}" + (f" ({_show(reason['detail'])})" if reason.get("detail") else ""))
         lines += [f"      seen in {_show(s['source_id'])}, line {s['line_number']}: {_show(s['line'])}" for s in (reason.get("evidence") or ())[:3]]
     for answer in entry.get("answers", ()):
-        who = {"question": "The user", "second person": "The second person", "typed": "Asked to type it out, the user"}.get(answer["kind"], answer["kind"])
+        who = {"question": "The user", "second person": "The second person", "typed": "Asked to type it out, the user"}.get(answer["kind"], answer["kind"]) + (f" ({_show(answer['by'])})" if answer.get("by") else "")
         lines.append(f"{who} " + {"yes": "said yes", "no": "said no"}.get(answer["answer"], "could not be asked") + f" after {answer['seconds']} seconds.")
     if entry.get("error"):
         lines.append(f"The tool itself then failed: {entry['error']}")
