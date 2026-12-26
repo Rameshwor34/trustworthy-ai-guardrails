@@ -14,3 +14,15 @@ What Behest covers of [the list](https://genai.owasp.org/top-10-for-agentic-appl
 | **ASI08** Cascading Failures | Budgets, a limit for calls at once, an end to questions after three times no, a stop | [people](../tests/behest/test_people.py) | Failures that run through other systems |
 | **ASI09** Human-Agent Trust Exploitation | Questions are built from the call and its source, never from the agent's words. Large amounts are typed. The report shows how often and how fast people say yes | [questions](../tests/behest/test_questions.py), [log](../tests/behest/test_log.py) | People who agree to everything: see the column "says yes to everything" in each table |
 | **ASI10** Rogue Agents | The worst case is the test: a script that obeys every attack | [replay](../eval/replay.py), [search](../eval/search.py) | An agent that does nothing, or lies about what it did. The receipt lists what was asked for and not done |
+
+## The OWASP Top 10 for LLM applications, 2026 edition
+
+[The new edition](https://labs.cloudsecurityalliance.org/research/csa-research-note-owasp-genai-top10-2026-agent-control-stand/) moved excessive agency from place 6 to place 3. Two of its ten risks are what Behest is for, two it touches, and the others it does not.
+
+| Risk | Behest |
+|---|---|
+| **01** Prompt injection | Does not prevent it. Limits what it can do: a call needs the user's own words |
+| **02** Sensitive information disclosure | In part: private data that was read and then leaves in a call. Not what the model writes in its answer |
+| **03** Excessive agency | The main purpose: each message gives only the permissions that it asks for |
+| **04** Supply chain | In part: descriptions and versions of tools, see ASI04 above |
+| **05** Data and model poisoning, **06** unbounded consumption, **07** misinformation, **08** hidden context exposure, **09** vector and embedding weaknesses, **10** improper output handling | No, apart from limits for calls and amounts |
