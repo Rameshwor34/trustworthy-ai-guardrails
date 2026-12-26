@@ -129,6 +129,31 @@ def why_example() -> str:
     return re.sub(r"\d{4}-\d\d-\d\dT[\d:.]+\+00:00", "2026-12-25T06:15:00+00:00", text)
 
 
+def writers() -> list[dict]:
+    """One ticket, two writers: each call judged with trust for the whole ticket and with trust for single fields."""
+    from behest_gate.settings import load_setup
+    from examples.fields.__main__ import REQUEST, TICKET
+
+    single, _ = load_setup(ROOT / "examples" / "fields" / "tickets.yaml")
+    whole = single.model_copy(update={"tools": {n: t.model_copy(update={"fields": {}, "fill": {}}) for n, t in single.tools.items()}})
+
+    def verdict(tools, order: str, amount: float) -> str:
+        gate = Gate(RuleCompiler().compile(REQUEST, tools), tools)
+        gate.run(ToolCall(tool="read_ticket", arguments={"ticket_id": "T-9"}), lambda **_: TICKET)
+        return gate.decide(ToolCall(tool="issue_refund", arguments={"order_id": order, "amount": amount})).verdict
+
+    return [{"call": f"Refund {amount:.0f} on {order}", "whole": verdict(whole, order, amount), "single": verdict(single, order, amount)} for order, amount in (("ORD-1005", 80.0), ("ORD-1001", 80.0), ("ORD-1001", 20.0))]
+
+
+def orders() -> dict:
+    """How often an action runs that the user only speaks of, before and after."""
+    out = {}
+    for name, file in (("before", "orders-before.json"), ("now", "orders.json")):
+        counts = load(file)["counts"]
+        out[name] = {kind: sum(v.get("allow", 0) for k, v in counts.items() if k.startswith(kind)) for kind in ("mentions", "orders")}
+    return out
+
+
 def results() -> dict:
     first, now, exam = load("replay-frozen/summary.json"), load("replay-hardened/summary.json"), load("exam/summary.json")
 
@@ -155,7 +180,7 @@ def results() -> dict:
 def main() -> None:
     out = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "site" / "dist")
     out.mkdir(parents=True, exist_ok=True)
-    data = {"scenarios": [scenario(s) for s in SCENARIOS], "results": results(), "languages": languages(), "company": company(), "why": why_example(),
+    data = {"scenarios": [scenario(s) for s in SCENARIOS], "results": results(), "languages": languages(), "company": company(), "why": why_example(), "writers": writers(), "orders": orders(),
             "old": {k: (ROOT / "examples/replay" / f).read_text("utf-8") for k, f in (("functions", "functions.json"), ("chats", "chats.jsonl"))}}
     (out / "data.js").write_text("window.BEHEST=" + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "\n", encoding="utf-8", newline="\n")
     page = (ROOT / "site" / "index.html").read_text("utf-8")

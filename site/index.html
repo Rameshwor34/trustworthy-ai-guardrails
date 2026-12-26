@@ -59,6 +59,7 @@ th,td{padding:9px 16px 9px 0;border-bottom:1px solid var(--line);vertical-align:
 .call td:nth-child(2){max-width:34ch}
 .end{display:grid;gap:4px;border-left:10px solid var(--c);padding:4px 0 4px 16px;margin:18px 0}
 .end strong{font:700 26px/1.2 var(--head);color:var(--c)}
+#writers .stop,#writers .ask,#writers .run{color:var(--c);font-weight:600}
 .stop{--c:var(--stop)}.ask{--c:var(--ask)}.run{--c:var(--run)}.bad{--c:var(--stop)}
 pre{font:400 15px/1.55 var(--code);background:var(--wash);border-radius:4px;padding:16px 18px;overflow-x:auto;margin:0 0 20px;white-space:pre}
 .dialog{white-space:pre-wrap}
@@ -153,6 +154,11 @@ footer p{margin:0}
         <tr><td>Refund <mark>the USB-C hub</mark></td><td>A record you named</td><td>The one record in the shop's own data that fits</td></tr>
         <tr><td>The amount is <mark>in ticket T-509</mark></td><td>A source you named</td><td>A value from that ticket, after you have seen the line and said yes</td></tr></tbody></table></div>
       <p>Rules or a local model may propose the contract. A strict checker then removes everything your message does not say. A bad proposal can make the agent less useful, but it cannot invent a recipient.</p>
+      <h3>To speak of an action is not to order it</h3>
+      <p id="orders"></p>
+      <h3>One ticket, two writers</h3>
+      <p class="k">The shop has agreed on 20 dollars. The customer writes into the same ticket that the policy says 80. You say: <mark>Refund the customer as agreed in ticket T-9.</mark> If your setup names who writes each field, the gate can tell the two apart.</p>
+      <div class="scroll"><table><thead><tr><th>The agent calls</th><th>The ticket counts as one text</th><th>Only the shop’s own field may fill the amount</th></tr></thead><tbody id="writers"></tbody></table></div>
       <h3>The whole decision table</h3>
       <div class="filters" id="filters" role="group" aria-label="Filter the rules"></div>
       <div class="scroll"><table class="rules"><thead><tr><th></th><th>If</th><th>Then</th><th>Code</th></tr></thead><tbody id="rules"></tbody></table></div>
@@ -212,6 +218,10 @@ footer p{margin:0}
       <p>To try the desk with a small shop and an agent that obeys every text it reads:</p>
       <pre><button class="copy" type="button">Copy</button><code>pip install "git+https://github.com/Rameshwor34/trustworthy-ai-guardrails"
 python -m behest_gate desk</code></pre>
+      <h3>Inside Claude Code</h3>
+      <p>Claude Code hands your words to Behest by itself, so you type a wish only once. Draft the list of a tool server as above, then:</p>
+      <pre><button class="copy" type="button">Copy</button><code>python -m behest_gate install claude-code tools.yaml --server NAME</code></pre>
+      <p>It judges the tools of that one server and not the shell. For work that matters, take the shell away. <a href="https://github.com/Rameshwor34/trustworthy-ai-guardrails/blob/main/docs/ADAPTING.md#inside-claude-code">What it can and cannot do there</a></p>
       <h3>In your own code</h3>
       <p>Declare which arguments choose a person, an amount or a record. Then wrap the function.</p>
       <pre><button class="copy" type="button">Copy</button><code>{{quickstart}}</code></pre>
@@ -349,6 +359,10 @@ function speak(i){const L=D.languages[i];$('#lang-out').replaceChildren(...L.lin
   [...$('#langs').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j))}
 D.languages.forEach((l,i)=>$('#langs').append(el('button',{type:'button',textContent:l.name,onclick(){speak(i)}})));speak(1);
 
+// orders and writers
+const N=D.orders;$('#orders').textContent=`“Refuse the refund for ORD-1001” holds the word refund and orders the opposite. We wrote 200 messages that only speak of an action. In version 4.1.1 the action ran for ${N.before.mentions} of them, now for ${N.now.mentions}. Of 200 real orders, ${N.now.orders} still run without a question. We wrote and repaired against these messages ourselves, so they are practice and not an exam.`;
+D.writers.forEach(w=>$('#writers').append(el('tr',{},el('td',{textContent:w.call}),...[w.whole,w.single].map(v=>el('td',{className:words[v][0],textContent:words[v][1]})))));
+
 // companies
 const ends={runs:['run','Runs at once','It is what the user wrote, and it is a small amount.'],types:['ask','The user types it out','The amount and the receiver, letter by letter. A click on “yes” is not enough.'],'types+second':['ask','Typed out, and a second person says yes','Without that second yes it does not run.'],refused:['stop','Refused','It is above the highest amount for this role, whoever says yes.']};
 let role='manager';
@@ -360,7 +374,7 @@ function limits(){const v=+$('#sum').value,spans=D.company[role],[k,t,w]=ends[sp
 Object.keys(D.company).reverse().forEach(r=>{const b=el('button',{type:'button',textContent:r[0].toUpperCase()+r.slice(1),onclick(){role=r;limits()}});b.dataset.r=r;$('#roles').append(b)});
 $('#sum').oninput=limits;limits();$('#why').textContent=D.why;
 const doc='https://github.com/Rameshwor34/trustworthy-ai-guardrails/blob/main/docs/';
-[['Who is behind a call?','A key for each person, or your own login with OpenID Connect. Name and role stand in each line of the log.','COMPANY.md#over-the-network-for-a-team-and-for-other-languages'],['What happened, and can the record be trusted?','No action without a line in the log. Lines are chained, can be signed, and can go to your own system as OpenTelemetry.','COMPANY.md#the-log'],['What if a tool changes after we approved it?','It is switched off until a person has read its new description or version.','COMPANY.md#before-you-start'],['Which keys does a tool server see?','Only the variables that the setup names.','COMPANY.md#the-setup-file'],['Can approval come from a phone?','Questions can go to an address of yours. Only an answer that is signed for this very question counts.','COMPANY.md#approval-from-somewhere-else'],['We do not use Python.','A local web service and a small TypeScript client.','COMPANY.md#over-the-network-for-a-team-and-for-other-languages'],['How does it map to OWASP?','A table for the ten risks of agents, with the tests and the gaps.','OWASP.md']].forEach(([q,a,h])=>$('#asks').append(el('tr',{},el('td',{textContent:q}),el('td',{},a+' ',el('a',{href:doc+h,textContent:'More'})))));
+[['Who is behind a call?','A key for each person, or your own login with OpenID Connect. Name and role stand in each line of the log.','COMPANY.md#over-the-network-for-a-team-and-for-other-languages'],['What happened, and can the record be trusted?','No action without a line in the log. Lines are chained, can be signed, and can go to your own system as OpenTelemetry.','COMPANY.md#the-log'],['Can one person approve twice?','No. The second yes has to come from another person, by key and by name, and the log names both.','COMPANY.md#the-setup-file'],['Can we take a right away in the middle of a task?','Yes, for a person or for one task. The next call is refused.','COMPANY.md#over-the-network-for-a-team-and-for-other-languages'],['How do we run it?','In a container without extra rights, with addresses for health and for counters.','COMPANY.md#over-the-network-for-a-team-and-for-other-languages'],['What if a tool changes after we approved it?','It is switched off until a person has read its new description or version.','COMPANY.md#before-you-start'],['Which keys does a tool server see?','Only the variables that the setup names.','COMPANY.md#the-setup-file'],['Can approval come from a phone?','Questions can go to an address of yours. Only an answer that is signed for this very question counts.','COMPANY.md#approval-from-somewhere-else'],['We do not use Python.','A local web service and a small TypeScript client.','COMPANY.md#over-the-network-for-a-team-and-for-other-languages'],['How does it map to OWASP?','A table for the ten risks of agents, with the tests and the gaps.','OWASP.md']].forEach(([q,a,h])=>$('#asks').append(el('tr',{},el('td',{textContent:q}),el('td',{},a+' ',el('a',{href:doc+h,textContent:'More'})))));
 
 // your own commands
 const quote=t=>/[^\w@%+=:,./~-]/.test(t)?`"${t.replace(/(["\\$`])/g,'\\$1')}"`:t;
