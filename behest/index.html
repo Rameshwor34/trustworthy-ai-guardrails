@@ -134,7 +134,7 @@ footer p{margin:0}
 
 <section class="film" id="video" aria-labelledby="film-h">
   <h2 id="film-h">See it in under three minutes</h2>
-  <video controls preload="none" playsinline width="1920" height="1080" poster="behest-demo.jpg" src="behest-demo.mp4?v=411"><a href="behest-demo.mp4">Download the video</a></video>
+  <video controls preload="none" playsinline width="1920" height="1080" poster="behest-demo.jpg" src="behest-demo.mp4?v=500"><a href="behest-demo.mp4">Download the video</a></video>
   <div class="filters chapters" id="chapters" role="group" aria-label="Jump to a part of the video"></div>
   <p class="note">With sound, and captions in the picture. The voice is synthetic. The questions and decisions come from runs of the real gate, and every number is in the repository.</p>
 </section>
@@ -486,7 +486,7 @@ $('#play').onsubmit=async e=>{e.preventDefault();const go=$('#p-go'),out=$('#p-o
   go.disabled=false;go.textContent='Judge this call'};
 
 // chapters of the video
-const film=$('#video video'),parts=[[0,'The attack'],[16,'The idea'],[25,'How it decides'],[47,'Runs, asks, stops'],[70,'560 attacks'],[92,'What it costs'],[114,'Use it today'],[130,'For companies'],[151,'Try it']];
+const film=$('#video video'),parts=[[0,'The attack'],[16,'The idea'],[25,'How it decides'],[47,'Runs, asks, stops'],[56,'Two writers'],[80,'560 attacks'],[102,'What it costs'],[128,'Use it today'],[144,'For companies'],[165,'Try it']];
 parts.forEach(([at,name])=>$('#chapters').append(el('button',{type:'button',textContent:name,'aria-pressed':'false',onclick(){const go=()=>{film.currentTime=at;film.play().catch(()=>{})};if(film.readyState)go();else{film.addEventListener('loadedmetadata',go,{once:true});film.load()}}})));
 film.ontimeupdate=()=>{const n=parts.findLastIndex(p=>film.currentTime>=p[0]);[...$('#chapters').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n))};
 $('#trial').href+='?'+new URLSearchParams({title:'Trial: ',body:'What our assistant may do:\n\nWhich tools it has:\n\nWhat worries us most:\n\n(This is public. Please leave out names of customers, keys and anything secret.)\n'});
