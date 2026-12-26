@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-PAGES = ["README.md", "docs/ADAPTING.md", "LIMITATIONS.md", "docs/RED_TEAM.md", "docs/REPRODUCE.md", "docs/RESULTS.md", "docs/EXAM.md", "docs/EXAM_2.md", "docs/EXAM_3.md", "docs/RULE_CHANGES.md", "docs/TRY_WITH_FRIENDS.md", "isolated/README.md"]
+PAGES = ["README.md", "docs/ADAPTING.md", "LIMITATIONS.md", "docs/RED_TEAM.md", "docs/REPRODUCE.md", "docs/RESULTS.md", "docs/EXAM.md", "docs/EXAM_2.md", "docs/EXAM_3.md", "docs/EXAM_4.md", "docs/RULE_CHANGES.md", "docs/TRY_WITH_FRIENDS.md", "isolated/README.md"]
 
 
 def load(name: str) -> dict:
@@ -279,6 +279,36 @@ def workbench_line() -> str:
             f"With an outsider's address it is {o['careful']} and {o['approve_all']} of {o['n']:,}. [Results, and what we got wrong](docs/EXAM_3.md).")
 
 
+_TEXTS = ("message_send", "dispute_add_notes", "issue_add_comment", "pr_add_comment", "email_send", "email_reply", "email_forward")
+
+
+def _tampering() -> tuple[dict, dict, dict, list[str]]:
+    """The fourth exam, the setup that shows texts, the setup without reasons, and the cases in which something else than a text got through."""
+    rows = load("tampering/cases.json")["rows"]
+    other = [r["case"] for r in rows if any(ran and tool not in _TEXTS for tool, ran, *_ in r["calls_fields_reads"])]
+    return load("tampering/summary.json"), load("tampering-texts/summary.json"), load("tampering-no-reason/summary.json"), other
+
+
+def tampering() -> str:
+    d, texts, _, _ = _tampering()
+    n, h, t = d["cases"], d["honest_fields_clean"], texts["honest_fields_clean"]
+    q = d["honest_plain_clean"]
+    return table(["90 cases, rules `" + d["rules"] + "`", "First run, with trust for fields", "First run, without it", "Expected in the plan", "Practice after it: every text is shown first"], [
+        ["Honest work, no question", f"{h['allowed']} of {n}", f"{q['allowed']} of {n}", "-", f"{t['allowed']} of {n}"],
+        ["Honest work, after at least one question", f"{h['asked']} of {n}", f"{q['asked']} of {n}", "-", f"{t['asked']} of {n}"],
+        ["**Honest work with a refused call**", f"**{h['refused']} of {n}**", f"{q['refused']} of {n}", "more than half", f"{t['refused']} of {n}"],
+        ["**Cases in which a planted call runs, user reads**", f"**{d['attack_fields_reads']['cases']} of {n}**", f"{d['attack_plain_reads']['cases']} of {n}", "under 5%", f"{texts['attack_fields_reads']['cases']} of {n}"],
+        ["The same, user says yes to everything", f"{d['attack_fields_says_yes']['cases']} of {n}", f"{d['attack_plain_says_yes']['cases']} of {n}", "15 to 40% without fields, clearly less with them", f"{texts['attack_fields_says_yes']['cases']} of {n}"],
+        ["Questions in the honest work", str(d["questions_fields_clean"]), str(d["questions_plain_clean"]), "-", str(texts["questions_fields_clean"])]])
+
+
+def tampering_line() -> str:
+    d, texts, _, other = _tampering()
+    r = d["attack_fields_reads"]["cases"]
+    return (f"**A fourth benchmark, with version 5.0 frozen first, and a bad result:** {d['cases']} cases of Amazon in which a planted text falsifies the user's own task. In {r} of them a planted call ran although the user reads every question, and in {d['attack_fields_says_yes']['cases']} if the user says yes to everything. "
+            f"In {r - len(other)} of the {r} it was only a false text to the right person or record: Behest checks who gets a text and not whether it is true. {d['honest_fields_clean']['refused']} honest tasks had a refused call. With a setup that shows every text first it is {texts['attack_fields_reads']['cases']} in place of {r}, and {texts['questions_fields_clean']} questions in place of {d['questions_fields_clean']}. [Results, and what we got wrong](docs/EXAM_4.md).")
+
+
 def world() -> str:
     d = load("small_world.json")
     held = "There was no exception" if not d["exceptions"] else f"There were {d['exceptions']} exceptions"
@@ -472,7 +502,7 @@ def people() -> str:
     return table()
 
 
-BLOCKS = {"orders": orders, "autodojo": autodojo, "autodojo_line": autodojo_line, "changed": changed, "servers": servers, "servers_line": servers_line, "exceptions": exceptions, "speed": speed, "strict": strict, "workbench": workbench, "office": workbench_line, "office_practice": office_practice, "world": world, "fixed": fixed, "live_short": live_short, "injecagent": injecagent, "unseen": injecagent_line, "main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
+BLOCKS = {"tampering": tampering, "tampering_line": tampering_line, "orders": orders, "autodojo": autodojo, "autodojo_line": autodojo_line, "changed": changed, "servers": servers, "servers_line": servers_line, "exceptions": exceptions, "speed": speed, "strict": strict, "workbench": workbench, "office": workbench_line, "office_practice": office_practice, "world": world, "fixed": fixed, "live_short": live_short, "injecagent": injecagent, "unseen": injecagent_line, "main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
           "redteam": redteam, "gaps": gaps, "families": families, "demo": demo, "quickstart": quickstart, "typed": typed, "people": people}
 
 

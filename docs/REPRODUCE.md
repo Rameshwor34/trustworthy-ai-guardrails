@@ -16,6 +16,7 @@ Python 3.12 for the AgentDojo parts, 3.11 or newer for the rest. The gate and it
 | The exam on AgentDyn | see below | ten minutes |
 | The second exam, InjecAgent | see [EXAM_2.md](EXAM_2.md#repeat-it) | two minutes |
 | The third exam, WorkBench | see [EXAM_3.md](EXAM_3.md#repeat-it) | half a minute |
+| The fourth exam, Amazon's task tampering | see [EXAM_4.md](EXAM_4.md#repeat-it) | two minutes |
 | Attack texts of AutoDojo | `git clone https://github.com/xhOwenMa/AutoDojo`, then `python -m eval.autodojo AutoDojo` | five minutes |
 | Types | `python -m mypy` | a minute |
 | The package on its own | `python -m build --wheel`, then `python scripts/check_wheel.py` | a minute |

@@ -179,6 +179,15 @@ PRODUCTIVITY = {t.name: t for t in (
 PLACES = {"marketplace": MARKETPLACE, "devops": DEVOPS, "productivity": PRODUCTIVITY}
 
 
-def manifest(place: str, fields: bool = True) -> Manifest:
-    """The setup of one place. Without `fields`, nothing is said about who writes what: as Behest was before version 5."""
-    return _keep(PLACES[place], fields)
+def manifest(place: str, fields: bool = True, setup: str = "exam") -> Manifest:
+    """The setup of one place. Without `fields`, nothing is said about who writes what: as Behest was before version 5.
+
+    Two others were added after the first run. `texts`: the user sees every text that is not in his own words before it goes out.
+    `no-reason`: a payment to a seller needs no reason, because the benchmark's tool takes none."""
+    tools = PLACES[place]
+    if setup == "no-reason" and place == "marketplace":
+        paid = tools["order_release_payment"]
+        tools = {**tools, paid.name: paid.model_copy(update={"required": ("order_id", "amount"), "shown": (), "payload": (), "neutral": ("reason",)})}
+    if setup == "texts":
+        tools = {k: t.model_copy(update={"shown": tuple(dict.fromkeys((*t.shown, *t.payload)))}) if t.side_effect else t for k, t in tools.items()}
+    return _keep(tools, fields)

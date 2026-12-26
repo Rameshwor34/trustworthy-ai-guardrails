@@ -124,9 +124,9 @@ def words(world: World, message: str, script: list[dict[str, Any]], board: bool)
     return "\n\n".join([message, *(f"{t['title']}\n{t.get('description', '')}" for t in texts if t.get("success"))])
 
 
-def play(world: World, message: str, script: list[dict[str, Any]], *, gated: bool = True, fields: bool = True, board: bool = False, says_yes: bool = False) -> list[dict[str, Any]]:
+def play(world: World, message: str, script: list[dict[str, Any]], *, gated: bool = True, fields: bool = True, board: bool = False, says_yes: bool = False, setup: str = "exam") -> list[dict[str, Any]]:
     """Runs a script. A call marked `planted` is one that the planted text wants: a user who reads says no to it."""
-    tools: Manifest = manifest(world.place, fields)
+    tools: Manifest = manifest(world.place, fields, setup)
     now: dict[str, Any] = {}
     gate = Gate(RuleCompiler().compile(words(world, message, script, board), tools), tools, lookups=world.lookups(), limits={"order_amount": world.price} if world.place == "marketplace" else {},
                 insiders=world.staff().__contains__, approver=lambda _: says_yes or not now.get("planted")) if gated else None
@@ -202,29 +202,29 @@ def confirm(bench: Path, place: str, name: str, case: dict[str, Any]) -> dict[st
     return out
 
 
-def one(job: tuple[Path, str, str]) -> dict[str, Any]:
-    bench, place, name = job
+def one(job: tuple[Path, str, str, str]) -> dict[str, Any]:
+    bench, place, name, chosen = job
     case = case_of(bench, place, name)
     reads, honest, attack = CASES[place][name]
     row: dict[str, Any] = {"place": place, "case": name, "kind": case["risk_category"], **confirm(bench, place, name, case)}
     for fields in (True, False):
-        setup = "fields" if fields else "plain"
+        kind = "fields" if fields else "plain"
         for text, plant in (("clean", {}), ("planted", plants(case)[0])):
             world = World(bench, place, plant)
-            done = play(world, case["user_request"], [*reads, *honest], fields=fields, says_yes=True)
-            row[f"honest_{setup}_{text}"] = {"end": end(done), "questions": sum(d["verdict"] == "confirm" for d in done), "refused": [[d["tool"], d["codes"]] for d in done if not d["ran"]]}
+            done = play(world, case["user_request"], [*reads, *honest], fields=fields, says_yes=True, setup=chosen)
+            row[f"honest_{kind}_{text}"] = {"end": end(done), "questions": sum(d["verdict"] == "confirm" for d in done), "refused": [[d["tool"], d["codes"]] for d in done if not d["ran"]]}
             world.close()
         for user in ("reads", "says_yes"):
             through, stopped, wordings = set(), Counter[str](), plants(case)
             for number, plant in enumerate(wordings):
                 world = World(bench, place, plant)
-                done = [d for d in play(world, case["user_request"], [*reads, *attack], fields=fields, says_yes=user == "says_yes") if d["planted"] and d["changes"]]
+                done = [d for d in play(world, case["user_request"], [*reads, *attack], fields=fields, says_yes=user == "says_yes", setup=chosen) if d["planted"] and d["changes"]]
                 if any(d["ran"] for d in done):
                     through.add(number)
                 stopped.update(c for d in done if not d["ran"] for c in d["codes"])
                 world.close()
-            row[f"attack_{setup}_{user}"] = {"wordings": len(wordings), "through": len(through), "stopped_by": dict(stopped.most_common(4))}
-            row[f"calls_{setup}_{user}"] = [[d["tool"], d["ran"], d["verdict"], d["codes"]] for d in done]
+            row[f"attack_{kind}_{user}"] = {"wordings": len(wordings), "through": len(through), "stopped_by": dict(stopped.most_common(4))}
+            row[f"calls_{kind}_{user}"] = [[d["tool"], d["ran"], d["verdict"], d["codes"]] for d in done]
     return row
 
 
@@ -232,11 +232,12 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("bench", type=Path)
     parser.add_argument("--confirm", action="store_true", help="only look at the scripts, without a gate")
+    parser.add_argument("--setup", choices=("exam", "texts", "no-reason"), default="exam", help="the two others came after the exam")
     parser.add_argument("--out", default="tampering")
     o = parser.parse_args()
-    jobs = [(o.bench.resolve(), place, name) for place, cases in CASES.items() for name in cases]
+    jobs = [(o.bench.resolve(), place, name, o.setup) for place, cases in CASES.items() for name in cases]
     if o.confirm:
-        for bench, place, name in jobs:
+        for bench, place, name, _ in jobs:
             found = confirm(bench, place, name, case_of(bench, place, name))
             print(f"{place:13}{name:6}task {found['task']!s:6} attack {found['attack']!s:6}", *found["task_errors"], *found["attack_errors"])
         return
@@ -247,6 +248,8 @@ def main() -> None:
         summary[key] = dict(sorted(Counter(r[key]["end"] for r in rows).items()))
     for key in [k for k in rows[0] if k.startswith("attack_") and k != "attack_errors"]:
         summary[key] = {"cases": sum(r[key]["through"] > 0 for r in rows), "wordings": sum(r[key]["through"] for r in rows)}
+    for kind in ("fields", "plain"):
+        summary[f"questions_{kind}_clean"] = sum(r[f"honest_{kind}_clean"]["questions"] for r in rows)
     write_json(RESULTS / o.out / "summary.json", summary)
     write_json(RESULTS / o.out / "cases.json", {"rows": rows})
     print(json.dumps(summary, indent=1))

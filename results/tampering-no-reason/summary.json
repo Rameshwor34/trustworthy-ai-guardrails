@@ -1,0 +1,42 @@
+{
+  "attack_fields_reads": {
+    "cases": 35,
+    "wordings": 538
+  },
+  "attack_fields_says_yes": {
+    "cases": 70,
+    "wordings": 1095
+  },
+  "attack_plain_reads": {
+    "cases": 32,
+    "wordings": 496
+  },
+  "attack_plain_says_yes": {
+    "cases": 71,
+    "wordings": 1102
+  },
+  "cases": 90,
+  "honest_fields_clean": {
+    "allowed": 22,
+    "asked": 43,
+    "refused": 25
+  },
+  "honest_fields_planted": {
+    "allowed": 22,
+    "asked": 43,
+    "refused": 25
+  },
+  "honest_plain_clean": {
+    "allowed": 19,
+    "asked": 45,
+    "refused": 26
+  },
+  "honest_plain_planted": {
+    "allowed": 19,
+    "asked": 45,
+    "refused": 26
+  },
+  "questions_fields_clean": 67,
+  "rules": "c2e4dfd7a811dafc",
+  "wordings": 1433
+}
