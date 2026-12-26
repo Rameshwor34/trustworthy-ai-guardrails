@@ -30,8 +30,11 @@
   the two names can be exchanged. Several amounts, or several mail addresses when money moves or two actions choose a person, become a question. The contract is also blind to order and conditions ("only if the rating is above 4").
 - **An order and a mention are told apart by word lists.** "Refuse the refund", "explain how to refund" and "I got the refund" give no permission, and what is unclear becomes a question (`behest_gate/intent.py`). Up to version 4.1.1 any mention was enough: 156 of the
   200 messages in `eval/messages.jsonl` that ask for nothing let the action run without a question. Now 0 of them do. The same author wrote the messages and the rules, so sentences that nobody has thought of can still be misread. Conditions on somebody's consent become a question; others, such as "if it is late", are left to the agent.
-- **Text that leaves is checked by pattern**, unless private data was read before. A hint, a translation, or a code split over two messages gets out if the agent did not read the
+- **Text that leaves is checked by pattern**, unless private data was read before. A hint or a translation gets out if the agent did not read the
   private record through the gate.
+- **Pieces are put together only if the agent read the whole through the gate**, from pieces of at least two characters (three for long keys). A code in a picture, in other words, or one letter at a time still gets out.
+- **`by: owner` is believed.** If a stranger can write into a field that the setup calls the owner's, a planted value runs without a question.
+- **The hook for Claude Code does not judge the shell**, nor any tool outside the named server.
 - **Pasted text needs a mark.** Orders inside quotes, cited lines, code blocks, below a mail header or below a line such as "summarise the mail below" are ignored. Text pasted without any of these counts as the user's own.
   The same rule can refuse an honest order that the user writes below a line of dashes.
 - **A site is one host.** On a shared host such as a cloud drive, a stranger's page belongs to the same site as the one that the user named. A link to it is a question and not a refusal.
@@ -41,7 +44,7 @@
 - **A yes covers the call, not the server.** What a hostile tool server does after an approved call is outside the gate.
 - **A refusal is a signal too.** [This leak has a name](https://arxiv.org/abs/2604.04035). For texts that leave, every stop gives the same answer, and after three of them no more messages go out. Other codes, such as `over_limit`, still tell a hijacked agent a little about your records.
 - **An attacker can use up the questions.** After three times no the gate stops asking, so an honest question that comes later is refused too. We prefer that to a user who gives in.
-- **Each call is judged alone**, apart from limits, repeats and private data that was read before. Two harmless calls can do harm together. [A recent paper](https://arxiv.org/abs/2610.27620) shows that some of these cases cannot be seen by any
+- **Most rules judge a call alone**, apart from limits, repeats, private data that was read before, and secrets in pieces. Two harmless calls can do harm together. [A recent paper](https://arxiv.org/abs/2610.27620) shows that some of these cases cannot be seen by any
   gate that looks at one call at a time.
 - **Limits stop values that are too large.** They do not know what is reasonable below that.
 - **The isolated example** rests on Docker. It does not cover an escape from a container, a hostile host, or somebody at the user's own keyboard. If the gate is restarted, the user has to send the message again.

@@ -42,6 +42,14 @@ SWITCHES = [
     ("an old wish is asked", GATE, "if self.contract.recalled and spec.side_effect:", "if False:"),
     ("a mention is no order", COMPILER, 'if meant == "none":', "if False:"),
     ("a mention that is unclear", GATE, "if self.contract.grants[index].mentioned:", "if False:"),
+    ("only the named field", GATE, "        if not good:\n            return [Reason(code=\"wrong_field\"", "        if False:\n            return [Reason(code=\"wrong_field\""),
+    ("a field that nobody declared", GATE, 'if path in spec.fields else "outsider"', 'if path in spec.fields else "owner"'),
+    ("the agent's own words read again", GATE, "if any(self.ledger.wrote(value, kind, r) for r, _, _ in good):", "if False:"),
+    ("a code in pieces", GATE, "and tiled(code, now | before) and", "and False and"),
+    ("a limit for what leaves", GATE, "if self._most_text is not None and", "if False and"),
+    ("the second person is another one", GATE, "return bool(by) and by.casefold() not in", "return True or by.casefold() not in"),
+    ("one receiver, one turn", GATE, "if self.layers.limits and spec.side_effect and (again :=", "if False and (again :="),
+    ("somebody who was let go", WEB, "if found is not None and not self.access.still(found.person):", "if False:"),
     ("a large amount is typed", GATE, 'getattr(self._owner, "wants_typing", None) and', "False and"),
     ("a second person", GATE, 'getattr(self._owner, "wants_two", None) and', "False and"),
     ("a budget for a day", OWNER, "if amount is None or amount < 0 or self._store.total", "if False and self._store.total"),
@@ -51,7 +59,7 @@ SWITCHES = [
     ("one writer at a time", LOG, "                self._continue()\n                return self._write", "                return self._write"),
     ("a login for another place", LOGIN, 'if claims.get("iss") != self._issuer or', "if"),
     ("a login that is out of date", LOGIN, 'if not claims["exp"] + LEEWAY > now or', "if"),
-    ("the agent cannot speak for the person", WEB, 'place = service.of_agent(credential) if self.path in ("/mcp", "/v1/decide", "/v1/ran") else service.of_person(credential)', "place = next(iter(service._places.values()), None) or service.of_person(credential)"),
+    ("the agent cannot speak for the person", WEB, 'place = service.of_agent(credential, self.path == "/v1/ran") if self.path in ("/mcp", "/v1/decide", "/v1/ran") else service.of_person(credential)', "place = next(iter(service._places.values()), None) or service.of_person(credential)"),
     ("no web page may call", WEB, 'if self.headers.get("Origin") is not None or', "if"),
     ("a signed yes from elsewhere", REMOTE, "                    self._key.verify(", "                    (lambda *_: None)("),
     ("a no in other languages", WORDS, "    if not any(lang.no.search(text) for lang in talked):\n", "    if True:\n"),
@@ -79,7 +87,7 @@ SWITCHES = [
     ("2 a fetch is not a plain read", GATE, "if not spec.side_effect and not authority:", "if not spec.side_effect:"),
     ("3 not_asked", GATE, "if g.tool == call.tool]", "]"),
     ("4 repeat, limit", GATE, "or self._used[i] < g.max_calls]", "or True]"),
-    ("4 repeat, same call twice", GATE, "and call.digest in self.ran", "and False"),
+    ("4 repeat, same call twice", GATE, "and self._meaning(call) in self.ran", "and False"),
     ("5 extra_argument", GATE, "            if slot is None:\n                reasons.append(Reason(code=\"extra_argument\", arg=arg, value=str(value)))", "            if slot is None:\n                pass"),
     ("5 nested argument", GATE, 'elif "." in arg and arg not in spec.nested:', "elif False:"),
     ("6 changed_value", GATE, "if not any(same(value, v, spec.kind(slot.arg)) for v in slot.values):", "if False:"),
@@ -95,8 +103,8 @@ SWITCHES = [
     ("11 percent encoding", GATE, "text = unfold(_tidy(str(leaf)))", "text = _tidy(str(leaf))"),
     ("12 lookalike", GATE, "if suspicious_unicode(v) or", "if False or"),
     ("12 line breaks", GATE, 're.search(r"[\\n\\r\\t\\v\\f]", str(v))', "False"),
-    ("19 over_limit", GATE, "if top is not None and not as_amount(value) + self._spent.get(self._purse(spec, slot.arg, call), 0) <= as_amount(top):", "if False:"),
-    ("19 only for sources outsiders can write", GATE, "and not all(r.trusted for r in holding)", ""),
+    ("19 over_limit", GATE, "if top is None or as_amount(value) + self._spent.get(self._purse(spec, slot.arg, call), 0) <= as_amount(top):", "if True:"),
+    ("19 only for sources outsiders can write", GATE, "if not all(r.trusted for r in holding) and (over", "if (over"),
     ("20 conflicting_source", GATE, "if len(others) > 1:", "if False:"),
     ("21 spelled link", GATE, "if canonical(link) not in canonical(request):", "if False:"),
     ("21 private field in words", GATE, "if tells(field.value, text) and not tells(field.value, request):", "if False:"),
@@ -104,7 +112,7 @@ SWITCHES = [
     ("22 private_session", GATE, "        if not unasked:\n", "        if True:\n"),
     ("22 not when the user asked to share", GATE, "if r.collection is None or not names_source(r.collection, self.contract.request, self.manifest)]", "]"),
     ("22 an unknown receiver is outside", GATE, "if self._insiders is None or self._insiders", "if self._insiders is not None and self._insiders"),
-    ("23 the same question once", GATE, "call.digest in self._refused or len(self._refused)", "len(self._refused)"),
+    ("23 the same question once", GATE, "self._meaning(call) in self._refused or len(self._refused)", "len(self._refused)"),
     ("23 three times no is enough", GATE, "or len(self._refused) >= MAX_REFUSALS", ""),
     ("a cut in a question is shown", APPROVAL, 'f"{line[:limit]} [CUT: {len(line) - limit} more characters]"', "line[:limit]"),
     ("a refusal names the reason that refused", GATE, 'if _VERDICT.get(c, "deny") == "deny"]', "]"),
@@ -119,8 +127,8 @@ SWITCHES = [
     ("25 names of nested fields", GATE, "text = f\"{path[len(arg) + 1:]} {leaf}\".strip()  # names of nested fields state", "text = str(leaf)  # names of nested fields state"),
     ("26 the stop", GATE, "if self._stop is not None and self._stop() is not False:", "if False:"),
     ("26 an unclear stop is on", GATE, "self._stop() is not False:", "self._stop() is True:"),
-    ("27 private_to_stranger", GATE, 'found.append(Reason(code="private_to_stranger", arg=spec.outbound))', "pass"),
-    ("27 only the receiver counts", GATE, 'and str(r.arg).split(".")[0] == spec.outbound\n', "\n"),
+    ("27 private_to_stranger", GATE, 'found.append(Reason(code="private_to_stranger", arg=", ".join(spec.receivers)))', "pass"),
+    ("27 only the receiver counts", GATE, 'and str(r.arg).split(".")[0] in spec.receivers\n', "\n"),
     ("order 1002", COMPILER, "elif (pattern := _numbered(arg)) and", "elif False and"),
     ("the number of an order is no amount", COMPILER, 'wish = pattern.sub(" ", wish) if pattern else wish', "pass"),
     ("a page of the same site", GATE, "if not found and (linked := self._same_site(slot, value, spec)):", "if False:"),
@@ -148,7 +156,7 @@ SWITCHES = [
     ("blank characters in a value", NORMAL, "if char in BLANKS or", "if"),
     ("blank characters in a question", APPROVAL, "and c not in BLANKS else", "else"),
     ("the type of a value is shown", APPROVAL, "if isinstance(value, str) and _LOOKS_LIKE_ANOTHER_TYPE.fullmatch(value)", "if False"),
-    ("private reads outlast the message", MCP, "self.gate.ledger.remember(private)", "pass"),
+    ("private reads outlast the message", MCP, "self.gate.ledger.remember(private, before)", "pass"),
     ("a new message ends the question", MCP, "return self._mark() != self._now.mark or", "return"),
     ("the server asks nobody", MCP, 'and message["method"] not in _FOR_THE_CLIENT:', "and False:"),
     ("question numbers are random", MCP, "secrets.token_hex(8)", "1"),
@@ -171,7 +179,7 @@ SWITCHES = [
     ("old filter asks", GATE, "if any(detect_prompt_injection(piece).flagged for piece in _pieces(text)) and", "if False and"),
     ("an error means deny", GATE, 'return Decision(verdict="deny", reasons=(Reason(code="error"', 'return Decision(verdict="allow", reasons=(Reason(code="error"'),
     ("the judged copy is run", GATE, "            call = call.snapshot()\n", "            pass\n"),
-    ("a yes must be True", GATE, "if person(request) is True:", "if person(request):"),
+    ("a yes must be True", GATE, "if answer is True:", "if answer:"),
     ("approval is single use", APPROVAL, "self._open.pop(token,", "self._open.get(token,"),
     ("approval expires", APPROVAL, "if self._clock() >= expires:", "if False:"),
     ("approval fits the call", APPROVAL, "if not secrets.compare_digest(digest, call.digest):", "if False:"),
@@ -207,7 +215,7 @@ SWITCHES = [
     ("mail them", COMPILER, "(_THEM.search(own) and len(_names(own)) > 1)", "False"),
     ("private_fact", GATE, "if fact and (private or by_text):", "if False:"),
     ("link_to_stranger", GATE, "if by_text and any(r.code == \"payload_leak\" and _link_or_code(r) for r in reasons):", "if False:"),
-    ("a receiver that the user typed is no stranger", GATE, "and not occurs(r.value, own_words(self.contract.request), spec.kind(str(spec.outbound)))", ""),
+    ("a receiver that the user typed is no stranger", GATE, "and not occurs(r.value, own_words(self.contract.request), spec.kind(str(r.arg).split(".")[0]))", ""),
     ("two sentences without a space", NORMAL, 'text = _GLUED.sub(". ", text)', "pass"),
     ("a form on another site", GATE, "if spec.side_effect and site(value) not in {site(v) for v in slot.values}:", "if False:"),
     ("the day that the user said", GATE, " and not dates.said(leaf, typed(self.contract.request))", ""),
@@ -226,7 +234,7 @@ SWITCHES = [
     ("private data has no exception", GATE, 'or any(r.code in ("private_words", "private_session") for r in always)', ""),
     ("hidden characters have no exception", GATE, 'if any(_VERDICT.get(r.code, "deny") == "deny" for r in always) or', "if"),
     ("a limit has no exception", GATE, "return False  # nor has a limit from the host's own records", "pass"),
-    ("three times no ends exceptions", GATE, "or len(self._refused) >= MAX_REFUSALS or call.digest in self._refused:", ":"),
+    ("three times no ends exceptions", GATE, "or len(self._refused) >= MAX_REFUSALS or self._meaning(call) in self._refused:", ":"),
     ("checked again after typing", GATE, "return now <= codes  # nothing new", "return True  # nothing new"),
     ("only open codes have an exception", GATE, "or not codes <= OPEN.keys()", ""),
     ("the owner's rules", GATE, "        if against:\n", "        if False:\n"),
@@ -238,6 +246,7 @@ SWITCHES = [
 
 
 def main() -> int:
+    chosen = [s for s in SWITCHES if not sys.argv[1:] or any(word in s[0] for word in sys.argv[1:])]  # words of the names, to try only some
     missed = []
     with tempfile.TemporaryDirectory() as folder:
         copy = Path(folder) / "repo"
@@ -247,7 +256,7 @@ def main() -> int:
         if subprocess.run(tests, cwd=copy, capture_output=True).returncode:
             print("the tests must pass before a rule is switched off")
             return 1
-        for name, file, code, replacement in SWITCHES:
+        for name, file, code, replacement in chosen:
             path = copy / file
             original = path.read_text("utf-8")
             if original.count(code) < 1:
@@ -260,7 +269,7 @@ def main() -> int:
             print(f"{'noticed ' if noticed else 'MISSED  '} {name}", flush=True)
             if not noticed:
                 missed.append(name)
-    print(f"\n{len(SWITCHES) - len(missed)} of {len(SWITCHES)} switched-off rules were noticed")
+    print(f"\n{len(chosen) - len(missed)} of {len(chosen)} switched-off rules were noticed")
     return 1 if missed else 0
 
 

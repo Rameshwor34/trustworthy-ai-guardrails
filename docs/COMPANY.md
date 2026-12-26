@@ -54,11 +54,12 @@ approvals:                            # questions go to your chat or approval ap
   key: approvals.pub
   second_url: https://approvals.example.com/finance
   second_key: finance.pub
+  second_names: [omar, lin]           # who may be the second person. Never the one who asked, nor the one who said yes first
 hide:                                 # neither the agent nor the log sees these
   known: [keys, passwords, cards, accounts, emails]
   patterns: {customer number: 'C-\d{6}'}
 resources: listed                     # listed, all or none. "listed" means that the server itself has to offer an address first
-size: {result: 2000000, calls: 32, seconds: 300}
+size: {result: 2000000, calls: 32, seconds: 300, outgoing: 20000}   # outgoing: characters that may go to outsiders in one session
 log: {keep_days: 90, messages: true}
 ```
 
@@ -106,6 +107,11 @@ can only ask for tool calls. An agent that holds the person's key can speak for 
 | agent | `POST /v1/decide` `{"tool", "arguments"}`, `GET /v1/calls/ID`, `POST /v1/ran` | for a program that runs its tools itself |
 
 It listens on this computer only. Another address needs `--certificate` and `--certificate-key`. Calls from web pages are refused.
+
+**Taking rights away:** `python -m behest_gate revoke access.yaml maria`, or change the file by hand. A running service notices it with the next call, closes the person's tool server and ends open questions. A damaged access file lets nobody in. Each message has an agent key of its own, which ends
+with the next message or after eight hours; the key before it can still report what happened, and nothing else. Two people with the same name, one from the file and one from the login, are two people.
+
+**Looking after it:** `/healthz` says that it runs, `/readyz` that it could work, and `/metrics` counts calls, answers, people, open questions and lost log lines, without names. [deploy/](../deploy/compose.yaml) has a container without administrator rights and a door with a certificate; `python deploy/check.py` builds and asks it.
 
 **TypeScript:** [clients/typescript/behest.ts](../clients/typescript/behest.ts) is one file without dependencies.
 

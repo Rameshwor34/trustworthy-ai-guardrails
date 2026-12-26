@@ -28,7 +28,9 @@
    `python -m behest_gate verify audit.jsonl` checks it.
 7. **Optional, and worth it:** facts from your own records. `limits={"order_total": lambda call: ...}` with `ToolSpec(limits={"amount": "order_total"})` stops a lying
    document at your own number. `private=lambda: [PrivateField(...)]` and `insiders=lambda who: ...` protect private data in outgoing text. Mark tools that return private data with
-   `private=True`, and name the receiver of a message with `outbound="to"`.
+   `private=True`, and name the receiver of a message with `outbound=("to", "cc", "bcc")`.
+
+8. **Say who writes each field**, if one document holds words of yours and words of strangers. See [below](#one-document-two-writers).
 
 **Give the compiler only what the user typed.** If your interface knows that a part was pasted, forwarded or attached, leave that part out and record it as something that was read:
 `gate.ledger.record_read("pasted", "pasted", None, text, ("the mail",))`. The compiler ignores orders inside quotes, cited lines, code blocks and below a line or a mail header, but text
@@ -52,6 +54,43 @@ that is pasted without any mark looks exactly like the user's own words.
 
 Make one gate for each user message. A complete example is in [examples/shopassist](../examples/shopassist/), a short one in
 [examples/quickstart.py](../examples/quickstart.py).
+
+## One document, two writers
+
+A ticket holds the amount that the shop agreed to, and a message of the customer who says that it should be 80. Both stand in the ticket that the user named. Without more knowledge, Behest shows both and asks. With two lines for each field it can decide:
+
+```yaml
+read_ticket:
+  fields:
+    agreed_amount: {by: owner}         # only your own system writes this
+    messages.text: {by: outsider}      # a part that is not listed counts as written by an outsider too
+issue_refund:
+  fill:
+    amount: [read_ticket.agreed_amount]   # the user's own words, or this field. Nothing else
+```
+
+`python -m examples.fields` plays it: 80 is refused, 20 runs without a question. [The whole setup](../examples/fields/tickets.yaml).
+
+- The tool has to return data: a dictionary, a text that is JSON as a whole, or MCP's `structuredContent`. In a text for people there are no fields, so nothing can be filled from it.
+- `by: owner` is a promise of yours. If a customer can write into the field, even by a form, it is not true. `init` never makes this promise for you.
+- A field that an outsider writes may be named under `fill` too. Its value is then always a question that says so.
+- A value that the agent itself wrote somewhere and then read again is a question.
+
+## Inside Claude Code
+
+```bash
+behest init tools.yaml -- YOUR SERVER COMMAND
+behest install claude-code tools.yaml --server NAME      # shows the change, keeps a copy of the old settings, --remove takes it out
+```
+
+MCP does not carry the user's words, so everywhere else they come from the desk or a file. Claude Code hands them to [a hook](../behest_gate/hook.py), and nobody types a wish twice. Questions appear in Claude Code itself.
+`python scripts/try_claude_code.py` plays a hijacked model in the real program (tried with version 2.1.358): without the hook two planted refunds run, with it none does, and if the hook is broken no call runs at all.
+
+- **It judges the tools of one MCP server, not the shell.** An agent with Bash can do anything, and no rule for its arguments can judge that. For work that matters, take Bash away.
+- Pasted text counts as something that was read, as far as Claude Code marks it. Without the mark it looks like your own words.
+- The agent may not write to the setup, to Behest's memory of the session, or to Claude Code's settings. A shell could.
+- Behest never says "allow" in your place: a call without objection still goes through the permissions of Claude Code.
+- Needs Claude Code 2.1.295 or later. Older versions run a call if a hook breaks.
 
 ## Put it where the agent cannot walk around it
 

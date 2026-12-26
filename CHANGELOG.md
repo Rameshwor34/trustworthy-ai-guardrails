@@ -2,6 +2,17 @@
 
 What a user or a host notices. The reasons, what had been seen before each rule, and the numbers are in [docs/RULE_CHANGES.md](docs/RULE_CHANGES.md).
 
+## 5.0.0
+
+- **Trust for single fields.** The owner says who writes each part of a result (`fields`) and which part may fill which argument (`fill`). A customer's sentence can then never become the amount, and the shop's own field needs no question. [How](docs/ADAPTING.md#one-document-two-writers).
+- **A secret in pieces** is put together again, over receivers and messages of a session. `size: {outgoing: N}` limits how much text may leave.
+- **Inside Claude Code**: `behest install claude-code`. The user's words arrive by themselves. [How, and what it does not judge](docs/ADAPTING.md#inside-claude-code).
+- **The second person is somebody else**: compared by key and by name. The log names both. Up to now the same key at another address was enough.
+- **Rights can be taken away** in the middle of a task (`revoke`), each message has its own agent key, and people with the same name in the file and the login are kept apart.
+- The command `behest`, a container, `/healthz`, `/readyz` and `/metrics`. The last log lines reach the collector. Reading no longer waits while a person thinks. Results keep their form in LangChain and CrewAI. A new role leaves no tool server behind.
+
+**For hosts:** the agent key of the web service changes with every message, so use the one from the last answer of `/v1/message`. An approver may return `Signed(yes, by)` in place of `True`.
+
 ## 4.2.0, December 26, 2026
 
 A review of version 4.1.1 found holes. **Please update.** Four of them let a call run without a question:

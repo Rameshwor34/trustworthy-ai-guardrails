@@ -60,6 +60,10 @@ All arguments are checked and all reasons are kept. Refusing beats asking, and a
 | 33 | the amount is above the owner's limit for a second person, and none has said yes | refuse | `second_person` |
 | 34 | the log cannot be written | refuse | `no_record` |
 | 35 | the message names the action, but it is not clear that the user orders it: "refund it once Maria agrees", "Alice asked me to refund it" | ask | `mentioned` |
+| 36 | the owner has said which field may fill this argument (`fill`), and the value stands in it, written by the owner's own system | run | `owner_field` |
+| 37 | the same, and the value does not stand in that field, even if it stands somewhere else in the document | refuse | `wrong_field` |
+| 38 | with the texts that were sent before, this one tells a code, a long number or a private fact that the agent has read | ask | `in_pieces` |
+| 39 | more text would leave than the owner allows for one session (`size: {outgoing: ...}`) | refuse | `sent_enough` |
 | ! | any error in any step | refuse | `error` |
 
 **Exceptions.** With `exceptions=`, a refusal by rule 3, 4, 5, 6, 8 or 9 becomes a dialog: the user can allow this one call by typing who and what it affects (`typed_exception`). A yes is not enough. If any other rule speaks against the call too, there is no dialog. The option moves

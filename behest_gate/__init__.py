@@ -27,7 +27,7 @@ from behest_gate.models import (
 from behest_gate.owner import OwnerRules
 from behest_gate.receipt import build_receipt, build_report, preview
 
-__version__ = "4.2.0"
+__version__ = "5.0.0"
 __all__ = [
     "ApprovalDesk",
     "ApprovalError",
