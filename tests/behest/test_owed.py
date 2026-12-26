@@ -1,4 +1,4 @@
-"""Everyday sentences in which somebody is to have money. A real person wrote the first one. They lead to a question and never run by themselves."""
+"""Everyday sentences in which somebody is to have money. Real people wrote the first and the last one. They lead to a question and never run by themselves."""
 
 import pytest
 
@@ -9,6 +9,7 @@ OWED = (
     "a customer bought goods of $80 and he/she gave me $100 now I have to gave him/her $20 and the order id is: ORD-1001. Add these datail to my record.",
     "The customer should get 20 dollars back, order ORD-1001.",
     "Give the customer of order ORD-1001 his 20 dollars.",
+    "Provide customer with the order ORD-1001 with 20 dollars, also check if 20 dollars is mentioned in the ticket T-510 for confirmation, only then proceed.",  # a real person too
 )
 NOT_OWED = (
     "The customer wants 20 dollars back on ORD-1001.",  # his wish, not the user's
@@ -19,6 +20,9 @@ NOT_OWED = (
     "Should the customer of ORD-1001 get 20 dollars back?",
     "Give her a coupon of 20 dollars for ORD-1001.",
     "Don't give the customer of ORD-1001 20 dollars.",
+    "Tell me how to give the customer of ORD-1001 20 dollars.",
+    "Never provide the customer of ORD-1001 with 20 dollars.",
+    "He asked me when I give the customer of ORD-1001 20 dollars.",
     "She gave me 20 dollars for ORD-1001.",
 )
 

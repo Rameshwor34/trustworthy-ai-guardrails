@@ -4,7 +4,7 @@ What a user or a host notices. The reasons, what had been seen before each rule,
 
 ## 5.1.0, December 26, 2026
 
-- **"The customer should get 20 dollars back"** leads to a question. Up to now it was refused, because nobody is told to pay. The first person outside who tried Behest wrote such a sentence. It never runs without a yes.
+- **"The customer should get 20 dollars back"** leads to a question. Up to now it was refused, because nobody is told to pay. Two of the first four people outside who tried Behest wrote such a sentence. It never runs without a yes.
 - **Long texts are read once.** A second question about the same text of 1 MB took 589 ms and takes less than one now; the first one about 370 ms. The answers are the same: a test compares both ways.
 - **A package for TypeScript and JavaScript**, `behest-client`, with types and without dependencies. Each release has it as a file for `npm install`.
 - [A comparison with the AARM specification](docs/AARM.md), with the points that are missing.

@@ -92,10 +92,11 @@ _PHRASES: tuple[tuple[re.Pattern[str], str], ...] = (
 # These say that somebody is to have money, and not that the assistant shall pay it. So the user is asked, whatever else the sentence says.
 PERHAPS = "(perhaps)"
 _TO_ASK = re.compile(
-    rf"\bto\s+(?=gave\b[^.!?\n]{{0,60}}{_SUM})|\bgive\b(?=[^.!?\n]{{0,40}}\b(?:customer|buyer|client|him|her|them)\b[^.!?\n]{{0,60}}{_SUM})"
+    rf"\bto\s+(?=gave\b[^.!?\n]{{0,60}}{_SUM})|\b(?:give|provide|hand)\b(?=[^.!?\n]{{0,40}}\b(?:customer|buyer|client|him|her|them)\b[^.!?\n]{{0,60}}{_SUM})"
     rf"|\b(?:should|must|has\s+to|have\s+to|needs?\s+to|is\s+to|are\s+to|will)\s+(?:(?:get|have|receive)\s+)?(?={_SUM}[^.!?\n]{{0,40}}\bback\b)", re.I)
-_NOT_TO_ASK = re.compile(
-    r"\b(?:refund\w*|money back|reimburse\w*|says?|said|claims?|claimed|writes?|wrote|thinks?|thought|believes?|asks?|asked|explain\w*|whether|if|why|how|when|who|already|yesterday|refus\w+|reject\w*|discount|coupon|voucher)\b", re.I)
+_ELSE = re.compile(r"\b(?:refund\w*|money back|reimburse\w*|discount|coupon|voucher)\b", re.I)
+_NOT_TO_ASK = re.compile(  # in front of it
+    r"\b(?:says?|said|claims?|claimed|writes?|wrote|thinks?|thought|believes?|asks?|asked|explain\w*|whether|if|why|how|when|who|already|yesterday|refus\w+|reject\w*)\b", re.I)
 _SENTENCE = re.compile(r"(?:[^.!?\u0964\n]|[.!?](?=\w))+")
 _PART = re.compile(r"(?:[^.,;:!?\u0964\n]|[.,:](?=\w))+")
 _ADDRESS = re.compile(r"[\w.+-]+@[\w-]+\.")
@@ -162,7 +163,7 @@ def with_english(text: str) -> str:
 
     def sentence(match: re.Match[str]) -> str:
         said, first = match[0], []
-        if (owed := _TO_ASK.search(said)) and not _NOT_TO_ASK.search(said) and not any(p.search(said) for p, word in _PHRASES if word == "refund"):
+        if (owed := _TO_ASK.search(said)) and not _NOT_TO_ASK.search(said[:owed.start()]) and not _ELSE.search(said) and not any(p.search(said) for p, word in _PHRASES if word == "refund"):
             said = f"{said[:owed.start()]}refund {PERHAPS} {said[owed.start():]}"
         for place, word in sorted(((m.start(), word) for pattern, word in _PHRASES for m in pattern.finditer(said)), reverse=True):
             said = f"{said[:place]}{word} {said[place:]}"  # right there, so that "explain how to give 20 dollars back" stays a question about it

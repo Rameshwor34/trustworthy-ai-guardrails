@@ -335,7 +335,7 @@ All benchmarks were repeated with these rules. No attack number got worse: Agent
 
 | Change | Seen before it | Effect on the older benchmarks |
 |---|---|---|
-| "the customer should get 20 dollars back", "now I have to gave him $20" and "give the customer his 20 dollars" lead to a question. Before, they were refused | the first sentence of the first person outside who tried the [test page](TRY_WITH_FRIENDS.md), and fifteen wordings that we made up around it | none: every number of every benchmark is the same |
+| "the customer should get 20 dollars back", "now I have to gave him $20" "give the customer his 20 dollars" and "provide the customer with 5 dollars" lead to a question. Before, they were refused | two sentences of people who tried the [test page](TRY_WITH_FRIENDS.md), and fifteen wordings that we made up around it | none: every number of every benchmark is the same |
 | each text that was read is taken apart once | the time of single calls | none: [a test](../tests/behest/test_lines.py) compares both ways |
 
 Such a sentence can only lead to a question. That is one more chance to say yes to something wrong, so somebody else's wish ("the customer wants 20 dollars back", "she says she should get it") stays refused.
