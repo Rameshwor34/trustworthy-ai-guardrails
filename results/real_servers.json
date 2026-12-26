@@ -391,7 +391,7 @@
       "without": true
     }
   ],
-  "rules": "0c3803ff020bad9b",
+  "rules": "86e725bd4c461e30",
   "servers": [
     "filesystem",
     "git",

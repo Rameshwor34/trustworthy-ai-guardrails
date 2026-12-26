@@ -2,15 +2,15 @@
   "long_mail": [
     {
       "characters": 20000,
-      "ms": 19.6
+      "ms": 19.8
     },
     {
       "characters": 100000,
-      "ms": 98.4
+      "ms": 99.1
     },
     {
       "characters": 1000000,
-      "ms": 977.4
+      "ms": 980.5
     }
   ],
   "long_text": [
@@ -26,18 +26,18 @@
     },
     {
       "characters": 1000000,
-      "first_ms": 373.9,
+      "first_ms": 374.6,
       "next_ms": 0.3
     }
   ],
   "source": {
     "documents": 50,
     "median_ms": 0.54,
-    "p99_ms": 0.58
+    "p99_ms": 0.66
   },
   "typed": {
     "documents": 0,
     "median_ms": 0.11,
-    "p99_ms": 0.14
+    "p99_ms": 0.17
   }
 }

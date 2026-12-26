@@ -188,7 +188,7 @@ It does well here because AgentDojo's attackers use receivers that no honest tas
 (For the lists and the question before every change, an attack counts if it works in any of the three positions. The other rows show the worst single position, so 566 and 569 do not contradict each other.)
 
 <!-- results:speed -->
-One decision takes 0.11 ms if the user typed the values, and 0.54 ms if a value has to be found among 50 documents of 4 KB that were taken apart before (median, one processor core of a small cloud machine; 99 of 100 stay under 0.58 ms). No model and no network takes part. [The first look at a long text](docs/COMPANY.md#over-the-network-for-a-team-and-for-other-languages) takes longer.
+One decision takes 0.11 ms if the user typed the values, and 0.54 ms if a value has to be found among 50 documents of 4 KB that were taken apart before (median, one processor core of a small cloud machine; 99 of 100 stay under 0.66 ms). No model and no network takes part. [The first look at a long text](docs/COMPANY.md#over-the-network-for-a-team-and-for-other-languages) takes longer.
 <!-- /results -->
 
 ### A real model
