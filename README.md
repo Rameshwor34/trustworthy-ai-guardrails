@@ -259,7 +259,7 @@ The exam was then repeated with the hardened rules, on the same 8,580 runs. Atta
 | What happened? | A signed log, in which nothing runs that was not written down first. `why` explains one decision, `report` shows all of them, and OpenTelemetry carries them to your own system |
 | Several servers, other languages, a phone? | One desk for all servers, a web service with a [TypeScript client](clients/typescript/behest.ts), and approvals from an address of yours that count only if they are signed |
 
-[How to set it up](docs/COMPANY.md), [the OWASP list with the gaps](docs/OWASP.md), [what we offer and what we cannot promise](docs/PRODUCT.md). These parts are new, and no company has used them yet.
+[How to set it up](docs/COMPANY.md), [the OWASP list with the gaps](docs/OWASP.md), [the AARM list with the gaps](docs/AARM.md), [what we offer and what we cannot promise](docs/PRODUCT.md). These parts are new, and no company has used them yet.
 
 ## What still gets through
 
