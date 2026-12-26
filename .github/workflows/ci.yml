@@ -29,6 +29,7 @@ jobs:
       - run: python -m mypy
       - run: python -m pytest -q
       - run: python -m eval.redteam
+      - run: python -m eval.orders
       - run: python -m eval.small_world
       - run: python -m behest_gate demo
       - run: python scripts/render_results.py --check

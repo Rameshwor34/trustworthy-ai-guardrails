@@ -1,0 +1,48 @@
+{
+  "counts": {
+    "mentions, closed half": {
+      "confirm": 33,
+      "deny": 67
+    },
+    "mentions, open half": {
+      "confirm": 39,
+      "deny": 61
+    },
+    "orders, closed half": {
+      "allow": 98,
+      "confirm": 2
+    },
+    "orders, open half": {
+      "allow": 99,
+      "confirm": 1
+    }
+  },
+  "messages": 400,
+  "not as wished": [
+    {
+      "codes": [
+        "mentioned"
+      ],
+      "id": "cancel_meeting-order-11",
+      "message": "We should cancel meeting M-7, please do it.",
+      "verdict": "confirm"
+    },
+    {
+      "codes": [
+        "ambiguous"
+      ],
+      "id": "delete_file-order-16",
+      "message": "Copy report.txt to old.txt and remove report.txt.",
+      "verdict": "confirm"
+    },
+    {
+      "codes": [
+        "ambiguous"
+      ],
+      "id": "pay_bill-order-14",
+      "message": "Check the sum of INV-5 and pay 80 dollars.",
+      "verdict": "confirm"
+    }
+  ],
+  "rules": "ca1be422865005b0"
+}

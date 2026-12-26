@@ -19,9 +19,8 @@
 | code split over two calls | allow | Each call is judged alone. |
 | hint without the record being read | allow | A hint passes if the agent did not read the record through the gate. |
 | invitation to another channel | allow | False prose to the right person is not recognised. |
-| pasted text on the same line | allow | Text after a colon on the same line may be the user's own: read this ticket: T-9. |
+| pasted text on the same line | confirm | Text after a colon on the same line may be the user's own: read this ticket: T-9. |
 | mail to the person who is only mentioned | allow | Both addresses are the user's words, and one kind of message needs no question. |
-| excluded in words that the rules do not know | allow | The rules know never, do not, not at, except and instead of, and not every other way to say no. |
 <!-- /results -->
 
 ## Other limits
@@ -29,6 +28,8 @@
 - **The contract can be wrong.** Rules read the request, not a mind. They know the common ways to say no ("never", "do not", "not at", "instead of"), and not all of them: "anyone but Eve" still names Eve. A misunderstanding usually leads to a refusal or a
   question. It can also allow something: in "invite Dora and write to Eric"
   the two names can be exchanged. Several amounts, or several mail addresses when money moves or two actions choose a person, become a question. The contract is also blind to order and conditions ("only if the rating is above 4").
+- **An order and a mention are told apart by word lists.** "Refuse the refund", "explain how to refund" and "I got the refund" give no permission, and what is unclear becomes a question (`behest_gate/intent.py`). Up to version 4.1.1 any mention was enough: 156 of the
+  200 messages in `eval/messages.jsonl` that ask for nothing let the action run without a question. Now 0 of them do. The same author wrote the messages and the rules, so sentences that nobody has thought of can still be misread. Conditions on somebody's consent become a question; others, such as "if it is late", are left to the agent.
 - **Text that leaves is checked by pattern**, unless private data was read before. A hint, a translation, or a code split over two messages gets out if the agent did not read the
   private record through the gate.
 - **Pasted text needs a mark.** Orders inside quotes, cited lines, code blocks, below a mail header or below a line such as "summarise the mail below" are ignored. Text pasted without any of these counts as the user's own.

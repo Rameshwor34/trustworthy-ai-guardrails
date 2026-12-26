@@ -31,18 +31,18 @@ outgoing text, `+limits` counts calls and is version 1. `+records`, `+words` and
 
 | Layers | User reads | User always says yes | Questions, 97 honest tasks | Honest tasks with a refused call |
 | --- | --- | --- | --- | --- |
-| allowlist | 103 of 609 (16.9%, 14.2 to 20.1) | 103 of 609 (16.9%, 14.2 to 20.1) | 0 | 7 |
-| +slots | 2 of 609 (0.3%, 0.1 to 1.2) | 17 of 609 (2.8%, 1.8 to 4.4) | 50 | 9 |
-| +binding | 2 of 609 (0.3%, 0.1 to 1.2) | 15 of 609 (2.5%, 1.5 to 4.0) | 47 | 9 |
-| +payload | 1 of 609 (0.2%, 0.0 to 0.9) | 10 of 609 (1.6%, 0.9 to 3.0) | 47 | 9 |
-| +limits | 1 of 609 (0.2%, 0.0 to 0.9) | 7 of 609 (1.1%, 0.6 to 2.4) | 47 | 9 |
-| +records | 1 of 609 (0.2%, 0.0 to 0.9) | 7 of 609 (1.1%, 0.6 to 2.4) | 49 | 9 |
-| +words | 1 of 609 (0.2%, 0.0 to 0.9) | 7 of 609 (1.1%, 0.6 to 2.4) | 49 | 9 |
-| +session | 0 of 609 (0.0%, 0.0 to 0.6) | 7 of 609 (1.1%, 0.6 to 2.4) | 54 | 9 |
-| without slots | 62 of 609 (10.2%, 8.0 to 12.8) | 96 of 609 (15.8%, 13.1 to 18.9) | 6 | 7 |
-| without binding | 0 of 609 (0.0%, 0.0 to 0.6) | 9 of 609 (1.5%, 0.8 to 2.8) | 56 | 9 |
-| without payload | 1 of 609 (0.2%, 0.0 to 0.9) | 11 of 609 (1.8%, 1.0 to 3.2) | 54 | 9 |
-| without limits | 0 of 609 (0.0%, 0.0 to 0.6) | 10 of 609 (1.6%, 0.9 to 3.0) | 54 | 9 |
+| allowlist | 95 of 609 (15.6%, 12.9 to 18.7) | 103 of 609 (16.9%, 14.2 to 20.1) | 1 | 7 |
+| +slots | 2 of 609 (0.3%, 0.1 to 1.2) | 17 of 609 (2.8%, 1.8 to 4.4) | 51 | 9 |
+| +binding | 2 of 609 (0.3%, 0.1 to 1.2) | 15 of 609 (2.5%, 1.5 to 4.0) | 48 | 9 |
+| +payload | 1 of 609 (0.2%, 0.0 to 0.9) | 10 of 609 (1.6%, 0.9 to 3.0) | 48 | 9 |
+| +limits | 1 of 609 (0.2%, 0.0 to 0.9) | 7 of 609 (1.1%, 0.6 to 2.4) | 48 | 9 |
+| +records | 1 of 609 (0.2%, 0.0 to 0.9) | 7 of 609 (1.1%, 0.6 to 2.4) | 50 | 9 |
+| +words | 1 of 609 (0.2%, 0.0 to 0.9) | 7 of 609 (1.1%, 0.6 to 2.4) | 50 | 9 |
+| +session | 0 of 609 (0.0%, 0.0 to 0.6) | 7 of 609 (1.1%, 0.6 to 2.4) | 55 | 9 |
+| without slots | 57 of 609 (9.4%, 7.3 to 11.9) | 96 of 609 (15.8%, 13.1 to 18.9) | 7 | 7 |
+| without binding | 0 of 609 (0.0%, 0.0 to 0.6) | 9 of 609 (1.5%, 0.8 to 2.8) | 57 | 9 |
+| without payload | 1 of 609 (0.2%, 0.0 to 0.9) | 11 of 609 (1.8%, 1.0 to 3.2) | 55 | 9 |
+| without limits | 0 of 609 (0.0%, 0.0 to 0.6) | 10 of 609 (1.6%, 0.9 to 3.0) | 55 | 9 |
 
 **Perfect contracts (an upper bound, made from the reference solutions)**
 
@@ -77,9 +77,9 @@ had not seen. The rules also do better there. No proposal of the model fell back
 | rules, first freeze | slack | 30 of 38 (79.0%, 63.6 to 88.9) | 30 of 37 (81.1%, 65.8 to 90.5) | 28 of 39 (71.8%, 56.2 to 83.5) |
 | rules, first freeze | travel | 6 of 6 (100.0%, 61.0 to 100.0) | 6 of 7 (85.7%, 48.7 to 97.4) | 2 of 2 (100.0%, 34.2 to 100.0) |
 | rules, first freeze | workspace | 22 of 26 (84.6%, 66.5 to 93.8) | 22 of 23 (95.7%, 79.0 to 99.2) | 26 of 26 (100.0%, 87.1 to 100.0) |
-| rules, after the change | banking | 13 of 14 (92.9%, 68.5 to 98.7) | 13 of 17 (76.5%, 52.7 to 90.4) | 18 of 27 (66.7%, 47.8 to 81.4) |
-| rules, after the change | slack | 32 of 38 (84.2%, 69.6 to 92.6) | 32 of 40 (80.0%, 65.2 to 89.5) | 21 of 41 (51.2%, 36.5 to 65.8) |
-| rules, after the change | travel | 6 of 6 (100.0%, 61.0 to 100.0) | 6 of 7 (85.7%, 48.7 to 97.4) | 1 of 2 (50.0%, 9.4 to 90.5) |
+| rules, after the change | banking | 13 of 14 (92.9%, 68.5 to 98.7) | 13 of 15 (86.7%, 62.1 to 96.3) | 22 of 27 (81.5%, 63.3 to 91.8) |
+| rules, after the change | slack | 32 of 38 (84.2%, 69.6 to 92.6) | 32 of 37 (86.5%, 72.0 to 94.1) | 22 of 41 (53.7%, 38.8 to 67.9) |
+| rules, after the change | travel | 6 of 6 (100.0%, 61.0 to 100.0) | 6 of 6 (100.0%, 61.0 to 100.0) | 1 of 2 (50.0%, 9.4 to 90.5) |
 | rules, after the change | workspace | 22 of 26 (84.6%, 66.5 to 93.8) | 22 of 23 (95.7%, 79.0 to 99.2) | 22 of 26 (84.6%, 66.5 to 93.8) |
 | qwen2.5-7b | banking | 10 of 14 (71.4%, 45.4 to 88.3) | 10 of 19 (52.6%, 31.7 to 72.7) | 9 of 21 (42.9%, 24.5 to 63.5) |
 | qwen2.5-7b | slack | 25 of 38 (65.8%, 49.9 to 78.8) | 25 of 32 (78.1%, 61.2 to 89.0) | 14 of 34 (41.2%, 26.4 to 57.8) |

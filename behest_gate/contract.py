@@ -182,6 +182,7 @@ def validate_contract(raw: Any, request: str, manifest: Manifest) -> Contract:
                     max_calls=min(max(int(item.get("max_calls", 1)), 1), MAX_CALLS),
                     required=bool(item.get("required", True)),
                     slots=tuple(slots.values()),
+                    mentioned=item.get("mentioned") is True,
                 )
             )
     except (KeyError, TypeError, ValueError, AttributeError):
@@ -196,7 +197,7 @@ def validate_contract(raw: Any, request: str, manifest: Manifest) -> Contract:
     )
 
 
-_CODELIKE = re.compile(r"[/_]|\d[A-Za-z]|[A-Za-z]-?\d")
+_CODELIKE = re.compile(r"[/_]|\d[A-Za-z]|[A-Za-z]-?\d|\A#?\d{3,}\Z")  # ORD-1001, a/b, and the plain number of a record
 
 
 def which_one(contract: Contract, manifest: Manifest, spec: ToolSpec, slot: Slot) -> str:

@@ -95,7 +95,7 @@ def draft(tools: list[dict[str, Any]], folder: str | None = None) -> tuple[dict[
             to = [a for a, k in kinds.items() if k == "email"]
             places = [a for a in located if _PLACE.search(_snake(a))] if folder else []  # the folder itself: nothing for the user to say
             if to:
-                spec["outbound"] = to[0]
+                spec["outbound"] = to if len(to) > 1 else to[0]
             defaults = {a: f["default"] for a, f in fields.items() if a in spec["authority"] and "default" in f and isinstance(f["default"], (bool, int, float, str))}
             defaults.update(dict.fromkeys(places, "."))
             if defaults:

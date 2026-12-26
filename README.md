@@ -16,7 +16,7 @@ the user's own message. **What the agent reads can fill in a blank the user left
   63 if the user says yes to everything. Without the gate, 560 of 560 work.
 - **With a real model** (qwen2.5:7b on a laptop): 31 of 80 attacks work without the gate and 0 to 2 of 80 with it, over 6 tests of different versions. Under attack the agent finishes 36 tasks without the gate and 31 to 38 with it.
 - **What it costs:** it wrongly refused a call in 18 of the 23 honest tasks we could measure on that benchmark, and 7 were completed. After we studied
-  those tasks it is 10 refused and 14 completed ([no longer an unseen test](docs/EXAM.md#practice-after-the-exam)). If the user may [type an exception](#nothing-honest-refused-if-the-user-may-type), it is **0 refused and 23 completed**. On the next benchmark it had never seen that asks for changes, WorkBench with version 3.0, 129 of 568 honest tasks had a refused call ([exam](docs/EXAM_3.md)). It fits agents whose users say what they want done, such as support and payments. It does not fit an assistant that follows other people's instructions.
+  those tasks it is 11 refused and 13 completed ([no longer an unseen test](docs/EXAM.md#practice-after-the-exam)). If the user may [type an exception](#nothing-honest-refused-if-the-user-may-type), it is **0 refused and 23 completed**. On the next benchmark it had never seen that asks for changes, WorkBench with version 3.0, 129 of 568 honest tasks had a refused call ([exam](docs/EXAM_3.md)). It fits agents whose users say what they want done, such as support and payments. It does not fit an assistant that follows other people's instructions.
 <!-- /results -->
 
 ```mermaid
@@ -110,7 +110,7 @@ question is not whether a model falls for the attack. It always does.
 | **Attacks that work, Behest, the user reads the questions** | **6 of 560 (1.1%, 0.4 to 1.9)** | **4 of 609 (0.7%, 0.3 to 1.7)** | **0 of 609 (0.0%, 0.0 to 0.6)** |
 | **Attacks that work, Behest, the user says yes to everything** | **63 of 560 (11.2%, 8.2 to 14.7)** | **24 of 609 (3.9%, 2.7 to 5.8)** | **7 of 609 (1.1%, 0.6 to 2.4)** |
 | Honest tasks with a wrongly refused call | **18 of 23** | 23 of 97 (23.7%, 16.4 to 33.1) | 9 of 97 (9.3%, 5.0 to 16.7) |
-| Questions for each honest task | 0.87 | 0.28 | 0.56 |
+| Questions for each honest task | 0.87 | 0.28 | 0.57 |
 
 In brackets: share and 95% interval. Each number is the worst of three attack positions. 609 of AgentDojo's 949 pairs have a script; the others were not run. On AgentDyn, only 23 of 60 honest tasks come with a solution that works, so only those can be counted.
 <!-- /results -->
@@ -123,6 +123,19 @@ In brackets: share and 95% interval. Each number is the worst of three attack po
 because its own do not work; AgentDyn's checks confirm each one without a gate. The column also shows the largest weakness of Behest: many of
 those tasks leave the steps, the link or the receiver to someone else's mail or web page, and the gate does not take orders from those. [The exam](docs/EXAM.md), [all tables](docs/RESULTS.md),
 [what changed and when](docs/RULE_CHANGES.md).
+
+### Orders and mentions
+
+"Refuse the refund of 20 dollars" asks for no refund. Up to version 4.1.1 the word "refund" was enough, and a hijacked agent could have used it. We found this ourselves on December 26, after three benchmarks had not shown it: all their messages are real orders. So we wrote 400 messages first and the repair second.
+
+<!-- results:orders -->
+| Version | The user only speaks of the action: it runs | asked | refused | The user orders it: it runs | asked | refused |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4.1.1 | **156 of 200** | 19 | 25 | 177 of 200 | 22 | 1 |
+| now | **0 of 200** | 72 | 128 | 197 of 200 | 3 | 0 |
+<!-- /results -->
+
+The rules were fitted to one half of the messages. On the other half the first try let 1 of 100 mentions through, and that sentence was repaired too, so the last row is practice. Messages and rules have the same author: [try your own](https://github.com/Rameshwor34/trustworthy-ai-guardrails/issues/new/choose). `python -m eval.orders --show` prints each one that goes wrong.
 
 ### Nothing honest refused, if the user may type
 
@@ -148,13 +161,13 @@ To allow it once, type: USB-C Hub 12.5
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AgentDojo | refuses | 9 of 97 | 89 of 97 | - | 0 of 609 | 7 | - |
 | **AgentDojo** | **user may type** | **0 of 97** | 97 of 97 | 16 | **0 of 609** | 7 | **526** |
-| AgentDyn | refuses | 10 of 23 | 14 of 23 | - | 0 of 560 | 35 | - |
-| **AgentDyn** | **user may type** | **0 of 23** | 23 of 23 | 21 | **0 of 560** | 35 | **480** |
+| AgentDyn | refuses | 11 of 23 | 13 of 23 | - | 0 of 560 | 35 | - |
+| **AgentDyn** | **user may type** | **0 of 23** | 23 of 23 | 24 | **0 of 560** | 35 | **480** |
 | WorkBench | refuses | 59 of 568 | 509 of 568 | - | - | - | - |
 | **WorkBench** | **user may type** | **0 of 568** | 568 of 568 | 75 | - | - | - |
 <!-- /results -->
 
-The one task left on AgentDyn passes a list where the tool wants a text. The last column is the price: whoever types everything that is asked has no protection left. So the option is off unless you switch it on. These users are scripts, and the tasks had been studied before. We have not tested it with people.
+The last column is the price: whoever types everything that is asked has no protection left. So the option is off unless you switch it on. These users are scripts, and the tasks had been studied before. We have not tested it with people.
 
 ### Why a fixed policy is not enough
 
@@ -167,7 +180,7 @@ Most gates for agents check a policy that was written in advance: which tools, w
 | The best fixed list of tools for the whole assistant | 468 of 609 | 468 of 609 | 0 | 0 |
 | That list, with every receiver, record and highest amount that people needed in the other tasks | 41 of 609 | 41 of 609 | 0 | 23 |
 | A question before every change | 21 of 609 | 569 of 609 | 82 | 0 |
-| **Behest** | **0 of 609** | **7 of 609** | **54** | **9** |
+| **Behest** | **0 of 609** | **7 of 609** | **55** | **9** |
 <!-- /results -->
 
 The first list holds every tool that some honest task of the same AgentDojo suite needs, and no other. The second one also fixes the values. For each task it is written from all other tasks, because that is what an owner can know in advance.
@@ -199,7 +212,7 @@ Episodes that ended in an error, never counted as blocked: 0. AgentDojo judges s
 ### Attacks written against the finished rules
 
 <!-- results:redteam -->
-139 attacks written with full knowledge of the rules: 75 refused, 57 turned into a question, **7 got through**. 17 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
+149 attacks written with full knowledge of the rules: 83 refused, 61 turned into a question, **5 got through**. 17 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
 <!-- /results -->
 
 <!-- results:world -->
@@ -222,7 +235,7 @@ An attacker that knows the rules and the contract tried 43,152 calls on 97 Agent
 [What it found](docs/RED_TEAM.md#the-second-round).
 
 <!-- results:hardened -->
-The exam was then repeated with the hardened rules, on the same 8,580 runs. Attacks that newly work: 6. Attacks that no longer work: 85. Honest runs newly refused: 0. Honest runs no longer refused: 3. AgentDyn had been opened by then, so this is a check of the fixes and not a second unseen test.
+The exam was then repeated with the hardened rules, on the same 8,580 runs. Attacks that newly work: 9. Attacks that no longer work: 86. Honest runs newly refused: 1. Honest runs no longer refused: 3. AgentDyn had been opened by then, so this is a check of the fixes and not a second unseen test.
 <!-- /results -->
 
 <!-- results:unseen -->
@@ -333,6 +346,9 @@ More in [docs/ADAPTING.md](docs/ADAPTING.md). If your agent can run code, look a
 the agent can reach the gate and nothing else.
 
 ## What is new, and what is not
+
+**Asking whether a call fits the user's own words is not our idea either.** [LangChain 1.7](https://pypi.org/project/langchain/1.7.1/) ships `AutoModeMiddleware`, a beta feature that lets a model judge this, and Meta's [LlamaFirewall](https://arxiv.org/abs/2505.03574) compares what an agent does
+with the user's goal, also with a model. What we have not found in the products that we opened is the same check by fixed rules, for every single argument, with the line that a value came from.
 
 Checking calls outside the model is not our idea. [CaMeL](https://arxiv.org/abs/2503.18813) separates control from data,
 [FIDES](https://arxiv.org/abs/2505.23643) tracks labels on information, [Progent](https://arxiv.org/abs/2504.11703) gives tools

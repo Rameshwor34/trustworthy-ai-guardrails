@@ -1,6 +1,6 @@
 {
   "name": "behest-client",
-  "version": "4.0.0",
+  "version": "4.2.0",
   "private": true,
   "description": "Talks to a local Behest service. No dependencies.",
   "license": "MIT",

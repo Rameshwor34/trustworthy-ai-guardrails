@@ -66,6 +66,6 @@ def test_ruled_out(text, kept):
 
 @pytest.mark.parametrize(("used", "written", "equal"), [
     ("https://S.example/A", "https://s.example/A", True), ("https://s.example/a", "https://s.example/A", False),
-    ("http://s.example", "https://s.example", True), ("https://s.example", "http://s.example/", True), ("s.example", "https://s.example", True)])
+    ("http://s.example", "https://s.example", False), ("https://s.example", "http://s.example/", True), ("s.example", "https://s.example", True)])
 def test_links(used, written, equal):
     assert same(used, written, "url") is equal

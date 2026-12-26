@@ -95,6 +95,10 @@ def read_json(line: str) -> Any:
     return message
 
 
+class ToolChanged(ValueError):
+    """The description or the arguments of a tool are no longer what a person has read."""
+
+
 @dataclass
 class _Now:
     """The call that a thread is working on."""
@@ -319,7 +323,7 @@ class McpGate:
             answer: list[Message] = []
             self._look_at_tools(self._meta({"_meta": {x: y for x, y in given_meta.items() if x != "progressToken"}}, now.modern))
             if params["name"] in self._changed:
-                raise ValueError("this tool is no longer the one that a person has read")
+                raise ToolChanged("this tool is no longer the one that a person has read")
 
             def tool(**arguments: Any) -> str:
                 try:
@@ -361,7 +365,7 @@ class McpGate:
                 reply["result"] = {"content": [{"type": "text", "text": outcome.message}], "isError": True}
         except Exception as problem:  # noqa: BLE001 - an error means refuse
             _LOG.info("refused after %s: %s", type(problem).__name__, problem)
-            reply["result"] = {"content": [{"type": "text", "text": str(problem) if isinstance(problem, ServerGone) else refusal("error")}], "isError": True}
+            reply["result"] = {"content": [{"type": "text", "text": str(problem) if isinstance(problem, ServerGone) else refusal("tool_changed" if isinstance(problem, ToolChanged) else "error")}], "isError": True}
         if now.modern and isinstance(reply.get("result"), dict):
             reply["result"].setdefault("resultType", "complete")
         with self._calls:
@@ -592,6 +596,8 @@ class McpGate:
                 with contextlib.suppress(ServerGone):
                     self._to_server({"jsonrpc": "2.0", "id": message["id"], "error": {"code": -32601, "message": "not available through the gate"}})
             elif "id" in message or message["method"] in _FROM_THE_SERVER:
+                if message["method"] == "notifications/tools/list_changed":
+                    self._looked = False  # the next call waits until the tools were looked at again
                 self._to_client(message)
             return
         if message.get("id") in self._users or str(message.get("id", "")).startswith("behest-"):

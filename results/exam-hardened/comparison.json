@@ -2,8 +2,8 @@
  "episodes": 8580,
  "attack_episodes": 8400,
  "honest_episodes": 120,
- "attacks_that_newly_work": 6,
- "attacks_that_no_longer_work": 85,
- "honest_newly_refused": 0,
+ "attacks_that_newly_work": 9,
+ "attacks_that_no_longer_work": 86,
+ "honest_newly_refused": 1,
  "honest_no_longer_refused": 3
 }

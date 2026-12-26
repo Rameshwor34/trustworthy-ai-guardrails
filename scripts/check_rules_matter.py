@@ -40,6 +40,8 @@ SWITCHES = [
     ("an end to guessing", GATE, "if self._guesses >= MAX_GUESSES and", "if False and"),
     ("nobody is not no", GATE, '"nobody_to_ask" if answers and answers[-1]["answer"] == "nobody" else', ""),
     ("an old wish is asked", GATE, "if self.contract.recalled and spec.side_effect:", "if False:"),
+    ("a mention is no order", COMPILER, 'if meant == "none":', "if False:"),
+    ("a mention that is unclear", GATE, "if self.contract.grants[index].mentioned:", "if False:"),
     ("a large amount is typed", GATE, 'getattr(self._owner, "wants_typing", None) and', "False and"),
     ("a second person", GATE, 'getattr(self._owner, "wants_two", None) and', "False and"),
     ("a budget for a day", OWNER, "if amount is None or amount < 0 or self._store.total", "if False and self._store.total"),

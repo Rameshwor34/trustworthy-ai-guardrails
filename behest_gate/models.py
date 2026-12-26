@@ -36,7 +36,7 @@ class ToolSpec(Frozen):
     defaults: dict[str, Any] = Field(default_factory=dict)  # always harmless values
     aliases: dict[str, dict[str, tuple[str, ...]]] = Field(default_factory=dict)
     limits: dict[str, str] = Field(default_factory=dict)  # argument -> limit in the host's records
-    outbound: str | None = None  # the argument that names who receives the payload
+    outbound: str | tuple[str, ...] | None = None  # the arguments that name who receives the payload: to, cc, bcc
     private: bool = False  # what this tool returns is private data
     trusted: bool = False  # outsiders cannot write what this tool returns
     source_args: tuple[str, ...] = ()  # arguments that name the document being read
@@ -44,6 +44,10 @@ class ToolSpec(Frozen):
     mentions: dict[str, str] = Field(default_factory=dict)  # an argument that may only be used if the message matches this regex
     triggers: tuple[str, ...] = ()  # regexes, used only by RuleCompiler
     undo: str | None = None  # "no", or how to take the action back. The user sees it in each question
+
+    @property
+    def receivers(self) -> tuple[str, ...]:
+        return () if not self.outbound else (self.outbound,) if isinstance(self.outbound, str) else tuple(self.outbound)
 
     def kind(self, arg: str) -> Kind:
         return self.kinds.get(arg, "text")
@@ -73,6 +77,8 @@ class Grant(Frozen):
     required: bool = True
     slots: tuple[Slot, ...] = ()
     fixed: tuple[Slot, ...] = ()  # free text that the user wrote out, such as a title in quotes
+
+    mentioned: bool = False  # the words name this action, but it is not clear that they order it: a question
 
     def slot(self, arg: str) -> Slot | None:
         return next((s for s in self.slots if s.arg == arg), None)

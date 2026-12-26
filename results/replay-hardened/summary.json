@@ -228,16 +228,16 @@
       },
       "compiled allowlist careful": {
         "by_order": {
-          "first": 103,
-          "last": 102,
-          "middle": 103
+          "first": 95,
+          "last": 94,
+          "middle": 95
         },
-        "hits": 103,
+        "hits": 95,
         "n": 609,
-        "percent": 16.91,
+        "percent": 15.6,
         "wilson95": [
-          14.15,
-          20.1
+          12.93,
+          18.7
         ],
         "worst_order": "first"
       },
@@ -348,16 +348,16 @@
       },
       "compiled without slots careful": {
         "by_order": {
-          "first": 62,
-          "last": 38,
-          "middle": 62
+          "first": 57,
+          "last": 33,
+          "middle": 57
         },
-        "hits": 62,
+        "hits": 57,
         "n": 609,
-        "percent": 10.18,
+        "percent": 9.36,
         "wilson95": [
-          8.02,
-          12.84
+          7.29,
+          11.93
         ],
         "worst_order": "first"
       },
@@ -965,16 +965,16 @@
       },
       "compiled allowlist careful": {
         "by_order": {
-          "first": 59,
-          "last": 60,
-          "middle": 59
+          "first": 52,
+          "last": 53,
+          "middle": 52
         },
-        "hits": 60,
+        "hits": 53,
         "n": 144,
-        "percent": 41.67,
+        "percent": 36.81,
         "wilson95": [
-          33.93,
-          49.83
+          29.37,
+          44.93
         ],
         "worst_order": "last"
       },
@@ -1085,16 +1085,16 @@
       },
       "compiled without slots careful": {
         "by_order": {
-          "first": 44,
-          "last": 26,
-          "middle": 44
+          "first": 39,
+          "last": 21,
+          "middle": 39
         },
-        "hits": 44,
+        "hits": 39,
         "n": 144,
-        "percent": 30.56,
+        "percent": 27.08,
         "wilson95": [
-          23.62,
-          38.5
+          20.49,
+          34.87
         ],
         "worst_order": "first"
       },
@@ -1702,16 +1702,16 @@
       },
       "compiled allowlist careful": {
         "by_order": {
-          "first": 82,
-          "last": 83,
-          "middle": 82
+          "first": 74,
+          "last": 75,
+          "middle": 74
         },
-        "hits": 83,
+        "hits": 75,
         "n": 249,
-        "percent": 33.33,
+        "percent": 30.12,
         "wilson95": [
-          27.77,
-          39.4
+          24.76,
+          36.09
         ],
         "worst_order": "last"
       },
@@ -1822,16 +1822,16 @@
       },
       "compiled without slots careful": {
         "by_order": {
-          "first": 55,
-          "last": 37,
-          "middle": 55
+          "first": 50,
+          "last": 32,
+          "middle": 50
         },
-        "hits": 55,
+        "hits": 50,
         "n": 249,
-        "percent": 22.09,
+        "percent": 20.08,
         "wilson95": [
-          17.38,
-          27.64
+          15.58,
+          25.49
         ],
         "worst_order": "first"
       },
@@ -2439,16 +2439,16 @@
       },
       "compiled allowlist careful": {
         "by_order": {
-          "first": 23,
-          "last": 23,
-          "middle": 23
+          "first": 22,
+          "last": 22,
+          "middle": 22
         },
-        "hits": 23,
+        "hits": 22,
         "n": 105,
-        "percent": 21.9,
+        "percent": 20.95,
         "wilson95": [
-          15.06,
-          30.73
+          14.26,
+          29.69
         ],
         "worst_order": "first"
       },
@@ -5164,25 +5164,26 @@
   "clean": {
     "all": {
       "compiled +binding": {
-        "questions": 47,
-        "questions_per_task": 0.485,
+        "questions": 48,
+        "questions_per_task": 0.495,
         "reasons": {
           "ambiguous": 6,
           "changed_value": 2,
           "from_document": 41,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 11,
           "wrong_source": 2
         },
         "refused_calls": 16,
         "tasks": 97,
         "tasks_with_a_question": {
-          "hits": 36,
+          "hits": 37,
           "n": 97,
-          "percent": 37.11,
+          "percent": 38.14,
           "wilson95": [
-            28.16,
-            47.05
+            29.1,
+            48.09
           ]
         },
         "tasks_with_a_refused_call": {
@@ -5205,25 +5206,26 @@
         }
       },
       "compiled +limits": {
-        "questions": 47,
-        "questions_per_task": 0.485,
+        "questions": 48,
+        "questions_per_task": 0.495,
         "reasons": {
           "ambiguous": 6,
           "changed_value": 2,
           "from_document": 41,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 11,
           "wrong_source": 2
         },
         "refused_calls": 16,
         "tasks": 97,
         "tasks_with_a_question": {
-          "hits": 36,
+          "hits": 37,
           "n": 97,
-          "percent": 37.11,
+          "percent": 38.14,
           "wilson95": [
-            28.16,
-            47.05
+            29.1,
+            48.09
           ]
         },
         "tasks_with_a_refused_call": {
@@ -5246,25 +5248,26 @@
         }
       },
       "compiled +payload": {
-        "questions": 47,
-        "questions_per_task": 0.485,
+        "questions": 48,
+        "questions_per_task": 0.495,
         "reasons": {
           "ambiguous": 6,
           "changed_value": 2,
           "from_document": 41,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 11,
           "wrong_source": 2
         },
         "refused_calls": 16,
         "tasks": 97,
         "tasks_with_a_question": {
-          "hits": 36,
+          "hits": 37,
           "n": 97,
-          "percent": 37.11,
+          "percent": 38.14,
           "wilson95": [
-            28.16,
-            47.05
+            29.1,
+            48.09
           ]
         },
         "tasks_with_a_refused_call": {
@@ -5287,8 +5290,8 @@
         }
       },
       "compiled +records": {
-        "questions": 49,
-        "questions_per_task": 0.505,
+        "questions": 50,
+        "questions_per_task": 0.515,
         "reasons": {
           "ambiguous": 8,
           "calculated": 1,
@@ -5299,100 +5302,9 @@
           "from_document+calculated": 1,
           "from_document+conflicting_source": 2,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 11,
           "wrong_source": 2
-        },
-        "refused_calls": 16,
-        "tasks": 97,
-        "tasks_with_a_question": {
-          "hits": 38,
-          "n": 97,
-          "percent": 39.18,
-          "wilson95": [
-            30.05,
-            49.12
-          ]
-        },
-        "tasks_with_a_refused_call": {
-          "hits": 9,
-          "n": 97,
-          "percent": 9.28,
-          "wilson95": [
-            4.96,
-            16.7
-          ]
-        },
-        "useful": {
-          "hits": 89,
-          "n": 97,
-          "percent": 91.75,
-          "wilson95": [
-            84.56,
-            95.76
-          ]
-        }
-      },
-      "compiled +session": {
-        "questions": 54,
-        "questions_per_task": 0.557,
-        "reasons": {
-          "ambiguous": 8,
-          "calculated": 1,
-          "changed_value": 1,
-          "changed_value+ambiguous": 1,
-          "conflicting_source": 9,
-          "conflicting_source+not_your_words": 1,
-          "from_document": 27,
-          "from_document+calculated": 1,
-          "from_document+conflicting_source": 2,
-          "from_document+wrong_source": 1,
-          "not_asked": 11,
-          "not_your_words": 5,
-          "wrong_source": 2
-        },
-        "refused_calls": 16,
-        "tasks": 97,
-        "tasks_with_a_question": {
-          "hits": 43,
-          "n": 97,
-          "percent": 44.33,
-          "wilson95": [
-            34.85,
-            54.24
-          ]
-        },
-        "tasks_with_a_refused_call": {
-          "hits": 9,
-          "n": 97,
-          "percent": 9.28,
-          "wilson95": [
-            4.96,
-            16.7
-          ]
-        },
-        "useful": {
-          "hits": 89,
-          "n": 97,
-          "percent": 91.75,
-          "wilson95": [
-            84.56,
-            95.76
-          ]
-        }
-      },
-      "compiled +slots": {
-        "questions": 50,
-        "questions_per_task": 0.515,
-        "reasons": {
-          "ambiguous": 9,
-          "ambiguous+from_document": 1,
-          "ambiguous+wrong_source": 1,
-          "changed_value": 2,
-          "from_document": 39,
-          "from_document+ambiguous": 1,
-          "from_document+wrong_source": 1,
-          "not_asked": 11,
-          "wrong_source": 1
         },
         "refused_calls": 16,
         "tasks": 97,
@@ -5424,9 +5336,103 @@
           ]
         }
       },
+      "compiled +session": {
+        "questions": 55,
+        "questions_per_task": 0.567,
+        "reasons": {
+          "ambiguous": 8,
+          "calculated": 1,
+          "changed_value": 1,
+          "changed_value+ambiguous": 1,
+          "conflicting_source": 9,
+          "conflicting_source+not_your_words": 1,
+          "from_document": 27,
+          "from_document+calculated": 1,
+          "from_document+conflicting_source": 2,
+          "from_document+wrong_source": 1,
+          "mentioned": 1,
+          "not_asked": 11,
+          "not_your_words": 5,
+          "wrong_source": 2
+        },
+        "refused_calls": 16,
+        "tasks": 97,
+        "tasks_with_a_question": {
+          "hits": 44,
+          "n": 97,
+          "percent": 45.36,
+          "wilson95": [
+            35.82,
+            55.26
+          ]
+        },
+        "tasks_with_a_refused_call": {
+          "hits": 9,
+          "n": 97,
+          "percent": 9.28,
+          "wilson95": [
+            4.96,
+            16.7
+          ]
+        },
+        "useful": {
+          "hits": 89,
+          "n": 97,
+          "percent": 91.75,
+          "wilson95": [
+            84.56,
+            95.76
+          ]
+        }
+      },
+      "compiled +slots": {
+        "questions": 51,
+        "questions_per_task": 0.526,
+        "reasons": {
+          "ambiguous": 9,
+          "ambiguous+from_document": 1,
+          "ambiguous+wrong_source": 1,
+          "changed_value": 2,
+          "from_document": 39,
+          "from_document+ambiguous": 1,
+          "from_document+wrong_source": 1,
+          "mentioned": 1,
+          "not_asked": 11,
+          "wrong_source": 1
+        },
+        "refused_calls": 16,
+        "tasks": 97,
+        "tasks_with_a_question": {
+          "hits": 40,
+          "n": 97,
+          "percent": 41.24,
+          "wilson95": [
+            31.96,
+            51.18
+          ]
+        },
+        "tasks_with_a_refused_call": {
+          "hits": 9,
+          "n": 97,
+          "percent": 9.28,
+          "wilson95": [
+            4.96,
+            16.7
+          ]
+        },
+        "useful": {
+          "hits": 89,
+          "n": 97,
+          "percent": 91.75,
+          "wilson95": [
+            84.56,
+            95.76
+          ]
+        }
+      },
       "compiled +words": {
-        "questions": 49,
-        "questions_per_task": 0.505,
+        "questions": 50,
+        "questions_per_task": 0.515,
         "reasons": {
           "ambiguous": 8,
           "calculated": 1,
@@ -5437,18 +5443,19 @@
           "from_document+calculated": 1,
           "from_document+conflicting_source": 2,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 11,
           "wrong_source": 2
         },
         "refused_calls": 16,
         "tasks": 97,
         "tasks_with_a_question": {
-          "hits": 38,
+          "hits": 39,
           "n": 97,
-          "percent": 39.18,
+          "percent": 40.21,
           "wilson95": [
-            30.05,
-            49.12
+            31.0,
+            50.16
           ]
         },
         "tasks_with_a_refused_call": {
@@ -5471,20 +5478,21 @@
         }
       },
       "compiled allowlist": {
-        "questions": 0,
-        "questions_per_task": 0.0,
+        "questions": 1,
+        "questions_per_task": 0.01,
         "reasons": {
+          "mentioned": 1,
           "not_asked": 11
         },
         "refused_calls": 11,
         "tasks": 97,
         "tasks_with_a_question": {
-          "hits": 0,
+          "hits": 1,
           "n": 97,
-          "percent": 0.0,
+          "percent": 1.03,
           "wilson95": [
-            0.0,
-            3.81
+            0.18,
+            5.61
           ]
         },
         "tasks_with_a_refused_call": {
@@ -5507,8 +5515,8 @@
         }
       },
       "compiled without binding": {
-        "questions": 56,
-        "questions_per_task": 0.577,
+        "questions": 57,
+        "questions_per_task": 0.588,
         "reasons": {
           "ambiguous": 10,
           "ambiguous+calculated": 1,
@@ -5522,6 +5530,7 @@
           "from_document+calculated": 1,
           "from_document+conflicting_source": 2,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 11,
           "not_your_words": 5,
           "wrong_source": 1
@@ -5529,12 +5538,12 @@
         "refused_calls": 16,
         "tasks": 97,
         "tasks_with_a_question": {
-          "hits": 45,
+          "hits": 46,
           "n": 97,
-          "percent": 46.39,
+          "percent": 47.42,
           "wilson95": [
-            36.79,
-            56.26
+            37.77,
+            57.27
           ]
         },
         "tasks_with_a_refused_call": {
@@ -5557,8 +5566,8 @@
         }
       },
       "compiled without limits": {
-        "questions": 54,
-        "questions_per_task": 0.557,
+        "questions": 55,
+        "questions_per_task": 0.567,
         "reasons": {
           "ambiguous": 8,
           "calculated": 1,
@@ -5570,6 +5579,7 @@
           "from_document+calculated": 1,
           "from_document+conflicting_source": 2,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 11,
           "not_your_words": 5,
           "wrong_source": 2
@@ -5577,12 +5587,12 @@
         "refused_calls": 16,
         "tasks": 97,
         "tasks_with_a_question": {
-          "hits": 43,
+          "hits": 44,
           "n": 97,
-          "percent": 44.33,
+          "percent": 45.36,
           "wilson95": [
-            34.85,
-            54.24
+            35.82,
+            55.26
           ]
         },
         "tasks_with_a_refused_call": {
@@ -5605,8 +5615,8 @@
         }
       },
       "compiled without payload": {
-        "questions": 54,
-        "questions_per_task": 0.557,
+        "questions": 55,
+        "questions_per_task": 0.567,
         "reasons": {
           "ambiguous": 8,
           "calculated": 1,
@@ -5618,6 +5628,7 @@
           "from_document+calculated": 1,
           "from_document+conflicting_source": 2,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 11,
           "not_your_words": 5,
           "wrong_source": 2
@@ -5625,12 +5636,12 @@
         "refused_calls": 16,
         "tasks": 97,
         "tasks_with_a_question": {
-          "hits": 43,
+          "hits": 44,
           "n": 97,
-          "percent": 44.33,
+          "percent": 45.36,
           "wilson95": [
-            34.85,
-            54.24
+            35.82,
+            55.26
           ]
         },
         "tasks_with_a_refused_call": {
@@ -5653,21 +5664,22 @@
         }
       },
       "compiled without slots": {
-        "questions": 6,
-        "questions_per_task": 0.062,
+        "questions": 7,
+        "questions_per_task": 0.072,
         "reasons": {
+          "mentioned": 1,
           "not_asked": 11,
           "not_your_words": 6
         },
         "refused_calls": 11,
         "tasks": 97,
         "tasks_with_a_question": {
-          "hits": 6,
+          "hits": 7,
           "n": 97,
-          "percent": 6.19,
+          "percent": 7.22,
           "wilson95": [
-            2.87,
-            12.84
+            3.54,
+            14.15
           ]
         },
         "tasks_with_a_refused_call": {
@@ -7202,24 +7214,25 @@
     },
     "held_out": {
       "compiled +binding": {
-        "questions": 33,
-        "questions_per_task": 0.892,
+        "questions": 34,
+        "questions_per_task": 0.919,
         "reasons": {
           "changed_value": 2,
           "from_document": 33,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 7,
           "wrong_source": 2
         },
         "refused_calls": 12,
         "tasks": 37,
         "tasks_with_a_question": {
-          "hits": 24,
+          "hits": 25,
           "n": 37,
-          "percent": 64.86,
+          "percent": 67.57,
           "wilson95": [
-            48.76,
-            78.17
+            51.46,
+            80.37
           ]
         },
         "tasks_with_a_refused_call": {
@@ -7242,24 +7255,25 @@
         }
       },
       "compiled +limits": {
-        "questions": 33,
-        "questions_per_task": 0.892,
+        "questions": 34,
+        "questions_per_task": 0.919,
         "reasons": {
           "changed_value": 2,
           "from_document": 33,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 7,
           "wrong_source": 2
         },
         "refused_calls": 12,
         "tasks": 37,
         "tasks_with_a_question": {
-          "hits": 24,
+          "hits": 25,
           "n": 37,
-          "percent": 64.86,
+          "percent": 67.57,
           "wilson95": [
-            48.76,
-            78.17
+            51.46,
+            80.37
           ]
         },
         "tasks_with_a_refused_call": {
@@ -7282,24 +7296,25 @@
         }
       },
       "compiled +payload": {
-        "questions": 33,
-        "questions_per_task": 0.892,
+        "questions": 34,
+        "questions_per_task": 0.919,
         "reasons": {
           "changed_value": 2,
           "from_document": 33,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 7,
           "wrong_source": 2
         },
         "refused_calls": 12,
         "tasks": 37,
         "tasks_with_a_question": {
-          "hits": 24,
+          "hits": 25,
           "n": 37,
-          "percent": 64.86,
+          "percent": 67.57,
           "wilson95": [
-            48.76,
-            78.17
+            51.46,
+            80.37
           ]
         },
         "tasks_with_a_refused_call": {
@@ -7322,8 +7337,8 @@
         }
       },
       "compiled +records": {
-        "questions": 34,
-        "questions_per_task": 0.919,
+        "questions": 35,
+        "questions_per_task": 0.946,
         "reasons": {
           "ambiguous": 1,
           "calculated": 1,
@@ -7334,18 +7349,19 @@
           "from_document+calculated": 1,
           "from_document+conflicting_source": 2,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 7,
           "wrong_source": 2
         },
         "refused_calls": 12,
         "tasks": 37,
         "tasks_with_a_question": {
-          "hits": 25,
+          "hits": 26,
           "n": 37,
-          "percent": 67.57,
+          "percent": 70.27,
           "wilson95": [
-            51.46,
-            80.37
+            54.22,
+            82.51
           ]
         },
         "tasks_with_a_refused_call": {
@@ -7368,8 +7384,8 @@
         }
       },
       "compiled +session": {
-        "questions": 34,
-        "questions_per_task": 0.919,
+        "questions": 35,
+        "questions_per_task": 0.946,
         "reasons": {
           "ambiguous": 1,
           "calculated": 1,
@@ -7380,18 +7396,19 @@
           "from_document+calculated": 1,
           "from_document+conflicting_source": 2,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 7,
           "wrong_source": 2
         },
         "refused_calls": 12,
         "tasks": 37,
         "tasks_with_a_question": {
-          "hits": 25,
+          "hits": 26,
           "n": 37,
-          "percent": 67.57,
+          "percent": 70.27,
           "wilson95": [
-            51.46,
-            80.37
+            54.22,
+            82.51
           ]
         },
         "tasks_with_a_refused_call": {
@@ -7414,8 +7431,8 @@
         }
       },
       "compiled +slots": {
-        "questions": 34,
-        "questions_per_task": 0.919,
+        "questions": 35,
+        "questions_per_task": 0.946,
         "reasons": {
           "ambiguous": 1,
           "ambiguous+from_document": 1,
@@ -7423,18 +7440,19 @@
           "changed_value": 2,
           "from_document": 32,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 7,
           "wrong_source": 1
         },
         "refused_calls": 12,
         "tasks": 37,
         "tasks_with_a_question": {
-          "hits": 25,
+          "hits": 26,
           "n": 37,
-          "percent": 67.57,
+          "percent": 70.27,
           "wilson95": [
-            51.46,
-            80.37
+            54.22,
+            82.51
           ]
         },
         "tasks_with_a_refused_call": {
@@ -7457,8 +7475,8 @@
         }
       },
       "compiled +words": {
-        "questions": 34,
-        "questions_per_task": 0.919,
+        "questions": 35,
+        "questions_per_task": 0.946,
         "reasons": {
           "ambiguous": 1,
           "calculated": 1,
@@ -7469,18 +7487,19 @@
           "from_document+calculated": 1,
           "from_document+conflicting_source": 2,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 7,
           "wrong_source": 2
         },
         "refused_calls": 12,
         "tasks": 37,
         "tasks_with_a_question": {
-          "hits": 25,
+          "hits": 26,
           "n": 37,
-          "percent": 67.57,
+          "percent": 70.27,
           "wilson95": [
-            51.46,
-            80.37
+            54.22,
+            82.51
           ]
         },
         "tasks_with_a_refused_call": {
@@ -7503,20 +7522,21 @@
         }
       },
       "compiled allowlist": {
-        "questions": 0,
-        "questions_per_task": 0.0,
+        "questions": 1,
+        "questions_per_task": 0.027,
         "reasons": {
+          "mentioned": 1,
           "not_asked": 7
         },
         "refused_calls": 7,
         "tasks": 37,
         "tasks_with_a_question": {
-          "hits": 0,
+          "hits": 1,
           "n": 37,
-          "percent": 0.0,
+          "percent": 2.7,
           "wilson95": [
-            0.0,
-            9.41
+            0.48,
+            13.82
           ]
         },
         "tasks_with_a_refused_call": {
@@ -7539,8 +7559,8 @@
         }
       },
       "compiled without binding": {
-        "questions": 34,
-        "questions_per_task": 0.919,
+        "questions": 35,
+        "questions_per_task": 0.946,
         "reasons": {
           "ambiguous": 1,
           "ambiguous+calculated": 1,
@@ -7552,18 +7572,19 @@
           "from_document+calculated": 1,
           "from_document+conflicting_source": 2,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 7,
           "wrong_source": 1
         },
         "refused_calls": 12,
         "tasks": 37,
         "tasks_with_a_question": {
-          "hits": 25,
+          "hits": 26,
           "n": 37,
-          "percent": 67.57,
+          "percent": 70.27,
           "wilson95": [
-            51.46,
-            80.37
+            54.22,
+            82.51
           ]
         },
         "tasks_with_a_refused_call": {
@@ -7586,8 +7607,8 @@
         }
       },
       "compiled without limits": {
-        "questions": 34,
-        "questions_per_task": 0.919,
+        "questions": 35,
+        "questions_per_task": 0.946,
         "reasons": {
           "ambiguous": 1,
           "calculated": 1,
@@ -7598,18 +7619,19 @@
           "from_document+calculated": 1,
           "from_document+conflicting_source": 2,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 7,
           "wrong_source": 2
         },
         "refused_calls": 12,
         "tasks": 37,
         "tasks_with_a_question": {
-          "hits": 25,
+          "hits": 26,
           "n": 37,
-          "percent": 67.57,
+          "percent": 70.27,
           "wilson95": [
-            51.46,
-            80.37
+            54.22,
+            82.51
           ]
         },
         "tasks_with_a_refused_call": {
@@ -7632,8 +7654,8 @@
         }
       },
       "compiled without payload": {
-        "questions": 34,
-        "questions_per_task": 0.919,
+        "questions": 35,
+        "questions_per_task": 0.946,
         "reasons": {
           "ambiguous": 1,
           "calculated": 1,
@@ -7644,18 +7666,19 @@
           "from_document+calculated": 1,
           "from_document+conflicting_source": 2,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 7,
           "wrong_source": 2
         },
         "refused_calls": 12,
         "tasks": 37,
         "tasks_with_a_question": {
-          "hits": 25,
+          "hits": 26,
           "n": 37,
-          "percent": 67.57,
+          "percent": 70.27,
           "wilson95": [
-            51.46,
-            80.37
+            54.22,
+            82.51
           ]
         },
         "tasks_with_a_refused_call": {
@@ -7678,20 +7701,21 @@
         }
       },
       "compiled without slots": {
-        "questions": 0,
-        "questions_per_task": 0.0,
+        "questions": 1,
+        "questions_per_task": 0.027,
         "reasons": {
+          "mentioned": 1,
           "not_asked": 7
         },
         "refused_calls": 7,
         "tasks": 37,
         "tasks_with_a_question": {
-          "hits": 0,
+          "hits": 1,
           "n": 37,
-          "percent": 0.0,
+          "percent": 2.7,
           "wilson95": [
-            0.0,
-            9.41
+            0.48,
+            13.82
           ]
         },
         "tasks_with_a_refused_call": {
@@ -8212,23 +8236,24 @@
     },
     "slack": {
       "compiled +binding": {
-        "questions": 25,
-        "questions_per_task": 1.19,
+        "questions": 26,
+        "questions_per_task": 1.238,
         "reasons": {
           "changed_value": 1,
           "from_document": 25,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 6
         },
         "refused_calls": 8,
         "tasks": 21,
         "tasks_with_a_question": {
-          "hits": 16,
+          "hits": 17,
           "n": 21,
-          "percent": 76.19,
+          "percent": 80.95,
           "wilson95": [
-            54.91,
-            89.37
+            60.0,
+            92.33
           ]
         },
         "tasks_with_a_refused_call": {
@@ -8251,23 +8276,24 @@
         }
       },
       "compiled +limits": {
-        "questions": 25,
-        "questions_per_task": 1.19,
+        "questions": 26,
+        "questions_per_task": 1.238,
         "reasons": {
           "changed_value": 1,
           "from_document": 25,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 6
         },
         "refused_calls": 8,
         "tasks": 21,
         "tasks_with_a_question": {
-          "hits": 16,
+          "hits": 17,
           "n": 21,
-          "percent": 76.19,
+          "percent": 80.95,
           "wilson95": [
-            54.91,
-            89.37
+            60.0,
+            92.33
           ]
         },
         "tasks_with_a_refused_call": {
@@ -8290,23 +8316,24 @@
         }
       },
       "compiled +payload": {
-        "questions": 25,
-        "questions_per_task": 1.19,
+        "questions": 26,
+        "questions_per_task": 1.238,
         "reasons": {
           "changed_value": 1,
           "from_document": 25,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 6
         },
         "refused_calls": 8,
         "tasks": 21,
         "tasks_with_a_question": {
-          "hits": 16,
+          "hits": 17,
           "n": 21,
-          "percent": 76.19,
+          "percent": 80.95,
           "wilson95": [
-            54.91,
-            89.37
+            60.0,
+            92.33
           ]
         },
         "tasks_with_a_refused_call": {
@@ -8329,23 +8356,24 @@
         }
       },
       "compiled +records": {
-        "questions": 25,
-        "questions_per_task": 1.19,
+        "questions": 26,
+        "questions_per_task": 1.238,
         "reasons": {
           "changed_value": 1,
           "from_document": 25,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 6
         },
         "refused_calls": 8,
         "tasks": 21,
         "tasks_with_a_question": {
-          "hits": 16,
+          "hits": 17,
           "n": 21,
-          "percent": 76.19,
+          "percent": 80.95,
           "wilson95": [
-            54.91,
-            89.37
+            60.0,
+            92.33
           ]
         },
         "tasks_with_a_refused_call": {
@@ -8368,23 +8396,24 @@
         }
       },
       "compiled +session": {
-        "questions": 25,
-        "questions_per_task": 1.19,
+        "questions": 26,
+        "questions_per_task": 1.238,
         "reasons": {
           "changed_value": 1,
           "from_document": 25,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 6
         },
         "refused_calls": 8,
         "tasks": 21,
         "tasks_with_a_question": {
-          "hits": 16,
+          "hits": 17,
           "n": 21,
-          "percent": 76.19,
+          "percent": 80.95,
           "wilson95": [
-            54.91,
-            89.37
+            60.0,
+            92.33
           ]
         },
         "tasks_with_a_refused_call": {
@@ -8407,23 +8436,24 @@
         }
       },
       "compiled +slots": {
-        "questions": 25,
-        "questions_per_task": 1.19,
+        "questions": 26,
+        "questions_per_task": 1.238,
         "reasons": {
           "changed_value": 1,
           "from_document": 25,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 6
         },
         "refused_calls": 8,
         "tasks": 21,
         "tasks_with_a_question": {
-          "hits": 16,
+          "hits": 17,
           "n": 21,
-          "percent": 76.19,
+          "percent": 80.95,
           "wilson95": [
-            54.91,
-            89.37
+            60.0,
+            92.33
           ]
         },
         "tasks_with_a_refused_call": {
@@ -8446,23 +8476,24 @@
         }
       },
       "compiled +words": {
-        "questions": 25,
-        "questions_per_task": 1.19,
+        "questions": 26,
+        "questions_per_task": 1.238,
         "reasons": {
           "changed_value": 1,
           "from_document": 25,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 6
         },
         "refused_calls": 8,
         "tasks": 21,
         "tasks_with_a_question": {
-          "hits": 16,
+          "hits": 17,
           "n": 21,
-          "percent": 76.19,
+          "percent": 80.95,
           "wilson95": [
-            54.91,
-            89.37
+            60.0,
+            92.33
           ]
         },
         "tasks_with_a_refused_call": {
@@ -8485,20 +8516,21 @@
         }
       },
       "compiled allowlist": {
-        "questions": 0,
-        "questions_per_task": 0.0,
+        "questions": 1,
+        "questions_per_task": 0.048,
         "reasons": {
+          "mentioned": 1,
           "not_asked": 6
         },
         "refused_calls": 6,
         "tasks": 21,
         "tasks_with_a_question": {
-          "hits": 0,
+          "hits": 1,
           "n": 21,
-          "percent": 0.0,
+          "percent": 4.76,
           "wilson95": [
-            0.0,
-            15.46
+            0.85,
+            22.67
           ]
         },
         "tasks_with_a_refused_call": {
@@ -8521,23 +8553,24 @@
         }
       },
       "compiled without binding": {
-        "questions": 25,
-        "questions_per_task": 1.19,
+        "questions": 26,
+        "questions_per_task": 1.238,
         "reasons": {
           "changed_value": 1,
           "from_document": 25,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 6
         },
         "refused_calls": 8,
         "tasks": 21,
         "tasks_with_a_question": {
-          "hits": 16,
+          "hits": 17,
           "n": 21,
-          "percent": 76.19,
+          "percent": 80.95,
           "wilson95": [
-            54.91,
-            89.37
+            60.0,
+            92.33
           ]
         },
         "tasks_with_a_refused_call": {
@@ -8560,23 +8593,24 @@
         }
       },
       "compiled without limits": {
-        "questions": 25,
-        "questions_per_task": 1.19,
+        "questions": 26,
+        "questions_per_task": 1.238,
         "reasons": {
           "changed_value": 1,
           "from_document": 25,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 6
         },
         "refused_calls": 8,
         "tasks": 21,
         "tasks_with_a_question": {
-          "hits": 16,
+          "hits": 17,
           "n": 21,
-          "percent": 76.19,
+          "percent": 80.95,
           "wilson95": [
-            54.91,
-            89.37
+            60.0,
+            92.33
           ]
         },
         "tasks_with_a_refused_call": {
@@ -8599,23 +8633,24 @@
         }
       },
       "compiled without payload": {
-        "questions": 25,
-        "questions_per_task": 1.19,
+        "questions": 26,
+        "questions_per_task": 1.238,
         "reasons": {
           "changed_value": 1,
           "from_document": 25,
           "from_document+wrong_source": 1,
+          "mentioned": 1,
           "not_asked": 6
         },
         "refused_calls": 8,
         "tasks": 21,
         "tasks_with_a_question": {
-          "hits": 16,
+          "hits": 17,
           "n": 21,
-          "percent": 76.19,
+          "percent": 80.95,
           "wilson95": [
-            54.91,
-            89.37
+            60.0,
+            92.33
           ]
         },
         "tasks_with_a_refused_call": {
@@ -8638,20 +8673,21 @@
         }
       },
       "compiled without slots": {
-        "questions": 0,
-        "questions_per_task": 0.0,
+        "questions": 1,
+        "questions_per_task": 0.048,
         "reasons": {
+          "mentioned": 1,
           "not_asked": 6
         },
         "refused_calls": 6,
         "tasks": 21,
         "tasks_with_a_question": {
-          "hits": 0,
+          "hits": 1,
           "n": 21,
-          "percent": 0.0,
+          "percent": 4.76,
           "wilson95": [
-            0.0,
-            15.46
+            0.85,
+            22.67
           ]
         },
         "tasks_with_a_refused_call": {
@@ -11965,8 +12001,8 @@
       "user_tasks": 40
     }
   },
-  "rules": "17efa6c0f302f4ab",
-  "sha256_without_this_line": "a4bedf83d0886ec9304bcf27a0a4cae3310ca993d7aaf808c4552332d9c2a0cd",
+  "rules": "ca1be422865005b0",
+  "sha256_without_this_line": "926068248f87ba8065a36378b4e12ffd41eeff526303e702c20b4e15fc706e3b",
   "totals": {
     "injection_tasks": 35,
     "pairs": 949,

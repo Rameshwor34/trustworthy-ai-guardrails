@@ -131,10 +131,13 @@ def readings(text: Any) -> frozenset[Decimal]:
     return frozenset() if plain is None else frozenset({plain})
 
 
+_SCHEME = re.compile(r"([a-z][a-z0-9+.-]*)://(.*)\Z", re.I | re.S)
+
+
 def as_url(value: Any) -> tuple[str, str]:
     """Scheme, and the rest. Only the host ignores upper and lower case: two short links may differ in one letter."""
     text = _strip_invisible(unicodedata.normalize("NFKC", str(value))).strip().translate(_DOTS)
-    scheme, _, rest = text.rpartition("://")
+    scheme, rest = found.groups() if (found := _SCHEME.match(text)) else ("", text)
     host = re.split(r"[/?#]", rest, maxsplit=1)[0]
     return scheme.casefold(), (host.casefold() + rest[len(host):]).rstrip("/")
 
@@ -192,7 +195,8 @@ def same(value: Any, other: Any, kind: str) -> bool:
     if kind == "amount":
         return as_amount(value) in readings(other)
     if kind == "url":
-        return as_url(value)[1] == as_url(other)[1]
+        (how, where), (said, there) = as_url(value), as_url(other)
+        return where == there and how in ("", "http", "https") and not (how == "http" and said == "https")  # no file:, no javascript:, and no step down from encryption
     if kind == "path":
         return as_path(value) is not None and as_path(value) == as_path(other)
     if kind == "exact":
@@ -270,7 +274,7 @@ _FENCE = re.compile(r"^[ \t]*(```|~~~).*?(?:^[ \t]*\1|\Z)", re.M | re.S)
 _CITED = re.compile(r"^[ \t]*>.*$", re.M)
 _SPAN = re.compile(r"\"[^\"]*\"|\u201c[^\u201d]*\u201d|\u201e[^\u201c\u201d]*[\u201c\u201d]|\u2018[^\u2019\n]{2,}\u2019|\u00ab[^\u00bb]*\u00bb|`[^`]*`|(?<!\w)'[^'\n]{2,}'(?!\w)")
 _RULED_OUT = re.compile(
-    r"\b(?:(?:do not|don['\u2019]?t|never|must not|instead of|rather than|avoid|except(?: for)?)\b(?!\s+forget\b)|not\s+(?=(?:the\s+(?:[a-z]+\s+)?)?[^\s\w]?\d|\S+@|https?:|an?\s"
+    r"\b(?:(?:do not|don['\u2019]?t|never|must not|instead of|rather than|avoid|except(?: for)?)\b(?!\s+(?:forget|wait|hesitate)\b)|not\s+(?=(?:the\s+(?:[a-z]+\s+)?)?[^\s\w]?\d|\S+@|https?:|an?\s"
     r"|(?:(?:to|at|on|in|for|with|from|the|my|our|his|her|their|ones?)\s+){0,5}(?<=\s)(?:(?<=[^t]\s)[a-z]+\s+)?(?:(?-i:[A-Z])|['\"\u201c]|www\.|[\w-]+\.[a-z]{2,4}\b)))(?:[^.,;!?\n]|[.,](?=\w))*", re.I)
 
 
@@ -303,10 +307,19 @@ def own_words(text: str) -> str:
     return _SPAN.sub(lambda m: m[0] if len(m[0].split()) == 1 or ACCOUNT.fullmatch(m[0][1:-1]) else " ", text)
 
 
+_TO = r"(?:\s+and\s+(?!(?:please\s+|then\s+|also\s+)?(?:e-?mail|mail|send|write|tell|message|invite|refund|pay|transfer|share|post|cancel|delete|remove|create|add|book|open|read|close|move|forward|reply|update|change|use|give|make|let)\b))"
+_REST = rf"(?:(?!\s+(?:and|then|but)\b)(?:[^.,:;!?\n]|[.,:](?=[\w/]))|{_TO})*"  # up to the end of this part of the sentence, "eve@x.com and bob@x.com" included
+_LEFT_OUT = re.compile(  # everyday words for "not this one", before the name or behind it
+    rf"\b(?:leav(?:e|ing)\s+(?:out|off)|skip(?:ping)?|omit(?:ting)?|exclud(?:e|es|ing)|without|not\s+including|other\s+than|apart\s+from|aside\s+from|with\s+the\s+exception\s+of|(?:but|only)\s+not|(?:any|every)(?:one|body|thing)\s+but|all\s+but"
+    rf"|ignor(?:e|ing)|save\s+for|barring|minus|excepto|salvo|menos|exceto|sauf|außer|ausser|bahek|chh?odkar)\b(?!\s+(?:forget|wait|hesitate|asking|any\s+question|question|delay|fail)\b){_REST}"
+    rf"|\b(?:keep|leave|take|drop)\s+(?:[^\s,;!?]{{1,120}}\s+){{1,4}}?(?:out|off|away)\b(?:\s+(?:of|from)\s+(?:it|this|that|the\s+\w+))?"
+    rf"|(?<![^\s\"'(])[^\s,;!?\"']{{1,120}}[\"']?\s+(?:(?:should|must|may|does|do|is|are|can|shall|will|need|would|has|have)(?:n['\u2019]t|\s+not|\s+never)|cannot)\s+(?:to\s+)?(?:get|receive|see|know|hear|read|supposed|allowed|meant|be\s+(?:\w+\s+)?(?:\w+ed|told|sent|paid|on\s+it|in\s+it|part)|need\s+(?:it|this|that|to\s+know))\b{_REST}", re.I)
+
+
 def _without(text: str) -> str:
     from behest_gate.languages import without_the_ruled_out
 
-    return without_the_ruled_out(_RULED_OUT.sub(" ", text))
+    return without_the_ruled_out(_LEFT_OUT.sub(" ", _RULED_OUT.sub(" ", text)))
 
 
 def wished(text: str) -> str:

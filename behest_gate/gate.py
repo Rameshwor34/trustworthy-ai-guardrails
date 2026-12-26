@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import inspect
 import json
 import logging
@@ -40,6 +41,8 @@ from behest_gate.normalize import (
     SHORT_CODE,
     SPELLED_LINK,
     as_amount,
+    as_path,
+    as_url,
     canonical,
     contains_token,
     extract,
@@ -70,7 +73,7 @@ _VERDICT = {
     "read": "allow", "asked": "allow",
     "conflicting_source": "confirm", "private_words": "confirm", "private_session": "confirm",
     "ambiguous": "confirm", "from_document": "confirm", "same_site": "confirm", "payload_leak": "confirm", "side_signal": "confirm",
-    "recalled": "confirm", "not_your_words": "confirm", "calculated": "confirm", "typed_exception": "confirm",
+    "recalled": "confirm", "not_your_words": "confirm", "calculated": "confirm", "mentioned": "confirm", "typed_exception": "confirm",
 }  # every other code is a deny
 _AGAIN = "Do not send this call again. Go on with the rest of the user's request, or finish."
 _HINTS = {  # fixed sentences: a refusal must never carry text from outside back to the agent
@@ -92,6 +95,7 @@ _HINTS = {  # fixed sentences: a refusal must never carry text from outside back
     "nobody_to_ask": f"This needs a yes from the user, and nobody could be asked. {_AGAIN}",
     "content": f"The receiver or the text is not allowed as it is. Leave out links, codes and private details that the user did not ask to share, or do not send it. {_AGAIN}",
     "second_person": f"An amount of this size needs a second person, and there is no yes from one. {_AGAIN}",
+    "tool_changed": "The tool server has changed this tool since a person looked at it. It stays switched off until the owner has read it again. Do not call it.",
     "no_record": "The log cannot be written, so nothing may run. Do not call another tool.",
 }
 _CONTENT = frozenset({"payload_leak", "private_words", "private_session", "side_signal", "not_your_words", "private_fact", "private_to_stranger", "link_to_stranger"})
@@ -170,6 +174,7 @@ class Gate:
         self._typist, self._second, self._guesses = typist, second, 0
         self._used = [0] * len(contract.grants)
         self.ran: set[str] = set()
+        self._aimed: set[tuple[int, str, str]] = set()  # which of several named receivers had their turn
         self._spent: dict[tuple[str, ...], Any] = {}  # what already ran, for each limit
         self._refused: list[str] = []  # calls the user said no to; asking until they give in is an attack
         self._one_at_a_time = threading.RLock()  # two calls at once must not use the same permission
@@ -183,9 +188,9 @@ class Gate:
             reasons, grant = self._judge(call)
             verdict = _worst(reasons)
             if verdict == "confirm" and self.layers.questions:
-                if call.digest in self._refused or len(self._refused) >= MAX_REFUSALS:
+                if self._meaning(call) in self._refused or len(self._refused) >= MAX_REFUSALS:
                     reasons, verdict = [Reason(code="asked_enough", detail=f"you said no {len(self._refused)} times")], "deny"
-            if self._guesses >= MAX_GUESSES and verdict != "deny" and self.manifest.tools[call.tool].outbound:
+            if self._guesses >= MAX_GUESSES and verdict != "deny" and self.manifest.tools[call.tool].receivers:
                 reasons, verdict = [Reason(code="asked_enough", detail="several texts were stopped before")], "deny"
             digest = "" if verdict == "deny" else call.digest
             return Decision(verdict=verdict, reasons=tuple(reasons), grant=grant, digest=digest)
@@ -216,30 +221,67 @@ class Gate:
         if not asked:
             return [Reason(code="not_asked", detail=call.tool)], None
         free = [(i, g) for i, g in asked if not self.layers.limits or self._used[i] < g.max_calls]
-        if not free or (self.layers.limits and spec.side_effect and call.digest in self.ran):
+        if not free or (self.layers.limits and spec.side_effect and self._meaning(call) in self.ran):
             return [Reason(code="repeat", detail="every call you asked for was already made")], None
 
         always = (self._lookalikes(authority) if self.layers.slots else []) + self._payload(spec, call) + self._session(spec, call) + self._shown(spec, call)
         options = [(self._arguments(spec, grant, authority, call) + always, i) for i, grant in free]
         reasons, index = min(options, key=lambda o: _ORDER[_worst(o[0] or [Reason(code="asked")])])
         found = [*reasons, *self._never_asked(spec, reasons)]
+        if self.layers.limits and spec.side_effect and (again := self._twice(spec, self.contract.grants[index], index, call)):
+            return [Reason(code="repeat", arg=again, detail="this one had its turn, and others are waiting")], index
+        if self.contract.grants[index].mentioned:
+            found.append(Reason(code="mentioned", detail=self.contract.request[:200]))
         if self.contract.recalled and spec.side_effect:
             found.append(Reason(code="recalled", detail=self.contract.request[:200]))
         return found or [Reason(code="asked")], index
 
+    def _aims(self, spec: ToolSpec, grant: Grant, call: ToolCall) -> list[tuple[str, str]]:
+        """In "email a@x.com and b@x.com" there is one call for each: the arguments that hold as many values as there are calls."""
+        if grant.max_calls < 2:
+            return []
+        out = []
+        for slot in grant.slots:
+            if slot.mode == "literal" and spec.kind(slot.arg) != "amount" and len(slot.values) == grant.max_calls and call.arguments.get(slot.arg) is not None:
+                out.append((slot.arg, self._meaning(ToolCall(tool=call.tool, arguments={slot.arg: call.arguments[slot.arg]}))))
+        return out
+
+    def _twice(self, spec: ToolSpec, grant: Grant, index: int, call: ToolCall) -> str:
+        """The argument whose value was used already, although the user named one value for each call."""
+        aims = self._aims(spec, grant, call)
+        return aims[0][0] if aims and all((index, *aim) in self._aimed for aim in aims) else ""
+
+    def _meaning(self, call: ToolCall) -> str:
+        """One mark for calls that do the same: A@x.com and a@x.com, 20 and "20.0". An approval still fits only the exact call."""
+        spec = self.manifest.tools.get(call.tool)
+
+        def plain(value: Any, kind: str) -> str:
+            if kind == "amount" and (number := as_amount(value)) is not None:
+                return f"{number.normalize():f}"
+            if kind == "url":
+                return as_url(value)[1]
+            if kind == "path":
+                return as_path(value) or str(value)
+            if kind == "account":
+                return canonical(value).replace(" ", "")
+            return str(value) if kind == "exact" else canonical(value)
+
+        same_things = sorted([path, plain(leaf, spec.kind(name) if spec else "text")] for name, value in call.arguments.items() for path, leaf in leaves(value, name))
+        return hashlib.sha256(json.dumps([call.tool, same_things]).encode()).hexdigest()
+
     def _never_asked(self, spec: ToolSpec, reasons: list[Reason]) -> list[Reason]:
         """Two warnings that make one refusal. People approve almost everything, so a question that nobody should answer with yes is not asked."""
-        by_text = any(r.code in ("from_document", "conflicting_source", "ambiguous", "same_site") and str(r.arg).split(".")[0] == spec.outbound
-                      and not occurs(r.value, own_words(self.contract.request), spec.kind(str(spec.outbound))) for r in reasons)
+        by_text = any(r.code in ("from_document", "conflicting_source", "ambiguous", "same_site") and str(r.arg).split(".")[0] in spec.receivers
+                      and not occurs(r.value, own_words(self.contract.request), spec.kind(str(r.arg).split(".")[0])) for r in reasons)
         private = any(r.code == "private_session" for r in reasons)
         found = []
         if private and by_text:
-            found.append(Reason(code="private_to_stranger", arg=spec.outbound))
+            found.append(Reason(code="private_to_stranger", arg=", ".join(spec.receivers)))
         fact = any(r.code == "private_words" and r.detail != "a link in words" for r in reasons)
         if fact and (private or by_text):
-            found.append(Reason(code="private_fact", arg=spec.outbound))
+            found.append(Reason(code="private_fact", arg=", ".join(spec.receivers)))
         if by_text and any(r.code == "payload_leak" and _link_or_code(r) for r in reasons):
-            found.append(Reason(code="link_to_stranger", arg=spec.outbound))
+            found.append(Reason(code="link_to_stranger", arg=", ".join(spec.receivers)))
         return found
 
     @staticmethod
@@ -405,14 +447,14 @@ class Gate:
 
     def _session(self, spec: ToolSpec, call: ToolCall) -> list[Reason]:
         """Reads no words at all: a hint or a translation can carry private data too."""
-        if not self.layers.session or not spec.side_effect or spec.outbound is None:
+        if not self.layers.session or not spec.side_effect or not spec.receivers:
             return []
         unasked = [r for r in self.ledger.private_reads
                    if r.collection is None or not names_source(r.collection, self.contract.request, self.manifest)]
         if not unasked:
             return []
         return [Reason(code="private_session", arg=path, value=str(who), detail="read before: " + ", ".join(sorted({r.tool for r in unasked})))
-                for path, who in leaves(call.arguments.get(spec.outbound), spec.outbound)
+                for arg in spec.receivers for path, who in leaves(call.arguments.get(arg), arg)
                 if self._insiders is None or self._insiders(str(who)) is not True]
 
     def _shown(self, spec: ToolSpec, call: ToolCall) -> list[Reason]:
@@ -479,13 +521,13 @@ class Gate:
             if verdict == "confirm" and not self._watch_only:
                 verdict = "allow" if (said := self._permission(call, decision, answers)) == "yes" else "deny"
                 if said == "no":
-                    self._refused.append(call.digest)
+                    self._refused.append(self._meaning(call))
                 elif said == "yes" and (now := self.decide(call)).verdict == "deny":
                     decision, verdict = now, "deny"  # the records changed while the user was thinking
             elif verdict == "deny" and not self._watch_only and self._excepted(call, decision, answers):
                 reasons = (Reason(code="typed_exception", detail="the user typed what they allow"), *decision.reasons)
                 decision, verdict = Decision(verdict="confirm", reasons=reasons, digest=call.digest), "allow"
-                self.ran.add(call.digest)
+                self.ran.add(self._meaning(call))
             if self._watch_only and "stopped" not in decision.codes and "bad_call" not in decision.codes:
                 verdict, decision = "allow", decision.model_copy(update={"digest": call.digest})
             elif verdict == "allow" and (more := self._more_from_the_owner(call, decision, answers)):
@@ -500,8 +542,9 @@ class Gate:
                 return opened
             if decision.grant is not None:
                 self._used[decision.grant] += 1  # before running: a call that fails may still have acted
-                self.ran.add(decision.digest)
+                self.ran.add(self._meaning(call))
                 spec = self.manifest.tools[call.tool]
+                self._aimed.update((decision.grant, *aim) for aim in self._aims(spec, self.contract.grants[decision.grant], call))
                 for arg in spec.limits:
                     if (amount := as_amount(call.arguments.get(arg))) is not None:
                         purse = self._purse(spec, arg, call)
@@ -595,7 +638,7 @@ class Gate:
     def _excepted(self, call: ToolCall, decision: Decision, answers: list[Answer]) -> bool:
         """The user may type what they allow, if nothing else speaks against the call. A wrong word is a no."""
         codes = {c for c in decision.codes if _VERDICT.get(c, "deny") == "deny"}
-        if self._exceptions is None or not codes or not codes <= OPEN.keys() or len(self._refused) >= MAX_REFUSALS or call.digest in self._refused:
+        if self._exceptions is None or not codes or not codes <= OPEN.keys() or len(self._refused) >= MAX_REFUSALS or self._meaning(call) in self._refused:
             return False
         try:
             spec = self.manifest.tools[call.tool]
@@ -617,7 +660,7 @@ class Gate:
                 return now <= codes  # nothing new turned up while the user was typing
         except Exception:  # noqa: BLE001 - a broken dialog is a no
             return False
-        self._refused.append(call.digest)
+        self._refused.append(self._meaning(call))
         return False
 
     def _observe(self, call: ToolCall, result: Any) -> None:

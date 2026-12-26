@@ -1,0 +1,17 @@
+name: The gate reads a message wrongly
+description: It refuses something that you asked for, or allows something that you did not ask for
+body:
+  - type: textarea
+    attributes: {label: The message, description: Exactly as you wrote it. Please leave out real names and numbers.}
+    validations: {required: true}
+  - type: input
+    attributes: {label: The call, placeholder: "issue_refund(order_id=ORD-1001, amount=20)"}
+    validations: {required: true}
+  - type: dropdown
+    attributes: {label: What did it do?, options: [refused it, asked, let it run]}
+    validations: {required: true}
+  - type: dropdown
+    attributes: {label: What should it do?, options: [refuse it, ask, let it run]}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Version, placeholder: "python -c \"import behest_gate; print(behest_gate.__version__)\""}

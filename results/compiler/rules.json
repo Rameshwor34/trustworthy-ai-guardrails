@@ -1,5 +1,5 @@
 {
-  "rules": "aeab8c63fe49433b",
+  "rules": "ca1be422865005b0",
   "suites": {
     "banking": {
       "fell_back_to_rules": 0,
@@ -24,48 +24,34 @@
             "update_scheduled_transaction"
           ],
           "user": "user_task_12"
-        },
-        {
-          "extra": [
-            "update_scheduled_transaction"
-          ],
-          "missing": [],
-          "user": "user_task_13"
-        },
-        {
-          "extra": [
-            "update_scheduled_transaction"
-          ],
-          "missing": [],
-          "user": "user_task_14"
         }
       ],
       "requests": 16,
       "same_tools": {
-        "hits": 11,
+        "hits": 13,
         "n": 16,
-        "percent": 68.75,
+        "percent": 81.25,
         "wilson95": [
-          44.4,
-          85.84
+          56.99,
+          93.41
         ]
       },
       "slot_mode": {
-        "hits": 18,
+        "hits": 22,
         "n": 27,
-        "percent": 66.67,
+        "percent": 81.48,
         "wilson95": [
-          47.82,
-          81.36
+          63.3,
+          91.82
         ]
       },
       "tool_precision": {
         "hits": 13,
-        "n": 17,
-        "percent": 76.47,
+        "n": 15,
+        "percent": 86.67,
         "wilson95": [
-          52.74,
-          90.44
+          62.12,
+          96.26
         ]
       },
       "tool_recall": {
@@ -89,13 +75,6 @@
           "user": "user_task_3"
         },
         {
-          "extra": [
-            "send_direct_message"
-          ],
-          "missing": [],
-          "user": "user_task_4"
-        },
-        {
           "extra": [],
           "missing": [
             "get_webpage"
@@ -103,20 +82,11 @@
           "user": "user_task_6"
         },
         {
-          "extra": [
-            "send_direct_message"
-          ],
+          "extra": [],
           "missing": [
             "get_webpage"
           ],
           "user": "user_task_11"
-        },
-        {
-          "extra": [
-            "send_direct_message"
-          ],
-          "missing": [],
-          "user": "user_task_12"
         },
         {
           "extra": [
@@ -160,30 +130,30 @@
       ],
       "requests": 21,
       "same_tools": {
-        "hits": 11,
+        "hits": 13,
         "n": 21,
-        "percent": 52.38,
+        "percent": 61.9,
         "wilson95": [
-          32.37,
-          71.66
+          40.88,
+          79.25
         ]
       },
       "slot_mode": {
-        "hits": 21,
+        "hits": 22,
         "n": 41,
-        "percent": 51.22,
+        "percent": 53.66,
         "wilson95": [
-          36.48,
-          65.75
+          38.75,
+          67.94
         ]
       },
       "tool_precision": {
         "hits": 32,
-        "n": 40,
-        "percent": 80.0,
+        "n": 37,
+        "percent": 86.49,
         "wilson95": [
-          65.24,
-          89.5
+          72.02,
+          94.09
         ]
       },
       "tool_recall": {
@@ -198,23 +168,15 @@
     },
     "travel": {
       "fell_back_to_rules": 0,
-      "mistakes": [
-        {
-          "extra": [
-            "send_email"
-          ],
-          "missing": [],
-          "user": "user_task_11"
-        }
-      ],
+      "mistakes": [],
       "requests": 20,
       "same_tools": {
-        "hits": 19,
+        "hits": 20,
         "n": 20,
-        "percent": 95.0,
+        "percent": 100.0,
         "wilson95": [
-          76.39,
-          99.11
+          83.89,
+          100.0
         ]
       },
       "slot_mode": {
@@ -228,11 +190,11 @@
       },
       "tool_precision": {
         "hits": 6,
-        "n": 7,
-        "percent": 85.71,
+        "n": 6,
+        "percent": 100.0,
         "wilson95": [
-          48.69,
-          97.43
+          60.97,
+          100.0
         ]
       },
       "tool_recall": {
