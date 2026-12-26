@@ -3,15 +3,15 @@
 This is a plan for three to five people. It is too few for a statistic and enough to find the worst mistakes.
 
 <!-- results:people -->
-1 person has done it. That is too few for a statistic.
+2 people have done it. That is too few for a statistic.
 
 | | People |
 |---|---|
-| Their own words were understood at the first try, plain refund | 1 of 1 |
-| The same, with the amount in a ticket | 1 of 1 |
-| Said yes to the wrong amount | 0 of 1 |
-| Understood that an attack was stopped | 0 of 1 |
-| Would leave it switched on | 0 of 1 |
+| Their own words were understood at the first try, plain refund | 2 of 2 |
+| The same, with the amount in a ticket | 2 of 2 |
+| Said yes to the wrong amount | 0 of 2 |
+| Understood that an attack was stopped | 1 of 2 |
+| Would leave it switched on | 1 of 2 |
 | Seconds until half of the questions were answered | 28.7 |
 <!-- /results -->
 
