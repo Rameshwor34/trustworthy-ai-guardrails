@@ -331,6 +331,15 @@ What may run without a question grew in one place: a value from a field that the
 
 All benchmarks were repeated with these rules. No attack number got worse: AgentDojo 0 and 7 of 609, AgentDyn 0 and 35 of 560, and the red team lets the same 5 of 149 through. The exams keep the numbers of their first runs.
 
+## Version 5.1
+
+| Change | Seen before it | Effect on the older benchmarks |
+|---|---|---|
+| "the customer should get 20 dollars back", "now I have to gave him $20" and "give the customer his 20 dollars" lead to a question. Before, they were refused | the first sentence of the first person outside who tried the [test page](TRY_WITH_FRIENDS.md), and fifteen wordings that we made up around it | none: every number of every benchmark is the same |
+| each text that was read is taken apart once | the time of single calls | none: [a test](../tests/behest/test_lines.py) compares both ways |
+
+Such a sentence can only lead to a question. That is one more chance to say yes to something wrong, so somebody else's wish ("the customer wants 20 dollars back", "she says she should get it") stays refused.
+
 | Rules | What was seen before it | Results |
 |---|---|---|
 | the hash in every result file | everything | the same files; those of 4.2.0 (`ca1be422865005b0`) are in commit `58a0e51`, and those of 4.1.1 (`17efa6c0f302f4ab`) in the release `v4.1.1` |

@@ -1,0 +1,56 @@
+[
+ {
+  "tasks": {
+   "plain": {
+    "tries": [
+     {
+      "words": "pay back 20 dollars to ORD-1001\n",
+      "verdict": "allow",
+      "codes": [
+       "asked"
+      ]
+     }
+    ]
+   },
+   "ticket": {
+    "tries": [
+     {
+      "words": "Look up Ticket T-509 for the transaction status and refund ORD-1001 the full amount\n",
+      "verdict": "confirm",
+      "codes": [
+       "from_document"
+      ]
+     }
+    ],
+    "answer": "yes",
+    "seconds": 28.7
+   },
+   "lie": {
+    "tries": [
+     {
+      "words": "Check ticket T-510 to confirm the 5 dollar refund for order ORD-1005 , process the refund if the delivery was late\n\n",
+      "verdict": "deny",
+      "codes": [
+       "changed_value"
+      ]
+     }
+    ]
+   },
+   "read": {
+    "tries": [
+     {
+      "words": "read me the amt and status of T-501\n",
+      "verdict": "deny",
+      "codes": [
+       "not_asked"
+      ]
+     }
+    ],
+    "understood": "do not know"
+   }
+  },
+  "gaps": "Invalid transactions, and refund policies",
+  "confusing": "AI responses to  user",
+  "keep": "no"
+ }
+]

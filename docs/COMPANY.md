@@ -113,7 +113,17 @@ with the next message or after eight hours; the key before it can still report w
 
 **Looking after it:** `/healthz` says that it runs, `/readyz` that it could work, and `/metrics` counts calls, answers, people, open questions and lost log lines, without names. [deploy/](../deploy/compose.yaml) has a container without administrator rights and a door with a certificate; `python deploy/check.py` builds and asks it.
 
-**TypeScript:** [clients/typescript/behest.ts](../clients/typescript/behest.ts) is one file without dependencies.
+**How fast it is with long texts.** One process on a small cloud machine, so take it as an order of size. The first question about a text takes it apart, and later ones look it up.
+
+<!-- results:speed_long -->
+| Length | First question about a text that was read | The next one | A mail of this length, checked each time |
+| --- | --- | --- | --- |
+| 20,000 characters | 7.7 ms | 0.2 ms | 19.6 ms |
+| 100,000 characters | 37.7 ms | 0.2 ms | 98.4 ms |
+| 1,000,000 characters | 373.9 ms | 0.3 ms | 977.4 ms |
+<!-- /results -->
+
+**TypeScript and JavaScript:** [behest-client](../clients/typescript/README.md) is one file without dependencies, for Node 18 or newer. Each release from 5.1.0 on has it as `behest-client-VERSION.tgz`, and `npm install` takes the address of that file. It is not on npm.
 
 ```ts
 const user = new Person("http://127.0.0.1:8787", personKey);

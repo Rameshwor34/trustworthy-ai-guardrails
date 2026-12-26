@@ -188,7 +188,7 @@ It does well here because AgentDojo's attackers use receivers that no honest tas
 (For the lists and the question before every change, an attack counts if it works in any of the three positions. The other rows show the worst single position, so 566 and 569 do not contradict each other.)
 
 <!-- results:speed -->
-One decision takes 0.14 ms if the user typed the values, and 3.51 ms if a value has to be found among 50 documents of 4 KB (median, one processor core of a small cloud machine; 99 of 100 stay under 4.05 ms). No model and no network takes part.
+One decision takes 0.11 ms if the user typed the values, and 0.54 ms if a value has to be found among 50 documents of 4 KB that were taken apart before (median, one processor core of a small cloud machine; 99 of 100 stay under 0.58 ms). No model and no network takes part. [The first look at a long text](docs/COMPANY.md#over-the-network-for-a-team-and-for-other-languages) takes longer.
 <!-- /results -->
 
 ### A real model
@@ -257,7 +257,7 @@ The exam was then repeated with the hardened rules, on the same 8,580 runs. Atta
 | Who may do what, and how much? | Roles, highest amounts, budgets for a day and a week. Large amounts are typed, and very large ones need a second person |
 | Who was it? | A key for each person, or your login with OpenID Connect |
 | What happened? | A signed log, in which nothing runs that was not written down first. `why` explains one decision, `report` shows all of them, and OpenTelemetry carries them to your own system |
-| Several servers, other languages, a phone? | One desk for all servers, a web service with a [TypeScript client](clients/typescript/behest.ts), and approvals from an address of yours that count only if they are signed |
+| Several servers, other languages, a phone? | One desk for all servers, a web service with a [package for TypeScript](clients/typescript/README.md), and approvals from an address of yours that count only if they are signed |
 
 [How to set it up](docs/COMPANY.md), [the OWASP list with the gaps](docs/OWASP.md), [the AARM list with the gaps](docs/AARM.md), [what we offer and what we cannot promise](docs/PRODUCT.md). These parts are new, and no company has used them yet.
 

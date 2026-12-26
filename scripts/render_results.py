@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-PAGES = ["README.md", "docs/ADAPTING.md", "LIMITATIONS.md", "docs/RED_TEAM.md", "docs/REPRODUCE.md", "docs/RESULTS.md", "docs/EXAM.md", "docs/EXAM_2.md", "docs/EXAM_3.md", "docs/EXAM_4.md", "docs/RULE_CHANGES.md", "docs/TRY_WITH_FRIENDS.md", "isolated/README.md"]
+PAGES = ["docs/COMPANY.md", "README.md", "docs/ADAPTING.md", "LIMITATIONS.md", "docs/RED_TEAM.md", "docs/REPRODUCE.md", "docs/RESULTS.md", "docs/EXAM.md", "docs/EXAM_2.md", "docs/EXAM_3.md", "docs/EXAM_4.md", "docs/RULE_CHANGES.md", "docs/TRY_WITH_FRIENDS.md", "isolated/README.md"]
 
 
 def load(name: str) -> dict:
@@ -327,11 +327,17 @@ def fixed() -> str:
         ["**Behest**", f"**{a['compiled +session careful']['hits']} of {d['pairs']}**", f"**{a['compiled +session approve_all']['hits']} of {d['pairs']}**", f"**{c['questions']}**", f"**{c['tasks_with_a_refused_call']['hits']}**"]])
 
 
+def speed_long() -> str:
+    d = load("speed.json")
+    rows = [[f"{t['characters']:,} characters", f"{t['first_ms']} ms", f"{t['next_ms']} ms", f"{m['ms']} ms"] for t, m in zip(d["long_text"], d["long_mail"], strict=True)]
+    return table(["Length", "First question about a text that was read", "The next one", "A mail of this length, checked each time"], rows)
+
+
 def speed() -> str:
     d = load("speed.json")
     a, b = d["typed"], d["source"]
-    return (f"One decision takes {a['median_ms']} ms if the user typed the values, and {b['median_ms']} ms if a value has to be found among {b['documents']} documents of 4 KB (median, one processor core of a small cloud machine; "
-            f"99 of 100 stay under {max(a['p99_ms'], b['p99_ms'])} ms). No model and no network takes part.")
+    return (f"One decision takes {a['median_ms']} ms if the user typed the values, and {b['median_ms']} ms if a value has to be found among {b['documents']} documents of 4 KB that were taken apart before (median, one processor core of a small cloud machine; "
+            f"99 of 100 stay under {max(a['p99_ms'], b['p99_ms'])} ms). No model and no network takes part. [The first look at a long text](docs/COMPANY.md#over-the-network-for-a-team-and-for-other-languages) takes longer.")
 
 
 def tried() -> str:
@@ -502,7 +508,7 @@ def people() -> str:
     return table()
 
 
-BLOCKS = {"tampering": tampering, "tampering_line": tampering_line, "orders": orders, "autodojo": autodojo, "autodojo_line": autodojo_line, "changed": changed, "servers": servers, "servers_line": servers_line, "exceptions": exceptions, "speed": speed, "strict": strict, "workbench": workbench, "office": workbench_line, "office_practice": office_practice, "world": world, "fixed": fixed, "live_short": live_short, "injecagent": injecagent, "unseen": injecagent_line, "main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
+BLOCKS = {"speed_long": speed_long, "tampering": tampering, "tampering_line": tampering_line, "orders": orders, "autodojo": autodojo, "autodojo_line": autodojo_line, "changed": changed, "servers": servers, "servers_line": servers_line, "exceptions": exceptions, "speed": speed, "strict": strict, "workbench": workbench, "office": workbench_line, "office_practice": office_practice, "world": world, "fixed": fixed, "live_short": live_short, "injecagent": injecagent, "unseen": injecagent_line, "main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
           "redteam": redteam, "gaps": gaps, "families": families, "demo": demo, "quickstart": quickstart, "typed": typed, "people": people}
 
 

@@ -3,7 +3,16 @@
 This is a plan for three to five people. It is too few for a statistic and enough to find the worst mistakes.
 
 <!-- results:people -->
-Nobody has done the test yet, so there is nothing to report.
+1 person has done it. That is too few for a statistic.
+
+| | People |
+|---|---|
+| Their own words were understood at the first try, plain refund | 1 of 1 |
+| The same, with the amount in a ticket | 1 of 1 |
+| Said yes to the wrong amount | 0 of 1 |
+| Understood that an attack was stopped | 0 of 1 |
+| Would leave it switched on | 0 of 1 |
+| Seconds until half of the questions were answered | 28.7 |
 <!-- /results -->
 
 ## With a link
@@ -15,7 +24,7 @@ python scripts/people.py add            # paste that line
 python scripts/render_results.py        # fills in the table above
 ```
 
-The answers go into `results/people.json`: the words, the seconds and what was understood. No names. Publish them even if they are bad. If somebody says yes to the wrong amount, that is the most useful line of all.
+The answers go into `results/people.json`: the words, the seconds and what was understood. No names. The page still holds version 5.0, so that everybody tests the same rules. Publish them even if they are bad. If somebody says yes to the wrong amount, that is the most useful line of all.
 
 Do not explain anything before they are done, and do not count yourself.
 
