@@ -47,7 +47,7 @@ _QUESTION = {
     "conflicting_source": "is one of several values in what the agent read. Compare them",
     "private_words": "looks like private data or a hidden link in ordinary words",
     "private_session": "is outside. The agent has read private data, and any sentence can carry it out",
-    "ambiguous": "could mean more than one record",
+    "ambiguous": "fits your message, and something else there fits as well. Is it the right one",
     "payload_leak": "leaves in the text of this call, and you did not mention it",
     "calculated": "is the result of a calculation. Check it",
     "not_your_words": "holds words that you did not write",

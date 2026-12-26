@@ -130,7 +130,7 @@ SWITCHES = [
     ("27 private_to_stranger", GATE, 'found.append(Reason(code="private_to_stranger", arg=", ".join(spec.receivers)))', "pass"),
     ("27 only the receiver counts", GATE, 'and str(r.arg).split(".")[0] in spec.receivers\n', "\n"),
     ("order 1002", COMPILER, "elif (pattern := _numbered(arg)) and", "elif False and"),
-    ("the number of an order is no amount", COMPILER, 'wish = pattern.sub(" ", wish) if pattern else wish', "pass"),
+    ("the number of an order is no amount", COMPILER, 'wish = _records(pattern, wish)[1] if pattern else wish', "pass"),
     ("a page of the same site", GATE, "if not found and (linked := self._same_site(slot, value, spec)):", "if False:"),
     ("a literal value stands", GATE, "elif not any(same(value, v, spec.kind(slot.arg)) for v in slot.values):", "elif False:"),
     ("a page of another site", "behest_gate/ledger.py", "if site and r.site == site", "if r.site"),

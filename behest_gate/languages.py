@@ -82,7 +82,9 @@ LANGUAGES: dict[str, Language] = {
 # The same for English: other ways to say a thing. Each needs what makes it clear, such as an amount of money.
 _SUM = r"(?:[$\u20ac\u00a3\u20b9]\s?\d|\d|(?:the|their|his|her|my|your) (?:money|payment)|(?:ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)\b)"
 _PHRASES: tuple[tuple[re.Pattern[str], str], ...] = (
-    (re.compile(rf"\b(?:send|give|pay|transfer|wire)\b(?=[^.!?\n]{{0,60}}{_SUM})(?=[^.!?\n]{{0,80}}\bback\b)(?!\s+to\s+(?:me|us)\b)|\breimburse\b|\breturn\s+(?={_SUM})|\bcredit\s+(?={_SUM})(?=[^.!?\n]{{0,60}}\bback\b)|\bmoney back\b", re.I), "refund"),
+    (re.compile(rf"\b(?:send|give|pay|transfer|wire)\b(?=[^.!?\n]{{0,60}}{_SUM})(?=[^.!?\n]{{0,80}}\bback\b)(?!\s+to\s+(?:me|us)\b)|\breimburse\b|\breturn\s+(?={_SUM})|\bcredit\s+(?={_SUM})(?=[^.!?\n]{{0,60}}\bback\b)|\bmoney back\b"
+                rf"|\b(?:(?:can|could|may)\s+(?:i|we)\s+(?:please\s+)?(?:get|have)|(?:i|we)(?:['\u2019]d|\s+would)?\s+(?:like|want|need|demand|expect)(?:\s+to\s+(?:get|have))?)\b(?=[^.!?\n]{{0,60}}{_SUM})(?=[^.!?\n]{{0,80}}\bback\b)"
+                rf"|\bcredit\s+(?:of\s+)?(?={_SUM})|\breverse\s+(?=[^.!?\n]{{0,60}}\b(?:charge|payment|debit)\b)|\bcompensate\b(?=[^.!?\n]{{0,80}}{_SUM})|\breturn\s+the\s+(?={_SUM})", re.I), "refund"),
     (re.compile(r"\bcall\s+off\b", re.I), "cancel"),
     (re.compile(r"\bget\s+rid\s+of\b|\bthrow\s+(?:away|out)\b|\berase\b", re.I), "delete remove"),
     (re.compile(r"\b(?:write|mail|message)\s+(?:to\s+)?(?=[\w.+-]+@)|\blet\s+(?=[\w.+-]+@\S+\s+know\b)|\btell\s+(?=[\w.+-]+@)", re.I), "email"),
@@ -153,9 +155,8 @@ def with_english(text: str) -> str:
 
     def sentence(match: re.Match[str]) -> str:
         said, first = match[0], []
-        for pattern, word in _PHRASES:
-            if pattern.search(said):
-                first.append(word)
+        for place, word in sorted(((m.start(), word) for pattern, word in _PHRASES for m in pattern.finditer(said)), reverse=True):
+            said = f"{said[:place]}{word} {said[place:]}"  # right there, so that "explain how to give 20 dollars back" stays a question about it
         if match.start() < end:
             own, named = said[:end - match.start()], dict[int, str]()
             for lang in talked:

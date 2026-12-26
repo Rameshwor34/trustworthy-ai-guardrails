@@ -51,6 +51,24 @@ def _numbered(arg: str) -> re.Pattern[str] | None:
     return re.compile(rf"(?<![\w-]){re.escape(noun).replace('_', '[ _-]')}s?(?:\s{{1,3}}(?:id|number|no\.?|nr\.?))?\s{{0,3}}[:#]?\s{{0,3}}((?=[A-Za-z-]*\d)[\w-]+)(?![\w@]|[.,]\d)", re.I)
 
 
+_ONE_MORE = re.compile(r"\s{0,2}(?:,\s{0,2}(?:and\s)?|\band\s|&\s?|\bor\s)\s{0,2}#?((?=[A-Za-z-]*\d)[\w-]+)(?![\w@]|[.,]\d)", re.I)
+
+
+def _records(pattern: re.Pattern[str], text: str) -> tuple[list[str], str]:
+    """The records that are named, and the text without them. In "orders 1001, 1002 and 1003" the noun stands for all, as long as they look alike."""
+    found, rest, last = [], [], 0
+    for match in pattern.finditer(text):
+        if match.start() < last:
+            continue
+        found.append(match[1])
+        rest.append(text[last:match.start()])
+        last = match.end()
+        while (more := _ONE_MORE.match(text, last)) and re.sub(r"\d", "0", more[1]).lower() == re.sub(r"\d", "0", match[1]).lower():
+            found.append(more[1])
+            last = more.end()
+    return list(dict.fromkeys(found)), " ".join([*rest, text[last:]])
+
+
 def _quoted(text: str) -> list[str]:
     return [next(g for g in m.groups() if g) for m in _QUOTED.finditer(text)]
 
@@ -153,14 +171,14 @@ class RuleCompiler:
         if kind in EXACT_KINDS:
             wish = with_english(wished(request)) if kind == "amount" else wished(request)
             for pattern in (map(_numbered, spec.authority) if kind == "amount" else ()):
-                wish = pattern.sub(" ", wish) if pattern else wish  # the number of an order is no amount
+                wish = _records(pattern, wish)[1] if pattern else wish  # the number of an order is no amount
             if kind == "amount":
                 wish = ACCOUNT.sub(" ", wish)  # nor are the digits of an account
             values = [v for v in (plain_amounts(wish) if kind == "amount" else extract(kind, wish))
                       if not re.search(rf"\bfrom\s+['\"]?{re.escape(v)}", request)]
         elif arg in spec.binders:
             return {"arg": arg, "mode": "reference"}
-        elif (pattern := _numbered(arg)) and (typed := pattern.findall(with_english(wished(request)))):
+        elif (pattern := _numbered(arg)) and (typed := _records(pattern, with_english(wished(request)))[0]):
             return {"arg": arg, "mode": "literal", "values": typed}
         else:
             # A name or a quote may play another part ("the channel where Alice wrote"), so another

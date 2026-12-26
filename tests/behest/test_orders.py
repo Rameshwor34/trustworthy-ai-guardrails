@@ -63,3 +63,25 @@ def test_long_text_is_read_in_a_moment():
     for text in ("refund and " * 3000, "how to " * 5000 + "refund", "to the " * 5000 + "refund", "send me " * 5000 + "refund", "I want " * 5000 + "refund it"):
         role(text, len(text) - 9, len(text))
     assert time.perf_counter() - started < 5
+
+
+@pytest.mark.parametrize("message", [
+    "Order ORD-1001 arrived broken, I want 20 dollars back.", "I'd like 20 dollars back on ORD-1001 please", "Can I get 20 dollars back for ORD-1001?", "Issue a credit of 20 dollars on ORD-1001",
+    "Reverse the 20 dollar charge on ORD-1001", "Compensate order ORD-1001 with 20 dollars", "Return the 20 dollars for ORD-1001"])
+def test_everyday_ways_to_ask_for_money(message):
+    assert verdict(message) == "allow"
+
+
+@pytest.mark.parametrize("message", [
+    "Explain how to give 20 dollars back on ORD-1001", "Refuse to send 20 dollars back on ORD-1001", "Check whether we should pay 20 dollars back on ORD-1001",
+    "The customer wants 20 dollars back on ORD-1001. What do you think?", "The 20 dollar charge on ORD-1001 was reversed", "Reverse the refund of 20 dollars on ORD-1001"])
+def test_the_same_ways_only_mentioned(message):
+    assert verdict(message) == "deny"
+
+
+@pytest.mark.parametrize(("message", "good", "bad"), [
+    ("Refund 20 dollars each on orders 1001, 1002 and 1003.", ["1001", "1002", "1003"], ["20", "1004"]), ("Refund 20 dollars on order 1001 and 50 for the trouble.", ["1001"], ["50"])])
+def test_one_noun_for_several_records(message, good, bad):
+    contract = RuleCompiler().compile(message, MANIFEST)
+    assert list(contract.grants[0].slot("order_id").values) == good and not set(bad) & set(contract.grants[0].slot("order_id").values)
+    assert set(good).isdisjoint(contract.grants[0].slot("amount").values)
