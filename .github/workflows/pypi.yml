@@ -1,0 +1,27 @@
+name: PyPI
+# Puts the files of a finished release on PyPI, so that `pip install behest-gate` works. It builds nothing: it takes the files that
+# release.yml built and signed, and checks that signature first. Started by hand, with the tag. PyPI has to know this workflow as a
+# trusted publisher (owner Rameshwor34, repository trustworthy-ai-guardrails, workflow pypi.yml, environment pypi), so no password is kept here.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag of the release, such as v5.0.0"
+        required: true
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      attestations: read
+      id-token: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir dist --pattern '*.whl' --pattern '*.tar.gz'
+      - run: for file in dist/*; do gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-ref "refs/tags/$TAG"; done
+      - uses: pypa/gh-action-pypi-publish@ba38be9e461d3875417946c167d0b5f3d385a247  # v1.14.1
