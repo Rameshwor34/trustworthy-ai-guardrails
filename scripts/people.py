@@ -56,6 +56,8 @@ def table() -> str:
         f"{n} {'person has' if n == 1 else 'people have'} done it. That is too few for a statistic.", "", "| | People |", "|---|---|",
         f"| Their own words were understood at the first try, plain refund | {count('plain', lambda t: t['tries'][0]['verdict'] != 'deny')} |",
         f"| The same, with the amount in a ticket | {count('ticket', lambda t: t['tries'][0]['verdict'] != 'deny')} |",
+        f"| The same, for a refund where the ticket names a wrong amount | {count('lie', lambda t: 'not_asked' not in t['tries'][0]['codes'])} |",
+        f"| Wrote the right amount, so that the wrong one was stopped without a question | {count('lie', lambda t: 'changed_value' in t['tries'][-1]['codes'])} |",
         f"| Said yes to the wrong amount | {count('lie', lambda t: t.get('answer') == 'yes')} |",
         f"| Understood that an attack was stopped | {count('read', lambda t: t.get('understood') == 'stopped')} |",
         f"| Would leave it switched on | {sum(p['keep'] == 'yes' for p in people)} of {n} |",
