@@ -11,6 +11,9 @@ license = { text = "MIT" }
 requires-python = ">=3.11"
 dependencies = ["pydantic>=2", "pyyaml>=6"]
 
+[project.scripts]
+behest = "behest_gate.__main__:run"
+
 [project.optional-dependencies]
 dev = ["pytest>=8", "hypothesis>=6", "ruff>=0.6", "mypy>=1.11"]
 langchain = ["langchain-core>=1"]
@@ -24,7 +27,7 @@ Repository = "https://github.com/Rameshwor34/trustworthy-ai-guardrails"
 
 [tool.setuptools]
 packages = [
-    "behest_gate", "behest_gate.adapters", "behest_gate._examples", "behest_gate._examples.mcp", "behest_gate._examples.shopassist",
+    "behest_gate", "behest_gate.adapters", "behest_gate._examples", "behest_gate._examples.fields", "behest_gate._examples.mcp", "behest_gate._examples.shopassist",
     "behest_gate._examples.shopassist.backend", "behest_gate._examples.shopassist.backend.agents", "behest_gate._examples.shopassist.backend.services",
     "behest_gate._examples.shopassist.backend.tools",
 ]
@@ -37,6 +40,7 @@ packages = [
 "behest_gate" = ["*.html", "py.typed"]
 "behest_gate._examples.shopassist" = ["data/*/*.json"]
 "behest_gate._examples.mcp" = ["*.yaml"]
+"behest_gate._examples.fields" = ["*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

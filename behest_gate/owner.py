@@ -80,6 +80,7 @@ class OwnerRules:
                     if "." not in name or as_amount(top) is None:
                         raise ValueError(f"{field} needs tool.argument and a number, not {name}: {top}")
         self._clock = clock or time.time
+        self.counts_in_memory = not store and any(r.get(f) for r in (*self._rules, *self._roles.values()) for f in ("per_hour", "per_day", "per_week"))
         self._store = store if isinstance(store, Store) else Store(store or ":memory:")
 
     def for_person(self, person: str, role: str | None) -> OwnerRules:

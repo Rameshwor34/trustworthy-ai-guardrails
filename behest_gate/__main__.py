@@ -12,6 +12,7 @@ Set it up
   python -m behest_gate replay TOOLS.yaml OLD-CHATS.jsonl [--html FILE]           what it would have done in conversations that you already have
 Use it
   python -m behest_gate mcp TOOLS.yaml (--desk | --request-file FILE) [--watch] [--audit LOG] [--key FILE] [--exceptions] -- SERVER COMMAND
+  python -m behest_gate install claude-code TOOLS.yaml --server NAME              inside Claude Code: it hands over the user's words by itself
   python -m behest_gate serve TOOLS.yaml ACCESS.yaml [--audit LOG] [-- SERVER COMMAND]   over the network, for teams and other languages
   python -m behest_gate key                                                       a key for one person
   python -m behest_gate revoke ACCESS.yaml NAME                                   take the rights of a person away, also in the middle of a task
@@ -165,6 +166,18 @@ def _serve(options: argparse.Namespace, command: list[str]) -> int:
     return _with_sinks(options, lambda sinks: main(options, command, sinks))
 
 
+def _hook(options: argparse.Namespace, _: list[str]) -> int:
+    from behest_gate.hook import main
+
+    return main(options.tools, options.server, options.audit)
+
+
+def _install(options: argparse.Namespace, _: list[str]) -> int:
+    from behest_gate.hook import install
+
+    return install(options.tools, options.server, options.folder, options.everywhere, options.audit, options.remove, options.yes)
+
+
 def _key(options: argparse.Namespace, _: list[str]) -> int:
     from behest_gate.identity import new_key
 
@@ -203,7 +216,7 @@ def _desk(options: argparse.Namespace, _: list[str]) -> int:
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="python -m behest_gate", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(prog="behest", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     names = parser.add_subparsers(dest="name", required=True, metavar="COMMAND")
 
     def command(name: str, does: object, *places: str) -> argparse.ArgumentParser:
@@ -246,6 +259,18 @@ def _parser() -> argparse.ArgumentParser:
         one.add_argument("--key", help="sign each line of the log with this key")
         one.add_argument("--lines", metavar="FILE", help="write each decision as a JSON line for a log collector")
         one.add_argument("--otlp", metavar="ADDRESS", help="send each decision to an OpenTelemetry collector")
+    hook = command("hook", _hook, "tools")
+    put = names.add_parser("install")
+    put.set_defaults(does=_install)
+    put.add_argument("client", choices=["claude-code"])
+    put.add_argument("tools")
+    put.add_argument("--folder", default=".", help="the project that Claude Code works in")
+    put.add_argument("--everywhere", action="store_true", help="for all projects of this user")
+    put.add_argument("--remove", action="store_true", help="take it out again")
+    put.add_argument("--yes", action="store_true", help="do not ask before writing")
+    for one in (hook, put):
+        one.add_argument("--server", required=True, help="the name of the MCP server in Claude Code")
+        one.add_argument("--audit", help="a file, or a folder for one file a day")
     command("key", _key)
     command("revoke", _revoke, "access", "person")
     report = command("report", _report, "log")
@@ -282,5 +307,9 @@ def main(arguments: list[str]) -> int:
         return 2
 
 
-if __name__ == "__main__":
+def run() -> None:
     raise SystemExit(main(sys.argv[1:]))
+
+
+if __name__ == "__main__":
+    run()
