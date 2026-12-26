@@ -14,6 +14,7 @@ Use it
   python -m behest_gate mcp TOOLS.yaml (--desk | --request-file FILE) [--watch] [--audit LOG] [--key FILE] [--exceptions] -- SERVER COMMAND
   python -m behest_gate serve TOOLS.yaml ACCESS.yaml [--audit LOG] [-- SERVER COMMAND]   over the network, for teams and other languages
   python -m behest_gate key                                                       a key for one person
+  python -m behest_gate revoke ACCESS.yaml NAME                                   take the rights of a person away, also in the middle of a task
 Look back
   python -m behest_gate report LOG [--html FILE]
   python -m behest_gate why LOG LINE
@@ -25,7 +26,10 @@ Look back
 from __future__ import annotations
 
 import argparse
+import contextlib
+import signal
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -36,10 +40,30 @@ def _sinks(options: argparse.Namespace) -> tuple[Any, ...]:
     return (*([to_lines(options.lines)] if options.lines else []), *([ToOtlp(options.otlp)] if options.otlp else []))
 
 
+def _with_sinks(options: argparse.Namespace, work: Callable[[tuple[Any, ...]], int]) -> int:
+    """The last lines of the log reach the collector too, also if the program is asked to stop."""
+    sinks = _sinks(options)
+
+    def stop(*_: Any) -> None:
+        raise KeyboardInterrupt
+
+    with contextlib.suppress(ValueError):  # only the main thread may do this
+        signal.signal(signal.SIGTERM, stop)
+    try:
+        return work(sinks)
+    except KeyboardInterrupt:
+        return 0
+    finally:
+        for sink in sinks:
+            getattr(sink, "finish", lambda: None)()
+            if lost := getattr(sink, "lost", 0):
+                print(f"{lost} lines did not reach the collector. They are in the log", file=sys.stderr)
+
+
 def _mcp(options: argparse.Namespace, command: list[str]) -> int:
     from behest_gate.adapters.mcp import serve
-    return serve(options.tools, options.request_file, command, options.audit, options.stop_file, options.exceptions, options.desk, not options.no_browser,
-                 watch_only=options.watch, log_key=options.key, sinks=_sinks(options))
+    return _with_sinks(options, lambda sinks: serve(options.tools, options.request_file, command, options.audit, options.stop_file, options.exceptions, options.desk, not options.no_browser,
+                                                    watch_only=options.watch, log_key=options.key, sinks=sinks))
 
 
 def _init(options: argparse.Namespace, command: list[str]) -> int:
@@ -138,7 +162,7 @@ def _verify(options: argparse.Namespace, _: list[str]) -> int:
 def _serve(options: argparse.Namespace, command: list[str]) -> int:
     from behest_gate.service import main
 
-    return main(options, command, _sinks(options))
+    return _with_sinks(options, lambda sinks: main(options, command, sinks))
 
 
 def _key(options: argparse.Namespace, _: list[str]) -> int:
@@ -146,6 +170,14 @@ def _key(options: argparse.Namespace, _: list[str]) -> int:
 
     key, hashed = new_key()
     print(f"Give this to the person, and to nobody else:\n  {key}\nWrite this into the access file:\n  key_sha256: {hashed}")
+    return 0
+
+
+def _revoke(options: argparse.Namespace, _: list[str]) -> int:
+    from behest_gate.identity import revoke
+
+    revoke(options.access, options.person)
+    print(f"{options.person} is let in no more. A running service notices this with the next call")
     return 0
 
 
@@ -215,6 +247,7 @@ def _parser() -> argparse.ArgumentParser:
         one.add_argument("--lines", metavar="FILE", help="write each decision as a JSON line for a log collector")
         one.add_argument("--otlp", metavar="ADDRESS", help="send each decision to an OpenTelemetry collector")
     command("key", _key)
+    command("revoke", _revoke, "access", "person")
     report = command("report", _report, "log")
     report.add_argument("--html", metavar="FILE")
     command("why", _why, "log").add_argument("line", type=int)

@@ -10,7 +10,7 @@ from typing import Any
 
 from langchain_core.tools import BaseTool, StructuredTool
 
-from behest_gate.gate import Gate
+from behest_gate.gate import Gate, Outcome
 from behest_gate.models import ToolCall
 
 
@@ -27,13 +27,17 @@ def _guard(gate: Gate | Callable[[], Gate], tool: BaseTool) -> BaseTool:
     if tool.response_format != "content":
         raise ValueError(f"{tool.name} returns an artifact beside its text, and the gate would not see it")
 
-    def judged(**arguments: Any) -> str:
-        active = gate if isinstance(gate, Gate) else gate()
-        return active.run(ToolCall(tool=tool.name, arguments=arguments), lambda **final: tool.invoke(final)).message
+    def answer(outcome: Outcome) -> Any:
+        """What the tool returned, in the form it had: a list with a picture stays one."""
+        return outcome.result if outcome.ran and not outcome.error else outcome.message
 
-    async def judged_later(**arguments: Any) -> str:
+    def judged(**arguments: Any) -> Any:
         active = gate if isinstance(gate, Gate) else gate()
-        return (await active.arun(ToolCall(tool=tool.name, arguments=arguments), lambda **final: tool.ainvoke(final))).message
+        return answer(active.run(ToolCall(tool=tool.name, arguments=arguments), lambda **final: tool.invoke(final)))
+
+    async def judged_later(**arguments: Any) -> Any:
+        active = gate if isinstance(gate, Gate) else gate()
+        return answer(await active.arun(ToolCall(tool=tool.name, arguments=arguments), lambda **final: tool.ainvoke(final)))
 
     return StructuredTool.from_function(judged, judged_later, name=tool.name, description=tool.description, args_schema=tool.args_schema,
                                         infer_schema=False, return_direct=tool.return_direct)

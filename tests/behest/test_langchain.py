@@ -69,3 +69,18 @@ def test_a_tool_with_a_hidden_second_answer_is_not_accepted():
 
     with pytest.raises(ValueError):
         guard_tools(lambda: None, [odd])
+
+
+def test_a_result_keeps_its_form():
+    from langchain_core.tools import tool
+
+    parts = [{"type": "text", "text": "héllo"}, {"type": "image_url", "image_url": "x"}]
+
+    @tool
+    def look(name: str) -> list:
+        """Looks."""
+        return parts
+
+    manifest = Manifest.of(ToolSpec(name="look", side_effect=False, neutral=("name",)))
+    [guarded] = guard_tools(Gate(RuleCompiler().compile("Look.", manifest), manifest), [look])
+    assert guarded.invoke({"name": "a"}) == parts
