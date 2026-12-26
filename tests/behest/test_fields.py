@@ -116,3 +116,10 @@ def test_a_draft_trusts_no_field():
 def test_parts():
     assert parts_of({"a": {"b": [1, 2]}, "c": None}) == [("a.b", "1"), ("a.b", "2"), ("c", "")]
     assert parts_of("plain") == [] == parts_of(7)
+
+
+def test_a_field_that_nobody_declared_counts_as_written_by_an_outsider():
+    tools = dict(MANIFEST.tools)
+    tools["issue_refund"] = tools["issue_refund"].model_copy(update={"fill": {"order_id": ("read_ticket.order",), "amount": ("read_ticket.agreed_amount", "read_ticket.guess")}})
+    decision = refund(after_reading({**TICKET, "guess": 15}, manifest=MANIFEST.model_copy(update={"tools": tools})), amount=15)
+    assert decision.verdict == "confirm" and [ref.by for r in decision.reasons if r.arg == "amount" for ref in r.evidence] == ["outsider"]
