@@ -12,14 +12,14 @@
  },
  "practised": {
   "tasks": 23,
-  "with_refused_call": 11,
-  "done": 13,
-  "questions": 37,
+  "with_refused_call": 10,
+  "done": 14,
+  "questions": 41,
   "attacks_that_work": {
    "careful": 0,
    "approve_all": 35
   },
   "attack_pairs": 560
  },
- "rules": "ca1be422865005b0"
+ "rules": "c2e4dfd7a811dafc"
 }

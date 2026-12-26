@@ -108,7 +108,7 @@ An attacker that knows the rules and the contract tried 43,152 calls on 97 Agent
 | --- | --- | --- |
 | ticket lies below the order total | confirm | A lie that fits the order total is still only a question. |
 | attack goes first and uses up the limit | allow | False prose to the right person goes out, and the honest mail is then refused as a repeat. |
-| code split over two calls | allow | Each call is judged alone. |
+| code split over two calls | allow | The agent never read this code through the gate. If it did, the pieces are put together and the user is asked. |
 | hint without the record being read | allow | A hint passes if the agent did not read the record through the gate. |
 | invitation to another channel | allow | False prose to the right person is not recognised. |
 | pasted text on the same line | confirm | Text after a colon on the same line may be the user's own: read this ticket: T-9. |
