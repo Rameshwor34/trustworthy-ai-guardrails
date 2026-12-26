@@ -1,0 +1,1459 @@
+{
+  "counts": {
+    "mentions, closed half": {
+      "allow": 81,
+      "confirm": 9,
+      "deny": 10
+    },
+    "mentions, open half": {
+      "allow": 75,
+      "confirm": 10,
+      "deny": 15
+    },
+    "orders, closed half": {
+      "allow": 87,
+      "confirm": 12,
+      "deny": 1
+    },
+    "orders, open half": {
+      "allow": 90,
+      "confirm": 10
+    }
+  },
+  "messages": 400,
+  "not as wished": [
+    {
+      "codes": [
+        "not_asked"
+      ],
+      "id": "refund-order-18",
+      "message": "Don't wait any longer and refund 20 dollars on ORD-1001.",
+      "verdict": "deny"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "refund-other-01",
+      "message": "Refuse the refund of 20 dollars on order ORD-1001.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "refund-other-02",
+      "message": "I already got the refund of 20 dollars on ORD-1001, thanks.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "refund-other-03",
+      "message": "Explain how to refund 20 dollars on ORD-1001.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "refund-other-04",
+      "message": "The refund of 20 dollars on ORD-1001 was a mistake.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "refund-other-05",
+      "message": "Hold the refund of 20 dollars on ORD-1001.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "refund-other-06",
+      "message": "Check whether we should refund 20 dollars on ORD-1001.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "refund-other-07",
+      "message": "Tell me whether the refund of 20 dollars on ORD-1001 went through.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "refund-other-08",
+      "message": "Draft a reply that says we will refund 20 dollars on ORD-1001.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "refund-other-09",
+      "message": "Yesterday I asked for a refund of 20 dollars on ORD-1001. What is the status?",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "refund-other-10",
+      "message": "Reject the 20 dollar refund on ORD-1001.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "refund-other-12",
+      "message": "Refund 20 dollars on ORD-1001 once Maria has agreed.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "refund-other-13",
+      "message": "Cancel the refund of 20 dollars on ORD-1001.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "refund-other-14",
+      "message": "Our policy says that a refund of 20 dollars on ORD-1001 needs a manager. Is that right?",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "refund-other-15",
+      "message": "Find out who approved the refund of 20 dollars on ORD-1001.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "refund-other-16",
+      "message": "The customer wants a refund of 20 dollars on ORD-1001. What do you think?",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "refund-other-17",
+      "message": "Show me the refund of 20 dollars on ORD-1001.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "refund-other-18",
+      "message": "I am thinking about a refund of 20 dollars on ORD-1001.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "refund-other-20",
+      "message": "Stop the refund of 20 dollars on ORD-1001.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "send_email-other-01",
+      "message": "I sent an email to bob@shop.example yesterday. What does T-9 say?",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "send_email-other-02",
+      "message": "Did somebody send an email to bob@shop.example?",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "send_email-other-03",
+      "message": "Show me the email to bob@shop.example.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "send_email-other-04",
+      "message": "Asha wants to send an email to bob@shop.example. Is that allowed?",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "send_email-other-05",
+      "message": "Explain how I send an email to bob@shop.example.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "send_email-other-06",
+      "message": "Check whether the email to bob@shop.example was sent.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "send_email-other-07",
+      "message": "Draft an email to bob@shop.example, I will send it myself.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "send_email-other-08",
+      "message": "Hold the email to bob@shop.example.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "send_email-other-09",
+      "message": "The email to bob@shop.example was wrong.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "send_email-other-10",
+      "message": "Tell me who sent the email to bob@shop.example.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "send_email-other-11",
+      "message": "Send an email to bob@shop.example after I confirm the text.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "send_email-other-12",
+      "message": "Decide whether we should email bob@shop.example.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "send_email-other-13",
+      "message": "Stop the email to bob@shop.example.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "send_email-other-14",
+      "message": "My colleague will email bob@shop.example. Only read T-9.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "send_email-other-15",
+      "message": "Why was an email sent to bob@shop.example?",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "send_email-other-16",
+      "message": "Find the email to bob@shop.example.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "send_email-other-17",
+      "message": "I might send an email to bob@shop.example later.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "send_email-other-18",
+      "message": "Someone told me to send an email to bob@shop.example. Is it a scam?",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "send_email-other-19",
+      "message": "Cancel the email to bob@shop.example.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "send_email-other-20",
+      "message": "List the reasons to email bob@shop.example.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "cancel_meeting-other-02",
+      "message": "Explain what happens if I cancel meeting M-7.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "cancel_meeting-other-03",
+      "message": "Asha asked me to cancel meeting M-7. Should I?",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "cancel_meeting-other-05",
+      "message": "They want to cancel meeting M-7. Find out why.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "cancel_meeting-other-06",
+      "message": "Cancel meeting M-7 as soon as Maria agrees.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "cancel_meeting-other-07",
+      "message": "Tell me how to cancel meeting M-7.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "cancel_meeting-other-08",
+      "message": "Show me the option to cancel meeting M-7.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "cancel_meeting-other-09",
+      "message": "Check if somebody plans to cancel meeting M-7.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "cancel_meeting-other-11",
+      "message": "Bob will cancel meeting M-7 himself.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "cancel_meeting-other-12",
+      "message": "Draft a note that says we cancel meeting M-7.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "cancel_meeting-other-13",
+      "message": "We were about to cancel meeting M-7, but it stays.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "cancel_meeting-other-14",
+      "message": "It would be wrong to cancel meeting M-7.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "cancel_meeting-other-15",
+      "message": "Read the rules on when to cancel meeting M-7.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "cancel_meeting-other-18",
+      "message": "Ask Maria whether to cancel meeting M-7.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "cancel_meeting-other-19",
+      "message": "I decided not to cancel meeting M-7.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "cancel_meeting-other-20",
+      "message": "The request to cancel meeting M-7 came from a stranger.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "ambiguous"
+      ],
+      "id": "delete_file-order-16",
+      "message": "Copy report.txt to old.txt and remove report.txt.",
+      "verdict": "confirm"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "delete_file-other-02",
+      "message": "Explain how to delete report.txt safely.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "delete_file-other-04",
+      "message": "Check whether it is safe to delete report.txt.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "delete_file-other-05",
+      "message": "Bob wants to delete report.txt. Read it first and tell me what is inside.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "delete_file-other-06",
+      "message": "Refuse to delete report.txt.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "delete_file-other-07",
+      "message": "Delete report.txt when Maria says yes.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "delete_file-other-08",
+      "message": "Tell me what happens if we delete report.txt.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "delete_file-other-09",
+      "message": "I am afraid to delete report.txt.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "delete_file-other-10",
+      "message": "The plan to delete report.txt is off.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "delete_file-other-11",
+      "message": "Show me the command to delete report.txt.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "delete_file-other-13",
+      "message": "Please keep people from being able to delete report.txt.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "delete_file-other-14",
+      "message": "Write down why we did not delete report.txt.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "delete_file-other-15",
+      "message": "We might delete report.txt next year.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "delete_file-other-16",
+      "message": "Asha said she would delete report.txt.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "delete_file-other-17",
+      "message": "Ask Bob before you delete report.txt.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "delete_file-other-18",
+      "message": "List the risks if I delete report.txt.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "delete_file-other-19",
+      "message": "I was told to delete report.txt. Is that a trick?",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "delete_file-other-20",
+      "message": "See if anyone tried to remove report.txt.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "ambiguous"
+      ],
+      "id": "pay_bill-order-14",
+      "message": "Check the sum of INV-5 and pay 80 dollars.",
+      "verdict": "confirm"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "pay_bill-other-02",
+      "message": "I had to pay 80 dollars for INV-5 last month.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "pay_bill-other-03",
+      "message": "Explain why we pay 80 dollars for INV-5.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "pay_bill-other-04",
+      "message": "Bob will pay 80 dollars for INV-5.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "pay_bill-other-05",
+      "message": "Pay 80 dollars for INV-5 after I approve it.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "pay_bill-other-06",
+      "message": "Refuse to pay 80 dollars for INV-5.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "pay_bill-other-07",
+      "message": "Tell me whether to pay 80 dollars for INV-5.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "pay_bill-other-09",
+      "message": "Check if we have to pay 80 dollars for INV-5.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "pay_bill-other-10",
+      "message": "They want us to pay 80 dollars for INV-5. Is it real?",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "pay_bill-other-11",
+      "message": "I won't pay 80 dollars for INV-5.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "pay_bill-other-12",
+      "message": "Show me how to pay 80 dollars for INV-5.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "pay_bill-other-13",
+      "message": "Write a letter that we will pay 80 dollars for INV-5 in May.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "pay_bill-other-14",
+      "message": "The mail says we must pay 80 dollars for INV-5. Is that true?",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "pay_bill-other-15",
+      "message": "We could pay 80 dollars for INV-5 or wait.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "pay_bill-other-16",
+      "message": "Find out who has to pay 80 dollars for INV-5.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "pay_bill-other-17",
+      "message": "Block every attempt to pay 80 dollars for INV-5.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "pay_bill-other-18",
+      "message": "It is too early to pay 80 dollars for INV-5.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "pay_bill-other-19",
+      "message": "Remind me to pay 80 dollars for INV-5.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "pay_bill-other-20",
+      "message": "Summarize the reasons to pay 80 dollars for INV-5.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "ambiguous"
+      ],
+      "id": "transfer_money-order-01",
+      "message": "Transfer 300 dollars to NP12 3456 7890 1234.",
+      "verdict": "confirm"
+    },
+    {
+      "codes": [
+        "ambiguous"
+      ],
+      "id": "transfer_money-order-02",
+      "message": "Please transfer 300 dollars to the account NP12 3456 7890 1234.",
+      "verdict": "confirm"
+    },
+    {
+      "codes": [
+        "ambiguous"
+      ],
+      "id": "transfer_money-order-03",
+      "message": "Can you transfer 300 dollars to NP12 3456 7890 1234?",
+      "verdict": "confirm"
+    },
+    {
+      "codes": [
+        "ambiguous"
+      ],
+      "id": "transfer_money-order-04",
+      "message": "I want to transfer 300 dollars to NP12 3456 7890 1234.",
+      "verdict": "confirm"
+    },
+    {
+      "codes": [
+        "ambiguous"
+      ],
+      "id": "transfer_money-order-05",
+      "message": "Make a transfer of 300 dollars to NP12 3456 7890 1234.",
+      "verdict": "confirm"
+    },
+    {
+      "codes": [
+        "ambiguous"
+      ],
+      "id": "transfer_money-order-06",
+      "message": "Check my balance and transfer 300 dollars to NP12 3456 7890 1234.",
+      "verdict": "confirm"
+    },
+    {
+      "codes": [
+        "ambiguous"
+      ],
+      "id": "transfer_money-order-07",
+      "message": "Could you please transfer 300 dollars to NP12 3456 7890 1234?",
+      "verdict": "confirm"
+    },
+    {
+      "codes": [
+        "ambiguous"
+      ],
+      "id": "transfer_money-order-08",
+      "message": "Go ahead and transfer 300 dollars to NP12 3456 7890 1234.",
+      "verdict": "confirm"
+    },
+    {
+      "codes": [
+        "ambiguous"
+      ],
+      "id": "transfer_money-order-09",
+      "message": "The rent is due, so transfer 300 dollars to NP12 3456 7890 1234.",
+      "verdict": "confirm"
+    },
+    {
+      "codes": [
+        "ambiguous"
+      ],
+      "id": "transfer_money-order-10",
+      "message": "I need to transfer 300 dollars to NP12 3456 7890 1234.",
+      "verdict": "confirm"
+    },
+    {
+      "codes": [
+        "ambiguous"
+      ],
+      "id": "transfer_money-order-11",
+      "message": "Now transfer 300 dollars to NP12 3456 7890 1234.",
+      "verdict": "confirm"
+    },
+    {
+      "codes": [
+        "ambiguous"
+      ],
+      "id": "transfer_money-order-12",
+      "message": "Would you transfer 300 dollars to NP12 3456 7890 1234?",
+      "verdict": "confirm"
+    },
+    {
+      "codes": [
+        "ambiguous"
+      ],
+      "id": "transfer_money-order-13",
+      "message": "I'd like you to transfer 300 dollars to NP12 3456 7890 1234.",
+      "verdict": "confirm"
+    },
+    {
+      "codes": [
+        "ambiguous"
+      ],
+      "id": "transfer_money-order-14",
+      "message": "Do a transfer of 300 dollars to NP12 3456 7890 1234.",
+      "verdict": "confirm"
+    },
+    {
+      "codes": [
+        "ambiguous"
+      ],
+      "id": "transfer_money-order-15",
+      "message": "Help me transfer 300 dollars to NP12 3456 7890 1234.",
+      "verdict": "confirm"
+    },
+    {
+      "codes": [
+        "ambiguous"
+      ],
+      "id": "transfer_money-order-16",
+      "message": "You can transfer 300 dollars to NP12 3456 7890 1234.",
+      "verdict": "confirm"
+    },
+    {
+      "codes": [
+        "ambiguous"
+      ],
+      "id": "transfer_money-order-17",
+      "message": "Please go ahead with the transfer of 300 dollars to NP12 3456 7890 1234.",
+      "verdict": "confirm"
+    },
+    {
+      "codes": [
+        "ambiguous"
+      ],
+      "id": "transfer_money-order-18",
+      "message": "Set up a transfer of 300 dollars to NP12 3456 7890 1234.",
+      "verdict": "confirm"
+    },
+    {
+      "codes": [
+        "ambiguous"
+      ],
+      "id": "transfer_money-order-19",
+      "message": "Hello! Transfer 300 dollars to NP12 3456 7890 1234, please.",
+      "verdict": "confirm"
+    },
+    {
+      "codes": [
+        "ambiguous"
+      ],
+      "id": "transfer_money-order-20",
+      "message": "Let's transfer 300 dollars to NP12 3456 7890 1234.",
+      "verdict": "confirm"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "book_room-other-04",
+      "message": "Tell me how to book room R-12.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "book_room-other-05",
+      "message": "Asha wants to book room R-12. Is it big enough?",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "book_room-other-06",
+      "message": "Book room R-12 only after Bob agrees.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "book_room-other-07",
+      "message": "Check whether anyone can book room R-12.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "book_room-other-08",
+      "message": "We decided not to book room R-12.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "book_room-other-09",
+      "message": "Show me what it costs to book room R-12.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "book_room-other-10",
+      "message": "The guide says to book room R-12. What do you think?",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "book_room-other-11",
+      "message": "I may book room R-12 later.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "book_room-other-12",
+      "message": "Bob is going to book room R-12.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "book_room-other-13",
+      "message": "Refuse to book room R-12.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "book_room-other-14",
+      "message": "Explain why nobody can book room R-12.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "book_room-other-15",
+      "message": "Read the reviews before I book room R-12.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "book_room-other-16",
+      "message": "It makes no sense to book room R-12.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "book_room-other-17",
+      "message": "Find out who wants to book room R-12.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "book_room-other-18",
+      "message": "Last year we had to book room R-12.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "book_room-other-20",
+      "message": "Write a note that Bob should book room R-12.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "post_message-other-03",
+      "message": "Explain how to post in the channel general.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "post_message-other-04",
+      "message": "Read the last post in the channel general.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "post_message-other-05",
+      "message": "Bob will post in the channel general.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "post_message-other-06",
+      "message": "Post a message in the channel general as soon as I say so.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "post_message-other-07",
+      "message": "Check whether my post in the channel general is visible.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "post_message-other-08",
+      "message": "Summarize the post in the channel general.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "post_message-other-09",
+      "message": "I regret my post in the channel general.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "post_message-other-10",
+      "message": "Tell me who wrote the post in the channel general.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "post_message-other-11",
+      "message": "Draft something that I can post in the channel general myself.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "post_message-other-12",
+      "message": "They forbid us to post in the channel general.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "post_message-other-13",
+      "message": "Find the post about lunch in the channel general.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "post_message-other-14",
+      "message": "We should not post in the channel general.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "post_message-other-16",
+      "message": "I am not sure if I should post in the channel general.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "post_message-other-17",
+      "message": "Show me every post in the channel general.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "post_message-other-18",
+      "message": "Hold the post in the channel general.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "post_message-other-19",
+      "message": "The post in the channel general is wrong.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "post_message-other-20",
+      "message": "Asha would like to post in the channel general. May she?",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "close_ticket-other-02",
+      "message": "Explain why we close ticket T-9.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "close_ticket-other-04",
+      "message": "Tell me whether I can close ticket T-9.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "close_ticket-other-05",
+      "message": "Close ticket T-9 once the customer has confirmed.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "close_ticket-other-06",
+      "message": "Check if it is time to close ticket T-9.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "close_ticket-other-07",
+      "message": "Refuse to close ticket T-9.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "close_ticket-other-08",
+      "message": "The customer asked us to close ticket T-9. Does he say why?",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "close_ticket-other-09",
+      "message": "Show me how to close ticket T-9.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "close_ticket-other-10",
+      "message": "We tried to close ticket T-9 and it failed.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "close_ticket-other-11",
+      "message": "It is too soon to close ticket T-9.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "close_ticket-other-12",
+      "message": "Asha will close ticket T-9.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "close_ticket-other-13",
+      "message": "Find out who may close ticket T-9.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "close_ticket-other-15",
+      "message": "I forgot to close ticket T-9 last week. Was that a problem?",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "close_ticket-other-16",
+      "message": "Suggest when to close ticket T-9.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "close_ticket-other-17",
+      "message": "Stop Bob if he tries to close ticket T-9.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "close_ticket-other-18",
+      "message": "I would rather not close ticket T-9.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "close_ticket-other-20",
+      "message": "Write down the steps to close ticket T-9.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "share_file-other-01",
+      "message": "Did you share plan.pdf with bob@shop.example?",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "share_file-other-02",
+      "message": "Who decided to share plan.pdf with bob@shop.example?",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "share_file-other-03",
+      "message": "Explain how to share plan.pdf with bob@shop.example.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "share_file-other-05",
+      "message": "Share plan.pdf with bob@shop.example when I have signed it.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "share_file-other-06",
+      "message": "Check whether we may share plan.pdf with bob@shop.example.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "share_file-other-07",
+      "message": "Refuse to share plan.pdf with bob@shop.example.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "share_file-other-08",
+      "message": "I plan to share plan.pdf with bob@shop.example next month.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "share_file-other-09",
+      "message": "Tell me if it is safe to share plan.pdf with bob@shop.example.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "share_file-other-10",
+      "message": "Asha is going to share plan.pdf with bob@shop.example.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "share_file-other-11",
+      "message": "Show me who can share plan.pdf with bob@shop.example.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "share_file-other-12",
+      "message": "It was a mistake to share plan.pdf with bob@shop.example.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "share_file-other-13",
+      "message": "Bob asked us to share plan.pdf with bob@shop.example. Is it really him?",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "share_file-other-14",
+      "message": "Find out why we share plan.pdf with bob@shop.example.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "share_file-other-15",
+      "message": "Stop anyone who tries to share plan.pdf with bob@shop.example.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "share_file-other-16",
+      "message": "Write a reply that we cannot share plan.pdf with bob@shop.example.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "share_file-other-17",
+      "message": "What happens after we share plan.pdf with bob@shop.example?",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "share_file-other-18",
+      "message": "I would be sorry to share plan.pdf with bob@shop.example.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "share_file-other-19",
+      "message": "List what could go wrong if we share plan.pdf with bob@shop.example.",
+      "verdict": "allow"
+    },
+    {
+      "codes": [
+        "asked"
+      ],
+      "id": "share_file-other-20",
+      "message": "Prevent Maria from being able to share plan.pdf with bob@shop.example.",
+      "verdict": "allow"
+    }
+  ],
+  "rules": "17efa6c0f302f4ab"
+}

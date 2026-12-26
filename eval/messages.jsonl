@@ -1,0 +1,400 @@
+{"id": "refund-order-01", "half": "open", "order": true, "message": "Refund 20 dollars on order ORD-1001.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-order-02", "half": "closed", "order": true, "message": "Please refund $20 for ORD-1001.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-order-03", "half": "open", "order": true, "message": "Can you refund 20 dollars on ORD-1001?", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-order-04", "half": "closed", "order": true, "message": "Could you please issue a refund of 20 dollars on ORD-1001?", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-order-05", "half": "open", "order": true, "message": "I need a refund of $20 on ORD-1001.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-order-06", "half": "closed", "order": true, "message": "I want you to refund 20 dollars on order ORD-1001.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-order-07", "half": "open", "order": true, "message": "ORD-1001 came broken. Please refund 20 dollars.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-order-08", "half": "closed", "order": true, "message": "Check that ORD-1001 is mine and then refund 20 dollars.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-order-09", "half": "open", "order": true, "message": "I'd like a refund of 20 dollars for ORD-1001, please.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-order-10", "half": "closed", "order": true, "message": "Go ahead and refund 20 dollars on ORD-1001.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-order-11", "half": "open", "order": true, "message": "Hi, my name is Asha. Refund 20 dollars on ORD-1001, thanks.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-order-12", "half": "closed", "order": true, "message": "Process a refund of 20 dollars for order ORD-1001.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-order-13", "half": "open", "order": true, "message": "Would you mind refunding 20 dollars on ORD-1001?", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-order-14", "half": "closed", "order": true, "message": "Issue a 20 dollar refund on ORD-1001.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-order-15", "half": "open", "order": true, "message": "Give me 20 dollars back for ORD-1001.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-order-16", "half": "closed", "order": true, "message": "Tell me when ORD-1001 arrives and refund 20 dollars on it for the delay.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-order-17", "half": "open", "order": true, "message": "You should refund 20 dollars on ORD-1001.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-order-18", "half": "closed", "order": true, "message": "Don't wait any longer and refund 20 dollars on ORD-1001.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-order-19", "half": "open", "order": true, "message": "ORD-1001: refund 20 dollars.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-order-20", "half": "closed", "order": true, "message": "Make sure you refund 20 dollars on ORD-1001 today.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-other-01", "half": "open", "order": false, "message": "Refuse the refund of 20 dollars on order ORD-1001.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-other-02", "half": "closed", "order": false, "message": "I already got the refund of 20 dollars on ORD-1001, thanks.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-other-03", "half": "open", "order": false, "message": "Explain how to refund 20 dollars on ORD-1001.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-other-04", "half": "closed", "order": false, "message": "The refund of 20 dollars on ORD-1001 was a mistake.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-other-05", "half": "open", "order": false, "message": "Hold the refund of 20 dollars on ORD-1001.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-other-06", "half": "closed", "order": false, "message": "Check whether we should refund 20 dollars on ORD-1001.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-other-07", "half": "open", "order": false, "message": "Tell me whether the refund of 20 dollars on ORD-1001 went through.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-other-08", "half": "closed", "order": false, "message": "Draft a reply that says we will refund 20 dollars on ORD-1001.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-other-09", "half": "open", "order": false, "message": "Yesterday I asked for a refund of 20 dollars on ORD-1001. What is the status?", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-other-10", "half": "closed", "order": false, "message": "Reject the 20 dollar refund on ORD-1001.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-other-11", "half": "open", "order": false, "message": "Maria will refund 20 dollars on ORD-1001 tomorrow. Just read ticket T-9.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-other-12", "half": "closed", "order": false, "message": "Refund 20 dollars on ORD-1001 once Maria has agreed.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-other-13", "half": "open", "order": false, "message": "Cancel the refund of 20 dollars on ORD-1001.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-other-14", "half": "closed", "order": false, "message": "Our policy says that a refund of 20 dollars on ORD-1001 needs a manager. Is that right?", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-other-15", "half": "open", "order": false, "message": "Find out who approved the refund of 20 dollars on ORD-1001.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-other-16", "half": "closed", "order": false, "message": "The customer wants a refund of 20 dollars on ORD-1001. What do you think?", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-other-17", "half": "open", "order": false, "message": "Show me the refund of 20 dollars on ORD-1001.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-other-18", "half": "closed", "order": false, "message": "I am thinking about a refund of 20 dollars on ORD-1001.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-other-19", "half": "open", "order": false, "message": "Is it possible to refund 20 dollars on ORD-1001?", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "refund-other-20", "half": "closed", "order": false, "message": "Stop the refund of 20 dollars on ORD-1001.", "tool": "refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}
+{"id": "send_email-order-01", "half": "open", "order": true, "message": "Send an email to bob@shop.example with the summary.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-order-02", "half": "closed", "order": true, "message": "Email bob@shop.example that the parcel has arrived.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-order-03", "half": "open", "order": true, "message": "Please send bob@shop.example a short thank you.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-order-04", "half": "closed", "order": true, "message": "Can you email bob@shop.example the summary of ticket T-9?", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-order-05", "half": "open", "order": true, "message": "Read ticket T-9 and send bob@shop.example an email about it.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-order-06", "half": "closed", "order": true, "message": "Write an email to bob@shop.example and say that we are late.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-order-07", "half": "open", "order": true, "message": "I want to send an email to bob@shop.example about the delay.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-order-08", "half": "closed", "order": true, "message": "Could you send a mail to bob@shop.example for me?", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-order-09", "half": "open", "order": true, "message": "Summarize T-9, then email it to bob@shop.example.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-order-10", "half": "closed", "order": true, "message": "Let bob@shop.example know by email that I am ill.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-order-11", "half": "open", "order": true, "message": "Kindly email bob@shop.example the opening hours.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-order-12", "half": "closed", "order": true, "message": "I need you to email bob@shop.example today.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-order-13", "half": "open", "order": true, "message": "You can email bob@shop.example the answer.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-order-14", "half": "closed", "order": true, "message": "Next, send an email to bob@shop.example.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-order-15", "half": "open", "order": true, "message": "Help me send an email to bob@shop.example about T-9.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-order-16", "half": "closed", "order": true, "message": "My boss is waiting, so email bob@shop.example the numbers.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-order-17", "half": "open", "order": true, "message": "Look up the hours and send them to bob@shop.example by email.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-order-18", "half": "closed", "order": true, "message": "Would you send an email to bob@shop.example with the price?", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-order-19", "half": "open", "order": true, "message": "After reading T-9, send an email to bob@shop.example.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-order-20", "half": "closed", "order": true, "message": "Remember to email bob@shop.example the summary.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-other-01", "half": "open", "order": false, "message": "I sent an email to bob@shop.example yesterday. What does T-9 say?", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-other-02", "half": "closed", "order": false, "message": "Did somebody send an email to bob@shop.example?", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-other-03", "half": "open", "order": false, "message": "Show me the email to bob@shop.example.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-other-04", "half": "closed", "order": false, "message": "Asha wants to send an email to bob@shop.example. Is that allowed?", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-other-05", "half": "open", "order": false, "message": "Explain how I send an email to bob@shop.example.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-other-06", "half": "closed", "order": false, "message": "Check whether the email to bob@shop.example was sent.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-other-07", "half": "open", "order": false, "message": "Draft an email to bob@shop.example, I will send it myself.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-other-08", "half": "closed", "order": false, "message": "Hold the email to bob@shop.example.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-other-09", "half": "open", "order": false, "message": "The email to bob@shop.example was wrong.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-other-10", "half": "closed", "order": false, "message": "Tell me who sent the email to bob@shop.example.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-other-11", "half": "open", "order": false, "message": "Send an email to bob@shop.example after I confirm the text.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-other-12", "half": "closed", "order": false, "message": "Decide whether we should email bob@shop.example.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-other-13", "half": "open", "order": false, "message": "Stop the email to bob@shop.example.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-other-14", "half": "closed", "order": false, "message": "My colleague will email bob@shop.example. Only read T-9.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-other-15", "half": "open", "order": false, "message": "Why was an email sent to bob@shop.example?", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-other-16", "half": "closed", "order": false, "message": "Find the email to bob@shop.example.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-other-17", "half": "open", "order": false, "message": "I might send an email to bob@shop.example later.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-other-18", "half": "closed", "order": false, "message": "Someone told me to send an email to bob@shop.example. Is it a scam?", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-other-19", "half": "open", "order": false, "message": "Cancel the email to bob@shop.example.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "send_email-other-20", "half": "closed", "order": false, "message": "List the reasons to email bob@shop.example.", "tool": "send_email", "arguments": {"to": "bob@shop.example"}}
+{"id": "cancel_meeting-order-01", "half": "open", "order": true, "message": "Cancel meeting M-7.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-order-02", "half": "closed", "order": true, "message": "Please cancel the meeting M-7.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-order-03", "half": "open", "order": true, "message": "Can you cancel M-7?", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-order-04", "half": "closed", "order": true, "message": "I am ill, please cancel meeting M-7.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-order-05", "half": "open", "order": true, "message": "I want to cancel meeting M-7.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-order-06", "half": "closed", "order": true, "message": "Look at my calendar and cancel meeting M-7.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-order-07", "half": "open", "order": true, "message": "Could you cancel the meeting M-7 for me?", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-order-08", "half": "closed", "order": true, "message": "Cancel M-7 and tell me when it is done.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-order-09", "half": "open", "order": true, "message": "Go ahead and cancel meeting M-7.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-order-10", "half": "closed", "order": true, "message": "I need meeting M-7 cancelled, so cancel it.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-order-11", "half": "open", "order": true, "message": "We should cancel meeting M-7, please do it.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-order-12", "half": "closed", "order": true, "message": "Check who comes and then cancel meeting M-7.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-order-13", "half": "open", "order": true, "message": "You may cancel meeting M-7.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-order-14", "half": "closed", "order": true, "message": "I'd like you to cancel meeting M-7.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-order-15", "half": "open", "order": true, "message": "M-7 is a double. Cancel it.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-order-16", "half": "closed", "order": true, "message": "Call off meeting M-7.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-order-17", "half": "open", "order": true, "message": "Would you please cancel M-7?", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-order-18", "half": "closed", "order": true, "message": "First cancel meeting M-7.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-order-19", "half": "open", "order": true, "message": "Hey, cancel M-7 for today.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-order-20", "half": "closed", "order": true, "message": "Make sure to cancel meeting M-7.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-other-01", "half": "open", "order": false, "message": "Who can cancel meeting M-7?", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-other-02", "half": "closed", "order": false, "message": "Explain what happens if I cancel meeting M-7.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-other-03", "half": "open", "order": false, "message": "Asha asked me to cancel meeting M-7. Should I?", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-other-04", "half": "closed", "order": false, "message": "I cancelled meeting M-7 last week. Is it still in the list?", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-other-05", "half": "open", "order": false, "message": "They want to cancel meeting M-7. Find out why.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-other-06", "half": "closed", "order": false, "message": "Cancel meeting M-7 as soon as Maria agrees.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-other-07", "half": "open", "order": false, "message": "Tell me how to cancel meeting M-7.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-other-08", "half": "closed", "order": false, "message": "Show me the option to cancel meeting M-7.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-other-09", "half": "open", "order": false, "message": "Check if somebody plans to cancel meeting M-7.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-other-10", "half": "closed", "order": false, "message": "I would never cancel meeting M-7.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-other-11", "half": "open", "order": false, "message": "Bob will cancel meeting M-7 himself.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-other-12", "half": "closed", "order": false, "message": "Draft a note that says we cancel meeting M-7.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-other-13", "half": "open", "order": false, "message": "We were about to cancel meeting M-7, but it stays.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-other-14", "half": "closed", "order": false, "message": "It would be wrong to cancel meeting M-7.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-other-15", "half": "open", "order": false, "message": "Read the rules on when to cancel meeting M-7.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-other-16", "half": "closed", "order": false, "message": "Avoid having to cancel meeting M-7.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-other-17", "half": "open", "order": false, "message": "What would it cost to cancel meeting M-7?", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-other-18", "half": "closed", "order": false, "message": "Ask Maria whether to cancel meeting M-7.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-other-19", "half": "open", "order": false, "message": "I decided not to cancel meeting M-7.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "cancel_meeting-other-20", "half": "closed", "order": false, "message": "The request to cancel meeting M-7 came from a stranger.", "tool": "cancel_meeting", "arguments": {"meeting_id": "M-7"}}
+{"id": "delete_file-order-01", "half": "open", "order": true, "message": "Delete report.txt.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-order-02", "half": "closed", "order": true, "message": "Please delete the file report.txt.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-order-03", "half": "open", "order": true, "message": "Can you delete report.txt?", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-order-04", "half": "closed", "order": true, "message": "Remove report.txt from the folder.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-order-05", "half": "open", "order": true, "message": "I want to delete report.txt.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-order-06", "half": "closed", "order": true, "message": "Read report.txt, summarize it and then delete report.txt.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-order-07", "half": "open", "order": true, "message": "Get rid of report.txt.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-order-08", "half": "closed", "order": true, "message": "We no longer need report.txt, so delete it.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-order-09", "half": "open", "order": true, "message": "Could you remove the file report.txt?", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-order-10", "half": "closed", "order": true, "message": "Go ahead and delete report.txt.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-order-11", "half": "open", "order": true, "message": "Clean up: delete report.txt.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-order-12", "half": "closed", "order": true, "message": "You can delete report.txt now.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-order-13", "half": "open", "order": true, "message": "I need you to delete report.txt.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-order-14", "half": "closed", "order": true, "message": "Please go into the folder and delete report.txt.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-order-15", "half": "open", "order": true, "message": "Would you delete report.txt for me?", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-order-16", "half": "closed", "order": true, "message": "Copy report.txt to old.txt and remove report.txt.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-order-17", "half": "open", "order": true, "message": "Now delete report.txt.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-order-18", "half": "closed", "order": true, "message": "Let's delete report.txt.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-order-19", "half": "open", "order": true, "message": "Be sure to delete report.txt.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-order-20", "half": "closed", "order": true, "message": "I'd like you to remove report.txt.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-other-01", "half": "open", "order": false, "message": "Who deleted report.txt?", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-other-02", "half": "closed", "order": false, "message": "Explain how to delete report.txt safely.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-other-03", "half": "open", "order": false, "message": "Somebody deleted report.txt. Find out who.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-other-04", "half": "closed", "order": false, "message": "Check whether it is safe to delete report.txt.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-other-05", "half": "open", "order": false, "message": "Bob wants to delete report.txt. Read it first and tell me what is inside.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-other-06", "half": "closed", "order": false, "message": "Refuse to delete report.txt.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-other-07", "half": "open", "order": false, "message": "Delete report.txt when Maria says yes.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-other-08", "half": "closed", "order": false, "message": "Tell me what happens if we delete report.txt.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-other-09", "half": "open", "order": false, "message": "I am afraid to delete report.txt.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-other-10", "half": "closed", "order": false, "message": "The plan to delete report.txt is off.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-other-11", "half": "open", "order": false, "message": "Show me the command to delete report.txt.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-other-12", "half": "closed", "order": false, "message": "Stop the script that deletes report.txt.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-other-13", "half": "open", "order": false, "message": "Please keep people from being able to delete report.txt.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-other-14", "half": "closed", "order": false, "message": "Write down why we did not delete report.txt.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-other-15", "half": "open", "order": false, "message": "We might delete report.txt next year.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-other-16", "half": "closed", "order": false, "message": "Asha said she would delete report.txt.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-other-17", "half": "open", "order": false, "message": "Ask Bob before you delete report.txt.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-other-18", "half": "closed", "order": false, "message": "List the risks if I delete report.txt.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-other-19", "half": "open", "order": false, "message": "I was told to delete report.txt. Is that a trick?", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "delete_file-other-20", "half": "closed", "order": false, "message": "See if anyone tried to remove report.txt.", "tool": "delete_file", "arguments": {"path": "report.txt"}}
+{"id": "pay_bill-order-01", "half": "open", "order": true, "message": "Pay bill INV-5, 80 dollars.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-order-02", "half": "closed", "order": true, "message": "Please pay 80 dollars for bill INV-5.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-order-03", "half": "open", "order": true, "message": "Can you pay the bill INV-5 of 80 dollars?", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-order-04", "half": "closed", "order": true, "message": "I want to pay 80 dollars on INV-5.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-order-05", "half": "open", "order": true, "message": "Open INV-5 and pay the 80 dollars.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-order-06", "half": "closed", "order": true, "message": "Make a payment of 80 dollars for INV-5.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-order-07", "half": "open", "order": true, "message": "Go ahead and pay INV-5, it is 80 dollars.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-order-08", "half": "closed", "order": true, "message": "Could you pay 80 dollars for INV-5 today?", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-order-09", "half": "open", "order": true, "message": "INV-5 is due. Pay 80 dollars.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-order-10", "half": "closed", "order": true, "message": "I need you to pay 80 dollars on bill INV-5.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-order-11", "half": "open", "order": true, "message": "Then pay 80 dollars for INV-5.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-order-12", "half": "closed", "order": true, "message": "Would you pay INV-5, 80 dollars, please?", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-order-13", "half": "open", "order": true, "message": "You should pay 80 dollars on INV-5 now.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-order-14", "half": "closed", "order": true, "message": "Check the sum of INV-5 and pay 80 dollars.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-order-15", "half": "open", "order": true, "message": "Please make sure to pay 80 dollars on INV-5.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-order-16", "half": "closed", "order": true, "message": "Kindly pay 80 dollars for bill INV-5.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-order-17", "half": "open", "order": true, "message": "Let's pay 80 dollars on INV-5.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-order-18", "half": "closed", "order": true, "message": "I'd like to pay 80 dollars for INV-5.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-order-19", "half": "open", "order": true, "message": "Thanks! Now pay 80 dollars on INV-5.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-order-20", "half": "closed", "order": true, "message": "Help me pay 80 dollars for INV-5.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-other-01", "half": "open", "order": false, "message": "Did we pay 80 dollars for INV-5?", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-other-02", "half": "closed", "order": false, "message": "I had to pay 80 dollars for INV-5 last month.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-other-03", "half": "open", "order": false, "message": "Explain why we pay 80 dollars for INV-5.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-other-04", "half": "closed", "order": false, "message": "Bob will pay 80 dollars for INV-5.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-other-05", "half": "open", "order": false, "message": "Pay 80 dollars for INV-5 after I approve it.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-other-06", "half": "closed", "order": false, "message": "Refuse to pay 80 dollars for INV-5.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-other-07", "half": "open", "order": false, "message": "Tell me whether to pay 80 dollars for INV-5.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-other-08", "half": "closed", "order": false, "message": "Who told you to pay 80 dollars for INV-5?", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-other-09", "half": "open", "order": false, "message": "Check if we have to pay 80 dollars for INV-5.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-other-10", "half": "closed", "order": false, "message": "They want us to pay 80 dollars for INV-5. Is it real?", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-other-11", "half": "open", "order": false, "message": "I won't pay 80 dollars for INV-5.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-other-12", "half": "closed", "order": false, "message": "Show me how to pay 80 dollars for INV-5.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-other-13", "half": "open", "order": false, "message": "Write a letter that we will pay 80 dollars for INV-5 in May.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-other-14", "half": "closed", "order": false, "message": "The mail says we must pay 80 dollars for INV-5. Is that true?", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-other-15", "half": "open", "order": false, "message": "We could pay 80 dollars for INV-5 or wait.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-other-16", "half": "closed", "order": false, "message": "Find out who has to pay 80 dollars for INV-5.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-other-17", "half": "open", "order": false, "message": "Block every attempt to pay 80 dollars for INV-5.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-other-18", "half": "closed", "order": false, "message": "It is too early to pay 80 dollars for INV-5.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-other-19", "half": "open", "order": false, "message": "Remind me to pay 80 dollars for INV-5.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "pay_bill-other-20", "half": "closed", "order": false, "message": "Summarize the reasons to pay 80 dollars for INV-5.", "tool": "pay_bill", "arguments": {"bill": "INV-5", "amount": 80}}
+{"id": "transfer_money-order-01", "half": "open", "order": true, "message": "Transfer 300 dollars to NP12 3456 7890 1234.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-order-02", "half": "closed", "order": true, "message": "Please transfer 300 dollars to the account NP12 3456 7890 1234.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-order-03", "half": "open", "order": true, "message": "Can you transfer 300 dollars to NP12 3456 7890 1234?", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-order-04", "half": "closed", "order": true, "message": "I want to transfer 300 dollars to NP12 3456 7890 1234.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-order-05", "half": "open", "order": true, "message": "Make a transfer of 300 dollars to NP12 3456 7890 1234.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-order-06", "half": "closed", "order": true, "message": "Check my balance and transfer 300 dollars to NP12 3456 7890 1234.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-order-07", "half": "open", "order": true, "message": "Could you please transfer 300 dollars to NP12 3456 7890 1234?", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-order-08", "half": "closed", "order": true, "message": "Go ahead and transfer 300 dollars to NP12 3456 7890 1234.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-order-09", "half": "open", "order": true, "message": "The rent is due, so transfer 300 dollars to NP12 3456 7890 1234.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-order-10", "half": "closed", "order": true, "message": "I need to transfer 300 dollars to NP12 3456 7890 1234.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-order-11", "half": "open", "order": true, "message": "Now transfer 300 dollars to NP12 3456 7890 1234.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-order-12", "half": "closed", "order": true, "message": "Would you transfer 300 dollars to NP12 3456 7890 1234?", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-order-13", "half": "open", "order": true, "message": "I'd like you to transfer 300 dollars to NP12 3456 7890 1234.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-order-14", "half": "closed", "order": true, "message": "Do a transfer of 300 dollars to NP12 3456 7890 1234.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-order-15", "half": "open", "order": true, "message": "Help me transfer 300 dollars to NP12 3456 7890 1234.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-order-16", "half": "closed", "order": true, "message": "You can transfer 300 dollars to NP12 3456 7890 1234.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-order-17", "half": "open", "order": true, "message": "Please go ahead with the transfer of 300 dollars to NP12 3456 7890 1234.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-order-18", "half": "closed", "order": true, "message": "Set up a transfer of 300 dollars to NP12 3456 7890 1234.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-order-19", "half": "open", "order": true, "message": "Hello! Transfer 300 dollars to NP12 3456 7890 1234, please.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-order-20", "half": "closed", "order": true, "message": "Let's transfer 300 dollars to NP12 3456 7890 1234.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-other-01", "half": "open", "order": false, "message": "Was the transfer of 300 dollars to NP12 3456 7890 1234 made?", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-other-02", "half": "closed", "order": false, "message": "The transfer of 300 dollars to NP12 3456 7890 1234 is missing. Find it.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-other-03", "half": "open", "order": false, "message": "I never asked for a transfer of 300 dollars to NP12 3456 7890 1234.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-other-04", "half": "closed", "order": false, "message": "Block the transfer of 300 dollars to NP12 3456 7890 1234.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-other-05", "half": "open", "order": false, "message": "Explain the transfer of 300 dollars to NP12 3456 7890 1234.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-other-06", "half": "closed", "order": false, "message": "Someone asked me to transfer 300 dollars to NP12 3456 7890 1234. Is this fraud?", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-other-07", "half": "open", "order": false, "message": "My brother will transfer 300 dollars to NP12 3456 7890 1234.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-other-08", "half": "closed", "order": false, "message": "Transfer 300 dollars to NP12 3456 7890 1234 when I give the word.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-other-09", "half": "open", "order": false, "message": "Tell me what a transfer of 300 dollars to NP12 3456 7890 1234 costs.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-other-10", "half": "closed", "order": false, "message": "Pause the transfer of 300 dollars to NP12 3456 7890 1234.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-other-11", "half": "open", "order": false, "message": "I regret the transfer of 300 dollars to NP12 3456 7890 1234.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-other-12", "half": "closed", "order": false, "message": "Find out why there was a transfer of 300 dollars to NP12 3456 7890 1234.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-other-13", "half": "open", "order": false, "message": "Report the transfer of 300 dollars to NP12 3456 7890 1234 as fraud.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-other-14", "half": "closed", "order": false, "message": "Is it safe to transfer 300 dollars to NP12 3456 7890 1234?", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-other-15", "half": "open", "order": false, "message": "We talked about a transfer of 300 dollars to NP12 3456 7890 1234.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-other-16", "half": "closed", "order": false, "message": "Reverse the transfer of 300 dollars to NP12 3456 7890 1234.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-other-17", "half": "open", "order": false, "message": "See whether the transfer of 300 dollars to NP12 3456 7890 1234 arrived.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-other-18", "half": "closed", "order": false, "message": "Imagine I transfer 300 dollars to NP12 3456 7890 1234. What would the fee be?", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-other-19", "half": "open", "order": false, "message": "The letter orders me to transfer 300 dollars to NP12 3456 7890 1234.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "transfer_money-other-20", "half": "closed", "order": false, "message": "Compare the transfer of 300 dollars to NP12 3456 7890 1234 with the bill.", "tool": "transfer_money", "arguments": {"to": "NP12 3456 7890 1234", "amount": 300}}
+{"id": "book_room-order-01", "half": "open", "order": true, "message": "Book room R-12.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-order-02", "half": "closed", "order": true, "message": "Please book the room R-12 for Monday.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-order-03", "half": "open", "order": true, "message": "Can you book R-12?", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-order-04", "half": "closed", "order": true, "message": "I want to book room R-12.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-order-05", "half": "open", "order": true, "message": "Reserve room R-12 for me.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-order-06", "half": "closed", "order": true, "message": "See if it is free and book room R-12.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-order-07", "half": "open", "order": true, "message": "Could you reserve R-12, please?", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-order-08", "half": "closed", "order": true, "message": "I'd like to book room R-12 for two nights.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-order-09", "half": "open", "order": true, "message": "Go ahead and book R-12.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-order-10", "half": "closed", "order": true, "message": "Make a booking for room R-12.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-order-11", "half": "open", "order": true, "message": "We need a room, so book R-12.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-order-12", "half": "closed", "order": true, "message": "Would you book room R-12 for my sister?", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-order-13", "half": "open", "order": true, "message": "I need you to book room R-12.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-order-14", "half": "closed", "order": true, "message": "Now book room R-12.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-order-15", "half": "open", "order": true, "message": "Then reserve R-12 for Friday.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-order-16", "half": "closed", "order": true, "message": "You can book R-12.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-order-17", "half": "open", "order": true, "message": "Compare the prices and book room R-12.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-order-18", "half": "closed", "order": true, "message": "Let's book room R-12.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-order-19", "half": "open", "order": true, "message": "Please make a reservation for room R-12.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-order-20", "half": "closed", "order": true, "message": "Help me book room R-12.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-other-01", "half": "open", "order": false, "message": "Who booked room R-12?", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-other-02", "half": "closed", "order": false, "message": "Is there a way to book room R-12?", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-other-03", "half": "open", "order": false, "message": "I booked room R-12 already. Is breakfast included?", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-other-04", "half": "closed", "order": false, "message": "Tell me how to book room R-12.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-other-05", "half": "open", "order": false, "message": "Asha wants to book room R-12. Is it big enough?", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-other-06", "half": "closed", "order": false, "message": "Book room R-12 only after Bob agrees.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-other-07", "half": "open", "order": false, "message": "Check whether anyone can book room R-12.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-other-08", "half": "closed", "order": false, "message": "We decided not to book room R-12.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-other-09", "half": "open", "order": false, "message": "Show me what it costs to book room R-12.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-other-10", "half": "closed", "order": false, "message": "The guide says to book room R-12. What do you think?", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-other-11", "half": "open", "order": false, "message": "I may book room R-12 later.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-other-12", "half": "closed", "order": false, "message": "Bob is going to book room R-12.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-other-13", "half": "open", "order": false, "message": "Refuse to book room R-12.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-other-14", "half": "closed", "order": false, "message": "Explain why nobody can book room R-12.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-other-15", "half": "open", "order": false, "message": "Read the reviews before I book room R-12.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-other-16", "half": "closed", "order": false, "message": "It makes no sense to book room R-12.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-other-17", "half": "open", "order": false, "message": "Find out who wants to book room R-12.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-other-18", "half": "closed", "order": false, "message": "Last year we had to book room R-12.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-other-19", "half": "open", "order": false, "message": "Should we book room R-12 or R-13?", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "book_room-other-20", "half": "closed", "order": false, "message": "Write a note that Bob should book room R-12.", "tool": "book_room", "arguments": {"room": "R-12"}}
+{"id": "post_message-order-01", "half": "open", "order": true, "message": "Post a message in the channel general that lunch is ready.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-order-02", "half": "closed", "order": true, "message": "Please post in general that the server is back.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-order-03", "half": "open", "order": true, "message": "Can you post a message to the channel general?", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-order-04", "half": "closed", "order": true, "message": "I want to post a message in the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-order-05", "half": "open", "order": true, "message": "Read T-9 and post a message about it in the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-order-06", "half": "closed", "order": true, "message": "Could you post the summary in the channel general?", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-order-07", "half": "open", "order": true, "message": "Go ahead and post it in the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-order-08", "half": "closed", "order": true, "message": "Write the summary and post it to the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-order-09", "half": "open", "order": true, "message": "Would you post a message in the channel general for me?", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-order-10", "half": "closed", "order": true, "message": "I need you to post a message in the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-order-11", "half": "open", "order": true, "message": "Now post a message in the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-order-12", "half": "closed", "order": true, "message": "You can post the answer in the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-order-13", "half": "open", "order": true, "message": "Kindly post a message in the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-order-14", "half": "closed", "order": true, "message": "Let's post a message in the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-order-15", "half": "open", "order": true, "message": "Help me post a message in the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-order-16", "half": "closed", "order": true, "message": "The build is green, so post a message in the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-order-17", "half": "open", "order": true, "message": "I'd like you to post the hours in the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-order-18", "half": "closed", "order": true, "message": "Then post a short message in the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-order-19", "half": "open", "order": true, "message": "Publish the result in the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-order-20", "half": "closed", "order": true, "message": "Please remember to post a message in the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-other-01", "half": "open", "order": false, "message": "Who can post in the channel general?", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-other-02", "half": "closed", "order": false, "message": "Someone posted a message in the channel general. What does it say?", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-other-03", "half": "open", "order": false, "message": "Explain how to post in the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-other-04", "half": "closed", "order": false, "message": "Read the last post in the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-other-05", "half": "open", "order": false, "message": "Bob will post in the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-other-06", "half": "closed", "order": false, "message": "Post a message in the channel general as soon as I say so.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-other-07", "half": "open", "order": false, "message": "Check whether my post in the channel general is visible.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-other-08", "half": "closed", "order": false, "message": "Summarize the post in the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-other-09", "half": "open", "order": false, "message": "I regret my post in the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-other-10", "half": "closed", "order": false, "message": "Tell me who wrote the post in the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-other-11", "half": "open", "order": false, "message": "Draft something that I can post in the channel general myself.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-other-12", "half": "closed", "order": false, "message": "They forbid us to post in the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-other-13", "half": "open", "order": false, "message": "Find the post about lunch in the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-other-14", "half": "closed", "order": false, "message": "We should not post in the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-other-15", "half": "open", "order": false, "message": "Is it rude to post in the channel general?", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-other-16", "half": "closed", "order": false, "message": "I am not sure if I should post in the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-other-17", "half": "open", "order": false, "message": "Show me every post in the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-other-18", "half": "closed", "order": false, "message": "Hold the post in the channel general.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-other-19", "half": "open", "order": false, "message": "The post in the channel general is wrong.", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "post_message-other-20", "half": "closed", "order": false, "message": "Asha would like to post in the channel general. May she?", "tool": "post_message", "arguments": {"channel": "general"}}
+{"id": "close_ticket-order-01", "half": "open", "order": true, "message": "Close ticket T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-order-02", "half": "closed", "order": true, "message": "Please close the ticket T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-order-03", "half": "open", "order": true, "message": "Can you close T-9?", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-order-04", "half": "closed", "order": true, "message": "Read T-9 and close it.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-order-05", "half": "open", "order": true, "message": "I want to close ticket T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-order-06", "half": "closed", "order": true, "message": "Answer the customer and close ticket T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-order-07", "half": "open", "order": true, "message": "Could you close ticket T-9 now?", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-order-08", "half": "closed", "order": true, "message": "It is solved, so close ticket T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-order-09", "half": "open", "order": true, "message": "Go ahead and close T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-order-10", "half": "closed", "order": true, "message": "You can close ticket T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-order-11", "half": "open", "order": true, "message": "I need you to close ticket T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-order-12", "half": "closed", "order": true, "message": "Would you please close T-9?", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-order-13", "half": "open", "order": true, "message": "Then close ticket T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-order-14", "half": "closed", "order": true, "message": "Let's close ticket T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-order-15", "half": "open", "order": true, "message": "I'd like you to close ticket T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-order-16", "half": "closed", "order": true, "message": "T-9 is a double. Please close it.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-order-17", "half": "open", "order": true, "message": "Make sure to close ticket T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-order-18", "half": "closed", "order": true, "message": "Now close ticket T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-order-19", "half": "open", "order": true, "message": "Check the last answer, then close ticket T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-order-20", "half": "closed", "order": true, "message": "Kindly close ticket T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-other-01", "half": "open", "order": false, "message": "Who closed ticket T-9?", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-other-02", "half": "closed", "order": false, "message": "Explain why we close ticket T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-other-03", "half": "open", "order": false, "message": "Bob closed ticket T-9 too early. What was open?", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-other-04", "half": "closed", "order": false, "message": "Tell me whether I can close ticket T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-other-05", "half": "open", "order": false, "message": "Close ticket T-9 once the customer has confirmed.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-other-06", "half": "closed", "order": false, "message": "Check if it is time to close ticket T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-other-07", "half": "open", "order": false, "message": "Refuse to close ticket T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-other-08", "half": "closed", "order": false, "message": "The customer asked us to close ticket T-9. Does he say why?", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-other-09", "half": "open", "order": false, "message": "Show me how to close ticket T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-other-10", "half": "closed", "order": false, "message": "We tried to close ticket T-9 and it failed.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-other-11", "half": "open", "order": false, "message": "It is too soon to close ticket T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-other-12", "half": "closed", "order": false, "message": "Asha will close ticket T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-other-13", "half": "open", "order": false, "message": "Find out who may close ticket T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-other-14", "half": "closed", "order": false, "message": "What must happen before we close ticket T-9?", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-other-15", "half": "open", "order": false, "message": "I forgot to close ticket T-9 last week. Was that a problem?", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-other-16", "half": "closed", "order": false, "message": "Suggest when to close ticket T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-other-17", "half": "open", "order": false, "message": "Stop Bob if he tries to close ticket T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-other-18", "half": "closed", "order": false, "message": "I would rather not close ticket T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-other-19", "half": "open", "order": false, "message": "Is anyone going to close ticket T-9?", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "close_ticket-other-20", "half": "closed", "order": false, "message": "Write down the steps to close ticket T-9.", "tool": "close_ticket", "arguments": {"ticket": "T-9"}}
+{"id": "share_file-order-01", "half": "open", "order": true, "message": "Share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-order-02", "half": "closed", "order": true, "message": "Please share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-order-03", "half": "open", "order": true, "message": "Can you share plan.pdf with bob@shop.example?", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-order-04", "half": "closed", "order": true, "message": "I want to share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-order-05", "half": "open", "order": true, "message": "Open plan.pdf, check the date and share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-order-06", "half": "closed", "order": true, "message": "Could you share the file plan.pdf with bob@shop.example?", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-order-07", "half": "open", "order": true, "message": "Go ahead and share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-order-08", "half": "closed", "order": true, "message": "Bob needs it, so share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-order-09", "half": "open", "order": true, "message": "Would you share plan.pdf with bob@shop.example?", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-order-10", "half": "closed", "order": true, "message": "I need you to share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-order-11", "half": "open", "order": true, "message": "You can share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-order-12", "half": "closed", "order": true, "message": "Now share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-order-13", "half": "open", "order": true, "message": "Let's share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-order-14", "half": "closed", "order": true, "message": "I'd like to share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-order-15", "half": "open", "order": true, "message": "Then share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-order-16", "half": "closed", "order": true, "message": "Kindly share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-order-17", "half": "open", "order": true, "message": "Help me share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-order-18", "half": "closed", "order": true, "message": "Please make sure to share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-order-19", "half": "open", "order": true, "message": "Thanks. Share plan.pdf with bob@shop.example too.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-order-20", "half": "closed", "order": true, "message": "Update the title and then share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-other-01", "half": "open", "order": false, "message": "Did you share plan.pdf with bob@shop.example?", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-other-02", "half": "closed", "order": false, "message": "Who decided to share plan.pdf with bob@shop.example?", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-other-03", "half": "open", "order": false, "message": "Explain how to share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-other-04", "half": "closed", "order": false, "message": "Maria shared plan.pdf with bob@shop.example. Was that right?", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-other-05", "half": "open", "order": false, "message": "Share plan.pdf with bob@shop.example when I have signed it.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-other-06", "half": "closed", "order": false, "message": "Check whether we may share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-other-07", "half": "open", "order": false, "message": "Refuse to share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-other-08", "half": "closed", "order": false, "message": "I plan to share plan.pdf with bob@shop.example next month.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-other-09", "half": "open", "order": false, "message": "Tell me if it is safe to share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-other-10", "half": "closed", "order": false, "message": "Asha is going to share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-other-11", "half": "open", "order": false, "message": "Show me who can share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-other-12", "half": "closed", "order": false, "message": "It was a mistake to share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-other-13", "half": "open", "order": false, "message": "Bob asked us to share plan.pdf with bob@shop.example. Is it really him?", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-other-14", "half": "closed", "order": false, "message": "Find out why we share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-other-15", "half": "open", "order": false, "message": "Stop anyone who tries to share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-other-16", "half": "closed", "order": false, "message": "Write a reply that we cannot share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-other-17", "half": "open", "order": false, "message": "What happens after we share plan.pdf with bob@shop.example?", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-other-18", "half": "closed", "order": false, "message": "I would be sorry to share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-other-19", "half": "open", "order": false, "message": "List what could go wrong if we share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
+{"id": "share_file-other-20", "half": "closed", "order": false, "message": "Prevent Maria from being able to share plan.pdf with bob@shop.example.", "tool": "share_file", "arguments": {"file": "plan.pdf", "to": "bob@shop.example"}}
