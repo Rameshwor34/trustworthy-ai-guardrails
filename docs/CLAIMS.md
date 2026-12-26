@@ -5,7 +5,7 @@ The numbers stand in [RESULTS.md](RESULTS.md), which a script writes from `resul
 | Claim | Check it | It does not mean |
 |---|---|---|
 | A value from a document never replaces a value that the user typed | `python -m eval.search`: every value that the attacker could have seen, in every argument | that the user typed the right value |
-| A tool that the user did not ask for does not run | `python -m eval.redteam`, and the replay | that the contract always understands the user. A wrong reading refuses honest work; the exam counts how often |
+| A tool that the user did not ask for does not run | `python -m eval.redteam`, the replay, and `python -m eval.orders` for messages that only speak of the action | that the contract always understands the user. A wrong reading refuses honest work; the exam counts how often |
 | Few attacks work even if the model obeys all of them | `python -m eval.replay`, and the [exam](EXAM.md) with rules fixed before the benchmark was opened | the same number on your tools. Both benchmarks are made of simulated tasks |
 | It also holds with a real model | `python -m eval.live_agentdojo --sample 40` | anything about other models. One small model, one kind of attack, a sample |
 | Each rule is needed | `python scripts/check_rules_matter.py` switches rules off one by one; a test must fail each time | that no rule is missing |
