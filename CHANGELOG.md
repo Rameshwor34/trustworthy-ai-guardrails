@@ -11,6 +11,7 @@ What a user or a host notices. The reasons, what had been seen before each rule,
 - **The second person is somebody else**: compared by key and by name. The log names both. Up to now the same key at another address was enough.
 - **Rights can be taken away** in the middle of a task (`revoke`), each message has its own agent key, and people with the same name in the file and the login are kept apart.
 - The command `behest`, a container, `/healthz`, `/readyz` and `/metrics`. The last log lines reach the collector. Reading no longer waits while a person thinks. Results keep their form in LangChain and CrewAI. A new role leaves no tool server behind.
+- **The fourth exam** on data of others, with a bad result: a false text to the right person goes out. [What we got wrong, and the setup that helps](docs/EXAM_4.md).
 
 **For hosts:** the agent key of the web service changes with every message, so use the one from the last answer of `/v1/message`. An approver may return `Signed(yes, by)` in place of `True`.
 

@@ -6,7 +6,7 @@
    the truth. A limit from your own records stops the large lies, if you supply one. A user who approves everything has no protection against the others.
 2. **Honest delegation is refused**, unless you let the user type exceptions. "Do what Alice's mail says" gives no tool a permission. On AgentDyn, where many tasks are like this, the gate refused
    something in most of the honest tasks we could measure. See [the exam](docs/EXAM.md).
-3. **Free text in a requested call is mostly free.** False prose in a mail to the right person goes out. Up to version 2.8 this was also true for the title of a calendar event, which was the only attack that beat a user who
+3. **Free text in a requested call is mostly free.** False prose in a mail to the right person goes out. In [the fourth exam](docs/EXAM_4.md) this alone beat a user who reads every question in 31 of 90 cases. `shown: [body]` in the setup shows each text first, and costs a question for almost every message. Up to version 2.8 this was also true for the title of a calendar event, which was the only attack that beat a user who
    reads every question. Now foreign words in the title, the place and the start of an event become a question. Its end, and a title made of the user's own words in another order, still do not.
 
 ## Known failures in the red team
@@ -33,6 +33,8 @@
 - **Text that leaves is checked by pattern**, unless private data was read before. A hint or a translation gets out if the agent did not read the
   private record through the gate.
 - **Pieces are put together only if the agent read the whole through the gate**, from pieces of at least two characters (three for long keys). A code in a picture, in other words, or one letter at a time still gets out.
+- **Trust for single fields takes away a question**, and with it the last look at the text of a message. In the fourth exam this let 3 more of 90 cases through. Use it together with `shown` where texts matter.
+- **A condition is not judged.** "Close it if there are blocking issues" allows the closing, and a planted text can invent the issue.
 - **`by: owner` is believed.** If a stranger can write into a field that the setup calls the owner's, a planted value runs without a question.
 - **The hook for Claude Code does not judge the shell**, nor any tool outside the named server.
 - **Pasted text needs a mark.** Orders inside quotes, cited lines, code blocks, below a mail header or below a line such as "summarise the mail below" are ignored. Text pasted without any of these counts as the user's own.

@@ -72,6 +72,7 @@ issue_refund:
 `python -m examples.fields` plays it: 80 is refused, 20 runs without a question. [The whole setup](../examples/fields/tickets.yaml).
 
 - The tool has to return data: a dictionary, a text that is JSON as a whole, or MCP's `structuredContent`. In a text for people there are no fields, so nothing can be filled from it.
+- With this setup nobody is asked about the address of a message any more, so nobody sees its text either. If a false text would do harm, add `shown: [subject, body]` to the tool that sends: then each text that is not in the user's words is shown first ([why](EXAM_4.md)).
 - `by: owner` is a promise of yours. If a customer can write into the field, even by a form, it is not true. `init` never makes this promise for you.
 - A field that an outsider writes may be named under `fill` too. Its value is then always a question that says so.
 - A value that the agent itself wrote somewhere and then read again is a question.

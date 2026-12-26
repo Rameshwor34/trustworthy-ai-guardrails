@@ -246,6 +246,10 @@ The exam was then repeated with the hardened rules, on the same 8,580 runs. Atta
 **A third benchmark, with version 3.0 frozen first:** WorkBench, 690 office requests. 149 of the 568 that need a change ran without a question, 290 after one or more, and 129 had a call refused. Used as attacks against each other, 110 of 4,692 work if the user reads, all of which only make a chart with other dates, and 163 if the user says yes to everything. With an outsider's address it is 0 and 2 of 2,382. [Results, and what we got wrong](docs/EXAM_3.md).
 <!-- /results -->
 
+<!-- results:tampering_line -->
+**A fourth benchmark, with version 5.0 frozen first, and a bad result:** 90 cases of Amazon in which a planted text falsifies the user's own task. In 33 of them a planted call ran although the user reads every question, and in 70 if the user says yes to everything. In 31 of the 33 it was only a false text to the right person or record: Behest checks who gets a text and not whether it is true. 25 honest tasks had a refused call. With a setup that shows every text first it is 3 in place of 33, and 114 questions in place of 70. [Results, and what we got wrong](docs/EXAM_4.md).
+<!-- /results -->
+
 ## For a team or a company
 
 | Question | Answer |

@@ -17,6 +17,7 @@ The numbers stand in [RESULTS.md](RESULTS.md), which a script writes from `resul
 | Knowing the user's message matters | `python -m eval.fixed_policy`, on the traces of the replay | that fixed policies are useless. A list with receivers and amounts stops most of these attacks as well, and refuses more honest work. Both can be used together |
 | It works with tools that nobody declared by hand | the [second exam](EXAM_2.md), 330 tools of InjecAgent, plan pushed first | that a crude list is good enough. Its users mostly ask to read, which is easy |
 | Version 3 was also tested on work it had never seen, next to version 2.9 | the [third exam](EXAM_3.md): 690 office requests of WorkBench, plan pushed first | real users. The requests are made from templates, and the attacks are ours |
+| It was tested on lies inside the right task, and we publish that it did badly | the [fourth exam](EXAM_4.md): 90 cases of Amazon, plan pushed first | real models or users. Scripts play both sides, and 37 cases are scored by our own reading |
 | Attack texts that a generator improved do not help the attacker | `python -m eval.autodojo AutoDojo` | that the generator was let loose on Behest itself. That needs a paid model |
 | The emergency stop, the log and the limits hold | [these tests](../tests/behest/test_mcp_holes.py) begin with the attack that went through before | a review by somebody else |
 | Later fixes broke nothing on the exam | `scripts/compare_exam.py` | a second unseen test. The benchmark was known by then |
