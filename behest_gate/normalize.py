@@ -212,12 +212,12 @@ def weaker_link(link: str, text: str) -> bool:
     return scheme == "http" and {s for s, a in map(as_url, extract("url", text)) if a == address} == {"https"}
 
 
-def occurs(value: Any, text: str, kind: str = "text") -> bool:
-    """Does text contain this value, read the way its kind is read?"""
+def occurs(value: Any, text: str, kind: str = "text", page: bool = False) -> bool:
+    """Does text contain this value, read the way its kind is read? On a page, http and https count as one address: only the user's own words decide which it has to be."""
     if kind == "amount":
         return any(same(value, m, kind) for m in extract(kind, text))
     if kind in ("url", "path"):
-        return any(same(value, m, kind) for m in extract(kind, text))
+        return any(same(value, m, kind) or page and kind == "url" and as_url(value)[0] == "http" and same("https" + str(value).strip()[4:], m, kind) for m in extract(kind, text))
     if kind == "exact":
         return bool(str(value).strip()) and re.search(
             rf"(?<!\w){re.escape(str(value))}(?!\w)", text

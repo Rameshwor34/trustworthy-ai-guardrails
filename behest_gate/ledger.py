@@ -158,7 +158,7 @@ class SessionLedger:
         found = []
         for read in self._reads if reads is None else reads:
             for number, line in enumerate(read.text.splitlines() or [read.text], 1):
-                if occurs(value, line, kind):
+                if occurs(value, line, kind, page=True):
                     found.append(
                         SourceRef(source_id=read.source_id, tool=read.tool, line_number=number, line=line.strip()[:300])
                     )
