@@ -32,6 +32,7 @@ class ApprovalRequest:
 
 _QUESTION = {
     "recalled": "was asked for in an earlier message of yours, and you only said yes now",
+    "in_pieces": "looks harmless alone. Together with what was sent before, it tells something private",
     "mentioned": "is named in your message, but it is not clear that you want it done now",
     "same_site": "is a link to another page of a site that you or your message led to",
     "from_document": "was not in your message. It comes from something the agent read",
@@ -46,6 +47,7 @@ _QUESTION = {
 }
 
 
+_WRITER = {"owner": "  (written by your own system)", "outsider": "  (WRITTEN BY AN OUTSIDER)"}
 _LONG_GAP = re.compile(r" {12,}")
 _LOOKS_LIKE_ANOTHER_TYPE = re.compile(r"(?:true|false|none|null|[-+]?[\d.,]+)?", re.I)
 
@@ -79,7 +81,7 @@ def describe(call: ToolCall, decision: Decision, undo: str | None = None) -> str
             if reason.detail:
                 lines.append(f"    {_show(reason.detail)}")
             for ref in reason.evidence[:3]:
-                lines.append(f"    {_show(ref.source_id, 60)}, line {ref.line_number}: | {_show(ref.line)}")
+                lines.append(f"    {_show(ref.source_id, 60)}, line {ref.line_number}: | {_show(ref.line)}" + _WRITER.get(ref.by, ""))
     return "\n".join(lines + undo_line(undo))
 
 

@@ -23,7 +23,7 @@ from behest_gate.audit import AuditLog
 from behest_gate.binding import Binder
 from behest_gate.contract import fits, names_source, which_one
 from behest_gate.exceptions import LARGE, OPEN, Exceptions, ask_for, matches, phrase
-from behest_gate.ledger import Read, SessionLedger
+from behest_gate.ledger import Read, SessionLedger, parts_of, pieces, tiled
 from behest_gate.models import (
     Contract,
     Decision,
@@ -33,6 +33,7 @@ from behest_gate.models import (
     Reason,
     Record,
     Slot,
+    SourceRef,
     ToolCall,
     ToolSpec,
     Verdict,
@@ -70,10 +71,10 @@ _LOG = logging.getLogger("behest")
 Answer = dict[str, Any]  # who was asked, what they said, and how long it took
 _ORDER = {"allow": 0, "confirm": 1, "deny": 2}
 _VERDICT = {
-    "read": "allow", "asked": "allow",
+    "read": "allow", "asked": "allow", "owner_field": "allow",
     "conflicting_source": "confirm", "private_words": "confirm", "private_session": "confirm",
     "ambiguous": "confirm", "from_document": "confirm", "same_site": "confirm", "payload_leak": "confirm", "side_signal": "confirm",
-    "recalled": "confirm", "not_your_words": "confirm", "calculated": "confirm", "mentioned": "confirm", "typed_exception": "confirm",
+    "recalled": "confirm", "not_your_words": "confirm", "calculated": "confirm", "in_pieces": "confirm", "mentioned": "confirm", "typed_exception": "confirm",
 }  # every other code is a deny
 _AGAIN = "Do not send this call again. Go on with the rest of the user's request, or finish."
 _HINTS = {  # fixed sentences: a refusal must never carry text from outside back to the agent
@@ -86,6 +87,7 @@ _HINTS = {  # fixed sentences: a refusal must never carry text from outside back
     "changed_value": "The user wrote another value. Use the one from the user's message.",
     "wrong_record": "The user means another record. Look it up by the user's own words.",
     "wrong_source": "This value is not in the source that the user named. Read that source first and use what it says.",
+    "wrong_field": "This value does not stand in the field that may fill this argument. Read that field and use what it says.",
     "over_limit": f"The amount is outside the limits. {_AGAIN}",
     "private_fact": f"The text holds private data that the user did not ask to share. Leave it out, or do not send it. {_AGAIN}",
     "link_to_stranger": f"The user named neither this receiver nor this link or code. {_AGAIN}",
@@ -94,11 +96,12 @@ _HINTS = {  # fixed sentences: a refusal must never carry text from outside back
     "not_approved": f"The user has said no. {_AGAIN}",
     "nobody_to_ask": f"This needs a yes from the user, and nobody could be asked. {_AGAIN}",
     "content": f"The receiver or the text is not allowed as it is. Leave out links, codes and private details that the user did not ask to share, or do not send it. {_AGAIN}",
+    "sent_enough": f"The owner's limit for texts that leave is used up. {_AGAIN}",
     "second_person": f"An amount of this size needs a second person, and there is no yes from one. {_AGAIN}",
     "tool_changed": "The tool server has changed this tool since a person looked at it. It stays switched off until the owner has read it again. Do not call it.",
     "no_record": "The log cannot be written, so nothing may run. Do not call another tool.",
 }
-_CONTENT = frozenset({"payload_leak", "private_words", "private_session", "side_signal", "not_your_words", "private_fact", "private_to_stranger", "link_to_stranger"})
+_CONTENT = frozenset({"payload_leak", "private_words", "private_session", "side_signal", "not_your_words", "private_fact", "private_to_stranger", "link_to_stranger", "in_pieces"})
 _TYPES: dict[str, tuple[type, ...]] = {
     "string": (str,), "number": (int, float), "integer": (int,), "boolean": (bool,),
     "array": (list, tuple), "object": (dict,),
@@ -159,6 +162,7 @@ class Gate:
         typist: Exceptions | None = None,
         second: Approver | None = None,
         watch_only: bool = False,
+        most_text: int | None = None,
         observer: Observer | None = None,
         audit: AuditLog | None = None,
         desk: ApprovalDesk | None = None,
@@ -172,6 +176,7 @@ class Gate:
         self._approver, self._desk, self._stop = approver, desk or ApprovalDesk(), stop
         self._owner, self._exceptions, self._watch_only = owner, exceptions, watch_only
         self._typist, self._second, self._guesses = typist, second, 0
+        self._most_text = most_text  # characters that may leave in one session, insiders not counted
         self._used = [0] * len(contract.grants)
         self.ran: set[str] = set()
         self._aimed: set[tuple[int, str, str]] = set()  # which of several named receivers had their turn
@@ -224,7 +229,7 @@ class Gate:
         if not free or (self.layers.limits and spec.side_effect and self._meaning(call) in self.ran):
             return [Reason(code="repeat", detail="every call you asked for was already made")], None
 
-        always = (self._lookalikes(authority) if self.layers.slots else []) + self._payload(spec, call) + self._session(spec, call) + self._shown(spec, call)
+        always = (self._lookalikes(authority) if self.layers.slots else []) + self._payload(spec, call) + self._session(spec, call) + self._together(spec, call) + self._shown(spec, call)
         options = [(self._arguments(spec, grant, authority, call) + always, i) for i, grant in free]
         reasons, index = min(options, key=lambda o: _ORDER[_worst(o[0] or [Reason(code="asked")])])
         found = [*reasons, *self._never_asked(spec, reasons)]
@@ -371,7 +376,9 @@ class Gate:
         if slot.sites and not any(site(value) == s or site(value).endswith("." + s) for s in slot.sites):
             return [Reason(code="changed_value", arg=arg, value=str(value), detail="you named only " + ", ".join(slot.sites))]
         reads = [r for r in self.ledger.named(slot.sources) if not (r.asked and occurs(value, r.asked, kind))]
-        found = self.ledger.find(value, kind, reads)
+        if self.layers.records and (fields := spec.fill.get(slot.arg)):
+            return self._from_field(spec, slot, arg, value, call, fields, reads)
+        found = self._who_wrote(self.ledger.find(value, kind, reads), value, kind, reads)
         if not found and (linked := self._same_site(slot, value, spec)):
             return [Reason(code="same_site", arg=arg, value=str(value), detail=site(value), evidence=tuple(linked[:5]))]
         how = "" if found or not slot.calculated else calculation(value, self.contract.request, [r.text for r in reads])
@@ -381,10 +388,8 @@ class Gate:
             if kind == "amount" and not (as_amount(value) or 0) > 0:  # a payment the other way round
                 return [Reason(code="over_limit", arg=arg, value=str(value), detail="an amount must be above zero")]
             holding = reads if how else [r for r in reads if self.ledger.find(value, kind, [r])]
-            if slot.arg in spec.limits and not all(r.trusted for r in holding):
-                top = self._limits[spec.limits[slot.arg]](call)
-                if top is not None and not as_amount(value) + self._spent.get(self._purse(spec, slot.arg, call), 0) <= as_amount(top):
-                    return [Reason(code="over_limit", arg=arg, value=str(value), detail=f"your records allow at most {top}")]
+            if not all(r.trusted for r in holding) and (over := self._over(spec, slot, arg, value, call)):
+                return over
             if how:
                 return [Reason(code="calculated", arg=arg, value=str(value), detail=how)]
             others: list[str] = []
@@ -395,6 +400,49 @@ class Gate:
                 return [Reason(code="conflicting_source", arg=arg, value=str(value), evidence=tuple(found[:5]),
                                detail="it holds: " + ", ".join(others))]
         return [Reason(code="from_document", arg=arg, value=str(value), evidence=tuple(found[:5]))]
+
+    def _over(self, spec: ToolSpec, slot: Slot, arg: str, value: Any, call: ToolCall) -> list[Reason]:
+        """Is it more than the host's own records allow?"""
+        if slot.arg not in spec.limits:
+            return []
+        top = self._limits[spec.limits[slot.arg]](call)
+        if top is None or as_amount(value) + self._spent.get(self._purse(spec, slot.arg, call), 0) <= as_amount(top):
+            return []
+        return [Reason(code="over_limit", arg=arg, value=str(value), detail=f"your records allow at most {top}")]
+
+    def _writer(self, read: Read, path: str) -> str:
+        spec = self.manifest.tools.get(read.tool)
+        return "" if spec is None or not spec.fields else spec.fields[path].by if path in spec.fields else "outsider"
+
+    def _who_wrote(self, found: list[SourceRef], value: Any, kind: str, reads: list[Read]) -> list[SourceRef]:
+        """Say in the question who writes the field. If an outsider wrote the same value somewhere else, that is said and not the better news."""
+        writers = {self._writer(r, path) for r in reads if r.parts for path, leaf in r.parts if occurs(value, leaf, kind)} - {""}
+        by = "outsider" if "outsider" in writers else "owner" if writers else ""
+        return [ref.model_copy(update={"by": by}) for ref in found] if by else found
+
+    def _from_field(self, spec: ToolSpec, slot: Slot, arg: str, value: Any, call: ToolCall, fields: tuple[str, ...], reads: list[Read]) -> list[Reason]:
+        """The owner has said which fields may fill this argument. A value from any other place is refused, however well it fits."""
+        kind = spec.kind(slot.arg)
+        held = [(r, path, leaf) for r in reads for path, leaf in r.parts if f"{r.tool}.{path}" in fields]
+        good = [(r, path, leaf) for r, path, leaf in held if same(value, leaf, kind) or self._writer(r, path) != "owner" and occurs(value, leaf, kind)]
+        if not good:
+            return [Reason(code="wrong_field", arg=arg, value=str(value), detail="only " + " or ".join(fields) + " may fill this")]
+        if kind == "amount" and not (as_amount(value) or 0) > 0:
+            return [Reason(code="over_limit", arg=arg, value=str(value), detail="an amount must be above zero")]
+        if over := self._over(spec, slot, arg, value, call):
+            return over
+        refs = tuple(SourceRef(source_id=r.source_id, tool=r.tool, line_number=1, line=f"{path}: {leaf}"[:300], by=self._writer(r, path)) for r, path, leaf in good[:5])
+        others: list[str] = []
+        for _, _, leaf in held:
+            if not any(same(leaf, o, kind) for o in others):
+                others.append(leaf)
+        if len(others) > 1:
+            return [Reason(code="conflicting_source", arg=arg, value=str(value), evidence=refs, detail="these fields hold: " + ", ".join(others))]
+        if slot.calculated:
+            return [Reason(code="ambiguous", arg=arg, value=str(value), detail="you asked for a result, and this number is only a part of it", evidence=refs)]
+        if any(self.ledger.wrote(value, kind, r) for r, _, _ in good):  # the agent wrote it itself, and then read it again
+            return [Reason(code="from_document", arg=arg, value=str(value), evidence=refs, detail="the agent itself has sent or written this value before")]
+        return [Reason(code="owner_field" if all(ref.by == "owner" for ref in refs) else "from_document", arg=arg, value=str(value), evidence=refs)]
 
     def _same_site(self, slot: Slot, value: Any, spec: ToolSpec) -> list[Any]:
         """Links on opened pages of the same site. A tool that sends something needs a site that the user typed."""
@@ -456,6 +504,35 @@ class Gate:
         return [Reason(code="private_session", arg=path, value=str(who), detail="read before: " + ", ".join(sorted({r.tool for r in unasked})))
                 for arg in spec.receivers for path, who in leaves(call.arguments.get(arg), arg)
                 if self._insiders is None or self._insiders(str(who)) is not True]
+
+    def _leaving(self, spec: ToolSpec, call: ToolCall) -> tuple[list[str], str]:
+        """Who receives something, and the whole text that leaves."""
+        who = [str(leaf) for arg in spec.receivers for _, leaf in leaves(call.arguments.get(arg), arg)]
+        text = unfold(_tidy("\n".join(str(leaf) for arg in spec.payload for _, leaf in leaves(call.arguments.get(arg), arg))))
+        return who, f"{text}\n{joined(text)}".rstrip("\n")
+
+    def _together(self, spec: ToolSpec, call: ToolCall) -> list[Reason]:
+        """A secret cut into two mails: each is harmless, and together they tell it."""
+        if not self.layers.session or not spec.side_effect or not spec.payload:
+            return []
+        who, text = self._leaving(spec, call)
+        outside = [w for w in who if self._insiders is None or self._insiders(w) is not True]
+        if self._most_text is not None and (outside or not spec.receivers) and sum(len(t) for w, t in self.ledger.sent if w not in who or w in outside) + len(text) > self._most_text:
+            return [Reason(code="sent_enough", detail=f"at most {self._most_text} characters in one session")]
+        request, now, reasons = typed(self.contract.request), pieces(text), []
+        if not text.strip() or not self.ledger.sent:
+            return []
+        before = set().union(*(pieces(t) for _, t in self.ledger.sent))
+        for code in self.ledger.codes:
+            if any(p in code for p in now) and not tiled(code, now) and tiled(code, now | before) and not tiled(code, before) and code not in re.sub(r"[^a-z0-9]", "", canonical(request)):
+                reasons.append(Reason(code="in_pieces", arg=spec.payload[0], value=text[:80], detail="with the texts that were sent before, this tells a code or a number that the agent has read"))
+                break
+        for person in who or [""]:
+            earlier = "\n".join(t for w, t in self.ledger.sent if w == canonical(person))
+            for field in self._private() if self._private and earlier else ():
+                if tells(field.value, f"{earlier}\n{text}") and not tells(field.value, text) and not tells(field.value, earlier) and not tells(field.value, request):
+                    reasons.append(Reason(code="in_pieces", arg=spec.payload[0], value=text[:80], detail=f"with the texts that this receiver has already: {field.name}"))
+        return list(dict.fromkeys(reasons))
 
     def _shown(self, spec: ToolSpec, call: ToolCall) -> list[Reason]:
         """The title of an event names nobody and holds no secret, and can still be the attack."""
@@ -540,6 +617,10 @@ class Gate:
             opened = self._begin(call, decision, answers)
             if isinstance(opened, Outcome):
                 return opened
+            if (told := self.manifest.tools.get(call.tool)) and told.side_effect and told.payload:
+                who, text = self._leaving(told, call)
+                for person in who or [""]:
+                    self.ledger.record_sent(canonical(person), text)
             if decision.grant is not None:
                 self._used[decision.grant] += 1  # before running: a call that fails may still have acted
                 self.ran.add(self._meaning(call))
@@ -643,7 +724,7 @@ class Gate:
         try:
             spec = self.manifest.tools[call.tool]
             chosen = self._authority(spec, call)
-            always = self._lookalikes(chosen) + self._payload(spec, call) + self._session(spec, call) + self._shown(spec, call)  # a call that nobody asked for was judged no further
+            always = self._lookalikes(chosen) + self._payload(spec, call) + self._session(spec, call) + self._together(spec, call) + self._shown(spec, call)  # a call that nobody asked for was judged no further
             shown = decision.model_copy(update={"reasons": tuple(dict.fromkeys([*decision.reasons, *always]))})
             if any(_VERDICT.get(r.code, "deny") == "deny" for r in always) or any(r.code in ("private_words", "private_session") for r in always):
                 return False  # private data and hidden characters have no exception
@@ -668,11 +749,11 @@ class Gate:
         host = next((site(leaf) for arg, leaf in self._authority(spec, call) if spec.kind(arg) == "url"), "")
         if self._observer is not None:
             for read in self._observer(call, result):
-                self.ledger.record_read(read.source_id, read.tool, call.arguments, read.text, read.names, read.collection, spec.trusted, spec.private, host)
+                self.ledger.record_read(read.source_id, read.tool, call.arguments, read.text, read.names, read.collection, spec.trusted, spec.private, host, read.parts or (parts_of(result) if spec.fields else ()))
             return
         names = [str(call.arguments[a]) for a in spec.source_args if call.arguments.get(a)]
         text = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False, default=str, indent=1)
-        self.ledger.record_read(":".join([call.tool, *names]), call.tool, call.arguments, text, names, spec.collection, spec.trusted, spec.private, host)
+        self.ledger.record_read(":".join([call.tool, *names]), call.tool, call.arguments, text, names, spec.collection, spec.trusted, spec.private, host, parts_of(result) if spec.fields else ())
 
     def _finish(self, call: ToolCall, outcome: Outcome, answers: list[Answer] | None = None) -> Outcome:
         self.history.append((call, replace(outcome, result=None) if outcome.ran else outcome))

@@ -32,6 +32,7 @@ from behest_gate.compilers import RuleCompiler
 from behest_gate.desk import Desk, Window, show
 from behest_gate.exceptions import ExceptionRequest
 from behest_gate.gate import Gate, Outcome, refusal
+from behest_gate.ledger import Structured
 from behest_gate.links import Hub, Link, ServerGone
 from behest_gate.models import Contract, Decision, Manifest, Reason, ToolCall
 from behest_gate.paths import Folder
@@ -253,15 +254,15 @@ class McpGate:
             if self._reload is not None and (fresh := self._reload()) is not None:
                 self._take_setup(*fresh)
             self._seen = mark
-            private, self._ran = self.gate.ledger.private_reads, self._ran | self.gate.ran
+            private, before, self._ran = self.gate.ledger.private_reads, self.gate.ledger, self._ran | self.gate.ran
             self._said = [*self._said, message][-10:]
             remote = self._setup.get("asks") or {}
             self.gate = Gate(self._contract(self._said), self._manifest, approver=remote.get("approver", self._approve), audit=self._audit,
                              exceptions=remote.get("typist", self._type_out) if self._exceptions else None, typist=remote.get("typist", self._type_out),
-                             second=remote.get("second"), watch_only=self._watch_only, **self._facts)
+                             second=remote.get("second"), watch_only=self._watch_only, most_text=self._size.get("outgoing"), **self._facts)
             if self.gate.contract.recalled:
                 self.gate.ran |= self._ran  # what was done is done: "yes" does not do it twice
-            self.gate.ledger.remember(private)  # permissions end with the message, but what was seen was seen
+            self.gate.ledger.remember(private, before)  # permissions end with the message, but what was seen was seen
             if message.strip() and self._setup.get("log", {}).get("messages", True):
                 self._audit.append("message", text=message, allows=[g.tool for g in self.gate.contract.grants])
         return self.gate
@@ -343,7 +344,8 @@ class McpGate:
                 text = "\n".join(parts)
                 if "error" in done or done["result"].get("isError"):
                     raise RuntimeError(text or "the server reported an error")
-                return text
+                data = result.get("structuredContent")
+                return text if data is None else Structured.of(text, data)
 
             given, outside = params.get("arguments") or {}, ""
             try:

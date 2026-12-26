@@ -104,6 +104,13 @@ def load_setup(path: str | Path) -> tuple[Manifest, dict[str, Any]]:
         _known(spec.binders.values(), records, f"tools, {name}, binders")
         _known(spec.limits.values(), raw.get("limits", {}), f"tools, {name}, limits")
 
+        for arg, wanted in spec.fill.items():
+            _known([arg], spec.authority, f"tools, {name}, fill")
+            for field in wanted:
+                tool, _, part = field.partition(".")
+                _known([tool], manifest.tools, f"tools, {name}, fill, {arg}")
+                _known([part], manifest.tools[tool].fields, f"tools, {name}, fill, {arg}, {tool}")
+
     def limit(rule: dict[str, Any]) -> Callable[[ToolCall], Any]:
         return lambda call: rule["values"].get(str(call.arguments.get(rule["by"]))) if "by" in rule else rule["max"]
 
@@ -149,7 +156,7 @@ def load_setup(path: str | Path) -> tuple[Manifest, dict[str, Any]]:
     if raw.get("resources", "listed") not in ("listed", "all", "none"):
         raise SetupError("resources: choose listed, all or none")
     facts["resources"] = raw.get("resources", "listed")
-    _known(raw.get("size", {}), SIZE, "size")
+    _known(raw.get("size", {}), (*SIZE, "outgoing"), "size")
     if any(not isinstance(v, int) or isinstance(v, bool) or v < 1 for v in raw.get("size", {}).values()):
         raise SetupError("size: whole numbers above zero")
     facts["size"] = {**SIZE, **raw.get("size", {})}
@@ -193,6 +200,8 @@ def _merge(raw: dict[str, Any], path: Path) -> list[Folder]:
             for field in ("binders", "limits"):
                 if spec.get(field):
                     spec[field] = {a: own(v) for a, v in spec[field].items()}
+            if spec.get("fill"):
+                spec["fill"] = {a: [own(v) for v in fields] for a, fields in spec["fill"].items()}
             raw["tools"][own(tool)] = spec
         for section in ("records", "limits"):
             raw.setdefault(section, {}).update({own(k): v for k, v in (part.get(section) or {}).items()})
@@ -295,6 +304,8 @@ def explain(manifest: Manifest, facts: dict[str, Any]) -> str:
             lines.append(f"  free text, checked for links, codes and private facts: {', '.join(spec.payload)}")
         if spec.limits:
             lines.append(f"  has a limit from your records: {', '.join(spec.limits)}")
+        for arg, wanted in spec.fill.items():
+            lines.append(f"  {arg}: the user's words, or what stands in {', '.join(wanted)}. Nothing else from a document")
         if not spec.triggers:
             lines.append("  WARNING: no triggers, so no message can ask for it")
         unwatched = [a for a in spec.authority if spec.kind(a) in ("email", "account") and a not in spec.receivers]

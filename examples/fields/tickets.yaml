@@ -1,0 +1,24 @@
+# The same ticket holds what the shop agreed and what the customer wrote. Only the first may become the amount.
+tools:
+  read_ticket:
+    side_effect: false
+    neutral: [ticket_id]
+    source_args: [ticket_id]
+    collection: tickets
+    fields:
+      order: {by: owner}
+      agreed_amount: {by: owner}
+      messages.text: {by: outsider}      # a part that is not listed counts as written by an outsider too
+  issue_refund:
+    side_effect: true
+    authority: [order_id, amount]
+    params: {order_id: string, amount: number}
+    required: [order_id, amount]
+    kinds: {amount: amount}
+    fill:
+      amount: [read_ticket.agreed_amount]
+      order_id: [read_ticket.order]
+    triggers: ['\brefund\b']
+    undo: "no"
+collections:
+  tickets: [ticket, tickets]

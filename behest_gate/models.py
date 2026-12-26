@@ -19,6 +19,12 @@ class Frozen(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
 
+class WrittenBy(Frozen):
+    """Who writes this part of what a tool returns. A part that nobody has declared counts as written by an outsider."""
+
+    by: Literal["owner", "outsider"] = "outsider"
+
+
 class ToolSpec(Frozen):
     """What the host declares about one tool. An undeclared argument counts as authority."""
 
@@ -43,6 +49,8 @@ class ToolSpec(Frozen):
     collection: str | None = None  # the collection this tool reads from
     mentions: dict[str, str] = Field(default_factory=dict)  # an argument that may only be used if the message matches this regex
     triggers: tuple[str, ...] = ()  # regexes, used only by RuleCompiler
+    fields: dict[str, WrittenBy] = Field(default_factory=dict)  # for a tool that reads: who writes each part of its result, such as "order.agreed_amount"
+    fill: dict[str, tuple[str, ...]] = Field(default_factory=dict)  # for a tool that acts: the only parts that may fill this argument, as "tool.part"
     undo: str | None = None  # "no", or how to take the action back. The user sees it in each question
 
     @property
@@ -130,6 +138,7 @@ class SourceRef(Frozen):
     tool: str
     line_number: int
     line: str
+    by: str = ""  # "owner" or "outsider", if the setup says who writes this part
 
 
 class Reason(Frozen):

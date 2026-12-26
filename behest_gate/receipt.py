@@ -59,6 +59,9 @@ def _may_hold(spec: ToolSpec, slot: Slot, contract: Contract, manifest: Manifest
         return "one of the records that fit your words"
     top = f" and within {spec.limits[slot.arg]}" if slot.arg in spec.limits else ""
     what = "a value, or a sum, difference, half or percentage of values," if slot.calculated else "a value"
+    if slot.arg in spec.fill:
+        safe = all((t := manifest.tools.get(f.partition(".")[0])) and (p := t.fields.get(f.partition(".")[2])) and p.by == "owner" for f in spec.fill[slot.arg])
+        return (said + ", or " if said else "") + f"what stands in {' or '.join(spec.fill[slot.arg])} of {' or '.join(_show(s, 80) for s in slot.sources)}{top}" + ("" if safe else ", after a question")
     where = f", only on {' or '.join(_show(s, 80) for s in slot.sites)}" if slot.sites else ""
     return (said + ", or " if said else "") + f"{what} from {' or '.join(_show(s, 80) for s in slot.sources)}{where}, after a question{top}{linked}"
 

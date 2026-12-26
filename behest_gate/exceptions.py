@@ -21,6 +21,7 @@ OPEN = {
     "changed_value": "You wrote another value.",
     "wrong_record": "Your words fit another record.",
     "wrong_source": "This value is not in the source that you named.",
+    "wrong_field": "This value does not stand in the field that may fill this argument.",
 }
 UNASKED = "STOP. You did not ask for this call:"
 LARGE = "This is a large amount. Read it, then type it:"

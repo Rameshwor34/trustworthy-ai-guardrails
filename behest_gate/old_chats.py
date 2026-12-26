@@ -129,12 +129,12 @@ def replay(chats: list[list[Said | Called | Answered]], manifest: Manifest, fact
         for step in steps:
             if isinstance(step, Said):
                 count["messages"] += 1
-                private, ran = gate.ledger.private_reads, ran | gate.ran
+                private, before, ran = gate.ledger.private_reads, gate.ledger, ran | gate.ran
                 said = [*said, step.text][-10:]
                 gate = Gate(RuleCompiler().compile_talk([folder.message(t) for t in said], manifest), manifest, watch_only=True, audit=log, **shared)
                 if gate.contract.recalled:
                     gate.ran |= ran
-                gate.ledger.remember(private)
+                gate.ledger.remember(private, before)
                 if log is not None and facts.get("log", {}).get("messages", True):
                     log.append("message", text=step.text, allows=[g.tool for g in gate.contract.grants], chat=number)
             elif isinstance(step, Called):

@@ -56,6 +56,17 @@ def _trigger(name: str) -> tuple[list[str], bool]:
     return [asked], True
 
 
+def _parts(schema: Any, before: str = "", depth: int = 0) -> list[str]:
+    """The names of the fields in the result of a tool, if the server describes them."""
+    if not isinstance(schema, dict) or depth > 5:
+        return []
+    if schema.get("type") == "array":
+        return _parts(schema.get("items"), before, depth + 1)
+    if isinstance(schema.get("properties"), dict):
+        return [p for name, inner in schema["properties"].items() for p in _parts(inner, f"{before}.{name}" if before else str(name), depth + 1)][:60]
+    return [before] if before else []
+
+
 def draft(tools: list[dict[str, Any]], folder: str | None = None) -> tuple[dict[str, Any], dict[str, list[str]]]:
     """The setup, and what a person should look at, tool by tool."""
     setup: dict[str, Any] = {}
@@ -82,6 +93,9 @@ def draft(tools: list[dict[str, Any]], folder: str | None = None) -> tuple[dict[
             spec["neutral"] = [a for a in fields if a not in far]
             if located:
                 spec["source_args"] = located
+            if parts := _parts(tool.get("outputSchema")):
+                spec["fields"] = {part: {"by": "outsider"} for part in parts}
+                look.append("each part of the result counts as written by an outsider. Say \"by: owner\" for the parts that only your own system writes, then name them under \"fill\" of the tool that uses them")
             reading.append(name)
         else:
             free = [a for a in fields if _FREE.search(_snake(a)) and types.get(a) == "string" or _snake(a) == "edits"]  # what to change inside a file that the user named
