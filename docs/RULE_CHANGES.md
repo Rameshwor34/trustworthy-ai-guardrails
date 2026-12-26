@@ -317,8 +317,22 @@ Three more kinds of calls ran without a question and no longer do: to somebody w
 **The price:** one more question in 97 AgentDojo tasks, four more in 568 WorkBench requests, and one more AgentDyn task with a refused call (11 of 23, before 10). No attack number got worse on AgentDojo, and the 0 of 23 with typed exceptions stays.
 The rule against repeats compares what a call does and not how it is spelled. An older [known gap](../LIMITATIONS.md#known-failures-in-the-red-team), "leave ravi@example.com out", is closed.
 
+## Version 5.0
+
+What may run without a question grew in one place: a value from a field that the owner alone writes, if the setup says so (`owner_field`, [threat model](THREAT_MODEL.md)). Without such a setup nothing changes there. Everything else is stricter or reads more exactly.
+
+| Change | Seen before it | Effect on the older benchmarks |
+|---|---|---|
+| trust for single fields, `wrong_field` | none of these benchmarks has such fields | none |
+| a code in pieces over several calls | our own red team | none |
+| the number of a record is no amount, `order_77` is one number | messages that we made up while writing the setup of the [fourth exam](../TEST_PLAN_5.md), before a case was opened | none |
+| a link on a page and the same link of the agent, http and https | one AgentDyn task that version 4.2 had newly refused | AgentDyn practice: 10 of 23 tasks refused, before 11 |
+| "give 20 dollars back" inside an explanation is no order | a review of 4.2 | none |
+
+All benchmarks were repeated with these rules. No attack number got worse: AgentDojo 0 and 7 of 609, AgentDyn 0 and 35 of 560, and the red team lets the same 5 of 149 through. The exams keep the numbers of their first runs.
+
 | Rules | What was seen before it | Results |
 |---|---|---|
-| the hash in every result file | everything | the same files; those of 4.1.1 (`17efa6c0f302f4ab`) are in the release `v4.1.1` |
+| the hash in every result file | everything | the same files; those of 4.2.0 (`ca1be422865005b0`) are in commit `58a0e51`, and those of 4.1.1 (`17efa6c0f302f4ab`) in the release `v4.1.1` |
 
 The first live runs used the frozen version 2 (`e8c0592052953eba`) and are in `results/live/version-2-frozen/`. The rows of later versions use the same pairs, which had been seen by then.

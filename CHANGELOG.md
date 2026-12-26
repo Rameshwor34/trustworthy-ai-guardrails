@@ -2,7 +2,7 @@
 
 What a user or a host notices. The reasons, what had been seen before each rule, and the numbers are in [docs/RULE_CHANGES.md](docs/RULE_CHANGES.md).
 
-## 5.0.0
+## 5.0.0, December 26, 2026
 
 - **Trust for single fields.** The owner says who writes each part of a result (`fields`) and which part may fill which argument (`fill`). A customer's sentence can then never become the amount, and the shop's own field needs no question. [How](docs/ADAPTING.md#one-document-two-writers).
 - **A secret in pieces** is put together again, over receivers and messages of a session. `size: {outgoing: N}` limits how much text may leave.
