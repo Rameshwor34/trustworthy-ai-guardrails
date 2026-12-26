@@ -18,14 +18,17 @@ for each person, can only ask for tool calls. Never give the person's key to the
 from __future__ import annotations
 
 import json
+import os
 import queue
 import secrets
 import ssl
 import sys
 import threading
 import time
+from collections import Counter
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from typing import Any
 
 from behest_gate.adapters.mcp import Folder, McpGate, read_json, read_line
@@ -37,24 +40,70 @@ from behest_gate.links import Hub, Link
 from behest_gate.models import ToolCall
 from behest_gate.settings import SetupError, exposed, load_setup, lock_path, read_lock
 
-MOST_PEOPLE, OPEN_CALLS = 1000, 200
+MOST_PEOPLE, OPEN_CALLS, AGENT_HOURS = 1000, 200, 8
+
+
+class Numbers:
+    """Counts for the program that watches this service: how much, never who or what."""
+
+    def __init__(self) -> None:
+        self._lock, self._counts = threading.Lock(), Counter[str]()
+
+    def __call__(self, entry: dict[str, Any]) -> None:
+        if entry.get("event") == "call":
+            with self._lock:
+                self._counts["ran" if entry.get("ran") else "stopped"] += 1
+                for answer in entry.get("answers") or ():
+                    self._counts[f"answer_{answer['answer']}"] += 1
+
+    def text(self, service: Service) -> str:
+        with self._lock:
+            counts = dict(self._counts)
+        with service._lock:
+            places = list(service._places.values())
+        rows = [("behest_calls_total", "counter", [(f'{{result="{r}"}}', counts.get(r, 0)) for r in ("ran", "stopped")]),
+                ("behest_answers_total", "counter", [(f'{{answer="{a}"}}', counts.get(f"answer_{a}", 0)) for a in ("yes", "no", "nobody")]),
+                ("behest_people", "gauge", [("", len(places))]),
+                ("behest_open_questions", "gauge", [("", sum(len(p.desk.state()["questions"]) for p in places))]),
+                ("behest_lost_log_lines_total", "counter", [("", sum(getattr(s, "lost", 0) for s in service.sinks))])]
+        return "".join(f"# TYPE {name} {kind}\n" + "".join(f"{name}{label} {value}\n" for label, value in values) for name, kind, values in rows)
 
 
 class Place:
     """Everything that belongs to one person: message, questions, permissions, what was read, and a tool server of their own."""
 
     def __init__(self, service: Service, person: Person) -> None:
-        self.agent_key, self.person, self._service = "ba_" + secrets.token_urlsafe(32), person, service
+        self.person, self._service = person, service
+        self.agent_key, self.agent_until, self._old_keys = "", 0.0, []  # type: str, float, list[str]
+        self.new_agent_key()
         facts = {**service.facts, "user": {"name": person.name, **({"role": person.role} if person.role else {})}}
         self.desk = Desk(service.name, wait=facts["size"]["seconds"])
         self._replies: dict[Any, queue.Queue[dict[str, Any]]] = {}
         self._calls: dict[str, dict[str, Any]] = {}
         self._count, self._lock, self._link = 0, threading.Lock(), None  # type: int, threading.Lock, Any
         session = secrets.token_hex(6)
-        log = AuditLog(service.audit, key=service.key, hide=facts["hider"].tree if facts.get("hider") else None, keep_days=facts["log"].get("keep_days"), sinks=service.sinks,
+        log = AuditLog(service.audit, key=service.key, hide=facts["hider"].tree if facts.get("hider") else None, keep_days=facts["log"].get("keep_days"), sinks=(*service.sinks, service.numbers),
                        context=lambda: {"session": session, "rules": facts["version"], "person": person.name, "role": person.role or ""})
         self.gate = McpGate(service.manifest, facts, self.desk.request, self._to_client, self._to_server, log, service.exceptions, self.desk, watch_only=service.watch_only, lock=service.lock)
         log.append("gate started", setup=service.name, watch_only=service.watch_only)
+
+    def new_agent_key(self) -> str:
+        """Each message has a key of its own. The one before can still say what happened with a call that was running, and nothing else."""
+        self._old_keys = [self.agent_key, *self._old_keys][:3] if self.agent_key else []
+        self.agent_key, self.agent_until = "ba_" + secrets.token_urlsafe(32), time.time() + AGENT_HOURS * 3600
+        return self.agent_key
+
+    def knows(self, credential: str, only_reports: bool) -> bool:
+        good = [self.agent_key] if time.time() < self.agent_until else []
+        return any(secrets.compare_digest(k.encode(), credential.encode()) for k in ([*good, *self._old_keys] if only_reports else good))
+
+    def close(self) -> None:
+        """Nothing goes on for this person: open questions end, and the tool server stops."""
+        self.desk.set_stopped(True)
+        with self._lock:
+            link, self._link = self._link, None
+        if link is not None:
+            link.close()
 
     # --- MCP over HTTP ------------------------------------------------------------------
 
@@ -134,8 +183,18 @@ class Service:
         from behest_gate.remote import asks
 
         self.facts["asks"] = asks(self.facts.get("approvals"))
+        self.numbers = Numbers()
         self._places: dict[str, Place] = {}
         self._lock = threading.Lock()
+
+    def ready(self) -> bool:
+        """The access file can be read, and the log can be written."""
+        try:
+            self.access._fresh()
+        except Exception:  # noqa: BLE001 - whatever the reason, nobody could work
+            return False
+        place = Path(self.audit).resolve() if self.audit else None
+        return place is None or os.access(place if place.is_dir() else place.parent, os.W_OK)
 
     def connect(self, gate: McpGate) -> Any:
         if "servers" in self.facts:
@@ -151,19 +210,39 @@ class Service:
     def of_person(self, credential: str) -> Place:
         person = self.access.person(credential)
         with self._lock:
-            place = self._places.get(person.name)
-            if place is None or place.person != person:  # a new role means new permissions
+            place = self._places.get(person.id)
+            if place is not None and place.person.role != person.role:  # a new role means new permissions
+                self._places.pop(person.id).close()
+                place = None
+            if place is None:
+                self._leave_out_the_gone()
                 if len(self._places) >= MOST_PEOPLE:
                     raise NotKnown("too many people at once")
-                place = self._places[person.name] = Place(self, person)
+                place = self._places[person.id] = Place(self, person)
+            place.person = person  # a fresh login lasts longer
             return place
 
-    def of_agent(self, credential: str) -> Place:
+    def _leave_out_the_gone(self) -> None:
+        for number, place in list(self._places.items()):
+            if not self.access.still(place.person):
+                self._places.pop(number).close()
+
+    def close(self) -> None:
+        with self._lock:
+            for place in self._places.values():
+                place.close()
+            self._places.clear()
+
+    def of_agent(self, credential: str, only_reports: bool = False) -> Place:
         with self._lock:
             found = None
             for place in self._places.values():
-                if secrets.compare_digest(place.agent_key.encode(), credential.encode()):
+                if place.knows(credential, only_reports):
                     found = place
+            if found is not None and not self.access.still(found.person):
+                self._places.pop(found.person.id, None)
+                found.close()
+                found = None
         if found is None:
             raise NotKnown("this key is not known")
         return found
@@ -217,11 +296,24 @@ class _Handler(BaseHTTPRequestHandler):
             self.close_connection = True
 
     def do_GET(self) -> None:
+        if self.path in ("/healthz", "/readyz"):  # for the program that watches this service. It learns nothing about people
+            ready = self.path == "/healthz" or self.server.service.ready()
+            return self._reply(HTTPStatus.OK if ready else HTTPStatus.SERVICE_UNAVAILABLE, {"state": "ok" if ready else "not ready"})
+
+        if self.path == "/metrics":
+            raw = self.server.service.numbers.text(self.server.service).encode()
+            self.send_response(HTTPStatus.OK)
+            for name, value in {"Content-Type": "text/plain; version=0.0.4", "Content-Length": str(len(raw)), "Cache-Control": "no-store"}.items():
+                self.send_header(name, value)
+            self.end_headers()
+            self.wfile.write(raw)
+            return None
+
         def does() -> None:
             if self.path == "/v1/desk":
                 self._reply(HTTPStatus.OK, self.server.service.of_person(self._credential()).desk.state())
             elif self.path.startswith("/v1/calls/"):
-                self._reply(HTTPStatus.OK, self.server.service.of_agent(self._credential()).call(self.path.rpartition("/")[2]))
+                self._reply(HTTPStatus.OK, self.server.service.of_agent(self._credential(), True).call(self.path.rpartition("/")[2]))
             else:
                 self._reply(HTTPStatus.METHOD_NOT_ALLOWED if self.path == "/mcp" else HTTPStatus.NOT_FOUND)
         self._work(does)
@@ -229,7 +321,7 @@ class _Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         def does() -> None:
             service, credential = self.server.service, self._credential()
-            place = service.of_agent(credential) if self.path in ("/mcp", "/v1/decide", "/v1/ran") else service.of_person(credential)
+            place = service.of_agent(credential, self.path == "/v1/ran") if self.path in ("/mcp", "/v1/decide", "/v1/ran") else service.of_person(credential)
             text = self._body()
             body = read_line(text) if self.path == "/mcp" else read_json(text)
             if self.path == "/mcp":
@@ -249,7 +341,7 @@ class _Handler(BaseHTTPRequestHandler):
                 if not isinstance(body["text"], str) or len(body["text"]) > MOST_CHARACTERS:
                     raise ValueError("text must be a text, and not too long")
                 place.desk.set_request(body["text"])
-                return self._reply(HTTPStatus.OK, {"can": place.desk.state()["can"], "agent_key": place.agent_key})
+                return self._reply(HTTPStatus.OK, {"can": place.desk.state()["can"], "agent_key": place.new_agent_key()})
             elif self.path == "/v1/answer":
                 if not place.desk.answer(str(body["id"]), body["value"]):
                     return self._reply(HTTPStatus.CONFLICT, {"error": "this question is no longer open"})
@@ -297,4 +389,6 @@ def main(options: Any, command: list[str], sinks: tuple[Any, ...] = ()) -> int:
         web.serve_forever()
     except KeyboardInterrupt:
         pass
+    finally:
+        service.close()
     return 0
