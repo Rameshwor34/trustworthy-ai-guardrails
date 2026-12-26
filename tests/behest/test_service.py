@@ -2,6 +2,7 @@
 
 import base64
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -295,6 +296,15 @@ def test_the_setup_can_send_questions_elsewhere(start, chat):
 # TypeScript
 
 
+def test_the_npm_package_holds_what_was_built():
+    """behest.js and behest.d.ts are made from behest.ts with `tsc -p clients/typescript`. Node does not take .ts files out of an installed package."""
+    folder = ROOT / "clients" / "typescript"
+    package = json.loads((folder / "package.json").read_text("utf-8"))
+    assert all((folder / name).is_file() for name in package["files"]) and "dependencies" not in package
+    names = r"export (?:declare )?(?:class|interface|type) (\w+)"
+    assert set(re.findall(names, (folder / "behest.ts").read_text("utf-8"))) == set(re.findall(names, (folder / "behest.d.ts").read_text("utf-8")))
+
+
 def _node():
     node = shutil.which("node")
     if not node:
@@ -304,11 +314,12 @@ def _node():
 
 
 @pytest.mark.skipif(_node() is None, reason="needs Node 22.6")
-def test_the_typescript_client(start, tmp_path):
+@pytest.mark.parametrize("which", ["behest.ts", "behest.js"])
+def test_the_typescript_client(start, tmp_path, which):
     web, keys = start()
     script = tmp_path / "try.ts"
     script.write_text(f"""
-import {{ Person, Blocked }} from {json.dumps((ROOT / 'clients' / 'typescript' / 'behest.ts').as_uri())};
+import {{ Person, Blocked }} from {json.dumps((ROOT / 'clients' / 'typescript' / which).as_uri())};
 const user = new Person("http://127.0.0.1:{web.server_port}", {json.dumps(keys['maria'])});
 const agent = await user.says({json.dumps(FROM_TICKET)});
 const ran: unknown[] = [];

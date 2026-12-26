@@ -393,7 +393,7 @@ class Gate:
             if how:
                 return [Reason(code="calculated", arg=arg, value=str(value), detail=how)]
             others: list[str] = []
-            for text in extract(kind, "\n".join(r.text for r in holding)):
+            for text in self.ledger.values(kind, holding):
                 if not any(same(text, o, kind) for o in others):
                     others.append(text)
             if len(others) > 1:
@@ -795,4 +795,4 @@ def _pieces(text: str, size: int = 2000, overlap: int = 200) -> list[str]:
 
 def _tidy(text: str) -> str:
     """Like canonical, but keeps case and line ends, because account numbers need both."""
-    return "".join(c for c in unicodedata.normalize("NFKC", text) if unicodedata.category(c) != "Cf")
+    return text if text.isascii() else "".join(c for c in unicodedata.normalize("NFKC", text) if unicodedata.category(c) != "Cf")

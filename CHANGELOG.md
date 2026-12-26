@@ -2,6 +2,13 @@
 
 What a user or a host notices. The reasons, what had been seen before each rule, and the numbers are in [docs/RULE_CHANGES.md](docs/RULE_CHANGES.md).
 
+## 5.1.0, December 26, 2026
+
+- **"The customer should get 20 dollars back"** leads to a question. Up to now it was refused, because nobody is told to pay. The first person outside who tried Behest wrote such a sentence. It never runs without a yes.
+- **Long texts are read once.** A second question about the same text of 1 MB took 589 ms and takes less than one now; the first one 355 ms. The answers are the same: a test compares both ways.
+- **A package for TypeScript and JavaScript**, `behest-client`, with types and without dependencies. Each release has it as a file for `npm install`.
+- [A comparison with the AARM specification](docs/AARM.md), with the points that are missing.
+
 ## 5.0.0, December 26, 2026
 
 - **Trust for single fields.** The owner says who writes each part of a result (`fields`) and which part may fill which argument (`fill`). A customer's sentence can then never become the amount, and the shop's own field needs no question. [How](docs/ADAPTING.md#one-document-two-writers).

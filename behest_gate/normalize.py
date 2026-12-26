@@ -227,6 +227,51 @@ def occurs(value: Any, text: str, kind: str = "text", page: bool = False) -> boo
     return contains_token(value, text)
 
 
+class Lines:
+    """The lines of one text, each taken apart once. `holding` answers like `occurs` with page=True, line by line."""
+
+    def __init__(self, text: str) -> None:
+        self.lines = text.splitlines() or [text]
+        self._amounts: dict[Decimal, list[int]] | None = None
+        self._plain: list[str] | None = None
+        self._found: dict[str, list[int]] = {}
+        self._all: dict[str, list[str]] = {}
+        self._text = text
+
+    def all(self, kind: str) -> list[str]:
+        """`extract` for the whole text."""
+        if kind not in self._all:
+            self._all[kind] = extract(kind, self._text)
+        return self._all[kind]
+
+    def holding(self, value: Any, kind: str) -> list[int]:
+        if kind == "amount":
+            if self._amounts is None:
+                sums: dict[Decimal, list[int]] = {}
+                for number, line in enumerate(self.lines):
+                    for amount in {r for m in extract(kind, line) for r in readings(m)}:
+                        sums.setdefault(amount, []).append(number)
+                self._amounts = sums
+            wanted = as_amount(value)
+            return [] if wanted is None else self._amounts.get(wanted, [])
+        if kind in ("url", "path", "account"):  # only the lines in which there is one at all
+            if kind not in self._found:
+                self._found[kind] = [n for n, line in enumerate(self.lines) if extract(kind, line)]
+            some = self._found[kind]
+            if kind != "account":
+                return [n for n in some if occurs(value, self.lines[n], kind, page=True)]
+            return sorted({n for n in some if occurs(value, self.lines[n], kind, page=True)} | set(self._standing(value)))
+        if kind == "exact":
+            return [n for n, line in enumerate(self.lines) if str(value) in line and occurs(value, line, kind)]
+        return self._standing(value)
+
+    def _standing(self, value: Any) -> list[int]:
+        if self._plain is None:
+            self._plain = [canonical(line) for line in self.lines]
+        needle = canonical(value)
+        return [n for n, line in enumerate(self._plain) if needle in line and contains_token(value, self.lines[n])] if needle else []
+
+
 _NUMBERS = {w: str(n) for n, w in enumerate(
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
     "seventeen eighteen nineteen twenty".split())}

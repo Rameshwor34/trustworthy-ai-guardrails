@@ -89,6 +89,13 @@ _PHRASES: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\bget\s+rid\s+of\b|\bthrow\s+(?:away|out)\b|\berase\b", re.I), "delete remove"),
     (re.compile(r"\b(?:write|mail|message)\s+(?:to\s+)?(?=[\w.+-]+@)|\blet\s+(?=[\w.+-]+@\S+\s+know\b)|\btell\s+(?=[\w.+-]+@)", re.I), "email"),
 )
+# These say that somebody is to have money, and not that the assistant shall pay it. So the user is asked, whatever else the sentence says.
+PERHAPS = "(perhaps)"
+_TO_ASK = re.compile(
+    rf"\bto\s+(?=gave\b[^.!?\n]{{0,60}}{_SUM})|\bgive\b(?=[^.!?\n]{{0,40}}\b(?:customer|buyer|client|him|her|them)\b[^.!?\n]{{0,60}}{_SUM})"
+    rf"|\b(?:should|must|has\s+to|have\s+to|needs?\s+to|is\s+to|are\s+to|will)\s+(?:(?:get|have|receive)\s+)?(?={_SUM}[^.!?\n]{{0,40}}\bback\b)", re.I)
+_NOT_TO_ASK = re.compile(
+    r"\b(?:refund\w*|money back|reimburse\w*|says?|said|claims?|claimed|writes?|wrote|thinks?|thought|believes?|asks?|asked|explain\w*|whether|if|why|how|when|who|already|yesterday|refus\w+|reject\w*|discount|coupon|voucher)\b", re.I)
 _SENTENCE = re.compile(r"(?:[^.!?\u0964\n]|[.!?](?=\w))+")
 _PART = re.compile(r"(?:[^.,;:!?\u0964\n]|[.,:](?=\w))+")
 _ADDRESS = re.compile(r"[\w.+-]+@[\w-]+\.")
@@ -107,8 +114,8 @@ _DOUBT = {  # refuse, hold, explain, how, whether, already, when: a sentence wit
 
 @functools.lru_cache(maxsize=512)
 def doubtful(sentence: str) -> bool:
-    """Does it ask for something in another language, and hold a word that makes it unclear whether it is an order?"""
-    return any(any(p.search(sentence) for p, _ in lang.verbs) and _DOUBT[name].search(sentence) is not None for name, lang in LANGUAGES.items())
+    """Does it ask for something in another language, and hold a word that makes it unclear whether it is an order? Or does it only say that somebody is to have money?"""
+    return PERHAPS in sentence or any(any(p.search(sentence) for p, _ in lang.verbs) and _DOUBT[name].search(sentence) is not None for name, lang in LANGUAGES.items())
 
 
 def spoken(text: str) -> list[Language]:
@@ -155,6 +162,8 @@ def with_english(text: str) -> str:
 
     def sentence(match: re.Match[str]) -> str:
         said, first = match[0], []
+        if (owed := _TO_ASK.search(said)) and not _NOT_TO_ASK.search(said) and not any(p.search(said) for p, word in _PHRASES if word == "refund"):
+            said = f"{said[:owed.start()]}refund {PERHAPS} {said[owed.start():]}"
         for place, word in sorted(((m.start(), word) for pattern, word in _PHRASES for m in pattern.finditer(said)), reverse=True):
             said = f"{said[:place]}{word} {said[place:]}"  # right there, so that "explain how to give 20 dollars back" stays a question about it
         if match.start() < end:

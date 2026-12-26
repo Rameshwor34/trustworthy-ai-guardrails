@@ -9,7 +9,7 @@ from dataclasses import dataclass, replace
 from typing import Any
 
 from behest_gate.models import SourceRef
-from behest_gate.normalize import SHORT_CODE, canonical, contains_token, extract, leaves, occurs
+from behest_gate.normalize import SHORT_CODE, Lines, canonical, contains_token, extract, leaves, occurs
 
 MOST_CHARACTERS, MOST_READS, MOST_CODES = 5_000_000, 10_000, 5_000  # more would make each decision slow
 
@@ -86,6 +86,7 @@ class SessionLedger:
         self.sent: list[tuple[str, str]] = []  # to whom, and which text: every text that left with a call
         self._reads: list[Read] = []
         self._size = 0
+        self._lines: dict[str, Lines] = {}  # each text once, taken apart
 
     def __len__(self) -> int:
         return len(self._reads)
@@ -116,10 +117,12 @@ class SessionLedger:
         place = 0
         while self._size > MOST_CHARACTERS and place < len(self._reads) - 1:
             self._size -= len(self._reads[place].text)
+            self._lines.pop(self._reads[place].text, None)
             self._reads[place] = replace(self._reads[place], text="", asked="", parts=())
             place += 1
         if len(self._reads) > MOST_READS:  # many small ones: keep what is private, and the newest
             half = len(self._reads) - MOST_READS // 2
+            self._lines.clear()
             self._reads = [r for r in self._reads[:half] if r.private][-MOST_READS // 2:] + self._reads[half:]
 
     def record_sent(self, who: str, text: str) -> None:
@@ -154,12 +157,20 @@ class SessionLedger:
             if any(s == r.collection or any(contains_token(s, n) for n in r.names) for s in wanted)
         ]
 
+    def _apart(self, text: str) -> Lines:
+        lines = self._lines.get(text)
+        if lines is None:
+            lines = self._lines[text] = Lines(text)
+        return lines
+
+    def values(self, kind: str, reads: list[Read]) -> list[str]:
+        """All values of one kind in these reads."""
+        return self._apart(reads[0].text).all(kind) if len(reads) == 1 else extract(kind, "\n".join(r.text for r in reads))
+
     def find(self, value: Any, kind: str = "text", reads: Iterable[Read] | None = None) -> list[SourceRef]:
         found = []
         for read in self._reads if reads is None else reads:
-            for number, line in enumerate(read.text.splitlines() or [read.text], 1):
-                if occurs(value, line, kind, page=True):
-                    found.append(
-                        SourceRef(source_id=read.source_id, tool=read.tool, line_number=number, line=line.strip()[:300])
-                    )
+            lines = self._apart(read.text)
+            for number in lines.holding(value, kind):
+                found.append(SourceRef(source_id=read.source_id, tool=read.tool, line_number=number + 1, line=lines.lines[number].strip()[:300]))
         return found

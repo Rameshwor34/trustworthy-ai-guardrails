@@ -1,10 +1,14 @@
 {
   "name": "behest-client",
-  "version": "5.0.0",
-  "private": true,
+  "version": "5.1.0",
   "description": "Talks to a local Behest service. No dependencies.",
   "license": "MIT",
+  "author": "Rameshwor Poudel",
+  "repository": { "type": "git", "url": "git+https://github.com/Rameshwor34/trustworthy-ai-guardrails.git", "directory": "clients/typescript" },
   "type": "module",
-  "exports": "./behest.ts",
-  "engines": { "node": ">=22.6" }
+  "main": "./behest.js",
+  "types": "./behest.d.ts",
+  "exports": { ".": { "types": "./behest.d.ts", "default": "./behest.js" } },
+  "files": ["behest.js", "behest.d.ts"],
+  "engines": { "node": ">=18" }
 }
