@@ -297,8 +297,9 @@ def explain(manifest: Manifest, facts: dict[str, Any]) -> str:
             lines.append(f"  has a limit from your records: {', '.join(spec.limits)}")
         if not spec.triggers:
             lines.append("  WARNING: no triggers, so no message can ask for it")
-        if spec.payload and spec.outbound is None and any(spec.kind(a) in ("email", "account") for a in spec.authority):
-            lines.append("  WARNING: \"outbound\" does not name who receives the text, so private data is not watched here")
+        unwatched = [a for a in spec.authority if spec.kind(a) in ("email", "account") and a not in spec.receivers]
+        if spec.payload and unwatched:
+            lines.append(f"  WARNING: \"outbound\" does not name {', '.join(unwatched)}, so private data for these receivers is not watched here")
         if spec.undo is None:
             lines.append("  Tip: say with \"undo\" whether it can be taken back. The user then sees it in each question")
     owner = facts.get("owner")

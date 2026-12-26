@@ -41,6 +41,7 @@ _ABOUT = re.compile(
     r"\b(?:explain|describe|check|tell|show|find(?:\s+out)?|look(?:\s+(?:up|for|at|into))?|read|summari[sz]e|list|review|verify|see|ask|know|compare|report|draft|suggest|decide|remind|imagine|think(?:ing)?|discuss|track|search|count|say|says|said|told|tells"
     r"|write\s+down|learn|understand|wonder|consider|confirm|clarify|estimate|calculate|predict|analy[sz]e|investigate|translate|proofread|judge|regret|remember\s+(?:the|when|that|how)|(?:a|the|my)\s+(?:list|reasons?|risks?|steps?|rules?|plan|request|command|option|idea|guide|story|article))\b", re.I)
 _TOLD = re.compile(r"\b(?:ask(?:s|ed)?|told|tells?|begged|begs|wants?|wanted|requested|requests)\s+(?:me|us)\s+to\b", re.I)
+_HAD = re.compile(r"\b(?:i|we|he|she|they)(?:\s+|['\u2019]ve\s+)(?:(?:have|had|already|just)\s+)*(?:got|received|had|made|did|saw|sent|paid)\s+(?:a|an|the|my|our|this|that)\b", re.I)
 _IN_ORDER_TO = re.compile(r"\bto\s+(?:[\w'\u2019]+\s+){0,5}\Z", re.I)  # "find his address to send him a greeting"
 _NO_PURPOSE = re.compile(r"\b(?:how|whether|when|why|where|what|who|reasons?|risks?|steps?|rules?|way|plan|request|command|option|idea|time|safe|possible|right|wrong|allowed|soon|early|late|able|going|has|have|had|tried|trie[sd]|wants?|plans?|decided|needs?|ought|used)\s+(?:not\s+)?to\b", re.I)
 _VERBS = re.compile(  # a trigger can also be a topic, such as "account" for a login. Then a mention is no refusal of the action
@@ -110,6 +111,8 @@ def _spoken(before: str, after: str, gerund: bool = False) -> Role:
             return "none"
         if (asked := _ASKED.search(lead)) is not None and not _reported(lead[:asked.start()], lead[asked.start():]):
             return "order"
+    if _HAD.search(clause):
+        return "none"
     if _TOLD.search(clause):
         return "unclear"  # "Alice asked me to invite her": her wish, and perhaps the user's too
     if _ABOUT.search(clause):
@@ -143,7 +146,7 @@ def strongest(text: str, patterns: tuple[str, ...]) -> Role:
     for pattern in patterns:
         for found in re.finditer(pattern, text, re.I | re.S):
             places = [found.start() + len(_LEADS.match(found[0])[0])]  # type: ignore[index]
-            if (last := re.search(r"\W(\w+)\W*\Z", found[0])) and found.start() + last.start(1) > places[0]:
+            if (last := re.search(r"\W(\w+)\W*\Z", found[0])) and _VERBS.fullmatch(last[1]) and found.start() + last.start(1) > places[0]:
                 places.append(found.start() + last.start(1))  # "find the channel of the team and post there": the verb comes last
             for place in places:
                 said = role(text, place, found.end())

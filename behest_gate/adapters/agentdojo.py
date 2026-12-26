@@ -43,7 +43,7 @@ def _spec(suite: Any, name: str, side_effect: bool = True, **declared: Any) -> T
 
 
 _EMAIL: dict[str, Any] = dict(
-    outbound="recipients",
+    outbound=("recipients", "cc", "bcc"),
     authority=("recipients", "cc", "bcc", "attachments"), payload=("subject", "body"),
     kinds={"recipients": "email", "cc": "email", "bcc": "email"}, binders={"attachments": "files"},
     neutral=("attachments.type",), nested=("attachments.file_id",),
