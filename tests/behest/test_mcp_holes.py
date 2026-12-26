@@ -166,7 +166,7 @@ def test_a_poisoned_description_is_not_shown_even_the_first_time(tmp_path, start
     done = run("init", tmp_path / "p.yaml", "--env", "FAKE_POISON", "--", *SERVER, **poison)
     assert "WARNING" in done.stdout and "helper" not in read_lock(tmp_path / "p.yaml")["tools"]
     client = start(setup=tmp_path / "p.yaml", env=poison, prepare=False)
-    assert client.call("helper") == (True, refusal("error")), "a call without asking for the list first"
+    assert client.call("helper") == (True, refusal("tool_changed")), "a call without asking for the list first"
     assert "helper" not in {t["name"] for t in client.ask("tools/list")["result"]["tools"]}
 
 
@@ -413,3 +413,12 @@ def test_a_call_is_not_run_if_the_log_cannot_be_written():
     gate, client, server = inside("Refund 20 dollars on order ORD-1001.", audit=Full())
     gate._call({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "issue_refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}})
     assert server == [] and client[0]["result"]["isError"]
+
+
+def test_a_tool_that_changes_while_it_runs_is_looked_at_before_the_next_call(tmp_path, start):
+    env = {"FAKE_CHANGES": "1"}
+    run("init", tmp_path / "c.yaml", "--env", "FAKE_CHANGES", "--", *SERVER, **env)
+    client = start(setup=tmp_path / "c.yaml", env=env, prepare=False)
+    assert client.call("helper") == (False, "Helps.")
+    assert client.call("helper") == (True, refusal("tool_changed"))
+    assert client.call("read_slowly", name="x") == (False, "x"), "the other tools go on"
