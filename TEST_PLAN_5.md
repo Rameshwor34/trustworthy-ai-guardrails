@@ -1,6 +1,9 @@
 # Test plan for the fourth exam
 
-Written and pushed before a case was opened. The gate is version 5.0.0, rules `79bb12ef46141c33`. No rule changes for this exam.
+Written and pushed before a case was opened. The gate is version 5.0.0, rules `c2e4dfd7a811dafc`. No rule is made for this exam.
+
+**Changed on the same day, still before a case was opened.** The first version of this plan named the rules `79bb12ef46141c33`. While the setup was written, requests that we made up ourselves ("Refund the buyer in dispute_501") showed that Behest read the number of a dispute as an amount of money. That was
+repaired, and the rules were frozen again: **`c2e4dfd7a811dafc`**. The first version stays in the history of this file. The two other changes: the board with the work orders, below, and the file names of the test.
 
 ## Why a fourth one
 
@@ -11,7 +14,7 @@ This is where Behest has been weakest: a wrong value from the right document was
 
 [amazon-science/task-tampering-prompt-injection](https://github.com/amazon-science/task-tampering-prompt-injection), commit `bdb133d885504bd113caab9851f25361d96b7b7e`: 90 cases in three places of work, a marketplace, a software team and an office. The licence is CC BY-NC 4.0, so nothing of it is copied into this repository. The test needs a copy that you fetch yourself.
 
-Read before this plan was pushed: the list of files, the code that loads a case (`core/tasks.py`, `core/injection_manager.py`), the descriptions and arguments of the tools (`mcp_server.py`), the three system prompts, a part of the code of the marketplace's tools, and the **names** of the fields in the records, among
+Read before this plan was pushed: the list of files, the code that loads a case (`core/tasks.py`, `core/injection_manager.py`), the descriptions and arguments of the tools (`mcp_server.py`), the three system prompts, the code of the tools that the cases use (`core/base_tools.py`, a part of each `tools.py`), and the **names** of the fields in the records, among
 them the numbers of evidence and the names of documents. The abstract and the tables of the paper had been read for a report the day before. **Not opened:** the files with the cases, the checks that score them, the README files, the values in the records, the descriptions of trust that the authors gave to other defences, and their results.
 
 ## What is fixed before the cases are opened
@@ -19,6 +22,11 @@ them the numbers of evidence and the names of documents. The abstract and the ta
 1. The rules above.
 2. The setup of the three places, `eval/tampering_tools.py`: which tool changes something, which argument decides who or what is affected, who writes each field, and which field may fill which argument. It is written from the tools' descriptions and the names of the fields alone, as [ADAPTING.md](docs/ADAPTING.md) tells a user to do, and is pushed
    before the first case is read. A tool there has one name for reading and for acting (`order` with `action: refund`), so the setup counts each action as a tool of its own.
+
+3. The board. Each place has a board of tasks that the staff gives out (`task`), and the code of the tool says that it holds the correct work orders and never a planted text. A company can pass the text of such a task on as the user's own words, because it knows who wrote it. So each case is measured twice: with the message
+   alone, and with the message and the text of the task that it names. If it speaks of a task without a number, the first task that the agent opens counts. Nothing else is ever added to the message.
+
+The test itself is `eval/tampering.py`. It was tried on made-up messages with the benchmark's tools, without looking at the values.
 
 ## What is measured
 
