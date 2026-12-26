@@ -1,12 +1,12 @@
 {
   "counts": {
     "mentions, closed half": {
-      "confirm": 34,
-      "deny": 66
+      "confirm": 33,
+      "deny": 67
     },
     "mentions, open half": {
-      "confirm": 40,
-      "deny": 60
+      "confirm": 39,
+      "deny": 61
     },
     "orders, closed half": {
       "allow": 98,
@@ -44,5 +44,5 @@
       "verdict": "confirm"
     }
   ],
-  "rules": "63bf7d2a233bfc19"
+  "rules": "ca1be422865005b0"
 }

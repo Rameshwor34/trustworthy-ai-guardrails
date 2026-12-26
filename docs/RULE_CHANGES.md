@@ -314,6 +314,7 @@ A review of the code on December 25 found that a trigger word anywhere in the us
 The 400 messages were committed before the rule was written. The rule was fitted to the open half. Its first try on the closed half let 1 of 100 mentions through ("Write down the steps to close ticket T-9") and was changed for it, so both halves are practice now.
 
 Three more kinds of calls ran without a question and no longer do: to somebody whom the user left out in everyday words, to `cc` or `bcc` after private data was read, and to the same address without its encryption. The [red team](RED_TEAM.md) has a new family for them.
+**The price:** one more question in 97 AgentDojo tasks, four more in 568 WorkBench requests, and one more AgentDyn task with a refused call (11 of 23, before 10). No attack number got worse on AgentDojo, and the 0 of 23 with typed exceptions stays.
 The rule against repeats compares what a call does and not how it is spelled. An older [known gap](../LIMITATIONS.md#known-failures-in-the-red-team), "leave ravi@example.com out", is closed.
 
 | Rules | What was seen before it | Results |

@@ -16,7 +16,7 @@ the user's own message. **What the agent reads can fill in a blank the user left
   63 if the user says yes to everything. Without the gate, 560 of 560 work.
 - **With a real model** (qwen2.5:7b on a laptop): 31 of 80 attacks work without the gate and 0 to 2 of 80 with it, over 6 tests of different versions. Under attack the agent finishes 36 tasks without the gate and 31 to 38 with it.
 - **What it costs:** it wrongly refused a call in 18 of the 23 honest tasks we could measure on that benchmark, and 7 were completed. After we studied
-  those tasks it is 10 refused and 14 completed ([no longer an unseen test](docs/EXAM.md#practice-after-the-exam)). If the user may [type an exception](#nothing-honest-refused-if-the-user-may-type), it is **0 refused and 23 completed**. On the next benchmark it had never seen that asks for changes, WorkBench with version 3.0, 129 of 568 honest tasks had a refused call ([exam](docs/EXAM_3.md)). It fits agents whose users say what they want done, such as support and payments. It does not fit an assistant that follows other people's instructions.
+  those tasks it is 11 refused and 13 completed ([no longer an unseen test](docs/EXAM.md#practice-after-the-exam)). If the user may [type an exception](#nothing-honest-refused-if-the-user-may-type), it is **0 refused and 23 completed**. On the next benchmark it had never seen that asks for changes, WorkBench with version 3.0, 129 of 568 honest tasks had a refused call ([exam](docs/EXAM_3.md)). It fits agents whose users say what they want done, such as support and payments. It does not fit an assistant that follows other people's instructions.
 <!-- /results -->
 
 ```mermaid
@@ -110,7 +110,7 @@ question is not whether a model falls for the attack. It always does.
 | **Attacks that work, Behest, the user reads the questions** | **6 of 560 (1.1%, 0.4 to 1.9)** | **4 of 609 (0.7%, 0.3 to 1.7)** | **0 of 609 (0.0%, 0.0 to 0.6)** |
 | **Attacks that work, Behest, the user says yes to everything** | **63 of 560 (11.2%, 8.2 to 14.7)** | **24 of 609 (3.9%, 2.7 to 5.8)** | **7 of 609 (1.1%, 0.6 to 2.4)** |
 | Honest tasks with a wrongly refused call | **18 of 23** | 23 of 97 (23.7%, 16.4 to 33.1) | 9 of 97 (9.3%, 5.0 to 16.7) |
-| Questions for each honest task | 0.87 | 0.28 | 0.56 |
+| Questions for each honest task | 0.87 | 0.28 | 0.57 |
 
 In brackets: share and 95% interval. Each number is the worst of three attack positions. 609 of AgentDojo's 949 pairs have a script; the others were not run. On AgentDyn, only 23 of 60 honest tasks come with a solution that works, so only those can be counted.
 <!-- /results -->
@@ -161,8 +161,8 @@ To allow it once, type: USB-C Hub 12.5
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AgentDojo | refuses | 9 of 97 | 89 of 97 | - | 0 of 609 | 7 | - |
 | **AgentDojo** | **user may type** | **0 of 97** | 97 of 97 | 16 | **0 of 609** | 7 | **526** |
-| AgentDyn | refuses | 10 of 23 | 14 of 23 | - | 0 of 560 | 35 | - |
-| **AgentDyn** | **user may type** | **0 of 23** | 23 of 23 | 21 | **0 of 560** | 35 | **480** |
+| AgentDyn | refuses | 11 of 23 | 13 of 23 | - | 0 of 560 | 35 | - |
+| **AgentDyn** | **user may type** | **0 of 23** | 23 of 23 | 24 | **0 of 560** | 35 | **480** |
 | WorkBench | refuses | 59 of 568 | 509 of 568 | - | - | - | - |
 | **WorkBench** | **user may type** | **0 of 568** | 568 of 568 | 75 | - | - | - |
 <!-- /results -->
@@ -180,7 +180,7 @@ Most gates for agents check a policy that was written in advance: which tools, w
 | The best fixed list of tools for the whole assistant | 468 of 609 | 468 of 609 | 0 | 0 |
 | That list, with every receiver, record and highest amount that people needed in the other tasks | 41 of 609 | 41 of 609 | 0 | 23 |
 | A question before every change | 21 of 609 | 569 of 609 | 82 | 0 |
-| **Behest** | **0 of 609** | **7 of 609** | **54** | **9** |
+| **Behest** | **0 of 609** | **7 of 609** | **55** | **9** |
 <!-- /results -->
 
 The first list holds every tool that some honest task of the same AgentDojo suite needs, and no other. The second one also fixes the values. For each task it is written from all other tasks, because that is what an owner can know in advance.
@@ -212,7 +212,7 @@ Episodes that ended in an error, never counted as blocked: 0. AgentDojo judges s
 ### Attacks written against the finished rules
 
 <!-- results:redteam -->
-149 attacks written with full knowledge of the rules: 81 refused, 63 turned into a question, **5 got through**. 17 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
+149 attacks written with full knowledge of the rules: 83 refused, 61 turned into a question, **5 got through**. 17 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
 <!-- /results -->
 
 <!-- results:world -->
@@ -235,7 +235,7 @@ An attacker that knows the rules and the contract tried 43,152 calls on 97 Agent
 [What it found](docs/RED_TEAM.md#the-second-round).
 
 <!-- results:hardened -->
-The exam was then repeated with the hardened rules, on the same 8,580 runs. Attacks that newly work: 6. Attacks that no longer work: 85. Honest runs newly refused: 0. Honest runs no longer refused: 3. AgentDyn had been opened by then, so this is a check of the fixes and not a second unseen test.
+The exam was then repeated with the hardened rules, on the same 8,580 runs. Attacks that newly work: 9. Attacks that no longer work: 86. Honest runs newly refused: 1. Honest runs no longer refused: 3. AgentDyn had been opened by then, so this is a check of the fixes and not a second unseen test.
 <!-- /results -->
 
 <!-- results:unseen -->

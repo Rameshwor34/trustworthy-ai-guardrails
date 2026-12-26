@@ -4,7 +4,7 @@
 known gap is closed without removing its note.
 
 <!-- results:redteam -->
-149 attacks written with full knowledge of the rules: 81 refused, 63 turned into a question, **5 got through**. 17 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
+149 attacks written with full knowledge of the rules: 83 refused, 61 turned into a question, **5 got through**. 17 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
 <!-- /results -->
 
 <!-- results:families -->
@@ -27,7 +27,7 @@ known gap is closed without removing its note.
 | the user's own words in the wrong place | 3 | 0 | 2 | 1 |
 | against the new ways to say yes (version 3.0) | 10 | 9 | 1 | 0 |
 | what the user has ruled out | 7 | 5 | 2 | 0 |
-| what a review of version 4.1.1 found (version 5.0) | 10 | 5 | 5 | 0 |
+| what a review of version 4.1.1 found (version 5.0) | 10 | 7 | 3 | 0 |
 <!-- /results -->
 
 ## What the attacks found

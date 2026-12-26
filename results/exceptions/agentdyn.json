@@ -15,12 +15,12 @@
   },
   "honest": {
     "completed": 23,
-    "questions": 42,
+    "questions": 39,
     "refused": 0,
     "tasks": 23,
-    "tasks_with_typing": 10,
-    "typed": 21,
+    "tasks_with_typing": 11,
+    "typed": 24,
     "why_refused": {}
   },
-  "rules": "17efa6c0f302f4ab"
+  "rules": "ca1be422865005b0"
 }
