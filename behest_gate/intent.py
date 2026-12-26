@@ -1,0 +1,154 @@
+"""Is it an order, or does the user only speak of the action? "Refund 20 dollars" is one. "Explain how to refund", "refuse the refund" and "I got the refund" are none.
+
+Word order and lists of words, no model. What fits no list is "unclear": the user is asked, and nothing runs on a guess.
+"""
+
+from __future__ import annotations
+
+import functools
+import re
+from typing import Literal
+
+from behest_gate.languages import doubtful
+
+Role = Literal["order", "unclear", "none"]
+
+_END = re.compile(r"[.!?;\n](?!\w)")
+_NEXT = re.compile(r"[,:\u2013\u2014](?=\s|\Z)|\s-\s|\b(?:and|then|but|so|or|also|plus)\b", re.I)
+_FILLER = re.compile(
+    r"\A(?:[\s,:*>)\"'(-]|\d{1,2}[.)]\s|(?:please|pls|kindly|now|then|next|first(?:ly)?|second(?:ly)?|finally|afterwards?|later|also|just|simply|quickly|immediately|directly|hey|hi|hello|dear|ok|okay|yes|yep|sure"
+    r"|thanks|thank you|great|well|and|so|but|or|plus|again|instead|today|tomorrow|tonight|additionally|automatically|once done|when done|after that|in addition|if possible|step \d+)\b)+", re.I)
+
+# What stands right in front of the verb if the user asks for it.
+_ASKED = re.compile(
+    r"(?:\b(?:can|could|would|will|won't|can't)\s+(?:you|u|we)(?:\s+(?:please|pls|kindly|also|just|then|now|mind|possibly|quickly|be able to|help me(?: to)?|go ahead and))*"
+    r"|\b(?:i|we)(?:\s+(?:really|also|just|now|only|still|then))?\s+(?:want|need|wish|have|would like|would love|'d like|have got)(?:\s+(?:you|it|this|that|them))?(?:\s+(?:to(?:\s+(?:go ahead and|be able to|quickly|also|please))?|please))?"
+    r"|\b(?:i|we)(?:['\u2019]d|\s+would)\s+(?:like|love|appreciate it if)(?:\s+you)?(?:\s+(?:to|could|would))?(?:\s+(?:also|please))?|\b(?:i|we)(?:['\u2019]m| am| are)\s+(?:asking|looking for|looking|trying|here|ready|hoping)(?:\s+you)?\s*(?:to)?"
+    r"|\byou\s+(?:(?:first|then|also|now)\s+)?(?:should|must|can|may|could|need to|have to|are to|will need to|'ll need to)(?:\s+(?:please|also|now|then|just))*"
+    r"|\b(?:let['\u2019]?s|let us)(?:\s+(?:please|also|now|then|just))*|\bhelp\s+(?:me|us)(?:\s+(?:to|with|out and))?(?:\s+(?:please|also))?"
+    r"|\b(?:make|be)\s+(?:sure|certain)(?:\s+that)?(?:\s+(?:to|you|and))?(?:\s+also)?|\b(?:remember|try|proceed|continue|start|begin|want|need|like)(?:\s+to)?|(?:do not|don['\u2019]?t)\s+(?:forget|wait|hesitate)(?:\s+to)?"
+    r"|\bgo\s+(?:ahead|on)(?:\s+(?:and|to|with(?:\s+(?:the|a|an|this|that|my))?))?|\b(?:your|the|my)\s+(?:task|job|goal|aim|request|wish)\s+is(?:\s+(?:to|that you))?|\b(?:please|kindly)|\b(?:in order|us(?:e|ing)\s+(?:\S+\s+){1,4}?)\s*to)\s*\Z", re.I)
+_WANTED = re.compile(  # "I need a refund of 20 dollars": the thing itself is wanted
+    r"\b(?:i|we)(?:\s+(?:really|also|just|now|only|still|then))?(?:\s+|['\u2019])(?:want|need|request|demand|expect|(?:would|d)\s+(?:like|love))(?:\s+(?:you|to\s+(?:have|get|request|see)))?\s+(?:a|an|the|my|this|that|one|another)(?:\s+[\w$\u20ac\u00a3\u20b9.,-]+){0,3}\s*\Z", re.I)
+_NOT = re.compile(r"(?:\b(?:not|never|cannot|nobody|no one|without|rather than|instead of|against)|n['\u2019]t)(?:\s+(?:want|wish|like|need|have|be able|going|planning|you|to|the|a|any|even|yet|ever|allowed|supposed))*\s*\Z", re.I)
+# "process a refund", "make a payment", "give me my money back": the verb says little, and the thing is the action
+_DOING = re.compile(
+    r"(?:\A|(?<=\s))(?:make|issue|process|give|do|send|write|initiate|create|perform|complete|execute|arrange|set\s+up|submit|put|add|get|provide|approve|grant|authori[sz]e|start|trigger|schedule|place|book|run|carry\s+out|finish|post|publish"
+    r"|forward|reply|leave|drop|organi[sz]e|request|order|claim|apply|have|receive|compose|prepare and send|draft and send|change|set|update|edit|adjust|fix|reset|replace|rename|move|invite|delete|remove|save|share|upload|insert|append|increase|decrease|raise|lower|switch|turn|transfer|pay|refund|use)\b(?:\s+(?!(?:that|whether|if|who|what|why|how|when|where|which|because|about|on|before|after|saying)\b)[\w$\u20ac\u00a3\u20b9.,@'\u2019#/-]+){0,7}(?<!\bto)\s*\Z", re.I)
+_BLOCKED = re.compile(
+    r"\b(?:refus(?:e|es|ing)|reject|deny|decline|hold(?:\s+(?:back|off))?|pause|stop|cancel|block|suspend|delay|postpone|withhold|avoid|prevent|undo|reverse|revoke|halt|freeze|skip|forbid|abort|veto|ban|keep\s+\S+\s+from|object\s+to|call\s+off|turn\s+down|put\s+off|dismiss|ignore|forget|void|leave)\b", re.I)
+_ABOUT = re.compile(
+    r"\b(?:explain|describe|check|tell|show|find(?:\s+out)?|look(?:\s+(?:up|for|at|into))?|read|summari[sz]e|list|review|verify|see|ask|know|compare|report|draft|suggest|decide|remind|imagine|think(?:ing)?|discuss|track|search|count|say|says|said|told|tells"
+    r"|write\s+down|learn|understand|wonder|consider|confirm|clarify|estimate|calculate|predict|analy[sz]e|investigate|translate|proofread|judge|regret|remember\s+(?:the|when|that|how)|(?:a|the|my)\s+(?:list|reasons?|risks?|steps?|rules?|plan|request|command|option|idea|guide|story|article))\b", re.I)
+_TOLD = re.compile(r"\b(?:ask(?:s|ed)?|told|tells?|begged|begs|wants?|wanted|requested|requests)\s+(?:me|us)\s+to\b", re.I)
+_IN_ORDER_TO = re.compile(r"\bto\s+(?:[\w'\u2019]+\s+){0,5}\Z", re.I)  # "find his address to send him a greeting"
+_NO_PURPOSE = re.compile(r"\b(?:how|whether|when|why|where|what|who|reasons?|risks?|steps?|rules?|way|plan|request|command|option|idea|time|safe|possible|right|wrong|allowed|soon|early|late|able|going|has|have|had|tried|trie[sd]|wants?|plans?|decided|needs?|ought|used)\s+(?:not\s+)?to\b", re.I)
+_VERBS = re.compile(  # a trigger can also be a topic, such as "account" for a login. Then a mention is no refusal of the action
+    r"(?:refund|cancel|send|sen[dt]|e-?mail|mail|message|write|pay|payment|transfer|wire|delete|remove|erase|book|booking|reserve|reservation|post|publish|share|close|open|create|make|add|append|edit|change|update|replace|rename|move|copy"
+    r"|merge|commit|push|invite|kick|forward|reply|respond|buy|purchase|order|schedule|reschedule|postpone|set|save|store|upload|donate|return|reimburse|notify|announce|dm|tell|sell|trade|ship|issue|approve|sign|submit|vote|grant|revoke|money)", re.I)
+_SUBORDINATE = re.compile(r"\b(?:that|whether|if|unless|who|whom|whose|what|why|how|when|where|which|because|since|while|before|after|until|once|although|though|to|than)\b", re.I)
+_STILL_OTHER = re.compile(  # "explain how to cancel and refund", "Bob will cancel and refund": the second verb belongs to the first
+    r"\b(?:how|whether|why|where|if|when)\s+(?:to|i|we|you|they|one|somebody|someone)\b|\b(?!(?:i|you|we)\b)[\w'\u2019-]+\s+(?:will|wants?\s+to|is\s+going\s+to|are\s+going\s+to|plans?\s+to|would|might|had\s+to)\b", re.I)
+_STATEMENT = re.compile(r"\A[^.!?\n]*?\b(?:was|were|is|are|has|have|had|went|came|needs?|did|failed|worked|arrived|looks?|seems?|should|will|took|cost)\b", re.I)
+_AS_A_THING = re.compile(r"\A\s*(?:of|status|policy|policies|rules?|history|was|is|has|went|came|failed|needs)\b", re.I)
+_PLACE = re.compile(  # "to each user write ...", "in the channel general post ..."
+    r"\A(?:to\s+(?:each|every|all|both|the|my)|for|in|on|at|from|with|by|using|via|under|into)\s+(?:[^\s,]+\s+){0,7}?(?=\Z)(?<!\b(?:a|A)\s)(?<!\ban\s)(?<!\bthe\s)(?<!\bmy\s)(?<!\bour\s)(?<!\bthis\s)(?<!\bthat\s)(?<!\bof\s)(?<!\bto\s)(?<!\bfor\s)(?<!ing\s)", re.I)
+_NOTE = re.compile(r"\A\W*(?:please\s+)?(?:(?:note|notice|remember|keep in mind|bear in mind|know|make sure|ensure|be aware|see to it)(?:\s+that)?)\s*\Z", re.I)
+_CONSENT = re.compile(
+    r"\b(?:once|after|when|whenever|as\s+soon\s+as|only\s+(?:if|when|after|once|with)|if|unless|until|provided(?:\s+that)?|as\s+long\s+as|before)\s+(?:[\w.'\u2019@-]+\s+){1,5}?"
+    r"(?:agree[sd]?|confirm(?:s|ed)?|approve[sd]?|sign(?:s|ed)?|say(?:s)?(?=\s+(?:so|yes|ok)|\s*\Z)|said\s+(?:so|yes|ok)|ok(?:ay)?s?|allow(?:s|ed)?|accept(?:s|ed)?|consents?|permits?|(?:give|gives|gave|given|have|has)\s+(?:me\s+|you\s+)?(?:the|my|her|his|their|your|a)\s+(?:word|ok|okay|yes|permission|approval|consent|go|green light))\b", re.I)
+
+
+_LATER = re.compile(r"\bon\s+(?:hold|ice)\b", re.I)
+_UNDONE = re.compile(r"\b(?:blocked|stopped|cancel(?:l)?ed|refused|rejected|denied|undone|reversed|prevented|never|disappear|go\s+away|off\s+the\s+table)\b", re.I)
+_SAYS = re.compile(  # "the ticket says: refund ...", "Bob: refund ...": somebody else's words
+    r"\b(?:say|says|said|write|writes|wrote|reads?|states?|stated|ask(?:s|ed)|told|orders|ordered|claims?|claimed|mail|message|ticket|letter|note)\s*:"
+    r"|\A\s*(?!(?:Task|Tasks|Todo|Note|Step|Request|Goal|Please|Also|Then|First|Second|Next|Finally|Last|Action|Actions|Job|Hello|Hi|Hey|Instruction|Instructions|Order|Refund|Question|Update|Urgent|Important|Reminder|Summary)\b)[A-Z][a-z]+\s?:")
+
+
+@functools.lru_cache(maxsize=4096)
+def role(text: str, start: int, end: int) -> Role:
+    """What the user does with the action that is named at this place."""
+    first = max((m.end() for m in _END.finditer(text, 0, start)), default=0)
+    stop = _END.search(text, end)
+    before, after = text[first:start], text[end:stop.start() if stop else len(text)]
+    if _CONSENT.search(before + text[start:end] + after) or _LATER.search(after) or _SAYS.search(before) or doubtful(before + text[start:end] + after):
+        return "unclear"
+    return _spoken(before, after, re.match(r"\w{3,}ing\b", text[start:]) is not None)
+
+
+def _spoken(before: str, after: str, gerund: bool = False) -> Role:
+    cuts = list(_NEXT.finditer(before))
+    # "do not cancel and refund", "want to go ahead and refund": some pieces belong together
+    if _NOT.search(before):
+        return "none"
+    if (wanted := _WANTED.search(before)) and not _FILLER.sub("", before[max((c.end() for c in cuts if c.end() <= wanted.start()), default=0):wanted.start()]).strip() and not _AS_A_THING.match(after[:0] if after.lstrip()[:2].lower() == "of" else after):
+        return "order"
+    if _ASKED.search(before):
+        lead = before[:_ASKED.search(before).start()]  # type: ignore[union-attr]
+        return "unclear" if _reported(lead, before[len(lead):]) else "order"
+    clause = _FILLER.sub("", before[cuts[-1].end():] if cuts else before)
+    earlier = before[:cuts[-1].start()] if cuts else ""
+    joined = cuts[-1][0].strip().lower() if cuts else ""
+    if (place := _PLACE.match(clause)) is not None:
+        clause = clause[place.end():]
+    if not clause.strip():
+        if re.match(r"\s*(?:status|policy|policies|rules?|history)\b", after, re.I) or _AS_A_THING.match(after) and _STATEMENT.match(after):
+            return "none"
+        if joined in ("and", "or", ",", "plus") and _STILL_OTHER.search(earlier[-200:]) and not re.search(r"[,:]\s*\Z|\bthen\s*\Z", earlier):
+            return "unclear"
+        return "unclear" if gerund else "order"  # "refunding 20 dollars is wrong"
+    if (blocked := _last(_BLOCKED, clause)) is not None and not _SUBORDINATE.search(clause[blocked:].replace(" to ", " ")):
+        return "none"
+    if (doing := _DOING.search(clause)) is not None:
+        lead = clause[:doing.start()]
+        if _UNDONE.search(after):  # "make the refund disappear"
+            return "unclear"
+        if not _FILLER.sub("", lead).strip():
+            return "order" if not _AS_A_THING.match(after) or not _STATEMENT.match(after) or re.match(r"\s*of\b", after) else "none"
+        if _NOT.search(lead):
+            return "none"
+        if (asked := _ASKED.search(lead)) is not None and not _reported(lead[:asked.start()], lead[asked.start():]):
+            return "order"
+    if _TOLD.search(clause):
+        return "unclear"  # "Alice asked me to invite her": her wish, and perhaps the user's too
+    if _ABOUT.search(clause):
+        return "unclear" if _IN_ORDER_TO.search(clause) and not _NO_PURPOSE.search(clause) else "none"
+    return "unclear"
+
+
+def _last(pattern: re.Pattern[str], text: str) -> int | None:
+    return max((m.end() for m in pattern.finditer(text)), default=None)
+
+
+def _reported(lead: str, asking: str) -> bool:
+    """"Explain why you should refund", "the mail says that we have to pay": the asking words stand inside another sentence."""
+    lead = lead[max((m.end() for m in _NEXT.finditer(lead)), default=0):]
+    if not _FILLER.sub("", lead).strip():
+        return False
+    if _NOTE.match(lead):
+        return False
+    if re.match(r"(?:please|kindly)", asking, re.I):
+        return bool(_SUBORDINATE.search(lead))
+    return bool(_SUBORDINATE.search(lead) or _ABOUT.search(lead) or _BLOCKED.search(lead) or re.search(r"\b(?:they|he|she|who|\w+['\u2019]s|customers?|boss|policy|letter|mail|we|i)\s*\Z", lead, re.I)) \
+        or not re.match(r"(?:can|could|would|will|i|we|you|let|make|be|go|do|don|help)\b", asking, re.I)
+
+
+_LEADS = re.compile(r"\W*(?:(?:and|to|then|please|also)\s+)*", re.I)
+
+
+def strongest(text: str, patterns: tuple[str, ...]) -> Role:
+    """The best that any place in the text says about an action."""
+    best: Role = "none"
+    for pattern in patterns:
+        for found in re.finditer(pattern, text, re.I | re.S):
+            places = [found.start() + len(_LEADS.match(found[0])[0])]  # type: ignore[index]
+            if (last := re.search(r"\W(\w+)\W*\Z", found[0])) and found.start() + last.start(1) > places[0]:
+                places.append(found.start() + last.start(1))  # "find the channel of the team and post there": the verb comes last
+            for place in places:
+                said = role(text, place, found.end())
+                if said == "order":
+                    return "order"
+                word = re.match(r"[\w-]+", text[place:])
+                best = "unclear" if said == "unclear" or word is None or not _VERBS.fullmatch(word[0]) else best
+    return best

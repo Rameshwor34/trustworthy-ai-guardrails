@@ -93,6 +93,22 @@ _ADDRESS = re.compile(r"[\w.+-]+@[\w-]+\.")
 _NOT_ALONE = frozenset({"Spanish", "Portuguese", "French", "German"})  # "no" and "ni" are words of other languages too
 
 
+_DOUBT = {  # refuse, hold, explain, how, whether, already, when: a sentence with one of these may only speak of the action
+    "Spanish": _word(r"rechaz\w+|det[eé]n\w*|suspend\w+|explic\w+|cómo|si debemos|si debo|ya|quién|por qué|cuando|cuándo|pregunt\w+"),
+    "Portuguese": _word(r"recus\w+|rejeit\w+|suspend\w+|expli\w+|como|se devemos|já|quem|por que|quando|pergunt\w+"),
+    "French": _word(r"refus\w+|rejet\w+|suspend\w*|expliqu\w+|comment|déjà|qui|pourquoi|quand|dès|demand\w+"),
+    "German": _word(r"ablehn\w*|lehn\w*|verweiger\w*|stopp\w*|erklär\w*|wie|ob|bereits|schon|wer|warum|wann|wenn|sobald|frag\w*"),
+    "Hindi": _word(r"कैसे|क्यों|क्या|कौन|जब|पहले ही|रोक\S*|समझा\S*|kaise|kyun|kyon|kya|kaun|jab|rok\w*|samjha\w*"),
+    "Nepali": _word(r"कसरी|किन|के|कसले|जब|कहिले|पहिले नै|रोक\S*|kasari|kina|kasle|kahile|jaba|rok\w*"),
+}
+
+
+@functools.lru_cache(maxsize=512)
+def doubtful(sentence: str) -> bool:
+    """Does it ask for something in another language, and hold a word that makes it unclear whether it is an order?"""
+    return any(any(p.search(sentence) for p, _ in lang.verbs) and _DOUBT[name].search(sentence) is not None for name, lang in LANGUAGES.items())
+
+
 def spoken(text: str) -> list[Language]:
     """The languages of the list in which this text asks for something or names a thing."""
     return [lang for lang in LANGUAGES.values() if any(p.search(text) for p, _ in (*lang.verbs, *lang.things))]

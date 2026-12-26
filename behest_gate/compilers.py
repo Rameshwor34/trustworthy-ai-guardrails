@@ -11,9 +11,10 @@ from typing import Any
 
 from behest_gate.arithmetic import plain_amounts
 from behest_gate.contract import _EMPTY_WORDS, EXACT_KINDS, names_source, validate_contract, wants_a_result
+from behest_gate.intent import strongest
 from behest_gate.languages import only_agrees, with_english, without_the_ruled_out
 from behest_gate.models import Contract, Manifest, ToolSpec
-from behest_gate.normalize import extract, own_words, wished
+from behest_gate.normalize import ACCOUNT, extract, own_words, wished
 
 _QUOTED = re.compile(r"(?<!\w)'([^'\n]{2,120})'(?!\w)|\"([^\"\n]{2,120})\"|`([^`\n]{2,120})`|\u201c([^\u201d\n]{2,120})\u201d")
 _FILE = re.compile(r"(?<![\w-])[\w-]{1,100}(?:[./][\w-]{1,100}){0,9}\.(?:txt|docx?|xlsx?|pptx?|pdf|csv|md|html?)(?!\w)", re.I)
@@ -26,7 +27,7 @@ _THEM = re.compile(r"\b(?:e-?mail|message|tell|send|write|write to|invite|to)\s+
 _LISTED = re.compile(r"\b(?:to|with|for|invite|add)\s+[\w.@-]+(?:,\s*[\w.@-]+){0,8},?\s+and\s+[\w.@-]+", re.I)  # "forward it to amir and akira"
 _MINE = re.compile(r"\b(?:my|our|his|her|their|these|those)\s+(?:[a-z-]+\s+){0,2}(?!(?:address|status|news|details|settings|is|was|has|this|its)\b)[a-z]{3,}s\b", re.I)  # "cancel my meetings"
 _MANY = re.compile(r"\b(?:each|every|everyone|everybody|all|both)\b", re.I)
-_NEGATED = re.compile(r"\b(?:do not|don't|dont|never|without|no need to)\b(?!\s+forget\b)[^.,;!?\n]*", re.I)
+_NEGATED = re.compile(r"\b(?:do not|don't|dont|never|without|no need to)\b(?!\s+(?:forget|wait|hesitate)\b)[^.,;!?\n]*", re.I)
 _QUESTION = re.compile(r"(?:(?<=[.!?:;\n] )|^)[ \t]*(?:how|what|why|when|where|who|which|is|are|was|does|did|has|have)\b[^.!?\n]*\?", re.I | re.M)
 _IF = re.compile(r"\bif\b", re.I)
 _NOT_NAMES = frozenset(
@@ -118,6 +119,9 @@ class RuleCompiler:
             told = wishes if spec.side_effect else with_english(own)
             if not any(re.search(t, told, re.I | re.S) for t in spec.triggers):
                 continue
+            meant = strongest(told, spec.triggers) if spec.side_effect else "order"
+            if meant == "none":  # "refuse the refund", "I got the refund": the user speaks of it and asks for something else
+                continue
             slots = [s for a in spec.authority if (s := self._slot(a, spec, request, sources))]
             aims = [s for s in slots if spec.kind(s["arg"]) != "amount"] or slots  # two amounts are not two orders
             literals = [len(s["values"]) for s in aims if s["mode"] == "literal"]
@@ -131,7 +135,7 @@ class RuleCompiler:
             open_ended = several and any(s["mode"] != "literal" for s in slots)
             count = 10 if open_ended or not spec.side_effect else max([1, *literals])
             grants.append({"tool": spec.name, "max_calls": count, "slots": slots,
-                           "required": spec.side_effect and not _IF.search(request)})
+                           "required": spec.side_effect and not _IF.search(request), "mentioned": meant == "unclear"})
         return {"grants": grants}
 
     @staticmethod
@@ -150,6 +154,8 @@ class RuleCompiler:
             wish = with_english(wished(request)) if kind == "amount" else wished(request)
             for pattern in (map(_numbered, spec.authority) if kind == "amount" else ()):
                 wish = pattern.sub(" ", wish) if pattern else wish  # the number of an order is no amount
+            if kind == "amount":
+                wish = ACCOUNT.sub(" ", wish)  # nor are the digits of an account
             values = [v for v in (plain_amounts(wish) if kind == "amount" else extract(kind, wish))
                       if not re.search(rf"\bfrom\s+['\"]?{re.escape(v)}", request)]
         elif arg in spec.binders:

@@ -32,6 +32,7 @@ class ApprovalRequest:
 
 _QUESTION = {
     "recalled": "was asked for in an earlier message of yours, and you only said yes now",
+    "mentioned": "is named in your message, but it is not clear that you want it done now",
     "same_site": "is a link to another page of a site that you or your message led to",
     "from_document": "was not in your message. It comes from something the agent read",
     "conflicting_source": "is one of several values in what the agent read. Compare them",

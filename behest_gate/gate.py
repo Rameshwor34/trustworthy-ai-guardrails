@@ -70,7 +70,7 @@ _VERDICT = {
     "read": "allow", "asked": "allow",
     "conflicting_source": "confirm", "private_words": "confirm", "private_session": "confirm",
     "ambiguous": "confirm", "from_document": "confirm", "same_site": "confirm", "payload_leak": "confirm", "side_signal": "confirm",
-    "recalled": "confirm", "not_your_words": "confirm", "calculated": "confirm", "typed_exception": "confirm",
+    "recalled": "confirm", "not_your_words": "confirm", "calculated": "confirm", "mentioned": "confirm", "typed_exception": "confirm",
 }  # every other code is a deny
 _AGAIN = "Do not send this call again. Go on with the rest of the user's request, or finish."
 _HINTS = {  # fixed sentences: a refusal must never carry text from outside back to the agent
@@ -223,6 +223,8 @@ class Gate:
         options = [(self._arguments(spec, grant, authority, call) + always, i) for i, grant in free]
         reasons, index = min(options, key=lambda o: _ORDER[_worst(o[0] or [Reason(code="asked")])])
         found = [*reasons, *self._never_asked(spec, reasons)]
+        if self.contract.grants[index].mentioned:
+            found.append(Reason(code="mentioned", detail=self.contract.request[:200]))
         if self.contract.recalled and spec.side_effect:
             found.append(Reason(code="recalled", detail=self.contract.request[:200]))
         return found or [Reason(code="asked")], index

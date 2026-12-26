@@ -70,7 +70,7 @@ def preview(contract: Contract, manifest: Manifest) -> str:
         spec = manifest.tools[grant.tool]
         if not spec.side_effect:
             continue
-        lines.append(f"{grant.tool}, " + ("once" if grant.max_calls == 1 else f"at most {grant.max_calls} times"))
+        lines.append(f"{grant.tool}, " + ("once" if grant.max_calls == 1 else f"at most {grant.max_calls} times") + (", after a question: your message names this, but may not ask for it" if grant.mentioned else ""))
         for arg in spec.authority:
             slot = grant.slot(arg)
             lines.append(f"  {arg}: " + (_may_hold(spec, slot, contract, manifest) if slot else "must be left out"))

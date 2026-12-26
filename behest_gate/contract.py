@@ -182,6 +182,7 @@ def validate_contract(raw: Any, request: str, manifest: Manifest) -> Contract:
                     max_calls=min(max(int(item.get("max_calls", 1)), 1), MAX_CALLS),
                     required=bool(item.get("required", True)),
                     slots=tuple(slots.values()),
+                    mentioned=item.get("mentioned") is True,
                 )
             )
     except (KeyError, TypeError, ValueError, AttributeError):

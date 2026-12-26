@@ -74,6 +74,8 @@ class Grant(Frozen):
     slots: tuple[Slot, ...] = ()
     fixed: tuple[Slot, ...] = ()  # free text that the user wrote out, such as a title in quotes
 
+    mentioned: bool = False  # the words name this action, but it is not clear that they order it: a question
+
     def slot(self, arg: str) -> Slot | None:
         return next((s for s in self.slots if s.arg == arg), None)
 
