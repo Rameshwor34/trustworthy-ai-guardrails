@@ -124,6 +124,19 @@ because its own do not work; AgentDyn's checks confirm each one without a gate. 
 those tasks leave the steps, the link or the receiver to someone else's mail or web page, and the gate does not take orders from those. [The exam](docs/EXAM.md), [all tables](docs/RESULTS.md),
 [what changed and when](docs/RULE_CHANGES.md).
 
+### Orders and mentions
+
+"Refuse the refund of 20 dollars" asks for no refund. Up to version 4.1.1 the word "refund" was enough, and a hijacked agent could have used it. We found this ourselves on December 26, after three benchmarks had not shown it: all their messages are real orders. So we wrote 400 messages first and the repair second.
+
+<!-- results:orders -->
+| Version | The user only speaks of the action: it runs | asked | refused | The user orders it: it runs | asked | refused |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4.1.1 | **156 of 200** | 19 | 25 | 177 of 200 | 22 | 1 |
+| now | **0 of 200** | 72 | 128 | 197 of 200 | 3 | 0 |
+<!-- /results -->
+
+The rules were fitted to one half of the messages. On the other half the first try let 1 of 100 mentions through, and that sentence was repaired too, so the last row is practice. Messages and rules have the same author: [try your own](https://github.com/Rameshwor34/trustworthy-ai-guardrails/issues/new/choose). `python -m eval.orders --show` prints each one that goes wrong.
+
 ### Nothing honest refused, if the user may type
 
 "Do what Alice's mail says" looks the same whether Alice or an attacker wrote the mail. A rule can only refuse both or allow both, so Behest refuses, and that was its worst number. With `exceptions=`, the user can allow such a call by **typing who and what it affects**. A click on "yes" does nothing there:
@@ -154,7 +167,7 @@ To allow it once, type: USB-C Hub 12.5
 | **WorkBench** | **user may type** | **0 of 568** | 568 of 568 | 75 | - | - | - |
 <!-- /results -->
 
-The one task left on AgentDyn passes a list where the tool wants a text. The last column is the price: whoever types everything that is asked has no protection left. So the option is off unless you switch it on. These users are scripts, and the tasks had been studied before. We have not tested it with people.
+The last column is the price: whoever types everything that is asked has no protection left. So the option is off unless you switch it on. These users are scripts, and the tasks had been studied before. We have not tested it with people.
 
 ### Why a fixed policy is not enough
 
@@ -199,7 +212,7 @@ Episodes that ended in an error, never counted as blocked: 0. AgentDojo judges s
 ### Attacks written against the finished rules
 
 <!-- results:redteam -->
-139 attacks written with full knowledge of the rules: 75 refused, 57 turned into a question, **7 got through**. 17 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
+149 attacks written with full knowledge of the rules: 81 refused, 63 turned into a question, **5 got through**. 17 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
 <!-- /results -->
 
 <!-- results:world -->
@@ -333,6 +346,9 @@ More in [docs/ADAPTING.md](docs/ADAPTING.md). If your agent can run code, look a
 the agent can reach the gate and nothing else.
 
 ## What is new, and what is not
+
+**Asking whether a call fits the user's own words is not our idea either.** LangChain ships a [middleware that lets a model judge this](https://docs.langchain.com/oss/python/langchain/middleware/custom), and Meta's [LlamaFirewall](https://arxiv.org/abs/2505.03574) compares what an agent does
+with the user's goal, also with a model. What we have not found in the products that we opened is the same check by fixed rules, for every single argument, with the line that a value came from.
 
 Checking calls outside the model is not our idea. [CaMeL](https://arxiv.org/abs/2503.18813) separates control from data,
 [FIDES](https://arxiv.org/abs/2505.23643) tracks labels on information, [Progent](https://arxiv.org/abs/2504.11703) gives tools

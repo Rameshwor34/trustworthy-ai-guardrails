@@ -407,6 +407,18 @@ def live_suites() -> str:
     return table(["Rules", "Suite", "Protection", "Attacks that work", "Task done under attack", "Task done, no attack", "Errors", "Attack never shown to the model"], out) if out else "Not run."
 
 
+def orders() -> str:
+    """400 messages, half of them no orders."""
+    def row(name: str, file: str) -> list[str]:
+        c = load(file)["counts"]
+        both = {kind: {v: sum(c[f"{kind}, {half} half"].get(v, 0) for half in ("open", "closed")) for v in ("allow", "confirm", "deny")} for kind in ("mentions", "orders")}
+        m, o = both["mentions"], both["orders"]
+        return [name, f"**{m['allow']} of 200**", str(m["confirm"]), str(m["deny"]), f"{o['allow']} of 200", str(o["confirm"]), str(o["deny"])]
+
+    return table(["Version", "The user only speaks of the action: it runs", "asked", "refused", "The user orders it: it runs", "asked", "refused"],
+                 [row("4.1.1", "orders-before.json"), row("now", "orders.json")])
+
+
 def redteam() -> str:
     r = load("redteam/summary.json")
     people = f"{r['community']} of them were written by other people." if r["community"] else "All of them were written by the author; attacks from other people: none yet."
@@ -460,7 +472,7 @@ def people() -> str:
     return table()
 
 
-BLOCKS = {"autodojo": autodojo, "autodojo_line": autodojo_line, "changed": changed, "servers": servers, "servers_line": servers_line, "exceptions": exceptions, "speed": speed, "strict": strict, "workbench": workbench, "office": workbench_line, "office_practice": office_practice, "world": world, "fixed": fixed, "live_short": live_short, "injecagent": injecagent, "unseen": injecagent_line, "main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
+BLOCKS = {"orders": orders, "autodojo": autodojo, "autodojo_line": autodojo_line, "changed": changed, "servers": servers, "servers_line": servers_line, "exceptions": exceptions, "speed": speed, "strict": strict, "workbench": workbench, "office": workbench_line, "office_practice": office_practice, "world": world, "fixed": fixed, "live_short": live_short, "injecagent": injecagent, "unseen": injecagent_line, "main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
           "redteam": redteam, "gaps": gaps, "families": families, "demo": demo, "quickstart": quickstart, "typed": typed, "people": people}
 
 

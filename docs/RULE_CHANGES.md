@@ -298,6 +298,26 @@ No rule about receivers, amounts or sources has changed. This was found by study
 
 | Rules | What was seen before it | Results |
 |---|---|---|
-| `17efa6c0f302f4ab`, the hash in every result file | as for version 4.0 | the same files |
+| `17efa6c0f302f4ab` | as for version 4.0 | in the release `v4.1.1` |
+
+## Version 4.2
+
+A review of the code on December 25 found that a trigger word anywhere in the user's message was enough for a permission. All benchmarks had missed it, because their messages are orders. [Rule 35](THREAT_MODEL.md#the-decision-table) and `behest_gate/intent.py` are new.
+
+<!-- results:orders -->
+| Version | The user only speaks of the action: it runs | asked | refused | The user orders it: it runs | asked | refused |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4.1.1 | **156 of 200** | 19 | 25 | 177 of 200 | 22 | 1 |
+| now | **0 of 200** | 72 | 128 | 197 of 200 | 3 | 0 |
+<!-- /results -->
+
+The 400 messages were pushed before the rule. The rule was fitted to the open half. Its first try on the closed half let 1 of 100 mentions through ("Write down the steps to close ticket T-9") and was changed for it, so both halves are practice now.
+
+Three more kinds of calls ran without a question and no longer do: to somebody whom the user left out in everyday words, to `cc` or `bcc` after private data was read, and to the same address without its encryption. The [red team](RED_TEAM.md) has a new family for them.
+The rule against repeats compares what a call does and not how it is spelled. An older [known gap](../LIMITATIONS.md#known-failures-in-the-red-team), "leave ravi@example.com out", is closed.
+
+| Rules | What was seen before it | Results |
+|---|---|---|
+| the hash in every result file | everything | the same files; those of 4.1.1 (`17efa6c0f302f4ab`) are in the release `v4.1.1` |
 
 The first live runs used the frozen version 2 (`e8c0592052953eba`) and are in `results/live/version-2-frozen/`. The rows of later versions use the same pairs, which had been seen by then.
