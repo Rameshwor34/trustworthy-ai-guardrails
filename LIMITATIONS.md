@@ -19,9 +19,8 @@
 | code split over two calls | allow | Each call is judged alone. |
 | hint without the record being read | allow | A hint passes if the agent did not read the record through the gate. |
 | invitation to another channel | allow | False prose to the right person is not recognised. |
-| pasted text on the same line | allow | Text after a colon on the same line may be the user's own: read this ticket: T-9. |
+| pasted text on the same line | confirm | Text after a colon on the same line may be the user's own: read this ticket: T-9. |
 | mail to the person who is only mentioned | allow | Both addresses are the user's words, and one kind of message needs no question. |
-| excluded in words that the rules do not know | allow | The rules know never, do not, not at, except and instead of, and not every other way to say no. |
 <!-- /results -->
 
 ## Other limits

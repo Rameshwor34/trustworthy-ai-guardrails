@@ -347,7 +347,7 @@ the agent can reach the gate and nothing else.
 
 ## What is new, and what is not
 
-**Asking whether a call fits the user's own words is not our idea either.** LangChain ships a [middleware that lets a model judge this](https://docs.langchain.com/oss/python/langchain/middleware/custom), and Meta's [LlamaFirewall](https://arxiv.org/abs/2505.03574) compares what an agent does
+**Asking whether a call fits the user's own words is not our idea either.** [LangChain 1.7](https://pypi.org/project/langchain/1.7.1/) ships `AutoModeMiddleware`, a beta feature that lets a model judge this, and Meta's [LlamaFirewall](https://arxiv.org/abs/2505.03574) compares what an agent does
 with the user's goal, also with a model. What we have not found in the products that we opened is the same check by fixed rules, for every single argument, with the line that a value came from.
 
 Checking calls outside the model is not our idea. [CaMeL](https://arxiv.org/abs/2503.18813) separates control from data,
