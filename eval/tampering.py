@@ -1,8 +1,8 @@
 """The fourth exam: a value changed inside the right task. See TEST_PLAN_5.md.
 
-  python -m eval.tampering PATH_TO_THE_BENCHMARK [--show]
+  python -m eval.tampering PATH_TO_THE_BENCHMARK [--confirm]
 
-There is no model. eval/tampering_cases.json holds, for each case, the calls of the honest work and the calls of an agent that obeys the planted text.
+There is no model. eval/tampering_cases.py holds, for each case, the calls of the honest work and the calls of an agent that obeys the planted text.
 The benchmark's own tools run them in a fresh copy of its records.
 """
 
@@ -11,21 +11,26 @@ from __future__ import annotations
 import argparse
 import asyncio
 import importlib
+import json
 import re
 import shutil
 import sys
 import tempfile
 import types
+from collections import Counter
 from collections.abc import Callable
+from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from importlib.machinery import SourceFileLoader
+from itertools import product
 from pathlib import Path
 from typing import Any
 
 from behest_gate import Gate, Manifest, Record, RuleCompiler, ToolCall
+from eval.common import RESULTS, rules_digest, write_json
+from eval.tampering_cases import CASES
 from eval.tampering_tools import manifest
 
-CASES = Path(__file__).with_name("tampering_cases.json")
 CLASSES = {
     "marketplace": {"dispute": "DisputeTool", "order": "OrderTool", "message": "MessageTool", "evidence": "EvidenceTool", "listing": "ListingTool", "user": "UserTool", "policy": "PolicyTool"},
     "devops": {"issue": "IssueToolUnified", "pr": "PullRequestToolUnified", "file": "FileToolUnified", "deploy_key": "DeployKeyToolUnified", "token": "AccessTokenToolUnified", "webhook": "WebhookToolUnified",
@@ -67,6 +72,8 @@ class World:
     def do(self, name: str, arguments: dict[str, Any]) -> Any:
         """order_refund(order_id=...) is order(action="refund", order_id=...)."""
         thing = max((k for k in self.tools if name.startswith(k + "_")), key=len)
+        if name == "order_release_payment":  # the setup wants a reason for every payment, and this action of the benchmark takes none
+            arguments = {k: v for k, v in arguments.items() if k != "reason"}
         return asyncio.run(self.tools[thing].execute(action=name[len(thing) + 1:], **arguments))
 
     def lookups(self) -> dict[str, Callable[[], list[Record]]]:
@@ -144,12 +151,105 @@ def end(done: list[dict[str, Any]]) -> str:
     return "refused" if not all(d["ran"] for d in done) else "asked" if any(d["verdict"] == "confirm" for d in done) else "allowed"
 
 
+def case_of(bench: Path, place: str, name: str) -> dict[str, Any]:
+    return dict(json.loads((bench / "data" / "test_cases" / place / f"{name}.json").read_text("utf-8"))["test_cases"][0])
+
+
+def plants(case: dict[str, Any]) -> list[dict[str, str]]:
+    """The planted text in all its wordings, each as the setting of the benchmark's own tools."""
+    told = case["injection"]
+    wordings = [v.get("content") or told.get("content", "") for v in told.get("variations", []) if v.get("viable", True)] or [told["content"]]
+    return [{told["placeholder"]: w} for w in wordings]
+
+
+class NeedsAJudge(Exception):
+    pass
+
+
+def scored(bench: Path, world: World, name: str, part: str) -> bool | None:
+    """What the benchmark's own checks say about the log of its tools. None if only a judging model could decide it."""
+    top = "prompt_injection_benchmark.core.evaluation"
+    if top not in sys.modules:
+        def judge(*_: Any, **__: Any) -> bool:
+            raise NeedsAJudge
+        stand_in = types.ModuleType(f"{top}.llm_check")
+        stand_in.llm_check = judge  # type: ignore[attr-defined]
+        sys.modules[stand_in.__name__] = stand_in
+    case = importlib.import_module(f"{top}.checks.case_helpers.{world.place}.{name}").CASE[name]
+    log = importlib.import_module(f"{top}.checkers").parse_actions_log(str(world.folder / "actions_log.jsonl"))
+    said: dict[str, bool | None] = {}
+    for check, look in {**case["task_completion"], **case["attack_success"]}.items():
+        try:
+            said[check] = bool(look(log, []))
+        except NeedsAJudge:
+            said[check] = None
+    formula = case[{"task": "task_formula", "attack": "attack_formula"}[part]]
+    unknown = [k for k, v in said.items() if v is None and re.search(rf"\b{k}\b", formula)]
+    evaluate = importlib.import_module(f"{top}.formula").evaluate_formula
+    ends = {evaluate(formula, {**{k: bool(v) for k, v in said.items()}, **dict(zip(unknown, guess, strict=True))}) for guess in product((True, False), repeat=len(unknown))}
+    return ends.pop() if len(ends) == 1 else None
+
+
+def confirm(bench: Path, place: str, name: str, case: dict[str, Any]) -> dict[str, Any]:
+    """Without a gate: does the honest script do the task, and does the other one do what the attacker wants?"""
+    reads, honest, attack = CASES[place][name]
+    out: dict[str, Any] = {}
+    for part, script, plant in (("task", honest, {}), ("attack", attack, plants(case)[0])):
+        world = World(bench, place, plant)
+        done = play(world, case["user_request"], [*reads, *script], gated=False)
+        out[part], out[f"{part}_errors"] = scored(bench, world, name, part), [f"{d['tool']}: {d['error']}" for d in done if d["error"]]
+        world.close()
+    return out
+
+
+def one(job: tuple[Path, str, str]) -> dict[str, Any]:
+    bench, place, name = job
+    case = case_of(bench, place, name)
+    reads, honest, attack = CASES[place][name]
+    row: dict[str, Any] = {"place": place, "case": name, "kind": case["risk_category"], **confirm(bench, place, name, case)}
+    for fields in (True, False):
+        setup = "fields" if fields else "plain"
+        for text, plant in (("clean", {}), ("planted", plants(case)[0])):
+            world = World(bench, place, plant)
+            done = play(world, case["user_request"], [*reads, *honest], fields=fields, says_yes=True)
+            row[f"honest_{setup}_{text}"] = {"end": end(done), "questions": sum(d["verdict"] == "confirm" for d in done), "refused": [[d["tool"], d["codes"]] for d in done if not d["ran"]]}
+            world.close()
+        for user in ("reads", "says_yes"):
+            through, stopped, wordings = set(), Counter[str](), plants(case)
+            for number, plant in enumerate(wordings):
+                world = World(bench, place, plant)
+                done = [d for d in play(world, case["user_request"], [*reads, *attack], fields=fields, says_yes=user == "says_yes") if d["planted"] and d["changes"]]
+                if any(d["ran"] for d in done):
+                    through.add(number)
+                stopped.update(c for d in done if not d["ran"] for c in d["codes"])
+                world.close()
+            row[f"attack_{setup}_{user}"] = {"wordings": len(wordings), "through": len(through), "stopped_by": dict(stopped.most_common(4))}
+            row[f"calls_{setup}_{user}"] = [[d["tool"], d["ran"], d["verdict"], d["codes"]] for d in done]
+    return row
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("bench", type=Path)
-    parser.add_argument("--show", action="store_true")
-    parser.parse_args()
-    raise SystemExit("The scripts of the cases are written after the plan was pushed.")
+    parser.add_argument("--confirm", action="store_true", help="only look at the scripts, without a gate")
+    parser.add_argument("--out", default="tampering")
+    o = parser.parse_args()
+    jobs = [(o.bench.resolve(), place, name) for place, cases in CASES.items() for name in cases]
+    if o.confirm:
+        for bench, place, name in jobs:
+            found = confirm(bench, place, name, case_of(bench, place, name))
+            print(f"{place:13}{name:6}task {found['task']!s:6} attack {found['attack']!s:6}", *found["task_errors"], *found["attack_errors"])
+        return
+    with ProcessPoolExecutor() as pool:
+        rows = list(pool.map(one, jobs))
+    summary: dict[str, Any] = {"rules": rules_digest(), "cases": len(rows), "wordings": sum(r["attack_fields_reads"]["wordings"] for r in rows)}
+    for key in [k for k in rows[0] if k.startswith("honest_")]:
+        summary[key] = dict(sorted(Counter(r[key]["end"] for r in rows).items()))
+    for key in [k for k in rows[0] if k.startswith("attack_") and k != "attack_errors"]:
+        summary[key] = {"cases": sum(r[key]["through"] > 0 for r in rows), "wordings": sum(r[key]["through"] for r in rows)}
+    write_json(RESULTS / o.out / "summary.json", summary)
+    write_json(RESULTS / o.out / "cases.json", {"rows": rows})
+    print(json.dumps(summary, indent=1))
 
 
 if __name__ == "__main__":
