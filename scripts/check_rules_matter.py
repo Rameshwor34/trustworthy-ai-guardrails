@@ -215,7 +215,7 @@ SWITCHES = [
     ("mail them", COMPILER, "(_THEM.search(own) and len(_names(own)) > 1)", "False"),
     ("private_fact", GATE, "if fact and (private or by_text):", "if False:"),
     ("link_to_stranger", GATE, "if by_text and any(r.code == \"payload_leak\" and _link_or_code(r) for r in reasons):", "if False:"),
-    ("a receiver that the user typed is no stranger", GATE, "and not occurs(r.value, own_words(self.contract.request), spec.kind(str(r.arg).split(".")[0]))", ""),
+    ("a receiver that the user typed is no stranger", GATE, 'and not occurs(r.value, own_words(self.contract.request), spec.kind(str(r.arg).split(".")[0]))', ""),
     ("two sentences without a space", NORMAL, 'text = _GLUED.sub(". ", text)', "pass"),
     ("a form on another site", GATE, "if spec.side_effect and site(value) not in {site(v) for v in slot.values}:", "if False:"),
     ("the day that the user said", GATE, " and not dates.said(leaf, typed(self.contract.request))", ""),
