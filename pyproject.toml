@@ -55,6 +55,9 @@ extend-exclude = ["site/dist", "guardrails", "scripts/evaluate_prompt_injection.
 select = ["E", "F", "I", "B", "UP"]
 ignore = ["B008", "E501"]
 
+[tool.ruff.lint.per-file-ignores]
+"challenge/*.py" = ["E402", "E731"]
+
 [tool.mypy]
 python_version = "3.11"
 files = ["behest_gate"]

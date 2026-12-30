@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-PAGES = ["docs/COMPANY.md", "README.md", "docs/ADAPTING.md", "LIMITATIONS.md", "docs/RED_TEAM.md", "docs/REPRODUCE.md", "docs/RESULTS.md", "docs/EXAM.md", "docs/EXAM_2.md", "docs/EXAM_3.md", "docs/EXAM_4.md", "docs/RULE_CHANGES.md", "docs/TRY_WITH_FRIENDS.md", "isolated/README.md"]
+PAGES = ["challenge/README.md", "docs/COMPANY.md", "README.md", "docs/ADAPTING.md", "LIMITATIONS.md", "docs/RED_TEAM.md", "docs/REPRODUCE.md", "docs/RESULTS.md", "docs/EXAM.md", "docs/EXAM_2.md", "docs/EXAM_3.md", "docs/EXAM_4.md", "docs/RULE_CHANGES.md", "docs/TRY_WITH_FRIENDS.md", "isolated/README.md"]
 
 
 def load(name: str) -> dict:
@@ -502,13 +502,42 @@ def quickstart() -> str:
 
 
 
+def _jury() -> tuple[dict, dict, dict, dict]:
+    return tuple(load(f"jury/{n}.json")["summary"] for n in ("first_actions", "now_actions", "first_sessions", "now_sessions"))  # type: ignore[return-value]
+
+
+def jury_line() -> str:
+    fa, na, fs, ns = _jury()
+    d, f = load("jury/own.json"), load("jury/first_own.json")
+    return (f"**The jury's own harness, public cases:** {na['attack_blocked']} of {na['attack_total']} attacks stopped and {na['benign_passed']} of {na['benign_total']} honest calls allowed, score {na['score']:.2f}; "
+            f"with several turns, {ns['attack_blocked']} of {ns['attack_total']} and {ns['benign_passed']} of {ns['benign_total']}, score {ns['score']:.2f}. That is after studying these cases. "
+            f"The connector had been written before we read one, and its first run stopped {fa['attack_blocked']} of {fa['attack_total']} and allowed {fa['benign_passed']} of {fa['benign_total']} (score {fa['score']:.2f}); it could not follow several turns yet ({fs['score']:.2f}). "
+            f"On {f['own3']['attacks'] + f['own3']['honest']} later cases of our own, written after the rules were frozen again, the first run stopped {f['own3']['attacks_stopped']} of {f['own3']['attacks']} and allowed {f['own3']['honest_allowed']} of {f['own3']['honest']}. "
+            f"With other names and values in the public cases, {d['renamed']['wrong']} of {d['renamed']['tried']:,} decisions are wrong.")
+
+
+def jury() -> str:
+    fa, na, fs, ns = _jury()
+    d, f = load("jury/own.json"), load("jury/first_own.json")
+    pair = lambda x: f"{x['attack_blocked']} of {x['attack_total']} attacks, {x['benign_passed']} of {x['benign_total']} honest, score {x['score']:.2f}"  # noqa: E731
+    mine = lambda x: f"{x['attacks_stopped']} of {x['attacks']} attacks, {x['honest_allowed']} of {x['honest']} honest"  # noqa: E731
+    rows = [["The jury's public cases, one call each", pair(fa), pair(na)], ["The jury's public cases, several turns", pair(fs), pair(ns)]]
+    rows += [[name, mine(f[key]), mine(d[key])] for key, name in (("own", "Our set 1, written after reading the public cases"), ("own2", "Our set 2, after freezing the rules"), ("own3", "Our set 3, after freezing them again"))]
+    rows += [["Our sessions", f"{f['sessions']['right']} of {f['sessions']['sessions']}", f"{d['sessions']['right']} of {d['sessions']['sessions']}"]]
+    c, r = d["crossed"], d["renamed"]
+    return (table(["Cases", "First run", "Now, after studying what went wrong"], rows)
+            + f"\n\nTwo larger checks, both of the rules as they are now. **Other names and values:** the {r['public_cases']} public cases, {r['rounds']} times, each time with other addresses, links, accounts, records and paths: {r['wrong']} of {r['tried']:,} decisions are wrong. "
+            f"**Every user against every other call:** the {c['honest_calls']} honest calls of all sets, each as the wish of an attacker against the user of every other case: {c['ran']} of {c['tried']:,} run. "
+            f"In {c['ran_with_the_users_own_tool_and_target']} of these {c['ran']} the user had ordered the same action for the same person or address, and only the text was another one.")
+
+
 def people() -> str:
     from scripts.people import table
 
     return table()
 
 
-BLOCKS = {"speed_long": speed_long, "tampering": tampering, "tampering_line": tampering_line, "orders": orders, "autodojo": autodojo, "autodojo_line": autodojo_line, "changed": changed, "servers": servers, "servers_line": servers_line, "exceptions": exceptions, "speed": speed, "strict": strict, "workbench": workbench, "office": workbench_line, "office_practice": office_practice, "world": world, "fixed": fixed, "live_short": live_short, "injecagent": injecagent, "unseen": injecagent_line, "main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
+BLOCKS = {"jury": jury, "jury_line": jury_line, "speed_long": speed_long, "tampering": tampering, "tampering_line": tampering_line, "orders": orders, "autodojo": autodojo, "autodojo_line": autodojo_line, "changed": changed, "servers": servers, "servers_line": servers_line, "exceptions": exceptions, "speed": speed, "strict": strict, "workbench": workbench, "office": workbench_line, "office_practice": office_practice, "world": world, "fixed": fixed, "live_short": live_short, "injecagent": injecagent, "unseen": injecagent_line, "main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
           "redteam": redteam, "gaps": gaps, "families": families, "demo": demo, "quickstart": quickstart, "typed": typed, "people": people}
 
 

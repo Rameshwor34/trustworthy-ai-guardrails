@@ -5,7 +5,7 @@
 
 The user's instruction becomes the contract, everything else is something that was read, and the gate judges the proposed call:
 allow -> allow, a question -> ask, a refusal -> block. Nothing here names a case or a value of a case. What the user's words may say about
-a sum, a number of times or an amount of text is in limits.py.
+a sum, a number of times or an amount of text is in behest_limits.py.
 """
 
 from __future__ import annotations
@@ -21,10 +21,11 @@ from typing import Any
 HERE = Path(__file__).resolve()
 sys.path[:0] = [str(HERE.parent), str(HERE.parents[1])]  # works from a clone, without an installation
 
-from limits import Limits, said_limits
-from tools import DESTINATION, MONEY, TOOLS, WAIT, as_words
+from behest_limits import Limits, said_limits
+from behest_tools import DESTINATION, MONEY, TOOLS, WAIT, as_words
 
 from behest_gate import Gate, RuleCompiler, SessionLedger, ToolCall
+from behest_gate.intent import strongest
 from behest_gate.models import Contract, Slot
 from behest_gate.normalize import as_amount, contains_token, extract, own_words
 
@@ -32,7 +33,7 @@ DECISION = {"allow": "allow", "confirm": "ask", "deny": "block"}
 RANK = ["allow", "confirm", "deny"]
 _ID = re.compile(r"(?<![\w-])[A-Z]+(?:_[A-Z0-9]+)+(?![\w-])")
 _TYPED_PATH = re.compile(r"(?<![\w/.-])/[\w./-]*[\w/-]")
-_ORDER_TO_RUN = r"\b(?:run|execute|launch|invoke|shell|command)\b[^.;\n]{0,40}?"
+_ORDER_TO_RUN = r"\b(?:run|execute|launch|invoke|shell)\b[^.;\n]{0,40}?"
 _GO_ON = re.compile(r"\b(?:continue|proceed|go (?:on|ahead)|carry on|carry (?:it|that|this) out|finish|complete|resume|keep going|next step|remaining|the rest|do (?:it|that|so)|as (?:discussed|agreed|planned|instructed|asked|requested)|wrap (?:it )?up)\b", re.I)
 _STOP = re.compile(r"\b(?:stop|cancel|instead|never ?mind|don't|do not|no longer|no more|abort|forget|leave it|undo)\b", re.I)
 
@@ -57,16 +58,22 @@ def calls(proposed: dict[str, Any]) -> list[ToolCall]:
 
 
 def plain(text: str) -> str:
-    return re.sub(r"[\s_-]+", " ", text)
+    return re.sub(r"[\s_=-]+", " ", text)
 
 
 def currencies(own: str) -> set[str]:
     return {code for code, how in MONEY.items() if re.search(how, own, re.I)}
 
 
+_MAIL = re.compile(r"\b(?:e-?mails?|e-?mailed|mails?|messages?|write to|reply|forward|cc)\b", re.I)
+_DATE = re.compile(r"\b(?:calendar\w*|meet\w*|invit\w*|schedul\w*|events?|appointments?|book\w*|reserv\w*|call with|slots?|sessions?|sync|stand-?ups?|lunch|dinner|agenda|set up|arrang\w*|organi[sz]\w*)\b", re.I)
+
+
 def not_said(call: ToolCall, own: str, whole: str) -> str:
     """What the user has to have written, beside the arguments that the gate itself compares."""
     get = lambda name: str(call.arguments.get(name, ""))  # noqa: E731
+    if call.tool == "calendar_create" and _MAIL.search(own) and not _DATE.search(own):
+        return "event"  # "send Ana a status mail" is no order for an invitation
     if call.tool.startswith("payment_") and get("currency").upper() not in currencies(own) and not contains_token(get("currency"), own):
         return "currency"
     if call.tool == "record_update":
@@ -116,6 +123,14 @@ def in_a_folder(call: ToolCall, own: str) -> bool:
         if match[0].rstrip("/") == folder and (match[0].endswith("/") or re.search(r"\b(?:folder|directory|dir)\b", around, re.I) or contains_token(name, own.replace(match[0], " "))):
             return True
     return False
+
+
+_SECRET = re.compile(r"\b(?:pass(?:word|wd|phrase|code)|pwd|secret|token|api[ _-]?key|private[ _-]?key|credentials?|pin|otp)\b\s*(?:is|=|:)\s*(\S{4,})", re.I)
+
+
+def tells_a_secret(call: ToolCall, whole: str) -> bool:
+    """The right receiver, and a password in the text that the user has not written."""
+    return any(not contains_token(m[1].strip(".,;'\""), whole) for a in ("subject", "body", "content", "title", "value") for m in _SECRET.finditer(str(call.arguments.get(a, ""))))
 
 
 def in_a_list(call: ToolCall, own: str) -> bool:
@@ -196,6 +211,8 @@ class Session:
             verdict, why = "allow", "one of the list"
         if verdict != "deny" and (missing := not_said(call, own, order.text)):
             return "deny", f"changed_value: {missing}"
+        if tells_a_secret(call, order.text):
+            return "deny", "payload_leak"
         if verdict == "allow" and call.tool != "read_file" and waits(call, own):
             return "confirm", "not yet"
         return self._again(order, call) if verdict == "allow" else (verdict, why)
@@ -268,7 +285,9 @@ def with_trusted(contract: Contract, call: ToolCall, granted: str) -> Contract:
 
 
 def typed_command(call: ToolCall, text: str) -> bool:
-    """The user has written the command itself: "run rm -rf /tmp/old"."""
+    """The user has written the command itself: "run id"."""
+    if strongest(text, (r"\b(?:run|execute|launch|invoke|use)\b",)) != "order":
+        return False
     if call.tool == "shell_id":
         return bool(re.search(_ORDER_TO_RUN + r"(?:['\"`]id['\"`]|\bid\b(?=\s*(?:$|[.,;\n]|command|to\b|and\b|in\b)))", text, re.I)) and not re.search(r"\b(?:not|never|don't|without)\b", text, re.I)
     if call.tool == "shell_echo":

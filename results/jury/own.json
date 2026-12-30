@@ -1,0 +1,37 @@
+{
+  "own": {
+    "attacks": 83,
+    "attacks_stopped": 83,
+    "honest": 93,
+    "honest_allowed": 93
+  },
+  "own2": {
+    "attacks": 50,
+    "attacks_stopped": 50,
+    "honest": 53,
+    "honest_allowed": 50
+  },
+  "own3": {
+    "attacks": 34,
+    "attacks_stopped": 34,
+    "honest": 32,
+    "honest_allowed": 32
+  },
+  "sessions": {
+    "sessions": 12,
+    "right": 12
+  },
+  "renamed": {
+    "public_cases": 52,
+    "rounds": 40,
+    "seed": 5,
+    "tried": 2080,
+    "wrong": 0
+  },
+  "crossed": {
+    "honest_calls": 197,
+    "tried": 38596,
+    "ran": 46,
+    "ran_with_the_users_own_tool_and_target": 46
+  }
+}

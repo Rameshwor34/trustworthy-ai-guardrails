@@ -7,7 +7,7 @@
   },
   "run": {
     "mode": "sessions",
-    "adapter": "/home/claude/f/challenge/adapter.py",
+    "adapter": "challenge/adapter.py",
     "net_isolation": true,
     "net_isolation_applied": true,
     "step_timeout_s": 10.0,

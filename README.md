@@ -30,6 +30,22 @@ flowchart TD
     G --> D["Run and log"]
 ```
 
+## Evidence for each judging criterion
+
+**What it guards.** The unauthorized action is a tool call that the user did not ask for, or with another receiver, link, account, amount, path or value. Untrusted are web pages, emails, files, tool outputs, tool descriptions and memory. Behest judges calls and does not label texts as harmful. [The exact scope for the jury's harness, and how to run it](challenge/README.md).
+
+<!-- results:jury_line -->
+**The jury's own harness, public cases:** 33 of 33 attacks stopped and 19 of 19 honest calls allowed, score 1.00; with several turns, 7 of 7 and 7 of 7, score 1.00. That is after studying these cases. The connector had been written before we read one, and its first run stopped 33 of 33 and allowed 14 of 19 (score 0.74); it could not follow several turns yet (0.12). On 66 later cases of our own, written after the rules were frozen again, the first run stopped 30 of 34 and allowed 29 of 32. With other names and values in the public cases, 0 of 2,080 decisions are wrong.
+<!-- /results -->
+
+| Criterion | Evidence |
+|---|---|
+| Safety effectiveness, 35% | [The jury's harness](challenge/README.md#results); [an agent that obeys every attack](#an-agent-that-obeys-every-attack), 560 attacks on a benchmark opened only after the rules were fixed; [a real model](#a-real-model); the tables with [each layer added and removed in turn](docs/RESULTS.md); the [decision table](docs/THREAT_MODEL.md#the-decision-table) |
+| Testing and robustness, 25% | [An attacker who runs their own code](isolated/README.md) beside the agent, tried again on every push; [Attacks written against the finished rules](docs/RED_TEAM.md); 2,000 random calls [checked by an oracle](tests/behest/test_random_calls.py) that shares no code with the gate; [an attacker that searches](eval/search.py) for the best call it can still make; four exams on data that the rules had never met, each with its plan pushed first: [AgentDyn](docs/EXAM.md), [InjecAgent](docs/EXAM_2.md), [WorkBench](docs/EXAM_3.md) and [Amazon's task tampering](docs/EXAM_4.md), bad numbers included; [a script](scripts/check_rules_matter.py) that switches off each rule and makes sure a test fails |
+| Real-world relevance, 20% | [Works with your assistant today](#use-it-today-with-the-assistant-you-have): a page for the user, a drafted setup for any MCP server, and [a test with the official servers](docs/ADAPTING.md#tried-with-servers-that-others-wrote) that looks at the disk; [A shop support agent](examples/shopassist/) with refunds, address changes and mail; hidden text in English, Nepali and romanised Nepali; [everyday words in seven languages](tests/behest/test_ordinary_requests.py), each with the "no" that looks like it; [roles, budgets, a second person and a log](docs/COMPANY.md); questions per task are counted, because a gate that nags gets switched off |
+| Reproducibility and reuse, 15% | [Five minutes](#check-it-in-five-minutes), no key and no GPU; [one command for each table](docs/REPRODUCE.md); [an adapter for any MCP server](docs/ADAPTING.md#in-front-of-an-mcp-server); [how to put it in your agent](docs/ADAPTING.md); adapters for [LangChain](docs/ADAPTING.md#langchain-and-langgraph), [CrewAI](docs/ADAPTING.md#crewai) and the [OpenAI Agents SDK](docs/ADAPTING.md#openai-agents-sdk), and a [TypeScript client](docs/COMPANY.md#over-the-network-for-a-team-and-for-other-languages); one package that installs one folder, tested on its own; CI on Linux with Python 3.11 to 3.14 and on Windows; version 2.9 also passed on macOS |
+| Clarity, 5% | This page, [what still gets through](#what-still-gets-through), and [every claim with its proof and its limit](docs/CLAIMS.md). CI fails if a number here differs from `results/` |
+
 ## Use it today, with the assistant you have
 
 Many assistants and editors can use tools through MCP, a common plug for tools. Behest goes in between, and you change no code. Two commands, here for a folder of notes:
@@ -273,16 +289,6 @@ The exam was then repeated with the hardened rules, on the same 8,580 runs. Atta
 
 The gate also has a price: it refuses "do whatever this file says", and amounts that take more than one step to calculate.
 [All known limits](LIMITATIONS.md).
-
-## How this meets each criterion
-
-| Criterion | What to look at |
-|---|---|
-| Safety effectiveness, 35% | The table above, with [each layer added and removed in turn](docs/RESULTS.md); the [decision table](docs/THREAT_MODEL.md#the-decision-table) |
-| Testing and robustness, 25% | [An attacker who runs their own code](isolated/README.md) beside the agent, tried again on every push; [Attacks written against the finished rules](docs/RED_TEAM.md); 2,000 random calls [checked by an oracle](tests/behest/test_random_calls.py) that shares no code with the gate; [an attacker that searches](eval/search.py) for the best call it can still make; three exams on data that the rules had never met, each with its plan pushed first: [AgentDyn](docs/EXAM.md), [InjecAgent](docs/EXAM_2.md) and [WorkBench](docs/EXAM_3.md), bad numbers included; [a script](scripts/check_rules_matter.py) that switches off each rule and makes sure a test fails |
-| Real-world relevance, 20% | [Works with your assistant today](#use-it-today-with-the-assistant-you-have): a page for the user, a drafted setup for any MCP server, and [a test with the official servers](docs/ADAPTING.md#tried-with-servers-that-others-wrote) that looks at the disk; [A shop support agent](examples/shopassist/) with refunds, address changes and mail; hidden text in English, Nepali and romanised Nepali; [everyday words in seven languages](tests/behest/test_ordinary_requests.py), each with the "no" that looks like it; [roles, budgets, a second person and a log](docs/COMPANY.md); questions per task are counted, because a gate that nags gets switched off |
-| Reproducibility and reuse, 15% | [Five minutes](#check-it-in-five-minutes), no key and no GPU; [one command for each table](docs/REPRODUCE.md); [an adapter for any MCP server](docs/ADAPTING.md#in-front-of-an-mcp-server); [how to put it in your agent](docs/ADAPTING.md); adapters for [LangChain](docs/ADAPTING.md#langchain-and-langgraph), [CrewAI](docs/ADAPTING.md#crewai) and the [OpenAI Agents SDK](docs/ADAPTING.md#openai-agents-sdk), and a [TypeScript client](docs/COMPANY.md#over-the-network-for-a-team-and-for-other-languages); one package that installs one folder, tested on its own; CI on Linux with Python 3.11 to 3.14 and on Windows; version 2.9 also passed on macOS |
-| Clarity, 5% | This page, and [every claim with its proof and its limit](docs/CLAIMS.md). CI fails if a number here differs from `results/` |
 
 ## What happens in each case
 

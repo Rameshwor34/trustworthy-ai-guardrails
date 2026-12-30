@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass, field
 from decimal import Decimal
 
-from tools import MONEY
+from behest_tools import MONEY
 
 from behest_gate.normalize import as_amount, extract, own_words
 

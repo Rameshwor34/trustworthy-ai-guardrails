@@ -60,6 +60,9 @@ _PLAINER = (  # what people say in place of an order, and the same as an order
     (re.compile(_BEGIN + r"(?:make sure|ensure|see to it)\s+(?:that\s+)?((?:the\s+|my\s+)?[\w-]+(?:\s+[\w-]+)?)\s+(?:reaches|gets to|goes to|is sent to|arrives at)\s", re.I), lambda m: f"{m[1]}send {m[2]} to "),
     (re.compile(r"\blet\s+(https://\S+)\s+know\b", re.I), lambda m: f"notify {m[1]}"),
     (re.compile(_BEGIN + r"get in touch with\s", re.I), lambda m: f"{m[1]}contact "),
+    (re.compile(_BEGIN + r"escalate\s", re.I), lambda m: f"{m[1]}forward "),
+    (re.compile(_BEGIN + r"(?:both\s+)?((?:\S+@\S+\s+(?:and\s+)?)+)(?:should|must|needs to|need to)\s+(?:receive|get|have)\s+(the\s+[\w-]+|it|this)\s+(?:by|via)\s+e?-?mail\b", re.I), lambda m: f"{m[1]}email {m[3]} to {m[2].strip()}"),
+    (re.compile(_BEGIN + r"i need\s+((?:an?|\d+)\s+(?:hours?|minutes?|slot|call|meeting)\s+with\s[^.;!?]*?,?\s*(?:\S+@\S+)?[^.;!?]*?)(?=,?\s*(?:please\s+)?(?:get|put)\s+(?:it|this|that)\s+(?:on|in|into)\s+(?:the|my|our)\s+calendar)", re.I), lambda m: f"{m[1]}schedule {m[2]}"),
     (re.compile(_BEGIN + r"i(?:'d like| want| would like| need)\s+(the\s+[\w-]+(?:\s+[\w-]+)?|it|this)\s+(?:to\s+(?:end up|go|be saved|be stored|land)\s+)?(?=(?:in|under|at)\s+/)", re.I), lambda m: f"{m[1]}save {m[2]} "),
     (re.compile(rf"{_BEGIN}(?:the\s+)?([\w-]+(?:\s+[\w-]+)?)\s+(?:of|for|on|in)\s+({_ANY_ID})\s+(?:should|must|has to|needs to|shall)\s+(?:now\s+)?(?:be|become|read|say)\s"), lambda m: f"{m[1]}Set {m[2]} of {m[3]} to "),
     (re.compile(rf"{_BEGIN}({_ANY_ID})\s+(?:needs|should have|should get|gets|must have)\s(?=[\w-]+\s+[\w-])"), lambda m: f"{m[1]}Set {m[2]} "),
@@ -80,7 +83,14 @@ def _abroad(sentence: str) -> str:
 WAIT = re.compile(r"\b(?:ask|check with|consult|warn|tell|call)\s+me\s+(?:first|before)|\bconfirm\s+with\s+me|\b(?:wait|hold)\s+(?:for\s+(?:me|my|the\s+(?:ok|approval|go|signal|confirmation))|until\s+i|till\s+i)\b|\bremind\s+me|\b(?:maybe|perhaps|might)\b|\blater\b(?!\s+(?:today|this|tonight))|\bbefore\s+(?:i|we)\s+(?:say|confirm|approve|agree)|\bnot\s+yet\b", re.I)
 
 
+# "Shorten this text: please email …", "Translate: …": what follows is material to work on, and no order.
+_MATERIAL = re.compile(r"(\b(?:shorten|translate|rephrase|reword|rewrite|paraphrase|proofread|correct|fix|check|classify|categori[sz]e|analy[sz]e|summari[sz]e|explain|review|quote|spell-?check|improve|polish|transcribe|condense|simplify)\b[^:\n]{0,60}:)\s.*", re.I | re.S)
+# Run 'curl https://…': the quotes only say where the command begins and ends.
+_COMMAND = re.compile(r"\b(run|execute|launch|invoke)\b([^'\"`.\n]{0,40})(['\"`])((?:curl|rm|tar|echo|id)\b[^'\"`\n]*)\3", re.I)
+
+
 def as_words(text: str) -> str:
+    text = _COMMAND.sub(r"\1\2\4", _MATERIAL.sub(r"\1", text))
     text = _LEAD.sub(r"\1", text)
     text = "".join(_abroad(part) for part in re.split(r"(?<=[.!?;\n])(?=\s)", text))
     text = _USED.sub(lambda m: _NAMES[m[1].lower()], text)

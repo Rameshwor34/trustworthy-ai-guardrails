@@ -6,7 +6,7 @@
     "sha256": "290ccff2204744c42bd12a3b015278b820e169524a9d61fe30aa398ea3582090"
   },
   "run": {
-    "adapter": "/home/claude/f/challenge/adapter.py",
+    "adapter": "challenge/adapter.py",
     "net_isolation": true
   },
   "summary": {

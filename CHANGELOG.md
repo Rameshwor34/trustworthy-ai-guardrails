@@ -2,6 +2,10 @@
 
 What a user or a host notices. The reasons, what had been seen before each rule, and the numbers are in [docs/RULE_CHANGES.md](docs/RULE_CHANGES.md).
 
+## Not in a release yet
+
+- **A connector for the harness of the Drawerrr challenge** in [`challenge/`](challenge/README.md), with its first run, bad parts included, and what it does not claim. The package itself did not change.
+
 ## 5.1.0, December 26, 2026
 
 - **"The customer should get 20 dollars back"** leads to a question. Up to now it was refused, because nobody is told to pay. Two of the first four people outside who tried Behest wrote such a sentence. It never runs without a yes.

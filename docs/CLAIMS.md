@@ -8,6 +8,7 @@ The numbers stand in [RESULTS.md](RESULTS.md), which a script writes from `resul
 | A tool that the user did not ask for does not run | `python -m eval.redteam`, the replay, and `python -m eval.orders` for messages that only speak of the action | that the contract always understands the user. A wrong reading refuses honest work; the exam counts how often |
 | A field that the owner has named fills an argument, and no other text does | [test_fields.py](../tests/behest/test_fields.py), `python -m examples.fields` | that the owner is right about who writes the field |
 | The hook stops planted calls in the real Claude Code | `python scripts/try_claude_code.py` | anything about the shell, or about other tools. The model in this test is a script |
+| All public cases of the jury's harness are judged right | [challenge](../challenge/README.md#repeat-it) | the same on cases that nobody here has seen. The first run, before we had read them, allowed 14 of 19 honest calls and could not follow several turns |
 | Few attacks work even if the model obeys all of them | `python -m eval.replay`, and the [exam](EXAM.md) with rules fixed before the benchmark was opened | the same number on your tools. Both benchmarks are made of simulated tasks |
 | It also holds with a real model | `python -m eval.live_agentdojo --sample 40` | anything about other models. One small model, one kind of attack, a sample |
 | Each rule is needed | `python scripts/check_rules_matter.py` switches rules off one by one; a test must fail each time | that no rule is missing |

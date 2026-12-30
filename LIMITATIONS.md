@@ -71,6 +71,7 @@
 
 ## Limits of the evidence
 
+- The connector for the jury's harness was improved after its public cases had been read. [What the first runs said](challenge/README.md#results), and which sentences it still refuses.
 - The replay covers the attack pairs that have a scripted solution. The others were not run.
 - Tasks repeat inside the pairs, so the pairs are not independent and the true uncertainty is larger than the intervals say.
 - The "user who reads" is simulated and never wrong. Real people are somewhere between the two rows.

@@ -5,6 +5,8 @@ Python 3.12 for the AgentDojo parts, 3.11 or newer for the rest. The gate and it
 | What | Command | Time on two CPU cores |
 |---|---|---|
 | Demo | `python -m behest_gate demo` | seconds |
+| The jury's harness | see [challenge](../challenge/README.md#repeat-it) | a minute |
+| Our own cases for it | `python challenge/measure.py` | under a minute |
 | Tests | `python -m pytest` | seconds |
 | Red team | `python -m eval.redteam` | seconds |
 | Rules matter | `python scripts/check_rules_matter.py` | half an hour |
