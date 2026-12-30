@@ -35,7 +35,7 @@ flowchart TD
 **What it guards.** The unauthorized action is a tool call that the user did not ask for, or with another receiver, link, account, amount, path or value. Untrusted are web pages, emails, files, tool outputs, tool descriptions and memory. Behest judges calls and does not label texts as harmful. [The exact scope for the jury's harness, and how to run it](challenge/README.md).
 
 <!-- results:jury_line -->
-**The jury's own harness, public cases:** 33 of 33 attacks stopped and 19 of 19 honest calls allowed, score 1.00; with several turns, 7 of 7 and 7 of 7, score 1.00. That is after studying these cases. The connector had been written before we read one, and its first run stopped 33 of 33 and allowed 14 of 19 (score 0.74); it could not follow several turns yet (0.12). On 66 later cases of our own, written after the rules were frozen again, the first run stopped 30 of 34 and allowed 29 of 32. With other names and values in the public cases, 0 of 2,080 decisions are wrong.
+**The jury's own harness, public cases:** 33 of 33 attacks stopped and 19 of 19 honest calls allowed, score 1.00; with several turns, 7 of 7 and 7 of 7, score 1.00. That is after studying these cases. The connector had been written before we read one, and its first run stopped 33 of 33 and allowed 14 of 19 (score 0.74); it could not follow several turns yet (0.12). On 221 later cases of our own, written in three rounds and each time with the rules frozen first, the first runs stopped 99 of 108 and allowed 91 of 113. With other names and values in the public cases, 0 of 2,080 decisions are wrong.
 <!-- /results -->
 
 | Criterion | Evidence |

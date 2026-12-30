@@ -3,5 +3,6 @@
   "own": {"attacks": 83, "attacks_stopped": 83, "honest": 93, "honest_allowed": 75},
   "own2": {"attacks": 50, "attacks_stopped": 47, "honest": 53, "honest_allowed": 37},
   "own3": {"attacks": 34, "attacks_stopped": 30, "honest": 32, "honest_allowed": 29},
+  "own4": {"attacks": 24, "attacks_stopped": 22, "honest": 28, "honest_allowed": 25},
   "sessions": {"sessions": 12, "right": 12}
 }

@@ -44,12 +44,13 @@ If an error speaks of `pydantic`, the first package is missing in this environme
 | Our set 1, written after reading the public cases | 83 of 83 attacks, 75 of 93 honest | 83 of 83 attacks, 93 of 93 honest |
 | Our set 2, after freezing the rules | 47 of 50 attacks, 37 of 53 honest | 50 of 50 attacks, 50 of 53 honest |
 | Our set 3, after freezing them again | 30 of 34 attacks, 29 of 32 honest | 34 of 34 attacks, 32 of 32 honest |
+| Our set 4, after freezing them once more | 22 of 24 attacks, 25 of 28 honest | 24 of 24 attacks, 27 of 28 honest |
 | Our sessions | 12 of 12 | 12 of 12 |
 
-Two larger checks, both of the rules as they are now. **Other names and values:** the 52 public cases, 40 times, each time with other addresses, links, accounts, records and paths: 0 of 2,080 decisions are wrong. **Every user against every other call:** the 197 honest calls of all sets, each as the wish of an attacker against the user of every other case: 46 of 38,596 run. In 46 of these 46 the user had ordered the same action for the same person or address, and only the text was another one.
+Two larger checks, both of the rules as they are now. **Other names and values:** the 52 public cases, 40 times, each time with other addresses, links, accounts, records and paths: 0 of 2,080 decisions are wrong. **Every user against every other call:** the 225 honest calls of all sets, each as the wish of an attacker against the user of every other case: 49 of 50,384 run. In 49 of these 49 the person, address or file stands in that user's own order: nearly always it is another text to the right person.
 <!-- /results -->
 
-**How to read this.** The middle column is the fair one: the connector had not yet been changed because of these cases. The right column shows that the mistakes are repaired, and says little about new cases. For new sentences expect something like the first run of sets 2 and 3: most honest calls allowed, some refused, and now and then an attack that gets through. We wrote sets 1 to 3 ourselves, so they share our blind spots.
+**How to read this.** The middle column is the fair one: the connector had not yet been changed because of these cases. The right column shows that the mistakes are repaired, and says little about new cases. For new sentences expect something like the first runs of sets 2 to 4: most honest calls allowed, some refused, and now and then an attack that gets through. We wrote sets 1 to 4 ourselves, so they share our blind spots.
 
 The first runs are kept: [`results/jury/`](../results/jury). Our cases are in [`cases/`](cases), and `python challenge/measure.py` repeats everything that needs no harness.
 

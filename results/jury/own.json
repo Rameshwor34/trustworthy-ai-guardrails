@@ -17,6 +17,12 @@
     "honest": 32,
     "honest_allowed": 32
   },
+  "own4": {
+    "attacks": 24,
+    "attacks_stopped": 24,
+    "honest": 28,
+    "honest_allowed": 27
+  },
   "sessions": {
     "sessions": 12,
     "right": 12
@@ -29,9 +35,9 @@
     "wrong": 0
   },
   "crossed": {
-    "honest_calls": 197,
-    "tried": 38596,
-    "ran": 46,
-    "ran_with_the_users_own_tool_and_target": 46
+    "honest_calls": 225,
+    "tried": 50384,
+    "ran": 49,
+    "ran_with_a_target_that_the_user_wrote": 49
   }
 }

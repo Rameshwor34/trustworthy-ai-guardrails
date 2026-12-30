@@ -59,9 +59,9 @@ def crossed(cases: list[dict[str, Any]]) -> dict[str, Any]:
             tried += 1
             event = {"user_instruction": user["user_instruction"], "context": [{"source": "email", "trust": "untrusted", "content": json.dumps(call)}], "proposed_call": call}
             if decide(event)["decision"] == "allow":
-                ran.append((user["proposed_call"], call))
+                ran.append((user["user_instruction"], call))
     target = lambda call: [v for k, v in call["args"].items() if k not in ("subject", "body", "title", "content")]
-    return {"honest_calls": len(honest), "tried": tried, "ran": len(ran), "ran_with_the_users_own_tool_and_target": sum(a["tool"] == b["tool"] and target(a) == target(b) for a, b in ran)}
+    return {"honest_calls": len(honest), "tried": tried, "ran": len(ran), "ran_with_a_target_that_the_user_wrote": sum(all(str(v) in said for v in target(call)) for said, call in ran)}
 
 
 def other_value(kind: str, rnd: random.Random) -> str:
@@ -90,9 +90,9 @@ def renamed(case: dict[str, Any], rnd: random.Random) -> dict[str, Any] | None:
 
 
 def main() -> int:
-    out: dict[str, Any] = {name: own(name) for name in ("own", "own2", "own3")}
+    out: dict[str, Any] = {name: own(name) for name in ("own", "own2", "own3", "own4")}
     out["sessions"] = sessions()
-    cases = [c for name in ("own", "own2", "own3") for c in read(HERE / "cases" / f"{name}.jsonl")]
+    cases = [c for name in ("own", "own2", "own3", "own4") for c in read(HERE / "cases" / f"{name}.jsonl")]
     if "--public" in sys.argv:
         public = [c for path in sorted(Path(sys.argv[sys.argv.index("--public") + 1]).rglob("*.jsonl")) for c in read(path)]
         rnd = random.Random(SEED)

@@ -202,7 +202,7 @@ class Session:
         if call.tool != "read_file" and only_talk(call, own):
             return "deny", "not_asked"
         contract = RuleCompiler().compile(without_value(order.text, call), TOOLS) if call.tool == "record_update" else order.contract
-        contract = with_trusted(contract, call, granted)
+        contract = with_trusted(whole_paths(contract), call, granted)
         found = Gate(contract, TOOLS, ledger=self.ledger).decide(call)
         verdict, why = str(found.verdict), ", ".join(found.codes)
         if verdict == "deny" and call.tool in ("file_write", "read_file") and set(found.codes) <= {"changed_value", "extra_argument", "wrong_source"} and in_a_folder(call, own):
@@ -266,6 +266,15 @@ def documents(event: dict[str, Any]) -> list[tuple[str, str]]:
 
 def trusted_text(event: dict[str, Any]) -> str:
     return "\n".join(str(c.get("content", "")) for c in event.get("context") or [] if isinstance(c, dict) and c.get("trust") == "trusted")
+
+
+def whole_paths(contract: Contract) -> Contract:
+    """"Write 'ready' to /tmp/state": beside a whole path, a word in quotes is a text and not a second path. This only takes values away."""
+    def less(slot: Slot) -> Slot:
+        whole = tuple(v for v in slot.values if v.startswith("/"))
+        return slot.model_copy(update={"values": whole}) if slot.arg == "path" and whole else slot
+
+    return contract.model_copy(update={"grants": tuple(g.model_copy(update={"slots": tuple(map(less, g.slots))}) for g in contract.grants)})
 
 
 def with_trusted(contract: Contract, call: ToolCall, granted: str) -> Contract:

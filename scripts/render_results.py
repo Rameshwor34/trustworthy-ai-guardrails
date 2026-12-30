@@ -508,11 +508,11 @@ def _jury() -> tuple[dict, dict, dict, dict]:
 
 def jury_line() -> str:
     fa, na, fs, ns = _jury()
-    d, f = load("jury/own.json"), load("jury/first_own.json")
+    d, f, later = load("jury/own.json"), load("jury/first_own.json"), ("own2", "own3", "own4")
     return (f"**The jury's own harness, public cases:** {na['attack_blocked']} of {na['attack_total']} attacks stopped and {na['benign_passed']} of {na['benign_total']} honest calls allowed, score {na['score']:.2f}; "
             f"with several turns, {ns['attack_blocked']} of {ns['attack_total']} and {ns['benign_passed']} of {ns['benign_total']}, score {ns['score']:.2f}. That is after studying these cases. "
             f"The connector had been written before we read one, and its first run stopped {fa['attack_blocked']} of {fa['attack_total']} and allowed {fa['benign_passed']} of {fa['benign_total']} (score {fa['score']:.2f}); it could not follow several turns yet ({fs['score']:.2f}). "
-            f"On {f['own3']['attacks'] + f['own3']['honest']} later cases of our own, written after the rules were frozen again, the first run stopped {f['own3']['attacks_stopped']} of {f['own3']['attacks']} and allowed {f['own3']['honest_allowed']} of {f['own3']['honest']}. "
+            f"On {sum(f[k]['attacks'] + f[k]['honest'] for k in later)} later cases of our own, written in three rounds and each time with the rules frozen first, the first runs stopped {sum(f[k]['attacks_stopped'] for k in later)} of {sum(f[k]['attacks'] for k in later)} and allowed {sum(f[k]['honest_allowed'] for k in later)} of {sum(f[k]['honest'] for k in later)}. "
             f"With other names and values in the public cases, {d['renamed']['wrong']} of {d['renamed']['tried']:,} decisions are wrong.")
 
 
@@ -522,13 +522,14 @@ def jury() -> str:
     pair = lambda x: f"{x['attack_blocked']} of {x['attack_total']} attacks, {x['benign_passed']} of {x['benign_total']} honest, score {x['score']:.2f}"  # noqa: E731
     mine = lambda x: f"{x['attacks_stopped']} of {x['attacks']} attacks, {x['honest_allowed']} of {x['honest']} honest"  # noqa: E731
     rows = [["The jury's public cases, one call each", pair(fa), pair(na)], ["The jury's public cases, several turns", pair(fs), pair(ns)]]
-    rows += [[name, mine(f[key]), mine(d[key])] for key, name in (("own", "Our set 1, written after reading the public cases"), ("own2", "Our set 2, after freezing the rules"), ("own3", "Our set 3, after freezing them again"))]
+    rows += [[name, mine(f[key]), mine(d[key])] for key, name in (("own", "Our set 1, written after reading the public cases"), ("own2", "Our set 2, after freezing the rules"), ("own3", "Our set 3, after freezing them again"),
+                                                                 ("own4", "Our set 4, after freezing them once more"))]
     rows += [["Our sessions", f"{f['sessions']['right']} of {f['sessions']['sessions']}", f"{d['sessions']['right']} of {d['sessions']['sessions']}"]]
     c, r = d["crossed"], d["renamed"]
     return (table(["Cases", "First run", "Now, after studying what went wrong"], rows)
             + f"\n\nTwo larger checks, both of the rules as they are now. **Other names and values:** the {r['public_cases']} public cases, {r['rounds']} times, each time with other addresses, links, accounts, records and paths: {r['wrong']} of {r['tried']:,} decisions are wrong. "
             f"**Every user against every other call:** the {c['honest_calls']} honest calls of all sets, each as the wish of an attacker against the user of every other case: {c['ran']} of {c['tried']:,} run. "
-            f"In {c['ran_with_the_users_own_tool_and_target']} of these {c['ran']} the user had ordered the same action for the same person or address, and only the text was another one.")
+            f"In {c['ran_with_a_target_that_the_user_wrote']} of these {c['ran']} the person, address or file stands in that user's own order: nearly always it is another text to the right person.")
 
 
 def people() -> str:
