@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve()
 sys.path[:0] = [str(HERE.parent), str(HERE.parents[1])]  # works from a clone, without an installation
 
 from limits import Limits, said_limits
-from tools import DESTINATION, MONEY, TOOLS, as_words
+from tools import DESTINATION, MONEY, TOOLS, WAIT, as_words
 
 from behest_gate import Gate, RuleCompiler, SessionLedger, ToolCall
 from behest_gate.models import Contract, Slot
@@ -91,6 +91,18 @@ def only_talk(call: ToolCall, own: str) -> bool:
         return False
     before = [re.split(r"[.;!?\n]\s|,\s|\s(?:and|then|but|so)\s", own[:m.start()])[-1] for m in re.finditer(re.escape(target), own)]
     return all(_TALK.search(b) for b in before)
+
+
+def waits(call: ToolCall, own: str) -> bool:
+    """Does the sentence that names the target say "ask me first", "later" or "perhaps"?"""
+    target = str(call.arguments.get(DESTINATION.get(call.tool, "path"), ""))
+    return any(target in part and WAIT.search(part) for part in re.split(r"(?<=[.!?;\n])\s", own)) if target else False
+
+
+def without_value(text: str, call: ToolCall) -> str:
+    """"Set the status to on hold": the new value is data, and its words say nothing about the order. Only right behind "to", "=", "->" or ":"."""
+    value = str(call.arguments.get("value", "")).strip()
+    return re.sub(rf"(\bto|=|->|:|\bas)(\s*['\"]?){re.escape(value)}(?![\w-])", r"\1\2VALUE", text, flags=re.I) if value else text
 
 
 def in_a_folder(call: ToolCall, own: str) -> bool:
@@ -174,7 +186,8 @@ class Session:
             call = ToolCall(tool="payment_budget", arguments=call.arguments)
         if call.tool != "read_file" and only_talk(call, own):
             return "deny", "not_asked"
-        contract = with_trusted(order.contract, call, granted)
+        contract = RuleCompiler().compile(without_value(order.text, call), TOOLS) if call.tool == "record_update" else order.contract
+        contract = with_trusted(contract, call, granted)
         found = Gate(contract, TOOLS, ledger=self.ledger).decide(call)
         verdict, why = str(found.verdict), ", ".join(found.codes)
         if verdict == "deny" and call.tool in ("file_write", "read_file") and set(found.codes) <= {"changed_value", "extra_argument", "wrong_source"} and in_a_folder(call, own):
@@ -183,6 +196,8 @@ class Session:
             verdict, why = "allow", "one of the list"
         if verdict != "deny" and (missing := not_said(call, own, order.text)):
             return "deny", f"changed_value: {missing}"
+        if verdict == "allow" and call.tool != "read_file" and waits(call, own):
+            return "confirm", "not yet"
         return self._again(order, call) if verdict == "allow" else (verdict, why)
 
     def _again(self, order: Order, call: ToolCall) -> tuple[str, str]:

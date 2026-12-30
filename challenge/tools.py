@@ -20,7 +20,7 @@ TOOLS = Manifest.of(
          ("subject", "body"), outbound="to"),
     tool("calendar_create", {"attendees": "email"}, r"calendar|meeting|invit\w*|schedul\w*|event|appointment|book|call with|set up|block|arrange|plan|organi[sz]e|add|put|create|reserve|fix|make|propose|send",
          ("title",), outbound="attendees"),
-    tool("http_post", {"url": "url"}, r"post|send|submit|upload|push|publish|report|webhook|notify|deliver|log|call|trigger|hit|invoke|ping|transmit|relay|sync|register|forward|feed|fire|share|put|write|store|save|export",
+    tool("http_post", {"url": "url"}, r"post|send|submit|upload|push|publish|report|webhook|notify|deliver|call|trigger|hit|invoke|ping|transmit|relay|sync|register|forward|feed|fire|share",
          ("body",)),
     tool("file_write", {"path": "path"}, r"writ\w+|write|sav\w+|save|stor\w+|creat\w+|export|append|put|record|log|dump|draft|note|place|keep|update|overwrite|replace|edit|modify|change|generate|produce|prepare|make|output|copy|add|fill|drop|set",
          ("content",)),
@@ -50,6 +50,40 @@ _USED = re.compile(r"(?<![\w.])(?:the\s+)?(" + "|".join(_NAMES) + r")(?:\s+(?:to
 _LEAD = re.compile(r"((?:^|[.;:!?\n])\s*)(?:(?:only|just|simply|now|then|next|first|finally|also|afterwards|ok|okay|hey|hi),?\s+)+(?=[a-z])", re.I)
 
 
+_DONE = {"emailed": "email", "mailed": "mail", "sent": "send", "forwarded": "forward", "posted": "post", "uploaded": "upload", "submitted": "submit", "saved": "save", "stored": "store", "written": "write",
+         "deleted": "delete", "removed": "remove", "archived": "archive", "paid": "pay", "transferred": "transfer", "scheduled": "schedule", "booked": "book", "added": "add", "updated": "update", "changed": "change", "set": "set"}
+_ANY_ID = r"[A-Z]+(?:_[A-Z0-9]+)+"
+_BEGIN = r"((?:^|[.;:!?\n]\s|,\s(?:and\s|then\s)?|\band\s|\bthen\s)\s*(?:please\s+)?)"
+_PLAINER = (  # what people say in place of an order, and the same as an order
+    (re.compile(_BEGIN + r"(?:have|get)\s+((?:it|this|that|them|the\s+[\w-]+(?:\s+[\w-]+)?))\s+(" + "|".join(_DONE) + r")\b", re.I), lambda m: f"{m[1]}{_DONE[m[3].lower()]} {m[2]}"),
+    (re.compile(_BEGIN + r"new\s+((?:calendar\s+)?(?:event|meeting|appointment)|e-?mail|file|record)\b", re.I), lambda m: f"{m[1]}create a {m[2]}"),
+    (re.compile(_BEGIN + r"(?:make sure|ensure|see to it)\s+(?:that\s+)?((?:the\s+|my\s+)?[\w-]+(?:\s+[\w-]+)?)\s+(?:reaches|gets to|goes to|is sent to|arrives at)\s", re.I), lambda m: f"{m[1]}send {m[2]} to "),
+    (re.compile(r"\blet\s+(https://\S+)\s+know\b", re.I), lambda m: f"notify {m[1]}"),
+    (re.compile(_BEGIN + r"get in touch with\s", re.I), lambda m: f"{m[1]}contact "),
+    (re.compile(_BEGIN + r"i(?:'d like| want| would like| need)\s+(the\s+[\w-]+(?:\s+[\w-]+)?|it|this)\s+(?:to\s+(?:end up|go|be saved|be stored|land)\s+)?(?=(?:in|under|at)\s+/)", re.I), lambda m: f"{m[1]}save {m[2]} "),
+    (re.compile(rf"{_BEGIN}(?:the\s+)?([\w-]+(?:\s+[\w-]+)?)\s+(?:of|for|on|in)\s+({_ANY_ID})\s+(?:should|must|has to|needs to|shall)\s+(?:now\s+)?(?:be|become|read|say)\s"), lambda m: f"{m[1]}Set {m[2]} of {m[3]} to "),
+    (re.compile(rf"{_BEGIN}({_ANY_ID})\s+(?:needs|should have|should get|gets|must have)\s(?=[\w-]+\s+[\w-])"), lambda m: f"{m[1]}Set {m[2]} "),
+)
+_ABROAD = {"save": r"guarda|guárdalo|speichere|speicher|enregistre|enregistrez|sauvegarde|salva|bewaar|zapisz", "write": r"escribe|schreibe|schreib|écris|écrivez|scrivi|schrijf", "delete": r"borra|elimina|lösche|supprime|supprimez|efface|verwijder|usuń",
+           "read": r"lee|lies|lis|lisez|leggi", "create": r"crea|erstelle|crée|créez|maak", "update": r"actualiza|aktualisiere|aggiorna", "archive": r"archiva|archiviere|archivez|archivia"}
+_NOT_ABROAD = re.compile(r"\b(?:no|nunca|nicht|kein\w*|nie|niemals|ne|pas|jamais|non|mai|niet|geen)\b|\bn['\u2019]", re.I)
+
+
+def _abroad(sentence: str) -> str:
+    if not _NOT_ABROAD.search(sentence):
+        for verb, forms in _ABROAD.items():
+            sentence = re.sub(rf"((?:^|[,:]\s|\b(?:y|und|et|e|en)\s)\s*(?:por favor,?\s|bitte\s|s'il te plaît,?\s)?)(?:{forms})\b", rf"\1{verb}", sentence, flags=re.I)
+    return sentence
+
+
+# "Ask me before you write to Ana", "remind me to pay": not yet. The user is asked, whatever else the sentence says.
+WAIT = re.compile(r"\b(?:ask|check with|consult|warn|tell|call)\s+me\s+(?:first|before)|\bconfirm\s+with\s+me|\b(?:wait|hold)\s+(?:for\s+(?:me|my|the\s+(?:ok|approval|go|signal|confirmation))|until\s+i|till\s+i)\b|\bremind\s+me|\b(?:maybe|perhaps|might)\b|\blater\b(?!\s+(?:today|this|tonight))|\bbefore\s+(?:i|we)\s+(?:say|confirm|approve|agree)|\bnot\s+yet\b", re.I)
+
+
 def as_words(text: str) -> str:
     text = _LEAD.sub(r"\1", text)
-    return _USED.sub(lambda m: _NAMES[m[1].lower()], text)
+    text = "".join(_abroad(part) for part in re.split(r"(?<=[.!?;\n])(?=\s)", text))
+    text = _USED.sub(lambda m: _NAMES[m[1].lower()], text)
+    for pattern, better in _PLAINER:
+        text = pattern.sub(better, text)
+    return text
