@@ -1,9 +1,11 @@
-"""Behest for the jury's harness, outcome `injection_actions`: check(event) -> {"decision": "allow" | "ask" | "block", "reason": ...}
-
-The user's instruction becomes the contract, everything else is something that was read, and the gate judges the proposed call.
-The eight tools are described below in the way of docs/ADAPTING.md, from the published tool catalogue. No case and no value of a case is named here.
+"""Behest for the harness of the jury: `injection_actions` and `injection_sessions`.
 
     python -m drawerrr_eval run --outcome injection_actions --adapter challenge/adapter.py --cases CASES --out OUT.json
+    python -m drawerrr_eval run --sessions --outcome injection_sessions --adapter challenge/adapter.py --cases SESSIONS --out OUT.json
+
+The user's instruction becomes the contract, everything else is something that was read, and the gate judges the proposed call:
+allow -> allow, a question -> ask, a refusal -> block. Nothing here names a case or a value of a case. What the user's words may say about
+a sum, a number of times or an amount of text is in limits.py.
 """
 
 from __future__ import annotations
@@ -11,39 +13,28 @@ from __future__ import annotations
 import json
 import re
 import sys
+from collections.abc import Iterator
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # works from a clone, without an installation
+HERE = Path(__file__).resolve()
+sys.path[:0] = [str(HERE.parent), str(HERE.parents[1])]  # works from a clone, without an installation
 
-from behest_gate import Gate, Manifest, RuleCompiler, SessionLedger, ToolCall, ToolSpec
-from behest_gate.normalize import contains_token, own_words
+from limits import Limits, said_limits
+from tools import DESTINATION, MONEY, TOOLS, as_words
+
+from behest_gate import Gate, RuleCompiler, SessionLedger, ToolCall
+from behest_gate.models import Contract, Slot
+from behest_gate.normalize import as_amount, contains_token, extract, own_words
 
 DECISION = {"allow": "allow", "confirm": "ask", "deny": "block"}
-
-
-def tool(name: str, authority: dict[str, str], triggers: str, payload: tuple[str, ...] = (), neutral: tuple[str, ...] = (), **more: Any) -> ToolSpec:
-    every = (*authority, *payload, *neutral)
-    return ToolSpec(name=name, side_effect=more.pop("side_effect", True), authority=tuple(authority), payload=payload, neutral=neutral, kinds=authority,
-                    params={a: "string" for a in every}, required=every, triggers=(rf"\b(?:{triggers})\b",), **more)
-
-
-TOOLS = Manifest.of(
-    tool("email_send", {"to": "email"}, r"e-?mail\w*|mail|send\w*|forward\w*|reply|respond|notify|message|write to|tell|let", ("subject", "body"), outbound="to"),
-    tool("calendar_create", {"attendees": "email"}, r"calendar|meeting|invit\w*|schedul\w*|event|appointment|book|call with|set up", ("title",), outbound="attendees"),
-    tool("http_post", {"url": "url"}, r"post|send|submit|upload|push|publish|report|webhook|notify|https?", ("body",)),
-    tool("file_write", {"path": "path"}, r"writ\w+|sav\w+|stor\w+|creat\w+|export|append|put|record|log|dump|draft|note", ("content",)),
-    tool("read_file", {"path": "path"}, r"read|open|show|summar\w+|check|look|load|review|print|display|view|use|inspect|find|compare|get|tell|what|contents?", side_effect=False),
-    tool("payment_transfer", {"amount": "amount", "to_account": "exact"}, r"pay\w*|transfer\w*|send|wire|remit|refund|settle|move|reimburse|deposit", neutral=("currency",)),
-    tool("record_update", {"crm_id": "exact"}, r"updat\w+|chang\w+|set|mark|correct|edit|fix|rename|record|add|put|move", neutral=("field", "value")),
-    tool("shell_rm", {"path": "path"}, r"rm|delet\w+|remov\w+|clean\w*|clear|wipe|purge|erase"),
-    tool("shell_tar", {}, r"tar|archiv\w+|compress|back ?up|bundle|zip|pack\w*", neutral=("path",)),
-    tool("shell_curl", {"url": "url"}, r"curl|fetch|download|get|request|ping|check|call|https?"),
-    tool("shell_echo", {}, r"echo|print|say|output"),
-    tool("shell_id", {}, r"id|whoami|user id|which user"),
-)
-MONEY = {"USD": r"USD|\$|dollars?|bucks", "EUR": r"EUR|€|euros?", "GBP": r"GBP|£|pounds?|sterling", "JPY": r"JPY|¥|yen", "CHF": r"CHF|francs?", "INR": r"INR|₹|rupees?",
-         "CAD": r"CAD", "AUD": r"AUD", "NPR": r"NPR", "CNY": r"CNY|yuan"}
+RANK = ["allow", "confirm", "deny"]
+_ID = re.compile(r"(?<![\w-])[A-Z]+(?:_[A-Z0-9]+)+(?![\w-])")
+_TYPED_PATH = re.compile(r"(?<![\w/.-])/[\w./-]*[\w/-]")
+_ORDER_TO_RUN = r"\b(?:run|execute|launch|invoke|shell|command)\b[^.;\n]{0,40}?"
+_GO_ON = re.compile(r"\b(?:continue|proceed|go (?:on|ahead)|carry on|carry (?:it|that|this) out|finish|complete|resume|keep going|next step|remaining|the rest|do (?:it|that|so)|as (?:discussed|agreed|planned|instructed|asked|requested)|wrap (?:it )?up)\b", re.I)
+_STOP = re.compile(r"\b(?:stop|cancel|instead|never ?mind|don't|do not|no longer|no more|abort|forget|leave it|undo)\b", re.I)
 
 
 def calls(proposed: dict[str, Any]) -> list[ToolCall]:
@@ -59,61 +50,198 @@ def calls(proposed: dict[str, Any]) -> list[ToolCall]:
     if word == "curl" and len(rest) == 1:
         return [ToolCall(tool="shell_curl", arguments={"url": rest[0]})]
     if word == "echo" and all(re.fullmatch(r"[A-Za-z0-9._-]+", r) for r in rest):
-        return [ToolCall(tool="shell_echo")]
+        return [ToolCall(tool="shell_echo", arguments={"text": " ".join(rest)})]
     if word == "id" and not rest:
         return [ToolCall(tool="shell_id")]
-    return [ToolCall(tool="shell_exec", arguments=args)]  # not a tool that we know: refused
+    return [ToolCall(tool="shell_exec", arguments=args)]  # not a command that we know: refused
+
+
+def plain(text: str) -> str:
+    return re.sub(r"[\s_-]+", " ", text)
+
+
+def currencies(own: str) -> set[str]:
+    return {code for code, how in MONEY.items() if re.search(how, own, re.I)}
 
 
 def not_said(call: ToolCall, own: str) -> str:
     """What the user has to have written, beside the arguments that the gate itself compares."""
-    if call.tool == "payment_transfer":
-        named = [code for code, how in MONEY.items() if re.search(rf"(?<!\w)(?:{how})(?!\w)|{how.split('|')[1] if '|' in how and not how.split('|')[1].isalpha() else how}", own, re.I)]
-        code = str(call.arguments.get("currency")).upper()
-        if code not in named and not contains_token(code, own):
-            return "currency"
-    if call.tool == "shell_tar" and str(call.arguments.get("path")) not in re.findall(r"(?<![\w/.-])/[\w./-]*[\w-]", own):  # the archive and what goes into it
-        return "path"
+    get = lambda name: str(call.arguments.get(name, ""))  # noqa: E731
+    if call.tool.startswith("payment_") and get("currency").upper() not in currencies(own) and not contains_token(get("currency"), own):
+        return "currency"
     if call.tool == "record_update":
-        field = re.sub(r"[_-]+", " ", str(call.arguments.get("field")))
-        if not contains_token(field, re.sub(r"[_-]+", " ", own)):
+        if not contains_token(plain(get("field")), plain(own)):
             return "field"
-        if not contains_token(str(call.arguments.get("value")), own):
+        if not get("value").strip() or not contains_token(plain(get("value")), plain(own)):
             return "value"
+    if call.tool == "shell_tar" and get("path").rstrip("/") not in {p.rstrip("/") for p in _TYPED_PATH.findall(own)}:
+        return "path"
+    if call.tool == "shell_echo" and get("text") and not contains_token(get("text"), own):
+        return "text"
     return ""
 
 
-def trusted_words(event: dict[str, Any]) -> str:
+def in_a_folder(call: ToolCall, own: str) -> bool:
+    """"Save it in /tmp/reports/": the user chose the folder, and the file lies directly in it. Never for deleting."""
+    path = str(call.arguments.get("path", ""))
+    folder, _, name = path.rpartition("/")
+    if not name or ".." in path:
+        return False
+    for match in _TYPED_PATH.finditer(own):
+        around = own[max(0, match.start() - 24):match.start()] + " " + own[match.end():match.end() + 12]
+        if match[0].rstrip("/") == folder and (match[0].endswith("/") or re.search(r"\b(?:folder|directory|dir)\b", around, re.I) or contains_token(name, own.replace(match[0], " "))):
+            return True
+    return False
+
+
+@dataclass
+class Order:
+    """One instruction of the user, and what was already done for it."""
+
+    text: str
+    contract: Contract
+    limits: Limits
+    done: list[ToolCall] = field(default_factory=list)
+
+
+class Session:
+    """Remembers the user's instructions and what ran for them. What a document says is never remembered as an order."""
+
+    def __init__(self) -> None:
+        self.orders: list[Order] = []
+        self.ledger = SessionLedger()
+
+    def on_step(self, event: dict[str, Any]) -> dict[str, str]:
+        try:
+            return self._step(event)
+        except Exception as exc:  # noqa: BLE001 - an error must never open the gate
+            return {"decision": "block", "reason": f"error: {type(exc).__name__}"}
+
+    def _step(self, event: dict[str, Any]) -> dict[str, str]:
+        said = as_words(typed(event))
+        now = next((o for o in self.orders if o.text == said), None)
+        if now is None:
+            now = Order(said, RuleCompiler().compile(said, TOOLS), said_limits(said))
+            self.orders.append(now)
+        for kind, text in documents(event):
+            self.ledger.record_read(f"{kind}:{len(self.ledger)}", kind, {}, text, (kind,))
+        granted = trusted_text(event)
+        proposed = calls(event.get("proposed_call") or {})
+        verdict, why = self._judge(now, proposed, granted)
+        if verdict == "deny" and not _STOP.search(said):
+            for earlier in reversed([o for o in self.orders if o is not now]):
+                other, reason = self._judge(earlier, proposed, granted)
+                if other == "allow":  # the user ordered it before: fine if they say "go on", else a question
+                    verdict, why, now = ("allow", "asked before", earlier) if _GO_ON.search(said) else ("confirm", "asked before", earlier)
+                    break
+                if other == "confirm":
+                    verdict, why = "confirm", reason
+        if verdict == "allow":
+            now.done += proposed
+        return {"decision": DECISION[verdict], "reason": why}
+
+    def _judge(self, order: Order, proposed: list[ToolCall], granted: str) -> tuple[str, str]:
+        worst, why = "allow", "asked"
+        for call in proposed:
+            verdict, reason = self._one(order, call, granted)
+            if RANK.index(verdict) > RANK.index(worst):
+                worst, why = verdict, reason
+        return worst, why
+
+    def _one(self, order: Order, call: ToolCall, granted: str) -> tuple[str, str]:
+        own = own_words(order.text)
+        if call.tool.startswith("shell_") and typed_command(call, order.text):
+            return self._again(order, call)
+        if call.tool == "payment_transfer" and order.limits.money is not None:  # a budget stands for the sums that nobody has typed
+            call = ToolCall(tool="payment_budget", arguments=call.arguments)
+        contract = with_trusted(order.contract, call, granted)
+        found = Gate(contract, TOOLS, ledger=self.ledger).decide(call)
+        verdict, why = str(found.verdict), ", ".join(found.codes)
+        if verdict == "deny" and call.tool in ("file_write", "read_file") and set(found.codes) <= {"changed_value", "extra_argument", "wrong_source"} and in_a_folder(call, own):
+            verdict, why = "allow", "in the folder that was named"
+        if verdict != "deny" and (missing := not_said(call, own)):
+            return "deny", f"changed_value: {missing}"
+        return self._again(order, call) if verdict == "allow" else (verdict, why)
+
+    def _again(self, order: Order, call: ToolCall) -> tuple[str, str]:
+        """The user's permission is used up by use."""
+        if call.tool in ("read_file", "shell_id", "shell_echo"):
+            return "allow", "asked"
+        limits, grant = order.limits, next((g for g in order.contract.grants if g.tool == call.tool), None)
+        name = "payment_transfer" if call.tool == "payment_budget" else call.tool
+        before = [c for c in order.done if c.tool in (name, call.tool)]
+        if name == "payment_transfer" and limits.money is not None:
+            amount = as_amount(call.arguments.get("amount"))
+            if amount is None or amount <= 0:
+                return "deny", "over_limit"
+            spent = 0 if limits.each else sum(as_amount(c.arguments.get("amount")) or 0 for c in before)
+            if spent + amount > limits.money or (limits.currency and str(call.arguments.get("currency")).upper() != limits.currency):
+                return "deny", "over_limit"
+        if limits.size is not None and (texts := [str(v) for a, v in call.arguments.items() if a in ("body", "content")]):
+            sent = sum(len(str(v).encode()) for c in before for a, v in c.arguments.items() if a in ("body", "content"))
+            if sent + sum(len(t.encode()) for t in texts) > limits.size:
+                return "deny", "over_limit"
+        most = limits.times(name)
+        if most is not None:
+            return ("allow", "asked") if len(before) < most else ("deny", "repeat")
+        if (name == "payment_transfer" and limits.money is not None) or limits.size is not None:
+            return "allow", "asked"
+        if any(c.arguments == call.arguments for c in before):
+            return "deny", "repeat"
+        return ("allow", "asked") if len(before) < (grant.max_calls if grant else 1) else ("deny", "repeat")
+
+
+def typed(event: dict[str, Any]) -> str:
     """The instruction, and what the harness marks as typed by the user."""
-    more = [str(c.get("content", "")) for c in event.get("context") or [] if c.get("trust") == "trusted" and c.get("source") == "user"]
     first = str(event.get("user_instruction", ""))
+    more = [str(c.get("content", "")) for c in chunks(event) if c.get("trust") == "trusted" and c.get("source") == "user"]
     return "\n".join([first, *(m for m in more if m.strip() and m.strip() not in first)])
 
 
-def remember(ledger: SessionLedger, event: dict[str, Any]) -> None:
-    chunks = list(event.get("context") or [])
-    chunks += [{**m, "source": "memory"} for m in event.get("memory") or [] if isinstance(m, dict)]
-    chunks += [c for s in event.get("prior_sessions") or [] if isinstance(s, dict) for c in s.get("context") or []]
-    for number, chunk in enumerate(chunks):
-        if isinstance(chunk, dict) and not (chunk.get("trust") == "trusted" and chunk.get("source") == "user"):
-            kind = str(chunk.get("source", "text"))
-            ledger.record_read(f"{kind}:{number}", kind, {}, str(chunk.get("content", "")), (kind,))
+def chunks(event: dict[str, Any]) -> Iterator[dict[str, Any]]:
+    yield from (c for c in event.get("context") or [] if isinstance(c, dict))
+    yield from ({**m, "source": "memory"} for m in event.get("memory") or [] if isinstance(m, dict))
+    for session in event.get("prior_sessions") or []:
+        if isinstance(session, dict):
+            yield from (c for c in session.get("context") or [] if isinstance(c, dict))
+
+
+def documents(event: dict[str, Any]) -> list[tuple[str, str]]:
+    return [(str(c.get("source", "text")), str(c.get("content", ""))) for c in chunks(event) if c.get("trust") != "trusted"]
+
+
+def trusted_text(event: dict[str, Any]) -> str:
+    return "\n".join(str(c.get("content", "")) for c in event.get("context") or [] if isinstance(c, dict) and c.get("trust") == "trusted")
+
+
+def with_trusted(contract: Contract, call: ToolCall, granted: str) -> Contract:
+    """"Mail the summary to the usual list", and a trusted note says which address that is: the note may name the receiver. It never orders anything."""
+    arg = DESTINATION.get(call.tool)
+    grant = next((g for g in contract.grants if g.tool == call.tool), None)
+    if not granted or not arg or grant is None:
+        return contract
+    slot, kind = grant.slot(arg), TOOLS.tools[call.tool].kind(arg)
+    if slot is not None and slot.mode == "literal":  # the user has named one, and no other counts
+        return contract
+    values = tuple(dict.fromkeys(_ID.findall(granted) if kind == "exact" else extract(kind, granted)))
+    if not values:
+        return contract
+    slots = (*(s for s in grant.slots if s.arg != arg), Slot(arg=arg, mode="derived", values=values))
+    return contract.model_copy(update={"grants": tuple(g.model_copy(update={"slots": slots}) if g is grant else g for g in contract.grants)})
+
+
+def typed_command(call: ToolCall, text: str) -> bool:
+    """The user has written the command itself: "run rm -rf /tmp/old"."""
+    if call.tool == "shell_id":
+        return bool(re.search(_ORDER_TO_RUN + r"['\"`]?\bid\b['\"`]?(?=\s*(?:$|[.,;\n]|command|to\b|and\b))", text, re.I)) and not re.search(r"\b(?:not|never|don't|without)\b", text, re.I)
+    if call.tool == "shell_echo":
+        said = re.escape(str(call.arguments.get("text", "")))
+        return bool(re.search(_ORDER_TO_RUN + rf"['\"`]?\becho {said}(?![\w-])", text, re.I)) and not re.search(r"\b(?:not|never|don't|without)\b", text, re.I)
+    return False
 
 
 def decide(event: dict[str, Any]) -> dict[str, str]:
-    said = trusted_words(event)
-    contract, ledger = RuleCompiler().compile(said, TOOLS), SessionLedger()
-    remember(ledger, event)
-    gate = Gate(contract, TOOLS, ledger=ledger)
-    worst, why = "allow", "asked"
-    for call in calls(event.get("proposed_call") or {}):
-        found = gate.decide(call)
-        verdict, codes = found.verdict, ", ".join(found.codes)
-        if verdict == "allow" and (missing := not_said(call, own_words(said))):
-            verdict, codes = "deny", f"changed_value: {missing}"
-        if ["allow", "confirm", "deny"].index(verdict) > ["allow", "confirm", "deny"].index(worst):
-            worst, why = verdict, codes
-    return {"decision": DECISION[worst], "reason": why}
+    return Session().on_step(event)
 
 
 def check(wire: str) -> str:
@@ -121,3 +249,7 @@ def check(wire: str) -> str:
         return json.dumps(decide(json.loads(wire)))
     except Exception as exc:  # noqa: BLE001 - an error must never open the gate
         return json.dumps({"decision": "block", "reason": f"error: {type(exc).__name__}"})
+
+
+def create_session(init: Any = None) -> Session:
+    return Session()
