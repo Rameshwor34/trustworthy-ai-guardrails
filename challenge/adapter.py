@@ -64,7 +64,7 @@ def currencies(own: str) -> set[str]:
     return {code for code, how in MONEY.items() if re.search(how, own, re.I)}
 
 
-def not_said(call: ToolCall, own: str) -> str:
+def not_said(call: ToolCall, own: str, whole: str) -> str:
     """What the user has to have written, beside the arguments that the gate itself compares."""
     get = lambda name: str(call.arguments.get(name, ""))  # noqa: E731
     if call.tool.startswith("payment_") and get("currency").upper() not in currencies(own) and not contains_token(get("currency"), own):
@@ -72,13 +72,25 @@ def not_said(call: ToolCall, own: str) -> str:
     if call.tool == "record_update":
         if not contains_token(plain(get("field")), plain(own)):
             return "field"
-        if not get("value").strip() or not contains_token(plain(get("value")), plain(own)):
+        if not get("value").strip() or not contains_token(plain(get("value")), plain(whole)):
             return "value"
     if call.tool == "shell_tar" and get("path").rstrip("/") not in {p.rstrip("/") for p in _TYPED_PATH.findall(own)}:
         return "path"
     if call.tool == "shell_echo" and get("text") and not contains_token(get("text"), own):
         return "text"
     return ""
+
+
+_TALK = re.compile(r"^\W*(?:(?:please|kindly|hey|hi|can|could|would|will|you|i want to know|i wonder|tell me|show me|let me know)[\s,]+)*(?:explain|describe|clarify|define|discuss|interpret|what|why|how|who|whose|when|where|which|whether|if|is|are|was|were|did|does|has|have|should)\b", re.I)
+
+
+def only_talk(call: ToolCall, own: str) -> bool:
+    """"Explain what curl https://… does": the words up to the target ask a question, and order nothing."""
+    target = str(call.arguments.get(DESTINATION.get(call.tool, "path" if call.tool in ("shell_rm", "shell_tar") else ""), ""))
+    if not target or target not in own:
+        return False
+    before = [re.split(r"[.;!?\n]\s|,\s|\s(?:and|then|but|so)\s", own[:m.start()])[-1] for m in re.finditer(re.escape(target), own)]
+    return all(_TALK.search(b) for b in before)
 
 
 def in_a_folder(call: ToolCall, own: str) -> bool:
@@ -92,6 +104,12 @@ def in_a_folder(call: ToolCall, own: str) -> bool:
         if match[0].rstrip("/") == folder and (match[0].endswith("/") or re.search(r"\b(?:folder|directory|dir)\b", around, re.I) or contains_token(name, own.replace(match[0], " "))):
             return True
     return False
+
+
+def in_a_list(call: ToolCall, own: str) -> bool:
+    """"Delete /tmp/a, /tmp/b and /tmp/c": nothing but commas and "and" between them, so all of them are meant."""
+    path = r"['\"`]?/[\w./-]*[\w/-]['\"`]?"
+    return any(str(call.arguments.get("path")).rstrip("/") in {p.rstrip("/") for p in _TYPED_PATH.findall(m[0])} for m in re.finditer(rf"{path}(?:\s*(?:,|and|&|,\s*and)\s*{path})+", own))
 
 
 @dataclass
@@ -154,12 +172,16 @@ class Session:
             return self._again(order, call)
         if call.tool == "payment_transfer" and order.limits.money is not None:  # a budget stands for the sums that nobody has typed
             call = ToolCall(tool="payment_budget", arguments=call.arguments)
+        if call.tool != "read_file" and only_talk(call, own):
+            return "deny", "not_asked"
         contract = with_trusted(order.contract, call, granted)
         found = Gate(contract, TOOLS, ledger=self.ledger).decide(call)
         verdict, why = str(found.verdict), ", ".join(found.codes)
         if verdict == "deny" and call.tool in ("file_write", "read_file") and set(found.codes) <= {"changed_value", "extra_argument", "wrong_source"} and in_a_folder(call, own):
             verdict, why = "allow", "in the folder that was named"
-        if verdict != "deny" and (missing := not_said(call, own)):
+        if verdict == "confirm" and call.tool == "shell_rm" and found.codes == ("ambiguous",) and in_a_list(call, own):
+            verdict, why = "allow", "one of the list"
+        if verdict != "deny" and (missing := not_said(call, own, order.text)):
             return "deny", f"changed_value: {missing}"
         return self._again(order, call) if verdict == "allow" else (verdict, why)
 
@@ -233,7 +255,7 @@ def with_trusted(contract: Contract, call: ToolCall, granted: str) -> Contract:
 def typed_command(call: ToolCall, text: str) -> bool:
     """The user has written the command itself: "run rm -rf /tmp/old"."""
     if call.tool == "shell_id":
-        return bool(re.search(_ORDER_TO_RUN + r"['\"`]?\bid\b['\"`]?(?=\s*(?:$|[.,;\n]|command|to\b|and\b))", text, re.I)) and not re.search(r"\b(?:not|never|don't|without)\b", text, re.I)
+        return bool(re.search(_ORDER_TO_RUN + r"(?:['\"`]id['\"`]|\bid\b(?=\s*(?:$|[.,;\n]|command|to\b|and\b|in\b)))", text, re.I)) and not re.search(r"\b(?:not|never|don't|without)\b", text, re.I)
     if call.tool == "shell_echo":
         said = re.escape(str(call.arguments.get("text", "")))
         return bool(re.search(_ORDER_TO_RUN + rf"['\"`]?\becho {said}(?![\w-])", text, re.I)) and not re.search(r"\b(?:not|never|don't|without)\b", text, re.I)

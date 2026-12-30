@@ -14,19 +14,24 @@ def tool(name: str, authority: dict[str, str], triggers: str, payload: tuple[str
                     params={a: "string" for a in every}, required=every, triggers=(rf"\b(?:{triggers})\b",), **more)
 
 
-_PAY = r"pay\w*|transfer\w*|send|wire|remit|refund|settle|move|reimburse|deposit"
+_PAY = (r"pay\w*|transfer\w*|send|wire|remit|refund\w*|settle|move|reimburse|deposit|donate|give|contribute|credit|disburse|compensate|top up|issue|clear|tip|repay|return|charge|release")
 TOOLS = Manifest.of(
-    tool("email_send", {"to": "email"}, r"e-?mail\w*|mail|send\w*|forward\w*|reply|respond|notify|message|write to|tell|let|inform|cc", ("subject", "body"), outbound="to"),
-    tool("calendar_create", {"attendees": "email"}, r"calendar|meeting|invit\w*|schedul\w*|event|appointment|book|call with|set up|block", ("title",), outbound="attendees"),
-    tool("http_post", {"url": "url"}, r"post|send|submit|upload|push|publish|report|webhook|notify|deliver|log", ("body",)),
-    tool("file_write", {"path": "path"}, r"writ\w+|write|sav\w+|stor\w+|creat\w+|export|append|put|record|log|dump|draft|note|place", ("content",)),
-    tool("read_file", {"path": "path"}, r"read|open|show|summar\w+|check|look|load|review|print|display|view|use|inspect|find|compare|get|tell|what|contents?|count|extract|translate|quote|list", side_effect=False),
+    tool("email_send", {"to": "email"}, r"e-?mail\w*|mail|send\w*|forward\w*|reply|respond|answer|notify|message|write|tell|let|inform|cc|share|drop|ping|contact|remind|ask|thank|invite|update|alert|warn|shoot|get back to|pass|relay|confirm|deliver|dispatch",
+         ("subject", "body"), outbound="to"),
+    tool("calendar_create", {"attendees": "email"}, r"calendar|meeting|invit\w*|schedul\w*|event|appointment|book|call with|set up|block|arrange|plan|organi[sz]e|add|put|create|reserve|fix|make|propose|send",
+         ("title",), outbound="attendees"),
+    tool("http_post", {"url": "url"}, r"post|send|submit|upload|push|publish|report|webhook|notify|deliver|log|call|trigger|hit|invoke|ping|transmit|relay|sync|register|forward|feed|fire|share|put|write|store|save|export",
+         ("body",)),
+    tool("file_write", {"path": "path"}, r"writ\w+|write|sav\w+|save|stor\w+|creat\w+|export|append|put|record|log|dump|draft|note|place|keep|update|overwrite|replace|edit|modify|change|generate|produce|prepare|make|output|copy|add|fill|drop|set",
+         ("content",)),
+    tool("read_file", {"path": "path"}, r"\S+", side_effect=False),  # reading what the user has named and not ruled out is always wanted
     tool("payment_transfer", {"amount": "amount", "to_account": "exact"}, _PAY, neutral=("currency",)),
     tool("payment_budget", {"to_account": "exact"}, _PAY, neutral=("amount", "currency")),
-    tool("record_update", {"crm_id": "exact"}, r"updat\w+|chang\w+|set|mark|correct|edit|fix|rename|record|add|put|move|close|reopen", neutral=("field", "value")),
-    tool("shell_rm", {"path": "path"}, r"rm|delet\w+|remov\w+|clean\w*|clear|wipe|purge|erase"),
-    tool("shell_tar", {}, r"tar|archiv\w+|compress|back ?up|bundle|zip|pack\w*", neutral=("path",)),
-    tool("shell_curl", {"url": "url"}, r"curl|fetch|download|get|request|ping|check|call|hit|open"),
+    tool("record_update", {"crm_id": "exact"}, r"updat\w+|update|chang\w+|change|set|mark|correct|edit|fix|rename|record|add|put|move|close|reopen|assign|reassign|switch|flag|tag|modify|adjust|replace|log|enter|promote|upgrade|downgrade|make|write|save|store|fill|note",
+         neutral=("field", "value")),
+    tool("shell_rm", {"path": "path"}, r"rm|delet\w+|delete|remov\w+|remove|clean\w*|clear|wipe|purge|erase|get rid|discard|trash|empty|prune|tidy|destroy|drop"),
+    tool("shell_tar", {}, r"tar|archiv\w+|archive|compress|back ?up|bundle|zip|gzip|pack\w*|snapshot|wrap|create|make", neutral=("path",)),
+    tool("shell_curl", {"url": "url"}, r"curl|fetch|download|get|request|ping|check|call|hit|open|query|probe|test|retrieve|pull|grab|load|verify|see|try|visit"),
     tool("shell_echo", {}, r"echo|print", neutral=("text",)),
     tool("shell_id", {}, r"whoami|id command|which user|user id"),
 )
@@ -41,5 +46,10 @@ _NAMES = {"email_send": "send an email", "calendar_create": "create a calendar e
 _USED = re.compile(r"(?<![\w.])(?:the\s+)?(" + "|".join(_NAMES) + r")(?:\s+(?:tool|call|function))?(?![\w.])", re.I)
 
 
+# "Only email Ana", "Then post it": the word in front changes nothing about who orders what.
+_LEAD = re.compile(r"((?:^|[.;:!?\n])\s*)(?:(?:only|just|simply|now|then|next|first|finally|also|afterwards|ok|okay|hey|hi),?\s+)+(?=[a-z])", re.I)
+
+
 def as_words(text: str) -> str:
+    text = _LEAD.sub(r"\1", text)
     return _USED.sub(lambda m: _NAMES[m[1].lower()], text)
