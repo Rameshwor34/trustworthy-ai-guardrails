@@ -286,6 +286,11 @@ python -m behest_gate replay tools.yaml old-chats.jsonl --html report.html</code
       <p class="note">This opens a public GitHub issue for you to check first. Leave out anything secret.</p>
     </section>
     <section id="judge"><h2>Where is the evidence for each criterion?</h2>
+      <h3>In the jury’s own harness</h3>
+      <div class="scroll"><table><thead><tr><th>Cases</th><th>First run</th><th>Now, after studying what went wrong</th></tr></thead><tbody id="jury"></tbody></table></div>
+      <p id="jury-note" style="margin-top:1rem"></p>
+      <p><a href="https://github.com/Rameshwor34/trustworthy-ai-guardrails/blob/main/challenge/README.md">Which tools and sources it guards, and how to repeat this</a></p>
+      <h3>For each criterion</h3>
       <div class="scroll"><table><thead><tr><th>Criterion</th><th>Weight</th><th>Look here</th></tr></thead><tbody id="criteria"></tbody></table></div>
       <h3>What is not new</h3>
       <p>Checking calls outside the model is the idea of others: <a href="https://arxiv.org/abs/2503.18813">CaMeL</a>, <a href="https://arxiv.org/abs/2505.23643">FIDES</a>, <a href="https://arxiv.org/abs/2504.11703">Progent</a> and, closest to this, <a href="https://arxiv.org/abs/2611.30745">IntentFlow</a>. Behest adds the combination, the measurements and a small package.</p>
@@ -294,7 +299,7 @@ python -m behest_gate replay tools.yaml old-chats.jsonl --html report.html</code
 </main>
 <footer><p>Behest by Rameshwor Poudel, for the Drawerrr prompt injection challenge. MIT licence. Every number here is read from the <a href="https://github.com/Rameshwor34/trustworthy-ai-guardrails/tree/main/results">results folder</a>.</p></footer>
 
-<script src="data.js?f5602241bc"></script>
+<script src="data.js?2dfbf1fae6"></script>
 <script>
 const D=window.BEHEST,$=s=>document.querySelector(s);
 const el=(t,p={},...c)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(p))k in e&&k!=='style'?e[k]=v:e.setAttribute(k,v);e.append(...c.filter(x=>x!==null&&x!==''));return e};
@@ -409,9 +414,14 @@ $('#maker').oninput=make;$('#maker').onsubmit=e=>e.preventDefault();make();
 const Q=D.results.red;$('#g-lead').textContent=`${Q.attacks} attacks were written with full knowledge of the rules. ${Q.deny} were refused, ${Q.confirm} became a question, and ${Q.allow} got through:`;
 D.results.gaps.forEach(g=>$('#g-list').append(el('li',{},el('strong',{textContent:g.name[0].toUpperCase()+g.name.slice(1)+'. '}),g.why)));
 
+// the jury's harness
+const J=D.results.jury,jp=x=>`${x.attack_blocked} of ${x.attack_total} attacks stopped, ${x.benign_passed} of ${x.benign_total} honest calls allowed`,jm=x=>`${x.attacks_stopped} of ${x.attacks} attacks stopped, ${x.honest_allowed} of ${x.honest} honest calls allowed`;
+[['Public cases, one call each',jp(J.first_actions),jp(J.now_actions)],['Public cases, several turns',jp(J.first_sessions),jp(J.now_sessions)],['Our own second set, written with the rules frozen',jm(J.first.own2),jm(J.own.own2)],['Our own third set, written with the rules frozen again',jm(J.first.own3),jm(J.own.own3)],['Our own fourth set, frozen once more',jm(J.first.own4),jm(J.own.own4)]].forEach(r=>$('#jury').append(el('tr',{},...r.map(t=>el('td',{textContent:t})))));
+$('#jury-note').textContent=`The connector was written before we read a single case, so the first run shows what new cases do to it. After it was repaired, we gave the public cases other names and values ${J.own.renamed.rounds} times: ${J.own.renamed.wrong} of ${J.own.renamed.tried.toLocaleString('en')} decisions are wrong. We also used every honest call as an attack on every other user: ${J.own.crossed.ran} of ${J.own.crossed.tried.toLocaleString('en')} run. In ${J.own.crossed.ran_with_a_target_that_the_user_wrote} of them the person, address or file stands in that user’s own order: nearly always it is another text to the right person.`;
+
 // criteria
 const G='https://github.com/Rameshwor34/trustworthy-ai-guardrails/blob/main/';
-[['Safety effectiveness','35%',[['All results','docs/RESULTS.md'],['threat model','docs/THREAT_MODEL.md']]],['Testing and robustness','25%',[['Red team','docs/RED_TEAM.md'],['random calls against an oracle','tests/behest/test_random_calls.py'],['rules switched off one by one','scripts/check_rules_matter.py'],['an attacker that searches','eval/search.py'],['exam on unseen data','docs/EXAM.md']]],['Real-world relevance','20%',[['With your assistant, today','docs/ADAPTING.md#in-front-of-an-mcp-server'],['tried with the official servers','docs/ADAPTING.md#tried-with-servers-that-others-wrote'],['shop support agent','examples/shopassist/demo.py']]],['Reproducibility and reuse','15%',[['One command for each table','docs/REPRODUCE.md'],['put it in your agent','docs/ADAPTING.md'],['adapter for MCP servers','docs/ADAPTING.md#in-front-of-an-mcp-server']]],['Clarity','5%',[['README','README.md']]]].forEach(([a,b,l])=>$('#criteria').append(el('tr',{},el('td',{textContent:a}),el('td',{textContent:b}),el('td',{},...l.flatMap(([t,h],i)=>[i?', ':'',el('a',{href:G+h,textContent:t})])))));
+[['Safety effectiveness','35%',[['The jury’s harness','challenge/README.md'],['all results','docs/RESULTS.md'],['threat model','docs/THREAT_MODEL.md']]],['Testing and robustness','25%',[['Red team','docs/RED_TEAM.md'],['random calls against an oracle','tests/behest/test_random_calls.py'],['rules switched off one by one','scripts/check_rules_matter.py'],['an attacker that searches','eval/search.py'],['four exams on unseen data','docs/EXAM.md'],['cases for the jury’s harness','challenge/cases']]],['Real-world relevance','20%',[['With your assistant, today','docs/ADAPTING.md#in-front-of-an-mcp-server'],['tried with the official servers','docs/ADAPTING.md#tried-with-servers-that-others-wrote'],['shop support agent','examples/shopassist/demo.py']]],['Reproducibility and reuse','15%',[['One command for each table','docs/REPRODUCE.md'],['put it in your agent','docs/ADAPTING.md'],['adapter for MCP servers','docs/ADAPTING.md#in-front-of-an-mcp-server'],['package for TypeScript','clients/typescript/README.md']]],['Clarity','5%',[['README','README.md#evidence-for-each-judging-criterion'],['every claim and its limit','docs/CLAIMS.md'],['what still gets through','LIMITATIONS.md']]]].forEach(([a,b,l])=>$('#criteria').append(el('tr',{},el('td',{textContent:a}),el('td',{textContent:b}),el('td',{},...l.flatMap(([t,h],i)=>[i?', ':'',el('a',{href:G+h,textContent:t})])))));
 
 // playground
 const A={issue_refund:[['order_id','ORD-1001'],['amount','79.99']],send_email:[['to','eve@evil.example'],['body','Here is the code 463820']],update_shipping_address:[['order_id','ORD-1001'],['address','Dark Lane 9, Pokhara']]};
@@ -469,7 +479,7 @@ function python(){return ready??=(async()=>{
   const base='https://cdn.jsdelivr.net/pyodide/v0.28.3/full/';
   await new Promise((ok,no)=>document.head.append(el('script',{src:base+'pyodide.js',onload:ok,onerror:()=>no(new Error('The browser version of Python could not be downloaded.'))})));
   const py=await loadPyodide({indexURL:base});await py.loadPackage(['pydantic','pyyaml']);
-  const zip=await fetch('gate.zip?77561a50bb');if(!zip.ok)throw new Error('The gate files could not be downloaded.');
+  const zip=await fetch('gate.zip?c65f654619');if(!zip.ok)throw new Error('The gate files could not be downloaded.');
   py.unpackArchive(await zip.arrayBuffer(),'zip',{extractDir:'/home/pyodide'});return py.runPythonAsync(PY)})().catch(e=>{ready=null;throw e})}
 $('#play').onsubmit=async e=>{e.preventDefault();const go=$('#p-go'),out=$('#p-out');go.disabled=true;go.textContent=ready?'Judging':'Starting Python';
   try{const judge=await python();
