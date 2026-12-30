@@ -174,7 +174,8 @@ def results() -> dict:
              "n": office["attack"]["insider"]["all"]["n"], "outsider": office["attack"]["outsider"]["all"], "charts": charts("workbench")}
     exam4, texts, _, other = _tampering()
     lie = {"cases": exam4["cases"], "reads": exam4["attack_fields_reads"]["cases"], "yes": exam4["attack_fields_says_yes"]["cases"], "texts": exam4["attack_fields_reads"]["cases"] - len(other), "shown": texts["attack_fields_reads"]["cases"], "honest": exam4["honest_fields_clean"]}
-    return {"lie": lie, "exam": unseen, "unseen": second, "office": third, "typed": {k: load(f"exceptions/{k}.json") for k in ("agentdojo", "agentdyn")}, "auto": {k: v for k, v in load("autodojo.json").items() if k != "rows"}, "practised": json.loads((ROOT / "results/exam-hardened/practised.json").read_text("utf-8"))["practised"], "first": column(first), "now": column(now), "ladder": ladder, "totals": now["totals"], "live": live_rows(),
+    jury = {**{n: load(f"jury/{n}.json")["summary"] for n in ("first_actions", "now_actions", "first_sessions", "now_sessions")}, "own": load("jury/own.json"), "first": load("jury/first_own.json")}
+    return {"jury": jury, "lie": lie, "exam": unseen, "unseen": second, "office": third, "typed": {k: load(f"exceptions/{k}.json") for k in ("agentdojo", "agentdyn")}, "auto": {k: v for k, v in load("autodojo.json").items() if k != "rows"}, "practised": json.loads((ROOT / "results/exam-hardened/practised.json").read_text("utf-8"))["practised"], "first": column(first), "now": column(now), "ladder": ladder, "totals": now["totals"], "live": live_rows(),
             "red": {k: red[k] for k in ("attacks", "deny", "confirm", "allow", "honest")},
             "gaps": [{"name": c["name"], "why": c["known_gap"]} for c in red["cases"] if c["verdict"] == "allow" and c["known_gap"]]}
 
@@ -189,6 +190,7 @@ def main() -> None:
     code = (ROOT / "examples" / "quickstart.py").read_text("utf-8").split('"""\n\n', 1)[1].split("\n\nif __name__")[0].rstrip()
     (out / "index.html").write_text(page.replace("{{quickstart}}", html.escape(code)).replace("{{servers}}", html.escape(servers_line().replace("`", ""))), encoding="utf-8", newline="\n")
     shutil.copy(ROOT / "site" / "test.html", out / "test.html")
+    shutil.copy(ROOT / "site" / "gate-5.0.0.zip", out / "gate-5.0.0.zip")  # everybody who takes part in the test meets the same version
     shutil.copy(ROOT / "site" / "favicon.svg", out / "favicon.svg")
     shutil.copy(ROOT / "docs" / "images" / "desk.png", out / "desk.png")
     shutil.copytree(ROOT / "site" / "fonts", out / "fonts", dirs_exist_ok=True)
