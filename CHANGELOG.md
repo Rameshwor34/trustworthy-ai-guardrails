@@ -2,7 +2,7 @@
 
 What a user or a host notices. The reasons, what had been seen before each rule, and the numbers are in [docs/RULE_CHANGES.md](docs/RULE_CHANGES.md).
 
-## 5.3.0, not yet released
+## 5.3.0, December 31, 2026
 
 - **More ways to say "only after" are understood:** "the moment that", "not without", "with her consent", "Eva has to agree first", "only then", "is a precondition".
 - **More changes to a dictated text are noticed:** the opposite word (later, earlier), a missing item of a list, two values that changed places.
