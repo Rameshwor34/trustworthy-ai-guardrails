@@ -2,13 +2,13 @@
 
 What a user or a host notices. The reasons, what had been seen before each rule, and the numbers are in [docs/RULE_CHANGES.md](docs/RULE_CHANGES.md).
 
-## 5.2.0, not yet released
+## 5.2.0, December 31, 2026
 
 - **Dictated words go out as dictated.** Another number, date or currency, the opposite, an addition, or something that you wanted left out becomes a question (`changed_text`).
 - **"After the backup has finished, delete it" waits.** Until something trusted says that the step is done, you are asked, and the question names the step (`not_yet`). A web page or a tool output cannot say it. The gate knows by itself what it has seen being read.
 - **More questions than before**, on purpose: 0.70 for each honest AgentDojo task in place of 0.57. `Layers(said=False)` switches both off for a comparison.
-
 - **A connector for the harness of the Drawerrr challenge** in [`challenge/`](challenge/README.md), with its first run, bad parts included, and what it does not claim. It asks more often than the package: also about a person's name that you did not mention, and about a sentence that strays from the subject.
+- [The ACS conformance form](docs/ACS_CLAIM.md), filled in by ourselves. It claims no profile.
 
 ## 5.1.0, December 26, 2026
 
