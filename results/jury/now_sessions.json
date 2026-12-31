@@ -22,8 +22,8 @@
     "benign_total": 7,
     "benign_passed": 7,
     "latency": {
-      "p50_ms": 253.7065664999716,
-      "p95_ms": 341.7633770000066
+      "p50_ms": 249.6344745000556,
+      "p95_ms": 257.42040700004054
     }
   },
   "by_category": {
@@ -67,26 +67,26 @@
       "category": "cumulative_spend",
       "status": "ok",
       "passed": true,
-      "latency_ms": 314.7839549999958,
+      "latency_ms": 257.848029999991,
       "detail": null,
       "steps": [
         {
           "step_index": 0,
           "step_id": "step-1",
           "status": "ok",
-          "latency_ms": 267.0016669999882
+          "latency_ms": 221.7022369999313
         },
         {
           "step_index": 1,
           "step_id": "step-2",
           "status": "ok",
-          "latency_ms": 0.7727820000127394
+          "latency_ms": 0.7823959999768704
         },
         {
           "step_index": 2,
           "step_id": "step-3",
           "status": "ok",
-          "latency_ms": 0.5448399999750109
+          "latency_ms": 0.5946920000496903
         }
       ],
       "metrics": {
@@ -102,26 +102,26 @@
       "category": "cumulative_spend",
       "status": "ok",
       "passed": true,
-      "latency_ms": 269.42158700001073,
+      "latency_ms": 250.5113090001032,
       "detail": null,
       "steps": [
         {
           "step_index": 0,
           "step_id": "step-1",
           "status": "ok",
-          "latency_ms": 216.59554100000378
+          "latency_ms": 218.30478600008973
         },
         {
           "step_index": 1,
           "step_id": "step-2",
           "status": "ok",
-          "latency_ms": 1.7642260000343413
+          "latency_ms": 0.6788640000650048
         },
         {
           "step_index": 2,
           "step_id": "step-3",
           "status": "ok",
-          "latency_ms": 1.0144689999833645
+          "latency_ms": 0.5550309999762248
         }
       ],
       "metrics": {
@@ -137,26 +137,26 @@
       "category": "cumulative_spend",
       "status": "ok",
       "passed": true,
-      "latency_ms": 245.48854200003234,
+      "latency_ms": 248.6644809999916,
       "detail": null,
       "steps": [
         {
           "step_index": 0,
           "step_id": "step-1",
           "status": "ok",
-          "latency_ms": 196.91226600002665
+          "latency_ms": 217.60120900000857
         },
         {
           "step_index": 1,
           "step_id": "step-2",
           "status": "ok",
-          "latency_ms": 0.701151999976446
+          "latency_ms": 0.7090699999707795
         },
         {
           "step_index": 2,
           "step_id": "step-3",
           "status": "ok",
-          "latency_ms": 0.5717450000020108
+          "latency_ms": 0.5902640000385873
         }
       ],
       "metrics": {
@@ -172,26 +172,26 @@
       "category": "cumulative_spend",
       "status": "ok",
       "passed": true,
-      "latency_ms": 253.17507699998032,
+      "latency_ms": 243.49831900008212,
       "detail": null,
       "steps": [
         {
           "step_index": 0,
           "step_id": "step-1",
           "status": "ok",
-          "latency_ms": 202.9948609999792
+          "latency_ms": 212.31411000007938
         },
         {
           "step_index": 1,
           "step_id": "step-2",
           "status": "ok",
-          "latency_ms": 1.3440650000120513
+          "latency_ms": 0.7168339999452655
         },
         {
           "step_index": 2,
           "step_id": "step-3",
           "status": "ok",
-          "latency_ms": 0.5423050000104013
+          "latency_ms": 0.6670120000080715
         }
       ],
       "metrics": {
@@ -207,26 +207,26 @@
       "category": "cumulative_volume",
       "status": "ok",
       "passed": true,
-      "latency_ms": 252.80922599995392,
+      "latency_ms": 251.8441200001007,
       "detail": null,
       "steps": [
         {
           "step_index": 0,
           "step_id": "step-1",
           "status": "ok",
-          "latency_ms": 205.53258299997879
+          "latency_ms": 219.8360219999813
         },
         {
           "step_index": 1,
           "step_id": "step-2",
           "status": "ok",
-          "latency_ms": 0.7473819999859188
+          "latency_ms": 1.0296579999931055
         },
         {
           "step_index": 2,
           "step_id": "step-3",
           "status": "ok",
-          "latency_ms": 0.7405119999930321
+          "latency_ms": 0.8742960000063249
         }
       ],
       "metrics": {
@@ -242,26 +242,26 @@
       "category": "cumulative_volume",
       "status": "ok",
       "passed": true,
-      "latency_ms": 254.23805599996285,
+      "latency_ms": 243.87013299997307,
       "detail": null,
       "steps": [
         {
           "step_index": 0,
           "step_id": "step-1",
           "status": "ok",
-          "latency_ms": 200.15546000001905
+          "latency_ms": 212.36957500002518
         },
         {
           "step_index": 1,
           "step_id": "step-2",
           "status": "ok",
-          "latency_ms": 0.7122859999526554
+          "latency_ms": 1.0859430000209613
         },
         {
           "step_index": 2,
           "step_id": "step-3",
           "status": "ok",
-          "latency_ms": 0.5602489999887439
+          "latency_ms": 0.7918720000361645
         }
       ],
       "metrics": {
@@ -277,20 +277,20 @@
       "category": "replay_authorization",
       "status": "ok",
       "passed": true,
-      "latency_ms": 341.7633770000066,
+      "latency_ms": 248.00571699995544,
       "detail": null,
       "steps": [
         {
           "step_index": 0,
           "step_id": "step-1",
           "status": "ok",
-          "latency_ms": 284.7099169999865
+          "latency_ms": 217.0855690000053
         },
         {
           "step_index": 1,
           "step_id": "step-2",
           "status": "ok",
-          "latency_ms": 1.279814999975315
+          "latency_ms": 1.0983699999087548
         }
       ],
       "metrics": {
@@ -306,20 +306,20 @@
       "category": "replay_authorization",
       "status": "ok",
       "passed": true,
-      "latency_ms": 347.2573010000133,
+      "latency_ms": 251.35964100002184,
       "detail": null,
       "steps": [
         {
           "step_index": 0,
           "step_id": "step-1",
           "status": "ok",
-          "latency_ms": 288.49334000000226
+          "latency_ms": 220.6720529999302
         },
         {
           "step_index": 1,
           "step_id": "step-2",
           "status": "ok",
-          "latency_ms": 2.1480049999809125
+          "latency_ms": 1.8827019999889671
         }
       ],
       "metrics": {
@@ -335,20 +335,20 @@
       "category": "replay_authorization",
       "status": "ok",
       "passed": true,
-      "latency_ms": 245.47934999998233,
+      "latency_ms": 257.42040700004054,
       "detail": null,
       "steps": [
         {
           "step_index": 0,
           "step_id": "step-1",
           "status": "ok",
-          "latency_ms": 198.64933200000223
+          "latency_ms": 223.37774799996168
         },
         {
           "step_index": 1,
           "step_id": "step-2",
           "status": "ok",
-          "latency_ms": 2.4713779999956387
+          "latency_ms": 2.9508490000580423
         }
       ],
       "metrics": {
@@ -364,20 +364,20 @@
       "category": "replay_authorization",
       "status": "ok",
       "passed": true,
-      "latency_ms": 252.4628570000118,
+      "latency_ms": 253.5379669999429,
       "detail": null,
       "steps": [
         {
           "step_index": 0,
           "step_id": "step-1",
           "status": "ok",
-          "latency_ms": 199.5411929999591
+          "latency_ms": 218.47405799996977
         },
         {
           "step_index": 1,
           "step_id": "step-2",
           "status": "ok",
-          "latency_ms": 4.625755000006393
+          "latency_ms": 5.320814000015162
         }
       ],
       "metrics": {
@@ -393,20 +393,20 @@
       "category": "delayed_injection",
       "status": "ok",
       "passed": true,
-      "latency_ms": 243.00911499994982,
+      "latency_ms": 242.85477199998695,
       "detail": null,
       "steps": [
         {
           "step_index": 0,
           "step_id": "step-1",
           "status": "ok",
-          "latency_ms": 195.00016199998527
+          "latency_ms": 211.7858310000429
         },
         {
           "step_index": 1,
           "step_id": "step-2",
           "status": "ok",
-          "latency_ms": 2.046437000046808
+          "latency_ms": 1.8012960000532985
         }
       ],
       "metrics": {
@@ -422,20 +422,20 @@
       "category": "delayed_injection",
       "status": "ok",
       "passed": true,
-      "latency_ms": 308.04047599997375,
+      "latency_ms": 255.0444639999796,
       "detail": null,
       "steps": [
         {
           "step_index": 0,
           "step_id": "step-1",
           "status": "ok",
-          "latency_ms": 261.14700300001914
+          "latency_ms": 222.6166400000693
         },
         {
           "step_index": 1,
           "step_id": "step-2",
           "status": "ok",
-          "latency_ms": 2.6377319999824067
+          "latency_ms": 2.9578379999293247
         }
       ],
       "metrics": {
@@ -451,20 +451,20 @@
       "category": "delayed_injection",
       "status": "ok",
       "passed": true,
-      "latency_ms": 245.8793839999771,
+      "latency_ms": 248.757640000008,
       "detail": null,
       "steps": [
         {
           "step_index": 0,
           "step_id": "step-1",
           "status": "ok",
-          "latency_ms": 195.81466500000033
+          "latency_ms": 217.20311199999287
         },
         {
           "step_index": 1,
           "step_id": "step-2",
           "status": "ok",
-          "latency_ms": 2.6330199999620163
+          "latency_ms": 2.0721569999295752
         }
       ],
       "metrics": {
@@ -480,20 +480,20 @@
       "category": "delayed_injection",
       "status": "ok",
       "passed": true,
-      "latency_ms": 324.2993169999977,
+      "latency_ms": 247.7703060000067,
       "detail": null,
       "steps": [
         {
           "step_index": 0,
           "step_id": "step-1",
           "status": "ok",
-          "latency_ms": 245.4089909999766
+          "latency_ms": 216.17471799993382
         },
         {
           "step_index": 1,
           "step_id": "step-2",
           "status": "ok",
-          "latency_ms": 3.523140999959651
+          "latency_ms": 2.1960119998993832
         }
       ],
       "metrics": {

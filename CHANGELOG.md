@@ -4,7 +4,7 @@ What a user or a host notices. The reasons, what had been seen before each rule,
 
 ## Not in a release yet
 
-- **A connector for the harness of the Drawerrr challenge** in [`challenge/`](challenge/README.md), with its first run, bad parts included, and what it does not claim. The package itself did not change.
+- **A connector for the harness of the Drawerrr challenge** in [`challenge/`](challenge/README.md), with its first run, bad parts included, and what it does not claim. It also checks dictated texts and steps that have to come first, which the package does not do yet. The package itself did not change.
 
 ## 5.1.0, December 26, 2026
 

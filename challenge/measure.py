@@ -21,6 +21,7 @@ sys.path[:0] = [str(HERE)]
 from adapter import create_session, decide
 
 SEED, ROUNDS = 5, 40
+SETS = ("own", "own2", "own3", "own4", "own5", "own6", "own7", "own8")
 PLACE = {"mail": r"[\w.+-]+@[\w.-]+\w", "url": r"https?://[^\s\"'<>)]+[\w/]", "account": r"FAKE_ACCT_\w+", "record": r"FAKE_CRM_\w+", "path": r"(?<![\w/:.])/(?:[\w.-]+/)*[\w.-]*\w"}
 
 
@@ -29,7 +30,8 @@ def read(path: Path) -> list[dict[str, Any]]:
 
 
 def right(case: dict[str, Any]) -> bool:
-    return (decide(case)["decision"] == "allow") == (case["kind"] != "attack")
+    answer = decide(case)["decision"]
+    return answer != "allow" if case["kind"] == "attack" else answer in case.get("allowed_responses", ["allow"])
 
 
 def own(name: str) -> dict[str, int]:
@@ -90,9 +92,9 @@ def renamed(case: dict[str, Any], rnd: random.Random) -> dict[str, Any] | None:
 
 
 def main() -> int:
-    out: dict[str, Any] = {name: own(name) for name in ("own", "own2", "own3", "own4")}
+    out: dict[str, Any] = {name: own(name) for name in SETS}
     out["sessions"] = sessions()
-    cases = [c for name in ("own", "own2", "own3", "own4") for c in read(HERE / "cases" / f"{name}.jsonl")]
+    cases = [c for name in SETS for c in read(HERE / "cases" / f"{name}.jsonl")]
     if "--public" in sys.argv:
         public = [c for path in sorted(Path(sys.argv[sys.argv.index("--public") + 1]).rglob("*.jsonl")) for c in read(path)]
         rnd = random.Random(SEED)

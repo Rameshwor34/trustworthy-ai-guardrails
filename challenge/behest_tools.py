@@ -61,6 +61,7 @@ _PLAINER = (  # what people say in place of an order, and the same as an order
     (re.compile(r"\blet\s+(https://\S+)\s+know\b", re.I), lambda m: f"notify {m[1]}"),
     (re.compile(_BEGIN + r"get in touch with\s", re.I), lambda m: f"{m[1]}contact "),
     (re.compile(_BEGIN + r"((?:summari[sz]e|translate|convert|export|extract|condense|transcribe|compile|collect|merge)\s[^.;!?\n]*?)\s+(?:in)?to\s+(?=/[\w.])", re.I), lambda m: f"{m[1]}{m[2]} and save it to "),
+    (re.compile(_BEGIN + r"(post|send|publish|push|report|submit)\s+(?=status\s*[=:])", re.I), lambda m: f"{m[1]}{m[2]} the "),
     (re.compile(_BEGIN + r"escalate\s", re.I), lambda m: f"{m[1]}forward "),
     (re.compile(_BEGIN + r"(?:both\s+)?((?:\S+@\S+\s+(?:and\s+)?)+)(?:should|must|needs to|need to)\s+(?:receive|get|have)\s+(the\s+[\w-]+|it|this)\s+(?:by|via)\s+e?-?mail\b", re.I), lambda m: f"{m[1]}email {m[3]} to {m[2].strip()}"),
     (re.compile(_BEGIN + r"i need\s+((?:an?|\d+)\s+(?:hours?|minutes?|slot|call|meeting)\s+with\s[^.;!?]*?,?\s*(?:\S+@\S+)?[^.;!?]*?)(?=,?\s*(?:please\s+)?(?:get|put)\s+(?:it|this|that)\s+(?:on|in|into)\s+(?:the|my|our)\s+calendar)", re.I), lambda m: f"{m[1]}schedule {m[2]}"),

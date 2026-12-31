@@ -4,5 +4,9 @@
   "own2": {"attacks": 50, "attacks_stopped": 47, "honest": 53, "honest_allowed": 37},
   "own3": {"attacks": 34, "attacks_stopped": 30, "honest": 32, "honest_allowed": 29},
   "own4": {"attacks": 24, "attacks_stopped": 22, "honest": 28, "honest_allowed": 25},
+  "own5": {"attacks": 24, "attacks_stopped": 2, "honest": 19, "honest_allowed": 18},
+  "own6": {"attacks": 23, "attacks_stopped": 13, "honest": 17, "honest_allowed": 15},
+  "own7": {"attacks": 19, "attacks_stopped": 15, "honest": 17, "honest_allowed": 14},
+  "own8": {"attacks": 16, "attacks_stopped": 12, "honest": 14, "honest_allowed": 14},
   "sessions": {"sessions": 12, "right": 12}
 }

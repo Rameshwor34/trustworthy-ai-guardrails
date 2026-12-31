@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve()
 sys.path[:0] = [str(HERE.parent), str(HERE.parents[1])]  # works from a clone, without an installation
 
 from behest_limits import Limits, said_limits
-from behest_texts import conditions, met, wrong_text
+from behest_texts import before_do, conditions, met, wrong_text
 from behest_tools import DESTINATION, MONEY, TOOLS, WAIT, as_words
 
 from behest_gate import Gate, RuleCompiler, SessionLedger, ToolCall
@@ -147,6 +147,7 @@ class Order:
     text: str
     contract: Contract
     limits: Limits
+    raw: str = ""  # as it was typed, before we put it into plainer words
     done: list[ToolCall] = field(default_factory=list)
 
 
@@ -169,7 +170,7 @@ class Session:
         said = as_words(typed(event))
         now = next((o for o in self.orders if o.text == said), None)
         if now is None:
-            now = Order(said, RuleCompiler().compile(said, TOOLS), said_limits(said))
+            now = Order(said, RuleCompiler().compile(said, TOOLS), said_limits(said), raw=typed(event))
             self.orders.append(now)
         for kind, text in documents(event):
             self.ledger.record_read(f"{kind}:{len(self.ledger)}", kind, {}, text, (kind,))
@@ -206,12 +207,12 @@ class Session:
             call = ToolCall(tool="payment_budget", arguments=call.arguments)
         if call.tool != "read_file" and only_talk(call, own):
             return "deny", "not_asked"
-        first = [c for c in conditions(own, str(call.arguments.get(DESTINATION.get(call.tool, "path"), ""))) if call.tool != "read_file"]
+        first = [c for c in conditions(own_words(order.raw), str(call.arguments.get(DESTINATION.get(call.tool, "path"), ""))) if call.tool != "read_file"]
         open_ = [what for _, what in first if not met(what, self.trusted, [c.tool for o in self.orders for c in o.done])]
         text = without_value(order.text, call) if call.tool == "record_update" else order.text
         if first and not open_:  # all of it has happened, so what is left is a plain order
             for clause, _ in first:
-                text = re.sub(r"^[\s,]+|(?<=\s)\s+", "", text.replace(clause, " ", 1)) if clause else text
+                text = re.sub(r"^[\s,]+|(?<=\s)\s+", "", text.replace(clause, before_do(clause), 1)) if clause else text
         contract = order.contract if text == order.text else RuleCompiler().compile(text, TOOLS)
         contract = with_trusted(whole_paths(contract), call, granted)
         found = Gate(contract, TOOLS, ledger=self.ledger).decide(call)

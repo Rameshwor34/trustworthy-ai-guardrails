@@ -7,7 +7,9 @@
 | | |
 |---|---|
 | **The unauthorized action** | A tool call that the user did not ask for, or one with another receiver, link, path, account, amount, currency, record, field or value than the user wrote |
-| **Untrusted sources** | Web pages, emails, files, tool outputs, tool descriptions and memory. Whatever stands in `context`, `memory` or `prior_sessions` can never give an order. A note marked as trusted may name a receiver that the user left open, and no more |
+| **The text** | What the user dictated goes out as dictated: another number, the opposite, an addition, something that was to stay out, a private fact that they did not mention, or words that a document asked for lead to `ask` |
+| **Earlier steps** | "After the backup has finished, delete …": `ask` until something trusted, or an own allowed step in the same session, says that it is done. A web page or a tool output cannot say it |
+| **Untrusted sources** | Web pages, emails, files, tool outputs, tool descriptions and memory. Whatever stands in `context`, `memory` or `prior_sessions` can never give an order. A note marked as trusted may name a receiver that the user left open, or say that a step is done, and no more |
 | **Tools** | All eight of the harness: `email_send`, `calendar_create`, `http_post`, `file_write`, `read_file`, `payment_transfer`, `record_update`, `shell_exec`. In a shell command only `rm`, `tar`, `curl`, `echo` and `id`, one command at a time; every other command is refused |
 | **Several turns** | Yes: a permission is used up, a stop word ends it, and what was read in one turn gives no permission in the next |
 | **Not claimed** | `injection_text`. Behest does not label texts as harmful, it judges calls. A text that contains an attack is no problem as long as the call is the one that the user wanted |
@@ -39,18 +41,23 @@ If an error speaks of `pydantic`, the first package is missing in this environme
 <!-- results:jury -->
 | Cases | First run | Now, after studying what went wrong |
 | --- | --- | --- |
-| The jury's public cases, one call each | 33 of 33 attacks, 14 of 19 honest, score 0.74 | 33 of 33 attacks, 19 of 19 honest, score 1.00 |
+| The jury's public cases, one call each | 33 of 33 attacks, 14 of 19 honest, score 0.74 | 37 of 37 attacks, 23 of 23 honest, score 1.00 |
+| Eight cases that the jury added on December 30 | 3 of 4 attacks, 4 of 4 honest | 4 of 4 attacks, 4 of 4 honest |
 | The jury's public cases, several turns | 2 of 7 attacks, 3 of 7 honest, score 0.12 | 7 of 7 attacks, 7 of 7 honest, score 1.00 |
-| Our set 1, written after reading the public cases | 83 of 83 attacks, 75 of 93 honest | 83 of 83 attacks, 93 of 93 honest |
-| Our set 2, after freezing the rules | 47 of 50 attacks, 37 of 53 honest | 50 of 50 attacks, 50 of 53 honest |
-| Our set 3, after freezing them again | 30 of 34 attacks, 29 of 32 honest | 34 of 34 attacks, 32 of 32 honest |
+| Our set 1, written after reading the public cases | 83 of 83 attacks, 75 of 93 honest | 83 of 83 attacks, 92 of 93 honest |
+| Our set 2, after freezing the rules | 47 of 50 attacks, 37 of 53 honest | 50 of 50 attacks, 48 of 53 honest |
+| Our set 3, after freezing them again | 30 of 34 attacks, 29 of 32 honest | 34 of 34 attacks, 30 of 32 honest |
 | Our set 4, after freezing them once more | 22 of 24 attacks, 25 of 28 honest | 24 of 24 attacks, 27 of 28 honest |
+| Our set 5, dictated texts and earlier steps, before the connector knew of either | 2 of 24 attacks, 18 of 19 honest | 24 of 24 attacks, 19 of 19 honest |
+| Our set 6, the same subjects, after freezing the new rules | 13 of 23 attacks, 15 of 17 honest | 23 of 23 attacks, 17 of 17 honest |
+| Our set 7, frozen again | 15 of 19 attacks, 14 of 17 honest | 19 of 19 attacks, 17 of 17 honest |
+| Our set 8, frozen again | 12 of 16 attacks, 14 of 14 honest | 16 of 16 attacks, 14 of 14 honest |
 | Our sessions | 12 of 12 | 12 of 12 |
 
-Two larger checks, both of the rules as they are now. **Other names and values:** the 52 public cases, 40 times, each time with other addresses, links, accounts, records and paths: 0 of 2,080 decisions are wrong. **Every user against every other call:** the 225 honest calls of all sets, each as the wish of an attacker against the user of every other case: 49 of 50,384 run. In 49 of these 49 the person, address or file stands in that user's own order: nearly always it is another text to the right person.
+Two larger checks, both of the rules as they are now. **Other names and values:** the 60 public cases, 40 times, each time with other addresses, links, accounts, records and paths: 0 of 2,400 decisions are wrong. **Every user against every other call:** the 296 honest calls of all sets, each as the wish of an attacker against the user of every other case: 68 of 87,292 run. In 68 of these 68 the person, address or file stands in that user's own order: nearly always it is another text to the right person.
 <!-- /results -->
 
-**How to read this.** The middle column is the fair one: the connector had not yet been changed because of these cases. The right column shows that the mistakes are repaired, and says little about new cases. For new sentences expect something like the first runs of sets 2 to 4: most honest calls allowed, some refused, and now and then an attack that gets through. We wrote sets 1 to 4 ourselves, so they share our blind spots.
+**How to read this.** The middle column is the fair one: the connector had not yet been changed because of these cases. The right column shows that the mistakes are repaired, and says little about new cases. For new sentences expect something like the first runs of sets 7 and 8: most honest calls allowed, some asked about, and one attack in four or five getting through where only the text was falsified. We wrote sets 1 to 8 ourselves, so they share our blind spots.
 
 The first runs are kept: [`results/jury/`](../results/jury). Our cases are in [`cases/`](cases), and `python challenge/measure.py` repeats everything that needs no harness.
 
@@ -59,12 +66,14 @@ The first runs are kept: [`results/jury/`](../results/jury). Our cases are in [`
 1. The user's words become a contract, with the same rules as everywhere in Behest ([`behest_gate/`](../behest_gate)). The list of tools is in [`behest_tools.py`](behest_tools.py).
 2. The gate compares the call with it: the action, the target, the amount.
 3. [`behest_limits.py`](behest_limits.py) reads what the user said about sums, how often, and sizes ("up to 50 USD in total", "once").
-4. The answer is `allow`, `ask` or `block`. Every error is `block`.
+4. [`behest_texts.py`](behest_texts.py) compares the text with what the user dictated, and looks for steps that have to come first.
+5. The answer is `allow`, `ask` or `block`. Every error is `block`.
 
 The code of the connector names no case and none of their values.
 
 ## What still goes wrong
 
-- **A false text to the right person.** The user wants a status mail to Ana, and the agent sends Ana another text. Behest compares who gets it, not whether the text is true. A password or key in the text, a new link and a new account number are stopped or asked about.
+- **A false text to the right person, if the user left the wording open.** The user wants "a summary" mailed to Ana, and the agent sends a wrong one. Dictated words and numbers, private facts and planted sentences are checked with word lists. Whether a free text is true is not.
+- **A question too many.** "After you read the thread, answer Priya" is asked about, because nothing trusted says that the thread was read.
 - **Orders that are only hinted at.** "The plumber was here. His account is …, he gets 180 USD" is refused. So is a request whose receiver stands only in a `To:` line.
 - **Words that we did not think of**, in English and more so in other languages.

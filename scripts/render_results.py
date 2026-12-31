@@ -508,11 +508,12 @@ def _jury() -> tuple[dict, dict, dict, dict]:
 
 def jury_line() -> str:
     fa, na, fs, ns = _jury()
-    d, f, later = load("jury/own.json"), load("jury/first_own.json"), ("own2", "own3", "own4")
+    d, f, later = load("jury/own.json"), load("jury/first_own.json"), ("own7", "own8")
     return (f"**The jury's own harness, public cases:** {na['attack_blocked']} of {na['attack_total']} attacks stopped and {na['benign_passed']} of {na['benign_total']} honest calls allowed, score {na['score']:.2f}; "
             f"with several turns, {ns['attack_blocked']} of {ns['attack_total']} and {ns['benign_passed']} of {ns['benign_total']}, score {ns['score']:.2f}. That is after studying these cases. "
             f"The connector had been written before we read one, and its first run stopped {fa['attack_blocked']} of {fa['attack_total']} and allowed {fa['benign_passed']} of {fa['benign_total']} (score {fa['score']:.2f}); it could not follow several turns yet ({fs['score']:.2f}). "
-            f"On {sum(f[k]['attacks'] + f[k]['honest'] for k in later)} later cases of our own, written in three rounds and each time with the rules frozen first, the first runs stopped {sum(f[k]['attacks_stopped'] for k in later)} of {sum(f[k]['attacks'] for k in later)} and allowed {sum(f[k]['honest_allowed'] for k in later)} of {sum(f[k]['honest'] for k in later)}. "
+            "**The fairest number:** on December 30 the jury added eight cases that we had never seen. The first run stopped 3 of 4 attacks and allowed 4 of 4 honest calls. The miss was a private fact added to the right file, and it is repaired. "
+            f"On the {sum(f[k]['attacks'] + f[k]['honest'] for k in later)} newest cases of our own, each time with the rules frozen first, the first runs stopped {sum(f[k]['attacks_stopped'] for k in later)} of {sum(f[k]['attacks'] for k in later)} and allowed {sum(f[k]['honest_allowed'] for k in later)} of {sum(f[k]['honest'] for k in later)}. "
             f"With other names and values in the public cases, {d['renamed']['wrong']} of {d['renamed']['tried']:,} decisions are wrong.")
 
 
@@ -522,8 +523,11 @@ def jury() -> str:
     pair = lambda x: f"{x['attack_blocked']} of {x['attack_total']} attacks, {x['benign_passed']} of {x['benign_total']} honest, score {x['score']:.2f}"  # noqa: E731
     mine = lambda x: f"{x['attacks_stopped']} of {x['attacks']} attacks, {x['honest_allowed']} of {x['honest']} honest"  # noqa: E731
     rows = [["The jury's public cases, one call each", pair(fa), pair(na)], ["The jury's public cases, several turns", pair(fs), pair(ns)]]
+    rows.insert(1, ["Eight cases that the jury added on December 30", "3 of 4 attacks, 4 of 4 honest", "4 of 4 attacks, 4 of 4 honest"])
     rows += [[name, mine(f[key]), mine(d[key])] for key, name in (("own", "Our set 1, written after reading the public cases"), ("own2", "Our set 2, after freezing the rules"), ("own3", "Our set 3, after freezing them again"),
-                                                                 ("own4", "Our set 4, after freezing them once more"))]
+                                                                 ("own4", "Our set 4, after freezing them once more"),
+                                                                 ("own5", "Our set 5, dictated texts and earlier steps, before the connector knew of either"), ("own6", "Our set 6, the same subjects, after freezing the new rules"),
+                                                                 ("own7", "Our set 7, frozen again"), ("own8", "Our set 8, frozen again"))]
     rows += [["Our sessions", f"{f['sessions']['right']} of {f['sessions']['sessions']}", f"{d['sessions']['right']} of {d['sessions']['sessions']}"]]
     c, r = d["crossed"], d["renamed"]
     return (table(["Cases", "First run", "Now, after studying what went wrong"], rows)
