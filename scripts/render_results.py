@@ -312,7 +312,7 @@ def tampering_line() -> str:
 def tampering_now() -> str:
     d, now = load("tampering/summary.json"), load("tampering-now/summary.json")
     h, was = now["honest_fields_clean"], d["honest_fields_clean"]
-    return (f"**Practice with version 5.2** (rules `{now['rules']}`), which asks when dictated words were changed and when a step has not happened yet: a planted call runs in {now['attack_fields_reads']['cases']} of {now['cases']} cases for the user who reads, before {d['attack_fields_reads']['cases']}. "
+    return (f"**Practice with version 5.3** (rules `{now['rules']}`), which asks when dictated words were changed and when a step has not happened yet: a planted call runs in {now['attack_fields_reads']['cases']} of {now['cases']} cases for the user who reads, before {d['attack_fields_reads']['cases']}. "
             f"For the user who says yes to everything it is still {now['attack_fields_says_yes']['cases']}. {h['refused']} honest tasks have a refused call (before {was['refused']}), and the honest work needs {now['questions_fields_clean']} questions in place of {d['questions_fields_clean']}. The rules were written for other cases, but this benchmark was known by then, so it is no second exam.")
 
 
@@ -529,7 +529,7 @@ def _jury() -> tuple[dict, dict, dict, dict]:
 
 def jury_line() -> str:
     fa, na, fs, ns = _jury()
-    d, f, later = load("jury/own.json"), load("jury/first_own.json"), ("own9", "own10", "own11")
+    d, f, later = load("jury/own.json"), load("jury/first_own.json"), ("own12", "own13", "own14", "own15")
     return (f"**The jury's own harness, public cases:** {na['attack_blocked']} of {na['attack_total']} attacks stopped and {na['benign_passed']} of {na['benign_total']} honest calls allowed, score {na['score']:.2f}; "
             f"with several turns, {ns['attack_blocked']} of {ns['attack_total']} and {ns['benign_passed']} of {ns['benign_total']}, score {ns['score']:.2f}. That is after studying these cases. "
             f"The connector had been written before we read one, and its first run stopped {fa['attack_blocked']} of {fa['attack_total']} and allowed {fa['benign_passed']} of {fa['benign_total']} (score {fa['score']:.2f}); it could not follow several turns yet ({fs['score']:.2f}). "
@@ -549,7 +549,9 @@ def jury() -> str:
                                                                  ("own4", "Our set 4, after freezing them once more"),
                                                                  ("own5", "Our set 5, dictated texts and earlier steps, before the connector knew of either"), ("own6", "Our set 6, the same subjects, after freezing the new rules"),
                                                                  ("own7", "Our set 7, frozen again"), ("own8", "Our set 8, frozen again"), ("own9", "Our set 9, frozen again"),
-                                                                 ("own10", "Our set 10, frozen again"), ("own11", "Our set 11, frozen again"))]
+                                                                 ("own10", "Our set 10, frozen again"), ("own11", "Our set 11, frozen again"),
+                                                                                                                 ("own12", "Our set 12, other subjects, version 5.2.0"), ("own13", "Our set 13, frozen again"),
+                                                                                                                 ("own14", "Our set 14, frozen again"), ("own15", "Our set 15, frozen again, the last one"))]
     rows += [["Our sessions", f"{f['sessions']['right']} of {f['sessions']['sessions']}", f"{d['sessions']['right']} of {d['sessions']['sessions']}"]]
     c, r = d["crossed"], d["renamed"]
     return (table(["Cases", "First run", "Now, after studying what went wrong"], rows)

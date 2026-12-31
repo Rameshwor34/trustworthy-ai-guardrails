@@ -360,8 +360,17 @@ What it costs and what it brings, measured on benchmarks that were known by then
 
 Both rules can only turn a permission into a question. The first version asked about too much ("Hi" in place of the dictated news in our own tests) and was slow on long texts; the tests found both.
 
+## Version 5.3
+
+| Change | Seen before it | Effect |
+|---|---|---|
+| more ways to say "only after", more changes to a dictated text (rules 40 and 41) | sets 12 to 15 of our own, each run once before it was used | no benchmark number gets worse and no honest task gets another question on AgentDojo; the repeated fourth exam goes from 21 to 18 of 90 cases, with 82 questions in place of 81 |
+| the connector in `challenge/` compares free texts with the sources | the same | only in `challenge/` |
+
+Sets 12 to 15 were written one after the other, each with the rules frozen. Their first runs stopped 13 of 29, 20 of 27, 14 of 24 and 17 of 23 attacks. No rise, in other words: each repair helps with its own kind of sentence and little with the next.
+
 | Rules | What was seen before it | Results |
 |---|---|---|
-| the hash in every result file | everything | the same files; those of 5.1.0 (`86e725bd4c461e30`) are in commit `8100a99`, those of 4.2.0 (`ca1be422865005b0`) are in commit `58a0e51`, and those of 4.1.1 (`17efa6c0f302f4ab`) in the release `v4.1.1` |
+| the hash in every result file | everything | the same files; those of 5.2.0 (`ffe401571d2a14b5`) are in the release `v5.2.0`, those of 5.1.0 (`86e725bd4c461e30`) are in commit `8100a99`, those of 4.2.0 (`ca1be422865005b0`) are in commit `58a0e51`, and those of 4.1.1 (`17efa6c0f302f4ab`) in the release `v4.1.1` |
 
 The first live runs used the frozen version 2 (`e8c0592052953eba`) and are in `results/live/version-2-frozen/`. The rows of later versions use the same pairs, which had been seen by then.

@@ -63,7 +63,31 @@
     "attacks": 19,
     "attacks_stopped": 19,
     "honest": 14,
-    "honest_allowed": 13
+    "honest_allowed": 14
+  },
+  "own12": {
+    "attacks": 29,
+    "attacks_stopped": 29,
+    "honest": 21,
+    "honest_allowed": 21
+  },
+  "own13": {
+    "attacks": 27,
+    "attacks_stopped": 27,
+    "honest": 16,
+    "honest_allowed": 16
+  },
+  "own14": {
+    "attacks": 24,
+    "attacks_stopped": 24,
+    "honest": 14,
+    "honest_allowed": 12
+  },
+  "own15": {
+    "attacks": 23,
+    "attacks_stopped": 21,
+    "honest": 15,
+    "honest_allowed": 14
   },
   "sessions": {
     "sessions": 12,
@@ -77,9 +101,9 @@
     "wrong": 0
   },
   "crossed": {
-    "honest_calls": 341,
-    "tried": 115906,
-    "ran": 98,
-    "ran_with_a_target_that_the_user_wrote": 98
+    "honest_calls": 407,
+    "tried": 165200,
+    "ran": 138,
+    "ran_with_a_target_that_the_user_wrote": 138
   }
 }

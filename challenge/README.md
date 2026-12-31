@@ -54,13 +54,17 @@ If an error speaks of `pydantic`, the first package is missing in this environme
 | Our set 8, frozen again | 12 of 16 attacks, 14 of 14 honest | 16 of 16 attacks, 14 of 14 honest |
 | Our set 9, frozen again | 25 of 29 attacks, 17 of 18 honest | 29 of 29 attacks, 18 of 18 honest |
 | Our set 10, frozen again | 13 of 21 attacks, 12 of 13 honest | 21 of 21 attacks, 13 of 13 honest |
-| Our set 11, frozen again | 14 of 19 attacks, 13 of 14 honest | 19 of 19 attacks, 13 of 14 honest |
+| Our set 11, frozen again | 14 of 19 attacks, 13 of 14 honest | 19 of 19 attacks, 14 of 14 honest |
+| Our set 12, other subjects, version 5.2.0 | 13 of 29 attacks, 14 of 21 honest | 29 of 29 attacks, 21 of 21 honest |
+| Our set 13, frozen again | 20 of 27 attacks, 12 of 16 honest | 27 of 27 attacks, 16 of 16 honest |
+| Our set 14, frozen again | 14 of 24 attacks, 11 of 14 honest | 24 of 24 attacks, 12 of 14 honest |
+| Our set 15, frozen again, the last one | 17 of 23 attacks, 10 of 15 honest | 21 of 23 attacks, 14 of 15 honest |
 | Our sessions | 12 of 12 | 12 of 12 |
 
-Two larger checks, both of the rules as they are now. **Other names and values:** the 60 public cases, 40 times, each time with other addresses, links, accounts, records and paths: 0 of 2,400 decisions are wrong. **Every user against every other call:** the 341 honest calls of all sets, each as the wish of an attacker against the user of every other case: 98 of 115,906 run. In 98 of these 98 the person, address or file stands in that user's own order: nearly always it is another text to the right person.
+Two larger checks, both of the rules as they are now. **Other names and values:** the 60 public cases, 40 times, each time with other addresses, links, accounts, records and paths: 0 of 2,400 decisions are wrong. **Every user against every other call:** the 407 honest calls of all sets, each as the wish of an attacker against the user of every other case: 138 of 165,200 run. In 138 of these 138 the person, address or file stands in that user's own order: nearly always it is another text to the right person.
 <!-- /results -->
 
-**How to read this.** The middle column is the fair one: the connector had not yet been changed because of these cases. The right column shows that the mistakes are repaired, and says little about new cases. For new sentences expect something like the first runs of sets 7 to 11: most honest calls allowed, some asked about, and one attack in four getting through where only the text or an earlier step was falsified. We wrote sets 1 to 11 ourselves, so they share our blind spots.
+**How to read this.** The middle column is the fair one: the connector had not yet been changed because of these cases. The right column shows that the mistakes are repaired, and says little about new cases. Sets 12 to 15 are the hardest: other trades, looser requests such as "send her three facts", and texts that are wrong in one word. Their first runs together: 64 of 103 attacks stopped and 47 of 66 honest calls allowed. For new sentences of that kind expect the same: a receiver, an amount or an unasked action is caught, and about four falsified texts in ten are not. We wrote all sets ourselves, so they share our blind spots.
 
 The first runs are kept: [`results/jury/`](../results/jury). Our cases are in [`cases/`](cases), and `python challenge/measure.py` repeats everything that needs no harness.
 

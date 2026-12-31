@@ -2,6 +2,13 @@
 
 What a user or a host notices. The reasons, what had been seen before each rule, and the numbers are in [docs/RULE_CHANGES.md](docs/RULE_CHANGES.md).
 
+## 5.3.0, not yet released
+
+- **More ways to say "only after" are understood:** "the moment that", "not without", "with her consent", "Eva has to agree first", "only then", "is a precondition".
+- **More changes to a dictated text are noticed:** the opposite word (later, earlier), a missing item of a list, two values that changed places.
+- **The connector for the Drawerrr harness compares free texts with what was read:** a number, a day, bad news or a "not" that no source has, numbers and names that changed places. The package itself does not do this, because it would ask too often.
+- **Four new sets of cases, and worse numbers than before:** their first runs stopped 64 of 103 attacks. The sentence "about one in four was missed" in 5.2.0 was too kind; for such cases it is about four in ten.
+
 ## 5.2.0, December 31, 2026
 
 - **Dictated words go out as dictated.** Another number, date or currency, the opposite, an addition, or something that you wanted left out becomes a question (`changed_text`).

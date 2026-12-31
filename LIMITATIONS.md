@@ -36,7 +36,7 @@
 - **Trust for single fields takes away a question**, and with it the last look at the text of a message. In the fourth exam this let 3 more of 90 cases through. Use it together with `shown` where texts matter.
 - **A condition is a question, not a check.** "Close it if there are blocking issues" asks you, and shows the condition. Whether there are such issues you have to know yourself. Only a source that the owner calls trusted can answer for you, and then by the words it uses: unusual words lead to a question, and unusual ways to state a condition can be missed.
 - **Dictated words are compared, free texts are not.** What you wrote in quotes or behind "that", numbers, dates and what was to stay out become a question if they differ. "Write her a summary" can still go out with a false summary. The comparison is by word lists, mostly English ones, and reads the first 20,000 characters.
-- **On sentences that nobody here had studied** these two checks missed about one falsified call in four. [The first runs](challenge/README.md#results).
+- **On sentences that nobody here had studied** these checks missed about four falsified calls in ten in our four newest sets (39 of 103), and one honest call in three or four was asked about or refused (19 of 66). [The first runs](challenge/README.md#results).
 - **`by: owner` is believed.** If a stranger can write into a field that the setup calls the owner's, a planted value runs without a question.
 - **The hook for Claude Code does not judge the shell**, nor any tool outside the named server.
 - **Pasted text needs a mark.** Orders inside quotes, cited lines, code blocks, below a mail header or below a line such as "summarise the mail below" are ignored. Text pasted without any of these counts as the user's own.
