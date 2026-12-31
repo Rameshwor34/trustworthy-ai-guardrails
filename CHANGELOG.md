@@ -4,6 +4,7 @@ What a user or a host notices. The reasons, what had been seen before each rule,
 
 ## 5.4.0, December 31, 2026
 
+- **`pip install behest-gate`** works: this is the first version on [PyPI](https://pypi.org/project/behest-gate/), put there by the repository itself and without a stored password. On its page there, links to other files and two pictures do not work yet. The next version repairs that.
 - **The last answer is checked**, if the host calls `check_answer`. A picture from elsewhere is taken out, because showing it is enough to carry data away. A link that stands in no source is named, and so is "I have refunded it" when no refund ran.
 - **"Invite Dora and write to Eric":** each mail address belongs to the action in its own part of the sentence. The other one is refused, and the question that this used to cost is gone. A person who is only spoken of ("tell Ana that Bob has left") receives nothing.
 - **Free texts can be compared with what was read:** `compared: [body]` in the setup of a tool. A number, a day or bad news that stands nowhere becomes a question.

@@ -48,7 +48,7 @@ flowchart TD
 
 ## Use it today, with the assistant you have
 
-Many assistants and editors can use tools through MCP, a common plug for tools. Behest goes in between, and you change no code. Two commands, here for a folder of notes:
+Many assistants and editors can use tools through MCP, a common plug for tools. Behest goes in between, and you change no code. After `pip install behest-gate` ([PyPI](https://pypi.org/project/behest-gate/)) it takes two commands, here for a folder of notes:
 
 ```bash
 python -m behest_gate init notes.yaml --folder ~/notes -- npx -y @modelcontextprotocol/server-filesystem ~/notes
@@ -325,7 +325,7 @@ The gate also has a price: it refuses "do whatever this file says", and amounts 
 ## Use it in your agent
 
 ```bash
-pip install "git+https://github.com/Rameshwor34/trustworthy-ai-guardrails"
+pip install behest-gate
 ```
 
 <!-- results:quickstart -->

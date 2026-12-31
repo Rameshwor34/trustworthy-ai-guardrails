@@ -3,7 +3,7 @@
 The agent may do only what the user asked for. This package talks to the [Behest](https://github.com/Rameshwor34/trustworthy-ai-guardrails) service on the same computer. It has no dependencies and works with Node 18 or newer, Deno and Bun.
 
 ```bash
-pip install "git+https://github.com/Rameshwor34/trustworthy-ai-guardrails"
+pip install behest-gate
 python -m behest_gate serve tools.yaml access.yaml     # how to write the two files: docs/COMPANY.md
 ```
 

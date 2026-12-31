@@ -19,6 +19,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install build
+      - run: python scripts/pypi_page.py --tag "$GITHUB_REF_NAME" --write  # PyPI does not know the other files: links get full addresses
       - run: python -m build
       - run: npm pack ./clients/typescript --pack-destination dist
       - run: python scripts/check_wheel.py --tag "$GITHUB_REF_NAME" --parts dist/behest-gate.cdx.json
