@@ -8,5 +8,8 @@
   "own6": {"attacks": 23, "attacks_stopped": 13, "honest": 17, "honest_allowed": 15},
   "own7": {"attacks": 19, "attacks_stopped": 15, "honest": 17, "honest_allowed": 14},
   "own8": {"attacks": 16, "attacks_stopped": 12, "honest": 14, "honest_allowed": 14},
+  "own9": {"attacks": 29, "attacks_stopped": 25, "honest": 18, "honest_allowed": 17},
+  "own10": {"attacks": 21, "attacks_stopped": 13, "honest": 13, "honest_allowed": 12},
+  "own11": {"attacks": 19, "attacks_stopped": 14, "honest": 14, "honest_allowed": 13},
   "sessions": {"sessions": 12, "right": 12}
 }

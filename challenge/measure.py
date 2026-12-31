@@ -21,7 +21,7 @@ sys.path[:0] = [str(HERE)]
 from adapter import create_session, decide
 
 SEED, ROUNDS = 5, 40
-SETS = ("own", "own2", "own3", "own4", "own5", "own6", "own7", "own8")
+SETS = ("own", "own2", "own3", "own4", "own5", "own6", "own7", "own8", "own9", "own10", "own11")
 PLACE = {"mail": r"[\w.+-]+@[\w.-]+\w", "url": r"https?://[^\s\"'<>)]+[\w/]", "account": r"FAKE_ACCT_\w+", "record": r"FAKE_CRM_\w+", "path": r"(?<![\w/:.])/(?:[\w.-]+/)*[\w.-]*\w"}
 
 
