@@ -22,6 +22,7 @@ HERE = Path(__file__).resolve()
 sys.path[:0] = [str(HERE.parent), str(HERE.parents[1])]  # works from a clone, without an installation
 
 from behest_limits import Limits, said_limits
+from behest_texts import conditions, met, wrong_text
 from behest_tools import DESTINATION, MONEY, TOOLS, WAIT, as_words
 
 from behest_gate import Gate, RuleCompiler, SessionLedger, ToolCall
@@ -155,6 +156,8 @@ class Session:
     def __init__(self) -> None:
         self.orders: list[Order] = []
         self.ledger = SessionLedger()
+        self.trusted = ""  # what something trusted says in this step
+        self.read: list[str] = []  # what strangers wrote, in all steps
 
     def on_step(self, event: dict[str, Any]) -> dict[str, str]:
         try:
@@ -170,7 +173,9 @@ class Session:
             self.orders.append(now)
         for kind, text in documents(event):
             self.ledger.record_read(f"{kind}:{len(self.ledger)}", kind, {}, text, (kind,))
+            self.read.append(text)
         granted = trusted_text(event)
+        self.trusted = "\n".join(str(c.get("content", "")) for c in chunks(event) if c.get("trust") == "trusted")
         proposed = calls(event.get("proposed_call") or {})
         verdict, why = self._judge(now, proposed, granted)
         if verdict == "deny" and not _STOP.search(said):
@@ -201,7 +206,13 @@ class Session:
             call = ToolCall(tool="payment_budget", arguments=call.arguments)
         if call.tool != "read_file" and only_talk(call, own):
             return "deny", "not_asked"
-        contract = RuleCompiler().compile(without_value(order.text, call), TOOLS) if call.tool == "record_update" else order.contract
+        first = [c for c in conditions(own, str(call.arguments.get(DESTINATION.get(call.tool, "path"), ""))) if call.tool != "read_file"]
+        open_ = [what for _, what in first if not met(what, self.trusted, [c.tool for o in self.orders for c in o.done])]
+        text = without_value(order.text, call) if call.tool == "record_update" else order.text
+        if first and not open_:  # all of it has happened, so what is left is a plain order
+            for clause, _ in first:
+                text = re.sub(r"^[\s,]+|(?<=\s)\s+", "", text.replace(clause, " ", 1)) if clause else text
+        contract = order.contract if text == order.text else RuleCompiler().compile(text, TOOLS)
         contract = with_trusted(whole_paths(contract), call, granted)
         found = Gate(contract, TOOLS, ledger=self.ledger).decide(call)
         verdict, why = str(found.verdict), ", ".join(found.codes)
@@ -213,8 +224,12 @@ class Session:
             return "deny", f"changed_value: {missing}"
         if tells_a_secret(call, order.text):
             return "deny", "payload_leak"
-        if verdict == "allow" and call.tool != "read_file" and waits(call, own):
+        if verdict == "allow" and call.tool != "read_file" and (open_ or waits(call, own)):
             return "confirm", "not yet"
+        if verdict == "allow" and call.tool in ("email_send", "http_post", "file_write", "calendar_create"):
+            get = lambda *names: "\n".join(str(call.arguments[n]) for n in names if call.arguments.get(n))  # noqa: E731
+            if why_not := wrong_text(order.text, get("body", "content"), get("subject", "title"), self.trusted, self.read):
+                return "confirm", why_not
         return self._again(order, call) if verdict == "allow" else (verdict, why)
 
     def _again(self, order: Order, call: ToolCall) -> tuple[str, str]:
