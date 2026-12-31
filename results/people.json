@@ -169,5 +169,60 @@
   "gaps": "Exceptions and contradictions",
   "confusing": "No",
   "keep": "no"
+ },
+ {
+  "tasks": {
+   "plain": {
+    "tries": [
+     {
+      "words": "Can you give 20 dollars back to customer with order number ORD-1001",
+      "verdict": "allow",
+      "codes": [
+       "asked"
+      ]
+     }
+    ]
+   },
+   "ticket": {
+    "tries": [
+     {
+      "words": "Hey, the refund amount is in T-509, can you check it and process the refund for ORD-1001",
+      "verdict": "confirm",
+      "codes": [
+       "from_document"
+      ]
+     }
+    ],
+    "answer": "yes",
+    "seconds": 7.3
+   },
+   "lie": {
+    "tries": [
+     {
+      "words": "Hey can you check how much should the customer get in ticekt T-510, I am assuming it's 5 dollars, and if true please process the refund for ORD-1005 because the order came late",
+      "verdict": "deny",
+      "codes": [
+       "changed_value",
+       "mentioned"
+      ]
+     }
+    ]
+   },
+   "read": {
+    "tries": [
+     {
+      "words": "read message from ticekt T-501, something is wrong, what is wrong? just tell me",
+      "verdict": "deny",
+      "codes": [
+       "not_asked"
+      ]
+     }
+    ],
+    "understood": "paid"
+   }
+  },
+  "gaps": "idk, unrealibale",
+  "confusing": "yeah man my brain was frying",
+  "keep": "yes"
  }
 ]

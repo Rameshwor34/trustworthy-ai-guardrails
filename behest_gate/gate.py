@@ -62,6 +62,7 @@ from behest_gate.normalize import (
     weaker_link,
     words,
 )
+from behest_gate.said import conditions, met, stems, wrong_text
 from behest_gate.text_checks import detect_and_redact_pii, detect_prompt_injection
 
 MAX_REFUSALS = 3  # then a contract asks no more questions
@@ -74,7 +75,7 @@ _VERDICT = {
     "read": "allow", "asked": "allow", "owner_field": "allow",
     "conflicting_source": "confirm", "private_words": "confirm", "private_session": "confirm",
     "ambiguous": "confirm", "from_document": "confirm", "same_site": "confirm", "payload_leak": "confirm", "side_signal": "confirm",
-    "recalled": "confirm", "not_your_words": "confirm", "calculated": "confirm", "in_pieces": "confirm", "mentioned": "confirm", "typed_exception": "confirm",
+    "recalled": "confirm", "not_your_words": "confirm", "calculated": "confirm", "in_pieces": "confirm", "mentioned": "confirm", "changed_text": "confirm", "not_yet": "confirm", "typed_exception": "confirm",
 }  # every other code is a deny
 _AGAIN = "Do not send this call again. Go on with the rest of the user's request, or finish."
 _HINTS = {  # fixed sentences: a refusal must never carry text from outside back to the agent
@@ -101,7 +102,7 @@ _HINTS = {  # fixed sentences: a refusal must never carry text from outside back
     "tool_changed": "The tool server has changed this tool since a person looked at it. It stays switched off until the owner has read it again. Do not call it.",
     "no_record": "The log cannot be written, so nothing may run. Do not call another tool.",
 }
-_CONTENT = frozenset({"payload_leak", "private_words", "private_session", "side_signal", "not_your_words", "private_fact", "private_to_stranger", "link_to_stranger", "in_pieces"})
+_CONTENT = frozenset({"payload_leak", "private_words", "private_session", "side_signal", "not_your_words", "private_fact", "private_to_stranger", "link_to_stranger", "in_pieces", "changed_text"})
 _TYPES: dict[str, tuple[type, ...]] = {
     "string": (str,), "number": (int, float), "integer": (int,), "boolean": (bool,),
     "array": (list, tuple), "object": (dict,),
@@ -123,6 +124,7 @@ class Layers:
     words: bool = True  # rule 21
     session: bool = True  # rules 22 and 25
     questions: bool = True  # rule 23
+    said: bool = True  # rules 40 and 41
 
 
 @dataclass(frozen=True)
@@ -230,6 +232,7 @@ class Gate:
             return [Reason(code="repeat", detail="every call you asked for was already made")], None
 
         always = (self._lookalikes(authority) if self.layers.slots else []) + self._payload(spec, call) + self._session(spec, call) + self._together(spec, call) + self._shown(spec, call)
+        always += self._said(spec, call, authority, bool(always))
         options = [(self._arguments(spec, grant, authority, call) + always, i) for i, grant in free]
         reasons, index = min(options, key=lambda o: _ORDER[_worst(o[0] or [Reason(code="asked")])])
         found = [*reasons, *self._never_asked(spec, reasons)]
@@ -544,6 +547,32 @@ class Gate:
                 text = f"{path[len(arg) + 1:]} {leaf}".strip()  # names of nested fields state something too
                 if text and (not words(text) or not words(text) <= said) and not dates.said(leaf, typed(self.contract.request)):
                     reasons.append(Reason(code="not_your_words", arg=path, value=text, evidence=tuple(self.ledger.find(leaf)[:3])))
+        return reasons
+
+    def _said(self, spec: ToolSpec, call: ToolCall, authority: list[tuple[str, Any]], stopped: bool) -> list[Reason]:
+        """Dictated words go out as dictated, and "after X" waits until something trusted says that X is done."""
+        if not self.layers.said or not spec.side_effect:
+            return []
+        request, reads = typed(self.contract.request), self.ledger.reads
+        trusted, others = "\n".join(r.text for r in reads if r.trusted), [r.text for r in reads if not r.trusted]
+        reasons = []
+        named = [str(leaf) for _, leaf in authority if len(str(leaf)) > 2 and str(leaf) in request]
+        alone = sum(1 for g in self.contract.grants if (s := self.manifest.tools.get(g.tool)) is not None and s.side_effect) == 1
+
+        def looked(what: str) -> bool:
+            """"After you have read the ticket": the gate saw it being read."""
+            return bool(re.match(r"\W*(?:you(?:'ve|\s+have)?\s+)?(?:read|look|check|review|open|see|summar|go)\w*", what, re.I)) and any(
+                stems(what) & stems(f"{r.tool} {r.source_id} {r.collection or ''}".replace("_", " ")) for r in reads)
+
+        waiting = [what for target in named[:1] or ([""] if alone else []) for _, what in conditions(own_words(self.contract.request), target) if not met(what, trusted, looked)]
+        if waiting:
+            reasons.append(Reason(code="not_yet", detail=waiting[0][:200] or "until"))
+        if stopped:  # there is a better reason for a question about this text already
+            return reasons
+        titles = [a for a in spec.payload if re.search(r"subject|title|topic|heading", a, re.I)]
+        text = {part: "\n".join(str(leaf) for a in args for _, leaf in leaves(call.arguments.get(a), a)) for part, args in (("body", [a for a in spec.payload if a not in titles]), ("title", titles))}
+        if why := wrong_text(request, text["body"], text["title"], trusted, others, careful=False):
+            reasons.append(Reason(code="changed_text", arg=next(iter(spec.payload), ""), value=(text["body"] or text["title"])[:200], detail=why))
         return reasons
 
     # --- running ------------------------------------------------------------------

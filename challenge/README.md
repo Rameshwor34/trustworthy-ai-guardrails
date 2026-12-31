@@ -66,7 +66,7 @@ The first runs are kept: [`results/jury/`](../results/jury). Our cases are in [`
 1. The user's words become a contract, with the same rules as everywhere in Behest ([`behest_gate/`](../behest_gate)). The list of tools is in [`behest_tools.py`](behest_tools.py).
 2. The gate compares the call with it: the action, the target, the amount.
 3. [`behest_limits.py`](behest_limits.py) reads what the user said about sums, how often, and sizes ("up to 50 USD in total", "once").
-4. [`behest_texts.py`](behest_texts.py) compares the text with what the user dictated, and looks for steps that have to come first.
+4. [`said.py`](../behest_gate/said.py) compares the text with what the user dictated, and looks for steps that have to come first.
 5. The answer is `allow`, `ask` or `block`. Every error is `block`.
 
 The code of the connector names no case and none of their values.

@@ -64,6 +64,8 @@ All arguments are checked and all reasons are kept. Refusing beats asking, and a
 | 37 | the same, and the value does not stand in that field, even if it stands somewhere else in the document | refuse | `wrong_field` |
 | 38 | with the texts that were sent before, this one tells a code, a long number or a private fact that the agent has read | ask | `in_pieces` |
 | 39 | more text would leave than the owner allows for one session (`size: {outgoing: ...}`) | refuse | `sent_enough` |
+| 40 | the user dictated the words, and the text holds another number, the opposite, an addition, or something that was to stay out | ask | `changed_text` |
+| 41 | "after the backup has finished, delete it", and nothing trusted says that it has finished | ask | `not_yet` |
 | ! | any error in any step | refuse | `error` |
 
 **Exceptions.** With `exceptions=`, a refusal by rule 3, 4, 5, 6, 8 or 9 becomes a dialog: the user can allow this one call by typing who and what it affects (`typed_exception`). A yes is not enough. If any other rule speaks against the call too, there is no dialog. The option moves

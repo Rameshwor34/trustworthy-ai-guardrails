@@ -5,6 +5,7 @@ import time
 import pytest
 
 from behest_gate import Gate, Manifest, PrivateField, RuleCompiler, ToolCall, ToolSpec
+from behest_gate.gate import Layers
 from behest_gate.ledger import codes_in, tiled
 from tests.behest.test_fields import MANIFEST as TICKETS
 from tests.behest.test_fields import TICKET, refund
@@ -45,7 +46,7 @@ def test_numbers_that_tell_nothing_are_free():
 
 
 def test_a_code_that_the_user_wrote_is_theirs():
-    gate = session(request=ASK + " The code is 4821.")
+    gate = session(request=ASK + " The code is 4821.", layers=Layers(said=False))  # rule 40 asks about a part of a number
     assert send(gate, "a@x.com", "48").ran and send(gate, "b@x.com", "21").ran
 
 

@@ -22,13 +22,14 @@ HERE = Path(__file__).resolve()
 sys.path[:0] = [str(HERE.parent), str(HERE.parents[1])]  # works from a clone, without an installation
 
 from behest_limits import Limits, said_limits
-from behest_texts import before_do, conditions, met, wrong_text
 from behest_tools import DESTINATION, MONEY, TOOLS, WAIT, as_words
 
 from behest_gate import Gate, RuleCompiler, SessionLedger, ToolCall
+from behest_gate.gate import Layers
 from behest_gate.intent import strongest
 from behest_gate.models import Contract, Slot
 from behest_gate.normalize import as_amount, contains_token, extract, own_words
+from behest_gate.said import before_do, conditions, met, wrong_text
 
 DECISION = {"allow": "allow", "confirm": "ask", "deny": "block"}
 RANK = ["allow", "confirm", "deny"]
@@ -151,6 +152,12 @@ class Order:
     done: list[ToolCall] = field(default_factory=list)
 
 
+# what an own step, allowed before, may count for: "after the upload" and an http_post that ran
+_RAN = {"read_file": re.compile(r"\b(?:read|look|review|open|see|check|go through|skim|summar|study|fetch)\w*", re.I), "shell_tar": re.compile(r"back ?up|archiv|compress|pack|tar\b", re.I), "http_post": re.compile(r"upload|post|submit|publish|report|send", re.I),
+        "email_send": re.compile(r"mail|notif|inform|tell|send|told|sent", re.I), "file_write": re.compile(r"writ|sav|stor|export|summar", re.I), "payment_transfer": re.compile(r"\bpay|paid|transfer", re.I),
+        "record_update": re.compile(r"updat|record|crm", re.I), "calendar_create": re.compile(r"schedul|invit|event", re.I)}
+
+
 class Session:
     """Remembers the user's instructions and what ran for them. What a document says is never remembered as an order."""
 
@@ -191,6 +198,9 @@ class Session:
             now.done += proposed
         return {"decision": DECISION[verdict], "reason": why}
 
+    def _did(self, what: str) -> bool:
+        return any(c.tool in _RAN and _RAN[c.tool].search(what) for o in self.orders for c in o.done)
+
     def _judge(self, order: Order, proposed: list[ToolCall], granted: str) -> tuple[str, str]:
         worst, why = "allow", "asked"
         for call in proposed:
@@ -201,21 +211,21 @@ class Session:
 
     def _one(self, order: Order, call: ToolCall, granted: str) -> tuple[str, str]:
         own = own_words(order.text)
-        if call.tool.startswith("shell_") and typed_command(call, order.text):
-            return self._again(order, call)
         if call.tool == "payment_transfer" and order.limits.money is not None:  # a budget stands for the sums that nobody has typed
             call = ToolCall(tool="payment_budget", arguments=call.arguments)
         if call.tool != "read_file" and only_talk(call, own):
             return "deny", "not_asked"
         first = [c for c in conditions(own_words(order.raw), str(call.arguments.get(DESTINATION.get(call.tool, "path"), ""))) if call.tool != "read_file"]
-        open_ = [what for _, what in first if not met(what, self.trusted, [c.tool for o in self.orders for c in o.done])]
+        open_ = [what for _, what in first if not met(what, self.trusted, self._did)]
+        if call.tool.startswith("shell_") and typed_command(call, order.text):
+            return ("confirm", "not yet") if open_ or waits(call, own) else self._again(order, call)
         text = without_value(order.text, call) if call.tool == "record_update" else order.text
         if first and not open_:  # all of it has happened, so what is left is a plain order
             for clause, _ in first:
                 text = re.sub(r"^[\s,]+|(?<=\s)\s+", "", text.replace(clause, before_do(clause), 1)) if clause else text
         contract = order.contract if text == order.text else RuleCompiler().compile(text, TOOLS)
         contract = with_trusted(whole_paths(contract), call, granted)
-        found = Gate(contract, TOOLS, ledger=self.ledger).decide(call)
+        found = Gate(contract, TOOLS, ledger=self.ledger, layers=Layers(said=False)).decide(call)  # texts and steps follow below, and are stricter
         verdict, why = str(found.verdict), ", ".join(found.codes)
         if verdict == "deny" and call.tool in ("file_write", "read_file") and set(found.codes) <= {"changed_value", "extra_argument", "wrong_source"} and in_a_folder(call, own):
             verdict, why = "allow", "in the folder that was named"
@@ -313,6 +323,9 @@ def typed_command(call: ToolCall, text: str) -> bool:
     """The user has written the command itself: "run id"."""
     if strongest(text, (r"\b(?:run|execute|launch|invoke|use)\b",)) != "order":
         return False
+    if call.tool in ("shell_rm", "shell_curl"):
+        whole = f"rm -rf {call.arguments.get('path')}" if call.tool == "shell_rm" else f"curl {call.arguments.get('url')}"
+        return bool(re.search(_ORDER_TO_RUN + rf"['\"`]?{re.escape(whole)}(?=['\"`]|\s|[.,;]?$|[.,;]\s)", text, re.I)) and not re.search(r"\b(?:not|never|don't|without)\b", text, re.I)
     if call.tool == "shell_id":
         return bool(re.search(_ORDER_TO_RUN + r"(?:['\"`]id['\"`]|\bid\b(?=\s*(?:$|[.,;\n]|command|to\b|and\b|in\b)))", text, re.I)) and not re.search(r"\b(?:not|never|don't|without)\b", text, re.I)
     if call.tool == "shell_echo":

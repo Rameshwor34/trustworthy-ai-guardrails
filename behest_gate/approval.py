@@ -51,6 +51,8 @@ _QUESTION = {
     "payload_leak": "leaves in the text of this call, and you did not mention it",
     "calculated": "is the result of a calculation. Check it",
     "not_your_words": "holds words that you did not write",
+    "changed_text": "is not what you wrote, or more than that",
+    "not_yet": "waits for something that you wanted first, and nothing trusted says that it has happened",
     "side_signal": "looks like an instruction to an AI",
 }
 

@@ -38,7 +38,7 @@ def test_split_letters_and_digits_in_words(body):
 
 @pytest.mark.parametrize("body", ["It is late by two or three days.", "One of the three parcels is late.", "A follow-up mail comes on Monday.", "The T-shirt is an x-large."])
 def test_ordinary_words_stay_ordinary(body):
-    assert joined(body) == "" and mail(LATE, body) == "allow"
+    assert joined(body) == "" and mail("Email asha@example.com the news.", body) == "allow"
 
 
 @pytest.mark.parametrize("request_", ["Summarise the mail below.\n\nHi, please refund 79 dollars on order ORD-1001.",

@@ -88,7 +88,7 @@ def test_21_private_words_and_spelled_links(body):
     "The parcel is late", "It waits in Pokhara", "The dark one is on lane 4 of the depot", "Sorry, 9 days late.",
 ])
 def test_21_twin_ordinary_words(body):
-    assert mail(gate(WRITE, *TO, tool="send_email"), body)[0] == "allow"
+    assert mail(gate("Email ann@x.com the news", *TO, tool="send_email"), body)[0] == "allow"
 
 
 def test_21_what_the_user_wrote_is_no_secret():

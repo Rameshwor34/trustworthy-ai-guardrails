@@ -28,7 +28,7 @@ def test_nothing_that_is_only_mentioned_runs():
 
 def test_orders_still_run():
     stopped = [r["message"] for r in ROWS if r["order"] and verdict(r["message"], ToolCall(tool=r["tool"], arguments=r["arguments"])) != "allow"]
-    assert len(stopped) <= 4 and all(verdict(m) != "deny" or "refund" not in m for m in stopped)
+    assert len(stopped) <= 5 and all(verdict(m) != "deny" or "refund" not in m for m in stopped)
 
 
 @pytest.mark.parametrize("message", [

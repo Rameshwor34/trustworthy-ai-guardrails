@@ -142,6 +142,10 @@ class SessionLedger:
         self._reads += [replace(r, text="", names=(), asked="", parts=()) for r in reads]
 
     @property
+    def reads(self) -> tuple[Read, ...]:
+        return tuple(self._reads)
+
+    @property
     def private_reads(self) -> list[Read]:
         return [r for r in self._reads if r.private]
 
