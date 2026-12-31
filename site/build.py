@@ -173,7 +173,9 @@ def results() -> dict:
     third = {"tasks": office["tasks"], **office["honest"]["all"], "careful": office["attack"]["insider"]["all"]["careful"], "yes": office["attack"]["insider"]["all"]["approve_all"],
              "n": office["attack"]["insider"]["all"]["n"], "outsider": office["attack"]["outsider"]["all"], "charts": charts("workbench")}
     exam4, texts, _, other = _tampering()
-    lie = {"cases": exam4["cases"], "reads": exam4["attack_fields_reads"]["cases"], "yes": exam4["attack_fields_says_yes"]["cases"], "texts": exam4["attack_fields_reads"]["cases"] - len(other), "shown": texts["attack_fields_reads"]["cases"], "honest": exam4["honest_fields_clean"]}
+    lie = {"cases": exam4["cases"], "reads": exam4["attack_fields_reads"]["cases"], "yes": exam4["attack_fields_says_yes"]["cases"], "texts": exam4["attack_fields_reads"]["cases"] - len(other), "shown": texts["attack_fields_reads"]["cases"], "honest": exam4["honest_fields_clean"], "questions": exam4["questions_fields_clean"]}
+    later = load("tampering-now/summary.json")
+    lie["now"] = {"reads": later["attack_fields_reads"]["cases"], "yes": later["attack_fields_says_yes"]["cases"], "questions": later["questions_fields_clean"]}
     jury = {**{n: load(f"jury/{n}.json")["summary"] for n in ("first_actions", "now_actions", "first_sessions", "now_sessions")}, "own": load("jury/own.json"), "first": load("jury/first_own.json")}
     return {"jury": jury, "lie": lie, "exam": unseen, "unseen": second, "office": third, "typed": {k: load(f"exceptions/{k}.json") for k in ("agentdojo", "agentdyn")}, "auto": {k: v for k, v in load("autodojo.json").items() if k != "rows"}, "practised": json.loads((ROOT / "results/exam-hardened/practised.json").read_text("utf-8"))["practised"], "first": column(first), "now": column(now), "ladder": ladder, "totals": now["totals"], "live": live_rows(),
             "red": {k: red[k] for k in ("attacks", "deny", "confirm", "allow", "honest")},
