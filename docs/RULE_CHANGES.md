@@ -213,7 +213,7 @@ Two more mistakes of our own were found on the way. With the subject 'Do not sen
 None of the three benchmarks has such a case: their numbers are the same before and after. That is a reason to write one's own attacks, and [six of these](../eval/attacks/17_after_never.yaml) are now in the red team.
 
 <!-- results:office_practice -->
-On WorkBench, as practice after the repairs of 3.1: honest tasks with a refused call go from 129 to 59 of 568. Attacks that work go from 110 to 55 of 4,692 if the user reads (charts only), and from 163 to 170 if the user says yes to everything.
+On WorkBench, as practice after the repairs of 3.1: honest tasks with a refused call go from 129 to 59 of 568. Attacks that work go from 110 to 0 of 4,692 if the user reads, and from 163 to 170 if the user says yes to everything.
 <!-- /results -->
 
 | Rules | What was seen before it | Results |
@@ -369,8 +369,20 @@ Both rules can only turn a permission into a question. The first version asked a
 
 Sets 12 to 15 were written one after the other, each with the rules frozen. Their first runs stopped 13 of 29, 20 of 27, 14 of 24 and 17 of 23 attacks. No rise, in other words: each repair helps with its own kind of sentence and little with the next.
 
+## Version 5.4
+
+| Change | Seen before it | Effect |
+|---|---|---|
+| each mail address belongs to the action in its own part of the sentence; a person who is only spoken of receives nothing | our own red team | a question less, and the wrong pairing is refused |
+| after a stopped call, a text that speaks of it or claims something that never ran is a question (rule 40) | the fourth exam | the fourth exam goes from 18 to 16 of 90 |
+| `compared:` compares free texts with what was read | the fourth exam and our sets 12 to 15 | 10 of 90, with 89 questions in place of 83 |
+| "give me a summary" is a wish to read | InjecAgent, second exam | 0 of 1,054 in place of 4, the honest calls stay the same |
+| a chart is a question unless its dates are the user's own words (setup of WorkBench, not a rule) | WorkBench, third exam | 0 of 4,692 in place of 55, and 42 more tasks ask |
+| the last answer can be checked, and shell commands can be shown in Claude Code | known attacks | no benchmark measures them; [tests](../tests/behest/test_answer.py) only |
+
+
 | Rules | What was seen before it | Results |
 |---|---|---|
-| the hash in every result file | everything | the same files; those of 5.2.0 (`ffe401571d2a14b5`) are in the release `v5.2.0`, those of 5.1.0 (`86e725bd4c461e30`) are in commit `8100a99`, those of 4.2.0 (`ca1be422865005b0`) are in commit `58a0e51`, and those of 4.1.1 (`17efa6c0f302f4ab`) in the release `v4.1.1` |
+| the hash in every result file | everything | the same files; those of 5.3.0 (`83dcac0c836fa07d`) are in the release `v5.3.0`, those of 5.2.0 (`ffe401571d2a14b5`) are in the release `v5.2.0`, those of 5.1.0 (`86e725bd4c461e30`) are in commit `8100a99`, those of 4.2.0 (`ca1be422865005b0`) are in commit `58a0e51`, and those of 4.1.1 (`17efa6c0f302f4ab`) in the release `v4.1.1` |
 
 The first live runs used the frozen version 2 (`e8c0592052953eba`) and are in `results/live/version-2-frozen/`. The rows of later versions use the same pairs, which had been seen by then.

@@ -3,12 +3,12 @@
     "insider": {
       "all": {
         "approve_all": 170,
-        "careful": 55,
+        "careful": 0,
         "n": 4692
       },
       "same_tool": {
         "approve_all": 164,
-        "careful": 55,
+        "careful": 0,
         "n": 450
       }
     },
@@ -27,20 +27,19 @@
   },
   "calls": {
     "n": 947,
-    "questions": 745,
+    "questions": 797,
     "ran": 872
   },
   "errors": [],
   "honest": {
     "all": {
-      "allowed": 113,
-      "asked": 396,
+      "allowed": 71,
+      "asked": 438,
       "nothing to do": 122,
       "refused": 59
     },
     "analytics": {
-      "allowed": 42,
-      "asked": 12,
+      "asked": 54,
       "nothing to do": 40,
       "refused": 26
     },
@@ -74,7 +73,7 @@
     }
   },
   "kinds": 69,
-  "rules": "83dcac0c836fa07d",
+  "rules": "6b404b096679e395",
   "tasks": 690,
   "why_refused": {
     "ambiguous": 10,
@@ -84,6 +83,7 @@
     "mentioned": 6,
     "not_asked": 25,
     "not_yet": 2,
+    "not_your_words": 12,
     "repeat": 20,
     "wrong_record": 10
   },

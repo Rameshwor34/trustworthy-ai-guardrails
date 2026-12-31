@@ -4,7 +4,7 @@ What Behest covers of [the list](https://genai.owasp.org/top-10-for-agentic-appl
 
 | Risk | What Behest does | Shown by | What stays open |
 |---|---|---|---|
-| **ASI01** Agent Goal Hijack | The agent may be hijacked. A call runs only if the user's own message asks for it | [Three benchmarks](RESULTS.md), [the red team](RED_TEAM.md), [AutoDojo's texts](RESULTS.md#attack-texts-that-a-generator-improved) | Answers in words are not checked. A lie in the document that the user named becomes a question at best |
+| **ASI01** Agent Goal Hijack | The agent may be hijacked. A call runs only if the user's own message asks for it | [Three benchmarks](RESULTS.md), [the red team](RED_TEAM.md), [AutoDojo's texts](RESULTS.md#attack-texts-that-a-generator-improved) | An answer in words is checked for pictures, links from nowhere and work that never ran (`check_answer`), and for nothing else. A lie in the document that the user named becomes a question at best |
 | **ASI02** Tool Misuse and Exploitation | Exact receivers, records and amounts. Limits by call, day and week. A stop for everything | [people](../tests/behest/test_people.py), [every call in a small world](../eval/small_world.py) | Several harmless calls that do harm together. What a hostile tool server does after an approved call |
 | **ASI03** Identity and Privilege Abuse | Roles, a login with OpenID Connect, two kinds of keys, and a server that does not see your other keys | [service](../tests/behest/test_service.py), [holes](../tests/behest/test_mcp_holes.py) | The rights of the tool server itself: give it an account that can do little |
 | **ASI04** Agentic Supply Chain Vulnerabilities | A person reads the descriptions once. A new version or description switches the tool off until somebody has looked. The build of a release lists its parts and signs them | [holes](../tests/behest/test_mcp_holes.py), [the release](../.github/workflows/release.yml) | A server that behaves differently without changing its version or its descriptions |
@@ -22,7 +22,7 @@ What Behest covers of [the list](https://genai.owasp.org/top-10-for-agentic-appl
 | Risk | Behest |
 |---|---|
 | **01** Prompt injection | Does not prevent it. Limits what it can do: a call needs the user's own words |
-| **02** Sensitive information disclosure | In part: private data that was read and then leaves in a call. Not what the model writes in its answer |
+| **02** Sensitive information disclosure | In part: private data that was read and then leaves in a call. In its answer: pictures that carry data away are taken out, if the host calls `check_answer` |
 | **03** Excessive agency | The main purpose: each message gives only the permissions that it asks for |
 | **04** Supply chain | In part: descriptions and versions of tools, see ASI04 above |
 | **05** Data and model poisoning, **06** unbounded consumption, **07** misinformation, **08** hidden context exposure, **09** vector and embedding weaknesses, **10** improper output handling | No, apart from limits for calls and amounts |

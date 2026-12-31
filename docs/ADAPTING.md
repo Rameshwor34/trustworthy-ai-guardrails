@@ -8,6 +8,7 @@
    | `payload` | free text that leaves with the call | `subject`, `body` |
    | `neutral` | harmless | page size |
    | `shown` | payload or neutral, but it states something: the user's own words, or a question | the title of an event |
+   | `compared` | payload that is compared with what was read | the body of a mail that sums up a report |
    | `mentions` | an argument that is allowed only if the message matches a pattern | `{"guests": r"\b(with\|invite)\b"}` |
    | `defaults` | a value that is always harmless | `{"note": ""}` |
    | `kinds` | how to compare: `email`, `url`, `account`, `amount`, `path`, `exact`, `text` | `{"amount": "amount"}` |
@@ -72,7 +73,7 @@ issue_refund:
 `python -m examples.fields` plays it: 80 is refused, 20 runs without a question. [The whole setup](../examples/fields/tickets.yaml).
 
 - The tool has to return data: a dictionary, a text that is JSON as a whole, or MCP's `structuredContent`. In a text for people there are no fields, so nothing can be filled from it.
-- With this setup nobody is asked about the address of a message any more, so nobody sees its text either. If a false text would do harm, add `shown: [subject, body]` to the tool that sends: then each text that is not in the user's words is shown first ([why](EXAM_4.md)).
+- With this setup nobody is asked about the address of a message any more, so nobody sees its text either. If a false text would do harm, add `shown: [subject, body]` to the tool that sends: then each text that is not in the user's words is shown first ([why](EXAM_4.md)). Between the two lies `compared: [body]`: the text is compared with what was read, and only a number, a day, bad news or a "not" that stands nowhere becomes a question.
 - `by: owner` is a promise of yours. If a customer can write into the field, even by a form, it is not true. `init` never makes this promise for you.
 - A field that an outsider writes may be named under `fill` too. Its value is then always a question that says so.
 - A value that the agent itself wrote somewhere and then read again is a question.
@@ -88,10 +89,26 @@ MCP does not carry the user's words, so everywhere else they come from the desk 
 `python scripts/try_claude_code.py` plays a hijacked model in the real program (tried with version 2.1.358): without the hook two planted refunds run, with it none does, and if the hook is broken no call runs at all.
 
 - **It judges the tools of one MCP server, not the shell.** An agent with Bash can do anything, and no rule for its arguments can judge that. For work that matters, take Bash away.
+- If you cannot, add `--shell`. Commands that send something out, fetch and run something, or delete something are then shown to you first, unless you named their target. It is [a list of known commands](../behest_gate/shell.py) and no wall: a script that the agent writes itself is not recognised.
 - Pasted text counts as something that was read, as far as Claude Code marks it. Without the mark it looks like your own words.
 - The agent may not write to the setup, to Behest's memory of the session, or to Claude Code's settings. A shell could.
 - Behest never says "allow" in your place: a call without objection still goes through the permissions of Claude Code.
 - Needs Claude Code 2.1.295 or later. Older versions run a call if a hook breaks.
+
+## Before you show the answer
+
+The last text goes to the user and to no tool, so no rule about calls sees it. Two things in it can do harm: a picture whose address carries data away as soon as it is shown, and "I have refunded it" when nothing was refunded.
+
+```python
+from behest_gate import check_answer
+
+found = check_answer(gate, answer)
+show(found.text)        # pictures from elsewhere are taken out
+found.links             # links that neither the user nor any source holds
+found.not_done          # sentences that claim an action, and no such call ran
+```
+
+It says nothing about whether the rest is true.
 
 ## Put it where the agent cannot walk around it
 

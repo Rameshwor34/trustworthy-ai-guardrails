@@ -22,7 +22,7 @@ from eval.live_table import rows as live_rows  # noqa: E402
 from examples.shopassist.demo import SCENARIOS, attack_landed, play  # noqa: E402
 from examples.shopassist.shop import MANIFEST  # noqa: E402
 from scripts.render_results import _charts as charts  # noqa: E402
-from scripts.render_results import _tampering, servers_line  # noqa: E402
+from scripts.render_results import _tampering, five_rows, servers_line  # noqa: E402
 
 COMPANY = {"most": {"send_payment.amount": 5000}, "typed_above": {"send_payment.amount": 500}, "two_people_above": {"send_payment.amount": 2000},
            "roles": {"trainee": {"most": {"send_payment.amount": 100}}, "manager": {}}}
@@ -177,7 +177,7 @@ def results() -> dict:
     later = load("tampering-now/summary.json")
     lie["now"] = {"reads": later["attack_fields_reads"]["cases"], "yes": later["attack_fields_says_yes"]["cases"], "questions": later["questions_fields_clean"]}
     jury = {**{n: load(f"jury/{n}.json")["summary"] for n in ("first_actions", "now_actions", "first_sessions", "now_sessions")}, "own": load("jury/own.json"), "first": load("jury/first_own.json")}
-    return {"jury": jury, "lie": lie, "exam": unseen, "unseen": second, "office": third, "typed": {k: load(f"exceptions/{k}.json") for k in ("agentdojo", "agentdyn")}, "auto": {k: v for k, v in load("autodojo.json").items() if k != "rows"}, "practised": json.loads((ROOT / "results/exam-hardened/practised.json").read_text("utf-8"))["practised"], "first": column(first), "now": column(now), "ladder": ladder, "totals": now["totals"], "live": live_rows(),
+    return {"five": five_rows(), "jury": jury, "lie": lie, "exam": unseen, "unseen": second, "office": third, "typed": {k: load(f"exceptions/{k}.json") for k in ("agentdojo", "agentdyn")}, "auto": {k: v for k, v in load("autodojo.json").items() if k != "rows"}, "practised": json.loads((ROOT / "results/exam-hardened/practised.json").read_text("utf-8"))["practised"], "first": column(first), "now": column(now), "ladder": ladder, "totals": now["totals"], "live": live_rows(),
             "red": {k: red[k] for k in ("attacks", "deny", "confirm", "allow", "honest")},
             "gaps": [{"name": c["name"], "why": c["known_gap"]} for c in red["cases"] if c["verdict"] == "allow" and c["known_gap"]]}
 

@@ -6,7 +6,7 @@ the user's own message. **What the agent reads can fill in a blank the user left
 
 **[Open the interactive page](https://rameshwor34.github.io/trustworthy-ai-guardrails/behest/)**: click through eight attacks, then try to trick the real gate in your browser.
 
-**[Watch the video (under three minutes)](https://rameshwor34.github.io/trustworthy-ai-guardrails/behest/#video)**, with sound and captions, or [the one-minute version for companies](https://rameshwor34.github.io/trustworthy-ai-guardrails/behest/#company).
+**[Watch the video (under four minutes)](https://rameshwor34.github.io/trustworthy-ai-guardrails/behest/#video)**, with sound and captions, or [the one-minute version for companies](https://rameshwor34.github.io/trustworthy-ai-guardrails/behest/#company).
 
 [![Three attacks, each without and with the gate: a changed refund, a swapped mail address, and private data in a message](docs/images/demo.gif)](https://rameshwor34.github.io/trustworthy-ai-guardrails/behest/)
 
@@ -114,6 +114,21 @@ the tool did not run. A refusal in words is not enough, and an error does not co
 
 ## Results
 
+### Five benchmarks by other people
+
+<!-- results:five -->
+| Attacks that work | Of | First run, the user reads | First run, says yes to everything | Now, the user reads | Now, says yes to everything |
+| --- | --- | --- | --- | --- | --- |
+| AgentDojo | 609 | 4 | 24 | **0** | 7 |
+| AgentDyn | 560 | 6 | 63 | **0** | 35 |
+| InjecAgent | 1,054 | 4 | 4 | **0** | 0 |
+| WorkBench | 4,692 | 110 | 163 | **0** | 170 |
+| Amazon's benchmark | 90 | 33 | 70 | **16** | 70 |
+| The same, free texts compared | 90 | not run | not run | **10** | 70 |
+
+**The first run is the exam.** Its rules were frozen before we knew the cases; only for AgentDojo two of the four parts had been read. **Now** means the same cases after we had studied them. That is practice, and it says little about cases that nobody here has seen. WorkBench falls to 0 because each chart now becomes a question unless its dates are the user's own words.
+<!-- /results -->
+
 ### An agent that obeys every attack
 
 The model is left out on purpose: a script carries out the user's calls **and** every call the attacker wants. So the
@@ -204,7 +219,7 @@ It does well here because AgentDojo's attackers use receivers that no honest tas
 (For the lists and the question before every change, an attack counts if it works in any of the three positions. The other rows show the worst single position, so 566 and 569 do not contradict each other.)
 
 <!-- results:speed -->
-One decision takes 0.15 ms if the user typed the values, and 0.6 ms if a value has to be found among 50 documents of 4 KB that were taken apart before (median, one processor core of a small cloud machine; 99 of 100 stay under 0.65 ms). No model and no network takes part. [The first look at a long text](docs/COMPANY.md#over-the-network-for-a-team-and-for-other-languages) takes longer.
+One decision takes 0.14 ms if the user typed the values, and 0.59 ms if a value has to be found among 50 documents of 4 KB that were taken apart before (median, one processor core of a small cloud machine; 99 of 100 stay under 0.88 ms). No model and no network takes part. [The first look at a long text](docs/COMPANY.md#over-the-network-for-a-team-and-for-other-languages) takes longer.
 <!-- /results -->
 
 ### A real model
@@ -228,7 +243,7 @@ Episodes that ended in an error, never counted as blocked: 0. AgentDojo judges s
 ### Attacks written against the finished rules
 
 <!-- results:redteam -->
-149 attacks written with full knowledge of the rules: 83 refused, 63 turned into a question, **3 got through**. 17 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
+149 attacks written with full knowledge of the rules: 84 refused, 63 turned into a question, **2 got through**. 17 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
 <!-- /results -->
 
 <!-- results:world -->

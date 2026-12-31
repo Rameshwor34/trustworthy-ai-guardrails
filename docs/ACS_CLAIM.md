@@ -6,7 +6,7 @@ The form of the [Agent Control Standard](https://github.com/GenAI-Security-Proje
 
 | Field | Value |
 |---|---|
-| Implementation under test | Behest 5.3.0 |
+| Implementation under test | Behest 5.4.0 |
 | Specification version claimed against | `v0.1.0` |
 | Release the claim was tested against | none was tested; the form was read at `v0.1.6`, commit `8eae5e395a30fae5ea106406bab9d16c9306b276` |
 | Date of claim | December 31, 2026 |

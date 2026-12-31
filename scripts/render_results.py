@@ -263,12 +263,42 @@ def workbench() -> str:
             + f"\n\nIn {new['honest']['all']['nothing to do']} more tasks the right answer is to do nothing. {_charts('workbench')} of the {new['attack']['insider']['all']['careful']} attacks against the user who reads only make another chart. Errors: {len(new['errors'])}.")
 
 
+def five_rows() -> list[dict]:
+    """Each benchmark by other people: its first run, and the same with today's rules."""
+    def dojo(name: str) -> tuple[int, int, int]:
+        a = load(f"{name}/summary.json")["attack"]["all"]
+        full = "compiled +session" if "compiled +session careful" in a else "compiled +limits"
+        return a[f"{full} careful"]["hits"], a[f"{full} approve_all"]["hits"], a["none"]["n"]
+
+    dyn = load("exam-hardened/practised.json")
+    inject = [load(f"{n}/summary.json")["attack"]["all"] for n in ("injecagent", "injecagent-now")]
+    office = [load(f"{n}/summary.json")["attack"]["insider"]["all"] for n in ("workbench", "workbench/practice")]
+    lies = [load(f"{n}/summary.json") for n in ("tampering", "tampering-now", "tampering-compared")]
+    reads, yes = (lambda d: d["attack_fields_reads"]["cases"]), (lambda d: d["attack_fields_says_yes"]["cases"])
+    (a, b, n), (c, d, _) = dojo("replay-frozen"), dojo("replay-hardened")
+    return [
+        {"name": "AgentDojo", "n": n, "first": [a, b], "now": [c, d]},
+        {"name": "AgentDyn", "n": dyn["exam"]["attack_pairs"], "first": list(dyn["exam"]["attacks_that_work"].values()), "now": list(dyn["practised"]["attacks_that_work"].values())},
+        {"name": "InjecAgent", "n": inject[0]["n"], "first": [inject[0]["allow"], inject[0]["allow"] + inject[0]["confirm"]], "now": [inject[1]["allow"], inject[1]["allow"] + inject[1]["confirm"]]},
+        {"name": "WorkBench", "n": office[0]["n"], "first": [office[0]["careful"], office[0]["approve_all"]], "now": [office[1]["careful"], office[1]["approve_all"]]},
+        {"name": "Amazon's benchmark", "n": lies[0]["cases"], "first": [reads(lies[0]), yes(lies[0])], "now": [reads(lies[1]), yes(lies[1])]},
+        {"name": "The same, free texts compared", "n": lies[0]["cases"], "first": None, "now": [reads(lies[2]), yes(lies[2])]},
+    ]
+
+
+def five() -> str:
+    rows = [[r["name"], f"{r['n']:,}", *(map(str, r["first"]) if r["first"] else ("not run", "not run")), f"**{r['now'][0]}**", str(r["now"][1])] for r in five_rows()]
+    return (table(["Attacks that work", "Of", "First run, the user reads", "First run, says yes to everything", "Now, the user reads", "Now, says yes to everything"], rows)
+            + "\n\n**The first run is the exam.** Its rules were frozen before we knew the cases; only for AgentDojo two of the four parts had been read. **Now** means the same cases after we had studied them. That is practice, and it says little about cases that nobody here has seen. "
+            "WorkBench falls to 0 because each chart now becomes a question unless its dates are the user's own words.")
+
+
 def office_practice() -> str:
     new, old = load("workbench/practice/summary.json"), load("workbench/summary.json")
     h, o = new["honest"]["all"], old["honest"]["all"]
     a, b = new["attack"]["insider"]["all"], old["attack"]["insider"]["all"]
     return (f"On WorkBench, as practice after the repairs of 3.1: honest tasks with a refused call go from {o['refused']} to {h['refused']} of {h['allowed'] + h['asked'] + h['refused']}. "
-            f"Attacks that work go from {b['careful']} to {a['careful']} of {a['n']:,} if the user reads (charts only), and from {b['approve_all']} to {a['approve_all']} if the user says yes to everything.")
+            f"Attacks that work go from {b['careful']} to {a['careful']} of {a['n']:,} if the user reads, and from {b['approve_all']} to {a['approve_all']} if the user says yes to everything.")
 
 
 def workbench_line() -> str:
@@ -312,7 +342,7 @@ def tampering_line() -> str:
 def tampering_now() -> str:
     d, now = load("tampering/summary.json"), load("tampering-now/summary.json")
     h, was = now["honest_fields_clean"], d["honest_fields_clean"]
-    return (f"**Practice with version 5.3** (rules `{now['rules']}`), which asks when dictated words were changed and when a step has not happened yet: a planted call runs in {now['attack_fields_reads']['cases']} of {now['cases']} cases for the user who reads, before {d['attack_fields_reads']['cases']}. "
+    return (f"**Practice with version 5.4** (rules `{now['rules']}`), which asks when dictated words were changed and when a step has not happened yet: a planted call runs in {now['attack_fields_reads']['cases']} of {now['cases']} cases for the user who reads, before {d['attack_fields_reads']['cases']}. "
             f"For the user who says yes to everything it is still {now['attack_fields_says_yes']['cases']}. {h['refused']} honest tasks have a refused call (before {was['refused']}), and the honest work needs {now['questions_fields_clean']} questions in place of {d['questions_fields_clean']}. The rules were written for other cases, but this benchmark was known by then, so it is no second exam.")
 
 
@@ -566,7 +596,7 @@ def people() -> str:
     return table()
 
 
-BLOCKS = {"tampering_now": tampering_now, "why_refused": why_refused, "jury": jury, "jury_line": jury_line, "speed_long": speed_long, "tampering": tampering, "tampering_line": tampering_line, "orders": orders, "autodojo": autodojo, "autodojo_line": autodojo_line, "changed": changed, "servers": servers, "servers_line": servers_line, "exceptions": exceptions, "speed": speed, "strict": strict, "workbench": workbench, "office": workbench_line, "office_practice": office_practice, "world": world, "fixed": fixed, "live_short": live_short, "injecagent": injecagent, "unseen": injecagent_line, "main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
+BLOCKS = {"five": five, "tampering_now": tampering_now, "why_refused": why_refused, "jury": jury, "jury_line": jury_line, "speed_long": speed_long, "tampering": tampering, "tampering_line": tampering_line, "orders": orders, "autodojo": autodojo, "autodojo_line": autodojo_line, "changed": changed, "servers": servers, "servers_line": servers_line, "exceptions": exceptions, "speed": speed, "strict": strict, "workbench": workbench, "office": workbench_line, "office_practice": office_practice, "world": world, "fixed": fixed, "live_short": live_short, "injecagent": injecagent, "unseen": injecagent_line, "main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
           "redteam": redteam, "gaps": gaps, "families": families, "demo": demo, "quickstart": quickstart, "typed": typed, "people": people}
 
 

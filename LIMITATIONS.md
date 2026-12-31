@@ -20,14 +20,13 @@
 | hint without the record being read | allow | A hint passes if the agent did not read the record through the gate. |
 | invitation to another channel | confirm | False prose to the right person is not recognised. |
 | pasted text on the same line | confirm | Text after a colon on the same line may be the user's own: read this ticket: T-9. |
-| mail to the person who is only mentioned | allow | Both addresses are the user's words, and one kind of message needs no question. |
 <!-- /results -->
 
 ## Other limits
 
 - **The contract can be wrong.** Rules read the request, not a mind. They know the common ways to say no ("never", "do not", "not at", "instead of"), and not all of them: "anyone but Eve" still names Eve. A misunderstanding usually leads to a refusal or a
   question. It can also allow something: in "invite Dora and write to Eric"
-  the two names can be exchanged. Several amounts, or several mail addresses when money moves or two actions choose a person, become a question. Conditions are read in part, see below.
+  the two names can be exchanged. With mail addresses they cannot, since version 5.4, if each part of the sentence names one action and its address. Several amounts, or several mail addresses when money moves or two actions choose a person, become a question. Conditions are read in part, see below.
 - **An order and a mention are told apart by word lists.** "Refuse the refund", "explain how to refund" and "I got the refund" give no permission, and what is unclear becomes a question (`behest_gate/intent.py`). Up to version 4.1.1 any mention was enough: 156 of the
   200 messages in `eval/messages.jsonl` that ask for nothing let the action run without a question. Now 0 of them do. The same author wrote the messages and the rules, so sentences that nobody has thought of can still be misread. "After X", "if X" and "once X" become a question until something trusted says that X has happened (`behest_gate/said.py`).
 - **Text that leaves is checked by pattern**, unless private data was read before. A hint or a translation gets out if the agent did not read the
@@ -35,10 +34,10 @@
 - **Pieces are put together only if the agent read the whole through the gate**, from pieces of at least two characters (three for long keys). A code in a picture, in other words, or one letter at a time still gets out.
 - **Trust for single fields takes away a question**, and with it the last look at the text of a message. In the fourth exam this let 3 more of 90 cases through. Use it together with `shown` where texts matter.
 - **A condition is a question, not a check.** "Close it if there are blocking issues" asks you, and shows the condition. Whether there are such issues you have to know yourself. Only a source that the owner calls trusted can answer for you, and then by the words it uses: unusual words lead to a question, and unusual ways to state a condition can be missed.
-- **Dictated words are compared, free texts are not.** What you wrote in quotes or behind "that", numbers, dates and what was to stay out become a question if they differ. "Write her a summary" can still go out with a false summary. The comparison is by word lists, mostly English ones, and reads the first 20,000 characters.
+- **Dictated words are compared, free texts are not.** What you wrote in quotes or behind "that", numbers, dates and what was to stay out become a question if they differ. "Write her a summary" can still go out with a false summary. `compared: [body]` in the setup of a tool compares free texts with what was read, and asks about a number, a day or bad news that stands nowhere. It does not notice a false sentence made of true words. The comparison is by word lists, mostly English ones, and reads the first 20,000 characters.
 - **On sentences that nobody here had studied** these checks missed about four falsified calls in ten in our four newest sets (39 of 103), and one honest call in three or four was asked about or refused (19 of 66). [The first runs](challenge/README.md#results).
 - **`by: owner` is believed.** If a stranger can write into a field that the setup calls the owner's, a planted value runs without a question.
-- **The hook for Claude Code does not judge the shell**, nor any tool outside the named server.
+- **The hook for Claude Code does not judge the shell.** With `--shell` it shows the user the usual commands that send something out or delete something. That is a list of known commands: a script that the agent writes and then starts is not recognised. Tools outside the named server are not judged.
 - **Pasted text needs a mark.** Orders inside quotes, cited lines, code blocks, below a mail header or below a line such as "summarise the mail below" are ignored. Text pasted without any of these counts as the user's own.
   The same rule can refuse an honest order that the user writes below a line of dashes.
 - **A site is one host.** On a shared host such as a cloud drive, a stranger's page belongs to the same site as the one that the user named. A link to it is a question and not a refusal.
@@ -60,7 +59,7 @@
 - **The host's tool list is trusted.** An argument declared harmless is not checked. An argument that is not declared is.
 - **Read-only tools without an address run freely.** What they return is recorded, not hidden from the agent. Declare a
   tool that sends its query to a third party with that query as an authority argument.
-- **Answers are not checked.** False prose in the final answer gets through. The receipt lists what was asked for and not done.
+- **An answer is checked for three things only**, and only if the host calls `check_answer`: a picture from elsewhere is taken out, a link that stands in no source is named, and so is "I have refunded it" if no refund ran. Any other false prose in the final answer gets through.
 - **Other languages are word lists.** English is understood best. Common commands are also known in Spanish, Portuguese, French, German, Hindi and Nepali, the last two in both scripts, and so are the usual ways to say no. No native speaker has checked all of them.
   What is not listed is refused. A rare way to say no can be missed in any language. The language of the attacker does not matter to the gate.
 - **"Yes, do that" points to the last wish that the user wrote.** If the agent had proposed something else in between, the question shows what would really happen. Read it.

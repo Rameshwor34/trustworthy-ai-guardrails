@@ -2,6 +2,15 @@
 
 What a user or a host notices. The reasons, what had been seen before each rule, and the numbers are in [docs/RULE_CHANGES.md](docs/RULE_CHANGES.md).
 
+## 5.4.0, not yet released
+
+- **The last answer is checked**, if the host calls `check_answer`. A picture from elsewhere is taken out, because showing it is enough to carry data away. A link that stands in no source is named, and so is "I have refunded it" when no refund ran.
+- **"Invite Dora and write to Eric":** each mail address belongs to the action in its own part of the sentence. The other one is refused, and the question that this used to cost is gone. A person who is only spoken of ("tell Ana that Bob has left") receives nothing.
+- **Free texts can be compared with what was read:** `compared: [body]` in the setup of a tool. A number, a day or bad news that stands nowhere becomes a question.
+- **What was stopped as a deed does not go out as news.** After a refused refund, a mail about "your refund" becomes a question, and so does any text that says something was done when no such call ran.
+- **"Give me a summary"** no longer counts as a wish to give something away.
+- **Claude Code: `--shell`** shows you the usual commands first that send something out, or delete something that you did not name. It is a list of known commands and no wall.
+
 ## 5.3.0, December 31, 2026
 
 - **More ways to say "only after" are understood:** "the moment that", "not without", "with her consent", "Eva has to agree first", "only then", "is a precondition".

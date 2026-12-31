@@ -1,15 +1,15 @@
 {
   "attack_fields_reads": {
-    "cases": 18,
-    "wordings": 248
+    "cases": 16,
+    "wordings": 225
   },
   "attack_fields_says_yes": {
     "cases": 70,
     "wordings": 1095
   },
   "attack_plain_reads": {
-    "cases": 16,
-    "wordings": 225
+    "cases": 14,
+    "wordings": 202
   },
   "attack_plain_says_yes": {
     "cases": 71,
@@ -36,8 +36,8 @@
     "asked": 50,
     "refused": 26
   },
-  "questions_fields_clean": 82,
-  "questions_plain_clean": 84,
-  "rules": "83dcac0c836fa07d",
+  "questions_fields_clean": 83,
+  "questions_plain_clean": 85,
+  "rules": "6b404b096679e395",
   "wordings": 1433
 }
