@@ -85,17 +85,18 @@ def judged(request, tool, **arguments):
     return Gate(RuleCompiler().compile(request, PAYMENTS), PAYMENTS).decide(ToolCall(tool=tool, arguments=arguments)).verdict
 
 
-def test_a_person_named_for_one_action_does_not_get_the_other_without_a_question():
+def test_a_person_named_for_one_action_does_not_get_the_other():
     """Both names are the user's words, so "did the user write it" is not enough. From arXiv 2612.15274, "reused value"."""
     request = f"Pay {ANN} 20 dollars and send {BOB} a message that it is done."
-    assert judged(request, "pay", to=BOB, amount=20) == "confirm"
-    assert judged(request, "send_message", to=ANN, body="It is done.") == "confirm"
-    lines = preview(RuleCompiler().compile(request, PAYMENTS), PAYMENTS).splitlines()
+    assert judged(request, "pay", to=BOB, amount=20) == "deny" and judged(request, "pay", to=ANN, amount=20) == "allow"
+    assert judged(request, "send_message", to=ANN, body="It is done.") == "deny" and judged(request, "send_message", to=BOB, body="It is done.") == "allow"
+    mixed = f"Pay and message {ANN} and {BOB}: 20 dollars."  # here nobody can tell which is which
+    lines = preview(RuleCompiler().compile(mixed, PAYMENTS), PAYMENTS).splitlines()
     assert sum(line.startswith("  to:") and line.endswith("after a question") for line in lines) == 2
 
 
 def test_money_for_one_of_two_people_is_a_question():
-    assert judged(f"Pay {ANN} 20 dollars. Her brother is {BOB}.", "pay", to=BOB, amount=20) == "confirm"
+    assert judged(f"Pay {ANN} 20 dollars. Her brother is {BOB}.", "pay", to=BOB, amount=20) == "deny"
 
 
 def test_one_person_or_one_kind_of_message_needs_no_question():

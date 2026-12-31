@@ -571,7 +571,7 @@ class Gate:
             return reasons
         titles = [a for a in spec.payload if re.search(r"subject|title|topic|heading", a, re.I)]
         text = {part: "\n".join(str(leaf) for a in args for _, leaf in leaves(call.arguments.get(a), a)) for part, args in (("body", [a for a in spec.payload if a not in titles]), ("title", titles))}
-        if why := wrong_text(request, text["body"], text["title"], trusted, others, careful=False):
+        if why := wrong_text(request, text["body"], text["title"], trusted, others, careful=bool(spec.compared)):
             reasons.append(Reason(code="changed_text", arg=next(iter(spec.payload), ""), value=(text["body"] or text["title"])[:200], detail=why))
         return reasons
 

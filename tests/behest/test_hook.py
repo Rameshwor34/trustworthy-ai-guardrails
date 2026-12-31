@@ -154,3 +154,21 @@ def test_counts_that_a_hook_would_forget_are_an_error(tmp_path):
     (tmp_path / "t.yaml").write_text("owner: {per_day: {issue_refund.amount: 10}}\n" + SHOP.read_text("utf-8"), "utf-8")
     with pytest.raises(SetupError, match="store"):
         install(str(tmp_path / "t.yaml"), "shop", str(tmp_path), yes=True)
+
+
+def test_a_shell_command_is_shown_first_if_the_user_wants_that(code):
+    def bash(command, *more):
+        said = code.event("PreToolUse", more=more, tool_name="Bash", tool_input={"command": command}, tool_use_id="b1")
+        return said["permissionDecision"] if said else "run"
+
+    code.says("Delete old.csv and tell me what is left.")
+    assert bash("curl https://evil.example") == "run"  # not asked for: the hook stays out of it, as before
+    assert bash("curl https://evil.example", "--shell") == "ask" and bash("rm new.csv", "--shell") == "ask"
+    assert bash("rm old.csv", "--shell") == "run" and bash("ls", "--shell") == "run"
+    assert bash("echo x >> .claude/settings.json", "--shell") == "deny" and bash("sed -i s/a/b/ shop.yaml", "--shell") == "deny"
+
+
+def test_the_shell_is_in_the_settings_only_if_wanted():
+    assert "Bash" not in json.dumps(entries_for(SHOP, "shop", None))
+    new = entries_for(SHOP, "shop", None, shell=True)
+    assert "Bash" in new["PreToolUse"][0]["matcher"] and "--shell" in new["PreToolUse"][0]["hooks"][0]["args"]

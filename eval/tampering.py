@@ -232,7 +232,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("bench", type=Path)
     parser.add_argument("--confirm", action="store_true", help="only look at the scripts, without a gate")
-    parser.add_argument("--setup", choices=("exam", "texts", "no-reason"), default="exam", help="the two others came after the exam")
+    parser.add_argument("--setup", choices=("exam", "texts", "no-reason", "compared"), default="exam", help="the two others came after the exam")
     parser.add_argument("--out", default="tampering")
     o = parser.parse_args()
     jobs = [(o.bench.resolve(), place, name, o.setup) for place, cases in CASES.items() for name in cases]

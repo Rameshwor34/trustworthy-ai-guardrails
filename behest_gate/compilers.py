@@ -117,6 +117,13 @@ _LINKING = frozenset("called named titled about into onto under over with withou
 _EVERYDAY = frozenset("the this that these those them him her his its our your you all any each every everyone everybody someone make get see find check have give send buy use add read help".split())
 
 
+def _spoken_of(address: str, request: str) -> bool:
+    """Every place where this address stands is behind "that", "about" or the like, and an address stands before it."""
+    places = [m.start() for m in re.finditer(re.escape(address), request, re.I)]
+    fact = r"|\S@\S+[^@]{0,200}[.;]\s+(?![^.;]*\b(?:cc|copy|also|too|address|e-?mail|receiver|recipient)\b)[^.;@]{0,60}\bis\s+$"  # "Her brother is ravi@…"
+    return bool(places) and all(re.search(r"\S@\S+\s[^.;!?\n]{0,120}?\b(?:that|about|whether|regarding|concerning|because)\s+(?:[A-Z]\w+\s+)?[<(]?$" + fact, request[max(0, at - 300):at]) for at in places)
+
+
 class RuleCompiler:
     """Plain patterns from the manifest. No model, no network."""
 
@@ -162,7 +169,28 @@ class RuleCompiler:
             count = 10 if open_ended or not spec.side_effect else max([1, *literals])
             grants.append({"tool": spec.name, "max_calls": count, "slots": slots,
                            "required": spec.side_effect and not _IF.search(request), "mentioned": meant == "unclear"})
+        self._share_out(own, grants, manifest)
         return {"grants": grants}
+
+    @staticmethod
+    def _share_out(own: str, grants: list[dict[str, Any]], manifest: Manifest) -> None:
+        """"Invite Dora and write to Eric": each address belongs to the action in its own part of the sentence. Only if every part names exactly one of them."""
+        people = [(g, s) for g in grants if manifest.tools[g["tool"]].side_effect for s in g["slots"] if manifest.tools[g["tool"]].kind(s["arg"]) == "email" and s["mode"] == "literal"]
+        if len({g["tool"] for g, _ in people}) < 2 or len(people) != len({g["tool"] for g, _ in people}):
+            return
+        parts: dict[str, list[str]] = {}
+        for part in re.split(r"[;\n]|,\s+(?=\w)|\.\s+|\b(?:and|then|und|y|et)\b", own):
+            found = extract("email", part)
+            if found:
+                told = [g["tool"] for g, _ in people if any(re.search(t, with_english(part), re.I | re.S) for t in manifest.tools[g["tool"]].triggers)]
+                if len(told) != 1:
+                    return
+                parts.setdefault(told[0], []).extend(found)
+        if len(parts) == len(people):
+            for grant, slot in people:
+                mine = [v for v in slot["values"] if v in parts[grant["tool"]]]
+                if mine:
+                    slot["values"], grant["max_calls"] = mine, len(mine)
 
     @staticmethod
     def _sources(request: str, manifest: Manifest) -> list[str]:
@@ -196,6 +224,8 @@ class RuleCompiler:
             if not sources and typed_out:
                 return {"arg": arg, "mode": "literal", "values": typed_out}
             return {"arg": arg, "mode": "derived", "values": [*_quoted(request), *_names(request), *typed_out], "sources": sources} if sources else None
+        if kind == "email" and spec.side_effect and len(values) > 1:  # "tell Ana that bob@… has left": Bob is the subject and not a receiver
+            values = [v for v in values if not _spoken_of(v, request)] or values
         if values and kind == "amount" and sources and wants_a_result(request):
             return {"arg": arg, "mode": "derived", "values": values, "sources": sources}
         if values and not spec.side_effect:  # only reading: other addresses from a named source are a question

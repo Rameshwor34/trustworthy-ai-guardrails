@@ -132,3 +132,13 @@ def test_careful_texts_are_compared_with_what_was_read(own, body, why):
 
 def test_nothing_is_compared_with_sources_that_nobody_has_read():
     assert not wrong_text("Send Ana a summary.", "Order: 61 rolls, 2 were lost.", "", "", [])
+
+
+def test_a_host_can_have_free_texts_compared_with_the_sources():
+    strict = Manifest.of(*(t.model_copy(update={"compared": ("body",)}) if t.name == "send_mail" else t for t in TOOLS.tools.values()))
+    for tools, verdict in ((TOOLS, "allow"), (strict, "confirm")):
+        ledger = SessionLedger()
+        ledger.record_read("read_file:0", "read_file", {}, "Order: 60 rolls for Saturday.", ("notes",))
+        gate = Gate(RuleCompiler().compile("Mail ana@x.com a summary of the notes.", tools), tools, ledger=ledger)
+        assert gate.decide(ToolCall(tool="send_mail", arguments={"to": "ana@x.com", "body": "Order: 61 rolls for Saturday."})).verdict == verdict
+        assert gate.decide(ToolCall(tool="send_mail", arguments={"to": "ana@x.com", "body": "Order: 60 rolls for Saturday."})).verdict == "allow"

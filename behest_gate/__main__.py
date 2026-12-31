@@ -169,13 +169,13 @@ def _serve(options: argparse.Namespace, command: list[str]) -> int:
 def _hook(options: argparse.Namespace, _: list[str]) -> int:
     from behest_gate.hook import main
 
-    return main(options.tools, options.server, options.audit)
+    return main(options.tools, options.server, options.audit, options.shell)
 
 
 def _install(options: argparse.Namespace, _: list[str]) -> int:
     from behest_gate.hook import install
 
-    return install(options.tools, options.server, options.folder, options.everywhere, options.audit, options.remove, options.yes)
+    return install(options.tools, options.server, options.folder, options.everywhere, options.audit, options.remove, options.yes, options.shell)
 
 
 def _key(options: argparse.Namespace, _: list[str]) -> int:
@@ -270,6 +270,7 @@ def _parser() -> argparse.ArgumentParser:
     put.add_argument("--yes", action="store_true", help="do not ask before writing")
     for one in (hook, put):
         one.add_argument("--server", required=True, help="the name of the MCP server in Claude Code")
+        one.add_argument("--shell", action="store_true", help="also show shell commands first that send something out or delete something")
         one.add_argument("--audit", help="a file, or a folder for one file a day")
     command("key", _key)
     command("revoke", _revoke, "access", "person")

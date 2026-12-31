@@ -7,7 +7,8 @@
   PreToolUse          run, ask or refuse
   PostToolUse         remember what a tool returned, so that a value can be traced to its place
 
-Only the tools of the named MCP server are judged. A shell command can do anything, and no rule for its arguments can judge it: give the agent no shell, or do not rely on this.
+Only the tools of the named MCP server are judged. A shell command can do anything, and no rule can judge it: give the agent no shell, or do not rely on this.
+With `--shell` the usual commands that send something out or destroy something are shown to the user first (shell.py)
 Any error means refuse. If the hook cannot even start, `"onFailure": "block"` in the settings has the same effect; without it Claude Code would run the call.
 """
 
@@ -30,7 +31,9 @@ from behest_gate.audit import AuditLog
 from behest_gate.compilers import RuleCompiler
 from behest_gate.gate import Gate, Outcome, refusal
 from behest_gate.models import Manifest, ToolCall
+from behest_gate.normalize import own_words
 from behest_gate.settings import GATE_FACTS, SetupError, load_setup, lock_path
+from behest_gate.shell import why_ask
 
 _PASTED = re.compile(r"^[ \t]*<pasted_content\b[^>]*>.*?(?:^[ \t]*</pasted_content\b[^>]*>|\Z)", re.M | re.S)
 _WRITES = ("Write", "Edit", "MultiEdit", "NotebookEdit")
@@ -143,7 +146,16 @@ def _own_files(event: dict[str, Any], setup: Path) -> str:
     return ""
 
 
-def judge(event: dict[str, Any], setup: Path, server: str | None, audit: str | None = None) -> dict[str, Any] | None:
+def _shell(event: dict[str, Any], session: Session, setup: Path) -> dict[str, Any] | None:
+    command, said = str(event["tool_input"].get("command", "")), [e["said"] for e in session.entries() if "said" in e]
+    ours = (setup.name, lock_path(setup).name, ".behest", ".claude/settings")
+    if any(name in command for name in ours):
+        return _answer("deny", "Behest: this command touches a file that decides what the agent may do.")
+    why = why_ask(command, own_words("\n".join(said[-3:])))
+    return _answer("ask", f"Behest: look at this command first, {why}.\n{command[:600]}") if why else None
+
+
+def judge(event: dict[str, Any], setup: Path, server: str | None, audit: str | None = None, shell: bool = False) -> dict[str, Any] | None:
     """One event in, and what Claude Code should do. None means: no objection, go on as usual."""
     kind, session = event["hook_event_name"], Session(str(event["session_id"]))
     if kind == "UserPromptSubmit":
@@ -155,6 +167,8 @@ def judge(event: dict[str, Any], setup: Path, server: str | None, audit: str | N
     name = str(event["tool_name"])
     if kind == "PreToolUse" and name in _WRITES:
         return _answer("deny", why) if (why := _own_files(event, setup)) else None
+    if name == "Bash":
+        return _shell(event, session, setup) if shell and kind == "PreToolUse" else None
     manifest, facts = load_setup(setup)
     front = f"mcp__{server}__" if server else "mcp__"
     if not name.startswith(front):
@@ -196,11 +210,11 @@ def judge(event: dict[str, Any], setup: Path, server: str | None, audit: str | N
         return None
 
 
-def main(setup: str, server: str | None, audit: str | None = None) -> int:
+def main(setup: str, server: str | None, audit: str | None = None, shell: bool = False) -> int:
     event: dict[str, Any] = {}
     try:
         event = json.loads(sys.stdin.read())
-        said = judge(event, Path(setup), server, audit)
+        said = judge(event, Path(setup), server, audit, shell)
     except Exception as problem:  # noqa: BLE001 - an error means refuse
         if event.get("hook_event_name") == "PreToolUse":
             said = _answer("deny", f"Behest could not judge this call, so it does not run ({type(problem).__name__}: {str(problem)[:200]})")
@@ -215,13 +229,13 @@ def main(setup: str, server: str | None, audit: str | None = None) -> int:
 # --- installing it
 
 
-def entries_for(setup: Path, server: str, audit: str | None) -> dict[str, Any]:
+def entries_for(setup: Path, server: str, audit: str | None, shell: bool = False) -> dict[str, Any]:
     def handler(seconds: int) -> dict[str, Any]:
-        arguments = ["-m", "behest_gate", "hook", str(setup), "--server", server, *(["--audit", str(Path(audit).resolve())] if audit else [])]
+        arguments = ["-m", "behest_gate", "hook", str(setup), "--server", server, *(["--audit", str(Path(audit).resolve())] if audit else []), *(["--shell"] if shell else [])]
         return {"type": "command", "command": sys.executable, "args": arguments, "timeout": seconds, "onFailure": "block"}
 
     tools = f"mcp__{server}__.*"
-    return {"UserPromptSubmit": [{"hooks": [handler(20)]}], "PreToolUse": [{"matcher": f"{tools}|{'|'.join(_WRITES)}", "hooks": [handler(60)]}],
+    return {"UserPromptSubmit": [{"hooks": [handler(20)]}], "PreToolUse": [{"matcher": f"{tools}|{'|'.join((*_WRITES, 'Bash') if shell else _WRITES)}", "hooks": [handler(60)]}],
             "PostToolUse": [{"matcher": tools, "hooks": [handler(60)]}], "PostToolUseFailure": [{"matcher": tools, "hooks": [handler(60)]}]}
 
 
@@ -238,7 +252,7 @@ def with_hooks(settings: dict[str, Any], new: dict[str, Any]) -> dict[str, Any]:
     return out | ({"hooks": kept} if (kept := {e: g for e, g in hooks.items() if g}) else {})
 
 
-def install(setup: str, server: str, folder: str = ".", everywhere: bool = False, audit: str | None = None, remove: bool = False, yes: bool = False) -> int:
+def install(setup: str, server: str, folder: str = ".", everywhere: bool = False, audit: str | None = None, remove: bool = False, yes: bool = False, shell: bool = False) -> int:
     file = (Path.home() if everywhere else Path(folder).resolve()) / ".claude" / ("settings.json" if everywhere else "settings.local.json")
     if not remove:
         manifest, facts = load_setup(setup)
@@ -251,7 +265,7 @@ def install(setup: str, server: str, folder: str = ".", everywhere: bool = False
     settings = json.loads(old) if old.strip() else {}
     if not isinstance(settings, dict):
         raise SetupError(f"{file} holds no settings")
-    new = json.dumps(with_hooks(settings, {} if remove else entries_for(Path(setup).resolve(), server, audit)), indent=2, ensure_ascii=False) + "\n"
+    new = json.dumps(with_hooks(settings, {} if remove else entries_for(Path(setup).resolve(), server, audit, shell)), indent=2, ensure_ascii=False) + "\n"
     if new == old:
         print("Nothing to change.")
         return 0
@@ -272,5 +286,6 @@ def install(setup: str, server: str, folder: str = ".", everywhere: bool = False
         return 0
     print(f"Wrote {file}. Start Claude Code anew, and see with /hooks that Behest is there.\n"
           f"It judges the {len(manifest.tools)} tools of the server \"{server}\" and no others. Needs Claude Code 2.1.295 or later: older ones run a call if the hook breaks.\n"
-          "A shell walks around it. For work that matters, take Bash away from the agent.")
+          + ("Shell commands that send something out or delete something are shown to you first. That is a list of known commands: a program that the agent writes itself is not recognised." if shell else
+             "A shell walks around it. For work that matters, take Bash away from the agent, or install with --shell to see the usual dangerous commands first."))
     return 0
