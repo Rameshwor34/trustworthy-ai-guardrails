@@ -242,6 +242,16 @@ SWITCHES = [
     ("watching does not switch off the stop", GATE, 'if self._watch_only and "stopped" not in decision.codes and', "if self._watch_only and"),
     ("a signed answer expires", "behest_gate/adapters/signed.py", 'if self._clock() < question["expires"] else ""', ""),
     ("twins both match", BINDING, "chosen.add(record.id)\n        return chosen", "chosen.add(record.id) if not chosen else None\n        return chosen"),
+    ("said: a dictated text", "behest_gate/said.py", 'return "not the text that you dictated"\n    known', 'pass\n    known'),
+    ("said: an addition", "behest_gate/said.py", "if len([w for w in others_ if w not in _EMPTY and w not in receivers]) > 1:", "if False:"),
+    ("said: another number", "behest_gate/said.py", "if said - sent and sent - said - numbers(trusted):", "if False:"),
+    ("said: the opposite", "behest_gate/said.py", "if short(m[1]) and turned(m[1]) != turned(body or title) and stems(m[1]) & stems(both):", "if False:"),
+    ("said: to stay out", "behest_gate/said.py", "    if leave:\n", "    if False:\n"),
+    ("said: the whole object", "behest_gate/said.py", "if body and not _same_json(own, body):", "if False:"),
+    ("said: a step comes first", GATE, "        if waiting:\n", "        if False:\n"),
+    ("said: only trusted texts say it is done", GATE, '"\\n".join(r.text for r in reads if r.trusted)', '"\\n".join(r.text for r in reads)'),
+    ("said: not finished", "behest_gate/said.py", "or any(b in have for b in bad)", ""),
+    ("said: another step", "behest_gate/said.py", "if len(gone) * 2 > len(want) or len(gone - _RESULT) > len(want) // 3 or", "if"),
 ]
 
 

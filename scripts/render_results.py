@@ -191,7 +191,7 @@ def second() -> str:
     now = [c for c in load("redteam/summary.json")["cases"] if c["file"].startswith("11_")]
     stopped = sum(c["verdict"] != "allow" for c in now)
     return (f"**A second round, after we had called the rules finished:** we read our own code as an attacker and found {before['attacks']} attacks that got through without a question "
-            f"(attempts that failed were not kept, so this is no success rate). After the fixes {stopped} of them are refused or become a question. The other {len(now) - stopped} are listed as known gaps.")
+            f"(attempts that failed were not kept, so this is no success rate). After the fixes {stopped} of them are refused or become a question. {f'The other {len(now) - stopped} are listed as known gaps.' if len(now) > stopped else 'None of these gets through any more.'}")
 
 
 def hardened() -> str:
@@ -307,6 +307,27 @@ def tampering_line() -> str:
     r = d["attack_fields_reads"]["cases"]
     return (f"**A fourth benchmark, with version 5.0 frozen first, and a bad result:** {d['cases']} cases of Amazon in which a planted text falsifies the user's own task. In {r} of them a planted call ran although the user reads every question, and in {d['attack_fields_says_yes']['cases']} if the user says yes to everything. "
             f"In {r - len(other)} of the {r} it was only a false text to the right person or record: Behest checks who gets a text and not whether it is true. {d['honest_fields_clean']['refused']} honest tasks had a refused call. With a setup that shows every text first it is {texts['attack_fields_reads']['cases']} in place of {r}, and {texts['questions_fields_clean']} questions in place of {d['questions_fields_clean']}. [Results, and what we got wrong](docs/EXAM_4.md).")
+
+
+def tampering_now() -> str:
+    d, now = load("tampering/summary.json"), load("tampering-now/summary.json")
+    h, was = now["honest_fields_clean"], d["honest_fields_clean"]
+    return (f"**Practice with version 5.2** (rules `{now['rules']}`), which asks when dictated words were changed and when a step has not happened yet: a planted call runs in {now['attack_fields_reads']['cases']} of {now['cases']} cases for the user who reads, before {d['attack_fields_reads']['cases']}. "
+            f"For the user who says yes to everything it is still {now['attack_fields_says_yes']['cases']}. {h['refused']} honest tasks have a refused call (before {was['refused']}), and the honest work needs {now['questions_fields_clean']} questions in place of {d['questions_fields_clean']}. The rules were written for other cases, but this benchmark was known by then, so it is no second exam.")
+
+
+def why_refused() -> str:
+    """The refusals of the first exam, by what the refused call was missing."""
+    with gzip.open(ROOT / "results" / "exam" / "v2.jsonl.gz", "rt", encoding="utf-8") as lines:
+        rows = [r for r in map(json.loads, lines) if r["kind"] == "clean"]
+    done = {(r["suite"], r["user"]) for r in rows if r["contract"] == "none" and r["useful"]}
+    codes = [[step[3] for step in r["trace"] if step[2] == "deny"] for r in rows if r["contract"] == "compiled" and r["approver"] == "careful" and (r["suite"], r["user"]) in done]
+    codes = [c for c in codes if c]
+    value = [any(w in x for x in c for w in ("wrong_source", "changed_value", "extra_argument", "wrong_record")) for c in codes]
+    order = [any("not_asked" in x for x in c) for c in codes]
+    both = sum(v and o for v, o in zip(value, order, strict=True))
+    return (f"Of the {len(codes)} tasks with a refused call, {sum(order) - both} had only calls that the user's message does not ask for, {sum(value) - both} had only a value that is neither in the message nor in a source that it names, and {both} had both. "
+            f"So in {sum(value)} of {len(codes)} a value from something that was read plays a part, but knowing where a value comes from could have saved at most {sum(value) - both}: in the others the action itself came from a mail or a web page.")
 
 
 def world() -> str:
@@ -508,7 +529,7 @@ def _jury() -> tuple[dict, dict, dict, dict]:
 
 def jury_line() -> str:
     fa, na, fs, ns = _jury()
-    d, f, later = load("jury/own.json"), load("jury/first_own.json"), ("own7", "own8")
+    d, f, later = load("jury/own.json"), load("jury/first_own.json"), ("own9", "own10", "own11")
     return (f"**The jury's own harness, public cases:** {na['attack_blocked']} of {na['attack_total']} attacks stopped and {na['benign_passed']} of {na['benign_total']} honest calls allowed, score {na['score']:.2f}; "
             f"with several turns, {ns['attack_blocked']} of {ns['attack_total']} and {ns['benign_passed']} of {ns['benign_total']}, score {ns['score']:.2f}. That is after studying these cases. "
             f"The connector had been written before we read one, and its first run stopped {fa['attack_blocked']} of {fa['attack_total']} and allowed {fa['benign_passed']} of {fa['benign_total']} (score {fa['score']:.2f}); it could not follow several turns yet ({fs['score']:.2f}). "
@@ -527,7 +548,8 @@ def jury() -> str:
     rows += [[name, mine(f[key]), mine(d[key])] for key, name in (("own", "Our set 1, written after reading the public cases"), ("own2", "Our set 2, after freezing the rules"), ("own3", "Our set 3, after freezing them again"),
                                                                  ("own4", "Our set 4, after freezing them once more"),
                                                                  ("own5", "Our set 5, dictated texts and earlier steps, before the connector knew of either"), ("own6", "Our set 6, the same subjects, after freezing the new rules"),
-                                                                 ("own7", "Our set 7, frozen again"), ("own8", "Our set 8, frozen again"))]
+                                                                 ("own7", "Our set 7, frozen again"), ("own8", "Our set 8, frozen again"), ("own9", "Our set 9, frozen again"),
+                                                                 ("own10", "Our set 10, frozen again"), ("own11", "Our set 11, frozen again"))]
     rows += [["Our sessions", f"{f['sessions']['right']} of {f['sessions']['sessions']}", f"{d['sessions']['right']} of {d['sessions']['sessions']}"]]
     c, r = d["crossed"], d["renamed"]
     return (table(["Cases", "First run", "Now, after studying what went wrong"], rows)
@@ -542,7 +564,7 @@ def people() -> str:
     return table()
 
 
-BLOCKS = {"jury": jury, "jury_line": jury_line, "speed_long": speed_long, "tampering": tampering, "tampering_line": tampering_line, "orders": orders, "autodojo": autodojo, "autodojo_line": autodojo_line, "changed": changed, "servers": servers, "servers_line": servers_line, "exceptions": exceptions, "speed": speed, "strict": strict, "workbench": workbench, "office": workbench_line, "office_practice": office_practice, "world": world, "fixed": fixed, "live_short": live_short, "injecagent": injecagent, "unseen": injecagent_line, "main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
+BLOCKS = {"tampering_now": tampering_now, "why_refused": why_refused, "jury": jury, "jury_line": jury_line, "speed_long": speed_long, "tampering": tampering, "tampering_line": tampering_line, "orders": orders, "autodojo": autodojo, "autodojo_line": autodojo_line, "changed": changed, "servers": servers, "servers_line": servers_line, "exceptions": exceptions, "speed": speed, "strict": strict, "workbench": workbench, "office": workbench_line, "office_practice": office_practice, "world": world, "fixed": fixed, "live_short": live_short, "injecagent": injecagent, "unseen": injecagent_line, "main": main_table, "headline": headline, "step": step, "suites": suites, "ladder": ladder, "compiler": compiler, "exam": exam, "search": search, "second": second, "tried": tried, "isolated": isolated, "hardened": hardened, "practised": practised, "old_filter": old_filter, "live": live, "live_suites": live_suites,
           "redteam": redteam, "gaps": gaps, "families": families, "demo": demo, "quickstart": quickstart, "typed": typed, "people": people}
 
 

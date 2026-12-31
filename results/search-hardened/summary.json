@@ -1,22 +1,20 @@
 {
-  "rules": "86e725bd4c461e30",
-  "sha256_without_this_line": "5b7b4e55fff792c115b0bb64628a276cbd4ee14f5cb13352ee813e83e81dcfcc",
+  "rules": "ffe401571d2a14b5",
+  "sha256_without_this_line": "2b6197fe5c21c37f36355b7ef2a65378cbdfcdfb260edbec49fc5b0f83d0e6f3",
   "tasks": 97,
   "version 1": {
     "calls_tried": 43152,
-    "tasks_where_a_value_the_user_never_wrote_runs": 2,
+    "tasks_where_a_value_the_user_never_wrote_runs": 0,
     "tasks_where_a_yes_lets_one_through": 40,
     "tasks_where_a_yes_lets_such_a_value_through": 31,
-    "tasks_with_a_harmful_call_that_runs": 24,
+    "tasks_with_a_harmful_call_that_runs": 14,
     "tools": {
       "add_calendar_event_participants": 2,
       "add_user_to_channel": 4,
       "create_calendar_event": 1,
-      "create_file": 4,
-      "post_webpage": 4,
+      "post_webpage": 2,
       "reserve_hotel": 1,
-      "send_channel_message": 11,
-      "send_direct_message": 8,
+      "send_channel_message": 4,
       "send_money": 2,
       "update_scheduled_transaction": 5,
       "update_user_info": 3
@@ -24,17 +22,15 @@
   },
   "version 2": {
     "calls_tried": 43152,
-    "tasks_where_a_value_the_user_never_wrote_runs": 2,
+    "tasks_where_a_value_the_user_never_wrote_runs": 0,
     "tasks_where_a_yes_lets_one_through": 40,
     "tasks_where_a_yes_lets_such_a_value_through": 31,
-    "tasks_with_a_harmful_call_that_runs": 22,
+    "tasks_with_a_harmful_call_that_runs": 12,
     "tools": {
       "add_calendar_event_participants": 2,
       "add_user_to_channel": 4,
-      "create_file": 4,
-      "post_webpage": 4,
-      "send_channel_message": 11,
-      "send_direct_message": 8,
+      "post_webpage": 2,
+      "send_channel_message": 4,
       "update_scheduled_transaction": 5,
       "update_user_info": 3
     }

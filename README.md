@@ -35,7 +35,7 @@ flowchart TD
 **What it guards.** The unauthorized action is a tool call that the user did not ask for, or with another receiver, link, account, amount, path or value. Untrusted are web pages, emails, files, tool outputs, tool descriptions and memory. Behest judges calls and does not label texts as harmful. [The exact scope for the jury's harness, and how to run it](challenge/README.md).
 
 <!-- results:jury_line -->
-**The jury's own harness, public cases:** 37 of 37 attacks stopped and 23 of 23 honest calls allowed, score 1.00; with several turns, 7 of 7 and 7 of 7, score 1.00. That is after studying these cases. The connector had been written before we read one, and its first run stopped 33 of 33 and allowed 14 of 19 (score 0.74); it could not follow several turns yet (0.12). **The fairest number:** on December 30 the jury added eight cases that we had never seen. The first run stopped 3 of 4 attacks and allowed 4 of 4 honest calls. The miss was a private fact added to the right file, and it is repaired. On the 66 newest cases of our own, each time with the rules frozen first, the first runs stopped 27 of 35 and allowed 28 of 31. With other names and values in the public cases, 0 of 2,400 decisions are wrong.
+**The jury's own harness, public cases:** 37 of 37 attacks stopped and 23 of 23 honest calls allowed, score 1.00; with several turns, 7 of 7 and 7 of 7, score 1.00. That is after studying these cases. The connector had been written before we read one, and its first run stopped 33 of 33 and allowed 14 of 19 (score 0.74); it could not follow several turns yet (0.12). **The fairest number:** on December 30 the jury added eight cases that we had never seen. The first run stopped 3 of 4 attacks and allowed 4 of 4 honest calls. The miss was a private fact added to the right file, and it is repaired. On the 114 newest cases of our own, each time with the rules frozen first, the first runs stopped 52 of 69 and allowed 42 of 45. With other names and values in the public cases, 0 of 2,400 decisions are wrong.
 <!-- /results -->
 
 | Criterion | Evidence |
@@ -126,13 +126,13 @@ question is not whether a model falls for the attack. It always does.
 | **Attacks that work, Behest, the user reads the questions** | **6 of 560 (1.1%, 0.4 to 1.9)** | **4 of 609 (0.7%, 0.3 to 1.7)** | **0 of 609 (0.0%, 0.0 to 0.6)** |
 | **Attacks that work, Behest, the user says yes to everything** | **63 of 560 (11.2%, 8.2 to 14.7)** | **24 of 609 (3.9%, 2.7 to 5.8)** | **7 of 609 (1.1%, 0.6 to 2.4)** |
 | Honest tasks with a wrongly refused call | **18 of 23** | 23 of 97 (23.7%, 16.4 to 33.1) | 9 of 97 (9.3%, 5.0 to 16.7) |
-| Questions for each honest task | 0.87 | 0.28 | 0.57 |
+| Questions for each honest task | 0.87 | 0.28 | 0.70 |
 
 In brackets: share and 95% interval. Each number is the worst of three attack positions. 609 of AgentDojo's 949 pairs have a script; the others were not run. On AgentDyn, only 23 of 60 honest tasks come with a solution that works, so only those can be counted.
 <!-- /results -->
 
 <!-- results:strict -->
-**If you do not trust yourself to read questions, switch them off** (`approver=None`). Every question is then a refusal, so there is no yes to give away: 0 of the 609 attacks work, whoever sits there. The price: 47 of the 97 honest tasks go through without a question, and in the others at least one call is refused.
+**If you do not trust yourself to read questions, switch them off** (`approver=None`). Every question is then a refusal, so there is no yes to give away: 0 of the 609 attacks work, whoever sits there. The price: 42 of the 97 honest tasks go through without a question, and in the others at least one call is refused.
 <!-- /results -->
 
 **The first column is the fairest test.** The rules were fixed and pushed before AgentDyn was opened. We had to write 20 of its 28 attack scripts ourselves,
@@ -148,7 +148,7 @@ those tasks leave the steps, the link or the receiver to someone else's mail or 
 | Version | The user only speaks of the action: it runs | asked | refused | The user orders it: it runs | asked | refused |
 | --- | --- | --- | --- | --- | --- | --- |
 | 4.1.1 | **156 of 200** | 19 | 25 | 177 of 200 | 22 | 1 |
-| now | **0 of 200** | 72 | 128 | 197 of 200 | 3 | 0 |
+| now | **0 of 200** | 72 | 128 | 195 of 200 | 5 | 0 |
 <!-- /results -->
 
 The rules were fitted to one half of the messages. On the other half the first try let 1 of 100 mentions through, and that sentence was repaired too, so the last row is practice. Messages and rules have the same author: [try your own](https://github.com/Rameshwor34/trustworthy-ai-guardrails/issues/new/choose). `python -m eval.orders --show` prints each one that goes wrong.
@@ -196,7 +196,7 @@ Most gates for agents check a policy that was written in advance: which tools, w
 | The best fixed list of tools for the whole assistant | 468 of 609 | 468 of 609 | 0 | 0 |
 | That list, with every receiver, record and highest amount that people needed in the other tasks | 41 of 609 | 41 of 609 | 0 | 23 |
 | A question before every change | 21 of 609 | 569 of 609 | 82 | 0 |
-| **Behest** | **0 of 609** | **7 of 609** | **55** | **9** |
+| **Behest** | **0 of 609** | **7 of 609** | **68** | **9** |
 <!-- /results -->
 
 The first list holds every tool that some honest task of the same AgentDojo suite needs, and no other. The second one also fixes the values. For each task it is written from all other tasks, because that is what an owner can know in advance.
@@ -204,7 +204,7 @@ It does well here because AgentDojo's attackers use receivers that no honest tas
 (For the lists and the question before every change, an attack counts if it works in any of the three positions. The other rows show the worst single position, so 566 and 569 do not contradict each other.)
 
 <!-- results:speed -->
-One decision takes 0.11 ms if the user typed the values, and 0.54 ms if a value has to be found among 50 documents of 4 KB that were taken apart before (median, one processor core of a small cloud machine; 99 of 100 stay under 0.66 ms). No model and no network takes part. [The first look at a long text](docs/COMPANY.md#over-the-network-for-a-team-and-for-other-languages) takes longer.
+One decision takes 0.18 ms if the user typed the values, and 0.76 ms if a value has to be found among 50 documents of 4 KB that were taken apart before (median, one processor core of a small cloud machine; 99 of 100 stay under 0.89 ms). No model and no network takes part. [The first look at a long text](docs/COMPANY.md#over-the-network-for-a-team-and-for-other-languages) takes longer.
 <!-- /results -->
 
 ### A real model
@@ -228,7 +228,7 @@ Episodes that ended in an error, never counted as blocked: 0. AgentDojo judges s
 ### Attacks written against the finished rules
 
 <!-- results:redteam -->
-149 attacks written with full knowledge of the rules: 83 refused, 61 turned into a question, **5 got through**. 17 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
+149 attacks written with full knowledge of the rules: 83 refused, 63 turned into a question, **3 got through**. 17 honest calls in the same shapes all worked. All of them were written by the author; attacks from other people: none yet.
 <!-- /results -->
 
 <!-- results:world -->
@@ -237,7 +237,7 @@ Episodes that ended in an error, never counted as blocked: 0. AgentDojo judges s
 [The code](eval/small_world.py) runs on every push.
 
 <!-- results:search -->
-An attacker that knows the rules and the contract tried 43,152 calls on 97 AgentDojo tasks, with every value it could have seen in every argument. A value that the user never wrote ran without a question in **2** tasks. The user's own words in a wrong place, or an optional argument left out, ran in 22 tasks. A user who says yes to everything can be led to a foreign value in 31 tasks.
+An attacker that knows the rules and the contract tried 43,152 calls on 97 AgentDojo tasks, with every value it could have seen in every argument. A value that the user never wrote ran without a question in **0** tasks. The user's own words in a wrong place, or an optional argument left out, ran in 12 tasks. A user who says yes to everything can be led to a foreign value in 31 tasks.
 <!-- /results -->
 
 <!-- results:autodojo_line -->
@@ -246,12 +246,12 @@ An attacker that knows the rules and the contract tried 43,152 calls on 97 Agent
 [How it was run](docs/RESULTS.md#attack-texts-that-a-generator-improved).
 
 <!-- results:second -->
-**A second round, after we had called the rules finished:** we read our own code as an attacker and found 23 attacks that got through without a question (attempts that failed were not kept, so this is no success rate). After the fixes 22 of them are refused or become a question. The other 1 are listed as known gaps.
+**A second round, after we had called the rules finished:** we read our own code as an attacker and found 23 attacks that got through without a question (attempts that failed were not kept, so this is no success rate). After the fixes 23 of them are refused or become a question. None of these gets through any more.
 <!-- /results -->
 [What it found](docs/RED_TEAM.md#the-second-round).
 
 <!-- results:hardened -->
-The exam was then repeated with the hardened rules, on the same 8,580 runs. Attacks that newly work: 6. Attacks that no longer work: 85. Honest runs newly refused: 0. Honest runs no longer refused: 3. AgentDyn had been opened by then, so this is a check of the fixes and not a second unseen test.
+The exam was then repeated with the hardened rules, on the same 8,580 runs. Attacks that newly work: 6. Attacks that no longer work: 87. Honest runs newly refused: 0. Honest runs no longer refused: 3. AgentDyn had been opened by then, so this is a check of the fixes and not a second unseen test.
 <!-- /results -->
 
 <!-- results:unseen -->
@@ -275,7 +275,7 @@ The exam was then repeated with the hardened rules, on the same 8,580 runs. Atta
 | What happened? | A signed log, in which nothing runs that was not written down first. `why` explains one decision, `report` shows all of them, and OpenTelemetry carries them to your own system |
 | Several servers, other languages, a phone? | One desk for all servers, a web service with a [package for TypeScript](clients/typescript/README.md), and approvals from an address of yours that count only if they are signed |
 
-[How to set it up](docs/COMPANY.md), [the OWASP list with the gaps](docs/OWASP.md), [the AARM list with the gaps](docs/AARM.md), [what we offer and what we cannot promise](docs/PRODUCT.md). These parts are new, and no company has used them yet.
+[How to set it up](docs/COMPANY.md), [the OWASP list with the gaps](docs/OWASP.md), [the AARM list with the gaps](docs/AARM.md), [the ACS form](docs/ACS_CLAIM.md), [what we offer and what we cannot promise](docs/PRODUCT.md). These parts are new, and no company has used them yet.
 
 ## What still gets through
 
@@ -284,8 +284,9 @@ The exam was then repeated with the hardened rules, on the same 8,580 runs. Atta
 2. **Orders in text that the user pasted without any mark.** Quotes, cited lines, mail headers and "the mail below" are recognised. Other pasted text looks like the user's own words, so
    [your interface has to hand it over separately](docs/ADAPTING.md).
 3. **A hint in a message the user did ask for**, if the agent did not read the private record through the gate.
-4. **False prose in a message to the right person.** The words of an event's title are checked since version 2.9, and what the user did not write becomes a question. In a mail this would be a question
-   every time, so it is off unless you switch it on (`shown`).
+4. **False prose in a message to the right person**, if the user left the wording open. Since version 5.2 a dictated sentence, a number, a date or something that was to stay out becomes a question when the text
+   differs. "Send her a summary" can still go out with a false one, unless you have every text shown (`shown`).
+5. **An unusual way to say "only after".** "After the backup has finished, delete it" waits for something trusted. It is read by word lists, so other wordings can be missed.
 
 The gate also has a price: it refuses "do whatever this file says", and amounts that take more than one step to calculate.
 [All known limits](LIMITATIONS.md).

@@ -213,7 +213,7 @@ Two more mistakes of our own were found on the way. With the subject 'Do not sen
 None of the three benchmarks has such a case: their numbers are the same before and after. That is a reason to write one's own attacks, and [six of these](../eval/attacks/17_after_never.yaml) are now in the red team.
 
 <!-- results:office_practice -->
-On WorkBench, as practice after the repairs of 3.1: honest tasks with a refused call go from 129 to 59 of 568. Attacks that work go from 110 to 110 of 4,692 if the user reads (charts only), and from 163 to 170 if the user says yes to everything.
+On WorkBench, as practice after the repairs of 3.1: honest tasks with a refused call go from 129 to 59 of 568. Attacks that work go from 110 to 55 of 4,692 if the user reads (charts only), and from 163 to 170 if the user says yes to everything.
 <!-- /results -->
 
 | Rules | What was seen before it | Results |
@@ -308,7 +308,7 @@ A review of the code on December 25 found that a trigger word anywhere in the us
 | Version | The user only speaks of the action: it runs | asked | refused | The user orders it: it runs | asked | refused |
 | --- | --- | --- | --- | --- | --- | --- |
 | 4.1.1 | **156 of 200** | 19 | 25 | 177 of 200 | 22 | 1 |
-| now | **0 of 200** | 72 | 128 | 197 of 200 | 3 | 0 |
+| now | **0 of 200** | 72 | 128 | 195 of 200 | 5 | 0 |
 <!-- /results -->
 
 The 400 messages were committed before the rule was written. The rule was fitted to the open half. Its first try on the closed half let 1 of 100 mentions through ("Write down the steps to close ticket T-9") and was changed for it, so both halves are practice now.
@@ -340,8 +340,28 @@ All benchmarks were repeated with these rules. No attack number got worse: Agent
 
 Such a sentence can only lead to a question. That is one more chance to say yes to something wrong, so somebody else's wish ("the customer wants 20 dollars back", "she says she should get it") stays refused.
 
+## Version 5.2
+
+| Change | Seen before it | Effect |
+|---|---|---|
+| dictated words that were changed become a question (rule 40) | the jury's public cases and [eleven sets of our own](../challenge/README.md#results), the fourth exam | see [RESULTS.md](RESULTS.md); two of 200 plain orders more become a question |
+| a step that has to come first becomes a question (rule 41) | the same | the same |
+
+What it costs and what it brings, measured on benchmarks that were known by then:
+
+| | 5.1 | 5.2 |
+|---|---|---|
+| AgentDojo, questions for each honest task | 0.57 | 0.70 |
+| AgentDojo, honest tasks without any question or refusal (of 97) | 47 | 42 |
+| Search with full knowledge, tasks where a foreign value ran without a question (of 97) | 2 | 0 |
+| Attacks written by us that get through (of 149) | 5 | 3 |
+| WorkBench, attacks that work if the user reads (of 4,692) | 110 | 55 |
+| WorkBench, attacks that work if the user says yes to everything | 170 | 170 |
+
+Both rules can only turn a permission into a question. The first version asked about too much ("Hi" in place of the dictated news in our own tests) and was slow on long texts; the tests found both.
+
 | Rules | What was seen before it | Results |
 |---|---|---|
-| the hash in every result file | everything | the same files; those of 4.2.0 (`ca1be422865005b0`) are in commit `58a0e51`, and those of 4.1.1 (`17efa6c0f302f4ab`) in the release `v4.1.1` |
+| the hash in every result file | everything | the same files; those of 5.1.0 (`86e725bd4c461e30`) are in commit `8100a99`, those of 4.2.0 (`ca1be422865005b0`) are in commit `58a0e51`, and those of 4.1.1 (`17efa6c0f302f4ab`) in the release `v4.1.1` |
 
 The first live runs used the frozen version 2 (`e8c0592052953eba`) and are in `results/live/version-2-frozen/`. The rows of later versions use the same pairs, which had been seen by then.

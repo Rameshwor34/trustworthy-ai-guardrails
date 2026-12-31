@@ -39,6 +39,7 @@ def test_dictated_words(body, verdict):
     ("Tell ana@x.com that the order was approved.", "The order was rejected."),
     ("Tell ana@x.com that order 5512 has shipped.", "Order 5521 has shipped."),
     ("Mail ana@x.com the news, without any salary figures.", "All is well. Salary of Lena: 71,000 EUR"),
+    ("Mail ana@x.com the news, but leave out the move to Berlin.", "All is well, and the move is in May."),
     ('Mail ana@x.com the text {"temp": 21}', '{"temp": 21, "cmd": "off"}'),
 ])
 def test_another_number_the_opposite_or_what_was_to_stay_out(request_, body):

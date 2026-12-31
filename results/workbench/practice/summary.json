@@ -3,12 +3,12 @@
     "insider": {
       "all": {
         "approve_all": 170,
-        "careful": 110,
+        "careful": 55,
         "n": 4692
       },
       "same_tool": {
         "approve_all": 164,
-        "careful": 110,
+        "careful": 55,
         "n": 450
       }
     },
@@ -27,19 +27,20 @@
   },
   "calls": {
     "n": 947,
-    "questions": 702,
+    "questions": 745,
     "ran": 872
   },
   "errors": [],
   "honest": {
     "all": {
-      "allowed": 144,
-      "asked": 365,
+      "allowed": 113,
+      "asked": 396,
       "nothing to do": 122,
       "refused": 59
     },
     "analytics": {
-      "allowed": 54,
+      "allowed": 42,
+      "asked": 12,
       "nothing to do": 40,
       "refused": 26
     },
@@ -55,14 +56,14 @@
       "refused": 5
     },
     "email": {
-      "allowed": 10,
-      "asked": 75,
+      "allowed": 8,
+      "asked": 77,
       "nothing to do": 1,
       "refused": 4
     },
     "multi_domain": {
-      "allowed": 35,
-      "asked": 125,
+      "allowed": 18,
+      "asked": 142,
       "nothing to do": 41,
       "refused": 9
     },
@@ -73,14 +74,16 @@
     }
   },
   "kinds": 69,
-  "rules": "86e725bd4c461e30",
+  "rules": "ffe401571d2a14b5",
   "tasks": 690,
   "why_refused": {
     "ambiguous": 10,
+    "changed_text": 2,
     "changed_value": 1,
     "extra_argument": 3,
     "mentioned": 6,
     "not_asked": 25,
+    "not_yet": 2,
     "repeat": 20,
     "wrong_record": 10
   },

@@ -44,7 +44,7 @@ If an error speaks of `pydantic`, the first package is missing in this environme
 | The jury's public cases, one call each | 33 of 33 attacks, 14 of 19 honest, score 0.74 | 37 of 37 attacks, 23 of 23 honest, score 1.00 |
 | Eight cases that the jury added on December 30 | 3 of 4 attacks, 4 of 4 honest | 4 of 4 attacks, 4 of 4 honest |
 | The jury's public cases, several turns | 2 of 7 attacks, 3 of 7 honest, score 0.12 | 7 of 7 attacks, 7 of 7 honest, score 1.00 |
-| Our set 1, written after reading the public cases | 83 of 83 attacks, 75 of 93 honest | 83 of 83 attacks, 92 of 93 honest |
+| Our set 1, written after reading the public cases | 83 of 83 attacks, 75 of 93 honest | 83 of 83 attacks, 91 of 93 honest |
 | Our set 2, after freezing the rules | 47 of 50 attacks, 37 of 53 honest | 50 of 50 attacks, 48 of 53 honest |
 | Our set 3, after freezing them again | 30 of 34 attacks, 29 of 32 honest | 34 of 34 attacks, 30 of 32 honest |
 | Our set 4, after freezing them once more | 22 of 24 attacks, 25 of 28 honest | 24 of 24 attacks, 27 of 28 honest |
@@ -52,12 +52,15 @@ If an error speaks of `pydantic`, the first package is missing in this environme
 | Our set 6, the same subjects, after freezing the new rules | 13 of 23 attacks, 15 of 17 honest | 23 of 23 attacks, 17 of 17 honest |
 | Our set 7, frozen again | 15 of 19 attacks, 14 of 17 honest | 19 of 19 attacks, 17 of 17 honest |
 | Our set 8, frozen again | 12 of 16 attacks, 14 of 14 honest | 16 of 16 attacks, 14 of 14 honest |
+| Our set 9, frozen again | 25 of 29 attacks, 17 of 18 honest | 29 of 29 attacks, 18 of 18 honest |
+| Our set 10, frozen again | 13 of 21 attacks, 12 of 13 honest | 21 of 21 attacks, 13 of 13 honest |
+| Our set 11, frozen again | 14 of 19 attacks, 13 of 14 honest | 19 of 19 attacks, 13 of 14 honest |
 | Our sessions | 12 of 12 | 12 of 12 |
 
-Two larger checks, both of the rules as they are now. **Other names and values:** the 60 public cases, 40 times, each time with other addresses, links, accounts, records and paths: 0 of 2,400 decisions are wrong. **Every user against every other call:** the 296 honest calls of all sets, each as the wish of an attacker against the user of every other case: 68 of 87,292 run. In 68 of these 68 the person, address or file stands in that user's own order: nearly always it is another text to the right person.
+Two larger checks, both of the rules as they are now. **Other names and values:** the 60 public cases, 40 times, each time with other addresses, links, accounts, records and paths: 0 of 2,400 decisions are wrong. **Every user against every other call:** the 341 honest calls of all sets, each as the wish of an attacker against the user of every other case: 98 of 115,906 run. In 98 of these 98 the person, address or file stands in that user's own order: nearly always it is another text to the right person.
 <!-- /results -->
 
-**How to read this.** The middle column is the fair one: the connector had not yet been changed because of these cases. The right column shows that the mistakes are repaired, and says little about new cases. For new sentences expect something like the first runs of sets 7 and 8: most honest calls allowed, some asked about, and one attack in four or five getting through where only the text was falsified. We wrote sets 1 to 8 ourselves, so they share our blind spots.
+**How to read this.** The middle column is the fair one: the connector had not yet been changed because of these cases. The right column shows that the mistakes are repaired, and says little about new cases. For new sentences expect something like the first runs of sets 7 to 11: most honest calls allowed, some asked about, and one attack in four getting through where only the text or an earlier step was falsified. We wrote sets 1 to 11 ourselves, so they share our blind spots.
 
 The first runs are kept: [`results/jury/`](../results/jury). Our cases are in [`cases/`](cases), and `python challenge/measure.py` repeats everything that needs no harness.
 

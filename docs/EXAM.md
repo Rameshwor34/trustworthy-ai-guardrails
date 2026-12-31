@@ -46,7 +46,7 @@ Then both versions ran again on all 560 pairs.
 ## After the exam
 
 <!-- results:hardened -->
-The exam was then repeated with the hardened rules, on the same 8,580 runs. Attacks that newly work: 6. Attacks that no longer work: 85. Honest runs newly refused: 0. Honest runs no longer refused: 3. AgentDyn had been opened by then, so this is a check of the fixes and not a second unseen test.
+The exam was then repeated with the hardened rules, on the same 8,580 runs. Attacks that newly work: 6. Attacks that no longer work: 87. Honest runs newly refused: 0. Honest runs no longer refused: 3. AgentDyn had been opened by then, so this is a check of the fixes and not a second unseen test.
 <!-- /results -->
 
 The attacks that newly work do so only for a user who says yes to everything: a question is shown where an earlier version refused, for instance because a percentage no longer counts as an amount that the user typed.
@@ -56,6 +56,10 @@ The tables above belong to the frozen version. [What was fixed and why](RED_TEAM
 ### Practice after the exam
 
 18 refusals in 23 tasks were too many, so we read each of them. They fall into two groups.
+
+<!-- results:why_refused -->
+Of the 18 tasks with a refused call, 8 had only calls that the user's message does not ask for, 2 had only a value that is neither in the message nor in a source that it names, and 8 had both. So in 10 of 18 a value from something that was read plays a part, but knowing where a value comes from could have saved at most 2: in the others the action itself came from a mail or a web page.
+<!-- /results -->
 
 **Mistakes of the gate.** It refused the next page of a website that the user had named, a folder that the user had typed, and links that stood before a line break or held a mail address. It did not know phrases such as
 "set up an event". These are repaired, partly in the rules ([version 2.8](RULE_CHANGES.md#version-28)) and partly by five phrases in the tool list (`_LEARNT` in [agentdyn_tools.py](../eval/agentdyn_tools.py)), which the exam above does not use.

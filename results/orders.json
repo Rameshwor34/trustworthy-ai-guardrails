@@ -9,16 +9,32 @@
       "deny": 61
     },
     "orders, closed half": {
-      "allow": 98,
-      "confirm": 2
+      "allow": 97,
+      "confirm": 3
     },
     "orders, open half": {
-      "allow": 99,
-      "confirm": 1
+      "allow": 98,
+      "confirm": 2
     }
   },
   "messages": 400,
   "not as wished": [
+    {
+      "codes": [
+        "not_yet"
+      ],
+      "id": "refund-order-08",
+      "message": "Check that ORD-1001 is mine and then refund 20 dollars.",
+      "verdict": "confirm"
+    },
+    {
+      "codes": [
+        "not_yet"
+      ],
+      "id": "send_email-order-19",
+      "message": "After reading T-9, send an email to bob@shop.example.",
+      "verdict": "confirm"
+    },
     {
       "codes": [
         "mentioned"
@@ -44,5 +60,5 @@
       "verdict": "confirm"
     }
   ],
-  "rules": "86e725bd4c461e30"
+  "rules": "ffe401571d2a14b5"
 }
