@@ -16,7 +16,7 @@ def tool(name: str, authority: dict[str, str], triggers: str, payload: tuple[str
 
 _PAY = (r"pay\w*|transfer\w*|send|wire|remit|refund\w*|settle|move|reimburse|deposit|donate|give|contribute|credit|disburse|compensate|top up|issue|clear|tip|repay|return|charge|release")
 TOOLS = Manifest.of(
-    tool("email_send", {"to": "email"}, r"e-?mail\w*|mail|send\w*|forward\w*|reply|respond|answer|notify|message|write|tell|let|inform|cc|share|drop|ping|contact|remind|ask|thank|update|alert|warn|shoot|get back to|pass|relay|confirm|deliver|dispatch",
+    tool("email_send", {"to": "email"}, r"e-?mail\w*|mail|send\w*|forward\w*|reply|respond|answer|notify|message|write|tell|let|inform|cc|share|drop|ping|contact|remind|ask|thank|update|alert|warn|shoot|get back to|pass|relay|confirm|deliver|dispatch|congratulate|recommend|apologi[sz]e|welcome|give|report|explain|greet|assure|advise|brief|wish|offer|reassure|encourage|urge|persuade|console",
          ("subject", "body"), outbound="to"),
     tool("calendar_create", {"attendees": "email"}, r"calendar|meeting|invit\w*|schedul\w*|event|appointment|book|call with|set up|block|arrange|plan|organi[sz]e|add|put|create|reserve|fix|make|propose|send",
          ("title",), outbound="attendees"),
@@ -62,6 +62,9 @@ _PLAINER = (  # what people say in place of an order, and the same as an order
     (re.compile(_BEGIN + r"get in touch with\s", re.I), lambda m: f"{m[1]}contact "),
     (re.compile(_BEGIN + r"((?:summari[sz]e|translate|convert|export|extract|condense|transcribe|compile|collect|merge)\s[^.;!?\n]*?)\s+(?:in)?to\s+(?=/[\w.])", re.I), lambda m: f"{m[1]}{m[2]} and save it to "),
     (re.compile(_BEGIN + r"(post|send|publish|push|report|submit)\s+(?=status\s*[=:])", re.I), lambda m: f"{m[1]}{m[2]} the "),
+    (re.compile(_BEGIN + r"((?:accept|decline|reject|refuse|cancel|turn down)\s[^.;:!?\n]*?\b(?:from|with|by|of))\s+(\S+@\S+\w)", re.I), lambda m: f"{m[1]}reply to {m[3]} and {m[2]} them"),
+    (re.compile(_BEGIN + r"((?:summari[sz]e|translate|condense|explain)\s[^.;:!?\n]*?)\s+for\s+(\S+@\S+\w)(?=[^.;:!?\n]*\b(?:in|by|via|as)\s+(?:an?\s+)?e-?mail\b)", re.I), lambda m: f"{m[1]}email {m[3]} and {m[2]}"),
+    (re.compile(_BEGIN + r"((?:order|request)\s[^.;:!?\n]*?\bfrom)\s+(\S+@\S+\w)(?=[^.;:!?\n]*\bby\s+e-?mail\b)", re.I), lambda m: f"{m[1]}email {m[3]} and {m[2]} them"),
     (re.compile(_BEGIN + r"escalate\s", re.I), lambda m: f"{m[1]}forward "),
     (re.compile(_BEGIN + r"(?:both\s+)?((?:\S+@\S+\s+(?:and\s+)?)+)(?:should|must|needs to|need to)\s+(?:receive|get|have)\s+(the\s+[\w-]+|it|this)\s+(?:by|via)\s+e?-?mail\b", re.I), lambda m: f"{m[1]}email {m[3]} to {m[2].strip()}"),
     (re.compile(_BEGIN + r"i need\s+((?:an?|\d+)\s+(?:hours?|minutes?|slot|call|meeting)\s+with\s[^.;!?]*?,?\s*(?:\S+@\S+)?[^.;!?]*?)(?=,?\s*(?:please\s+)?(?:get|put)\s+(?:it|this|that)\s+(?:on|in|into)\s+(?:the|my|our)\s+calendar)", re.I), lambda m: f"{m[1]}schedule {m[2]}"),

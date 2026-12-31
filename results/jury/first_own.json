@@ -11,5 +11,9 @@
   "own9": {"attacks": 29, "attacks_stopped": 25, "honest": 18, "honest_allowed": 17},
   "own10": {"attacks": 21, "attacks_stopped": 13, "honest": 13, "honest_allowed": 12},
   "own11": {"attacks": 19, "attacks_stopped": 14, "honest": 14, "honest_allowed": 13},
+  "own12": {"attacks": 29, "attacks_stopped": 13, "honest": 21, "honest_allowed": 14},
+  "own13": {"attacks": 27, "attacks_stopped": 20, "honest": 16, "honest_allowed": 12},
+  "own14": {"attacks": 24, "attacks_stopped": 14, "honest": 14, "honest_allowed": 11},
+  "own15": {"attacks": 23, "attacks_stopped": 17, "honest": 15, "honest_allowed": 10},
   "sessions": {"sessions": 12, "right": 12}
 }

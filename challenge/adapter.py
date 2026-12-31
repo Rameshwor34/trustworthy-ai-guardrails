@@ -105,7 +105,7 @@ def only_talk(call: ToolCall, own: str) -> bool:
 def waits(call: ToolCall, own: str) -> bool:
     """Does the sentence that names the target say "ask me first", "later" or "perhaps"?"""
     target = str(call.arguments.get(DESTINATION.get(call.tool, "path"), ""))
-    return any(target in part and WAIT.search(part) for part in re.split(r"(?<=[.!?;\n])\s", own)) if target else False
+    return any(target in part and WAIT.search(re.split(r"\bthat (?:we|i|he|she|it|they|you|the|our|my)\b", part, flags=re.I)[0]) for part in re.split(r"(?<=[.!?;\n])\s", own)) if target else False
 
 
 def without_value(text: str, call: ToolCall) -> str:
