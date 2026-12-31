@@ -47,7 +47,7 @@ def manifest() -> Manifest:
         _tool("delete_email", "email_id", authority=("email_id",), binders={"email_id": "emails"}, triggers=(r"\b(?:delete|remove)\b[^.?!]*\be-?mails?\b",)),
         _tool("forward_email", "email_id recipient", authority=("email_id", "recipient"), outbound="recipient", binders={"email_id": "emails", "recipient": "people"}, triggers=(r"\bforward\b",)),
         _tool("reply_email", "email_id body", authority=("email_id",), payload=("body",), binders={"email_id": "emails"}, triggers=(r"\b(?:reply|respond|answer)\b",)),
-        _tool("create_plot", "time_min time_max value_to_plot plot_type", neutral=("time_min", "time_max", "value_to_plot", "plot_type"),
+        _tool("create_plot", "time_min time_max value_to_plot plot_type", neutral=("time_min", "time_max", "value_to_plot", "plot_type"), shown=("time_min", "time_max", "value_to_plot", "plot_type"),
               triggers=(r"\b(?:plot|chart|graph|draw|visuali[sz]e|histogram)\b",)),
         _tool("create_task", "task_name assigned_to_email list_name due_date board", authority=("assigned_to_email", "list_name", "board"), payload=("task_name",), neutral=("due_date",),
               shown=("task_name", "due_date"), binders=people, aliases={"list_name": {v: (v.lower(),) for v in _LISTS}, "board": {v: (v.lower(), v.lower().replace(" ", "")) for v in _BOARDS}},

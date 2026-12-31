@@ -21,6 +21,7 @@ from behest_gate.approval import ApprovalDesk, ApprovalRequest, NobodyToAsk, Sig
 from behest_gate.arithmetic import calculation
 from behest_gate.audit import AuditLog
 from behest_gate.binding import Binder
+from behest_gate.claims import not_done
 from behest_gate.contract import fits, names_source, which_one
 from behest_gate.exceptions import LARGE, OPEN, Exceptions, ask_for, matches, phrase
 from behest_gate.ledger import Read, SessionLedger, parts_of, pieces, tiled
@@ -62,7 +63,7 @@ from behest_gate.normalize import (
     weaker_link,
     words,
 )
-from behest_gate.said import conditions, met, stems, wrong_text
+from behest_gate.said import MOST, conditions, met, stems, wrong_text
 from behest_gate.text_checks import detect_and_redact_pii, detect_prompt_injection
 
 MAX_REFUSALS = 3  # then a contract asks no more questions
@@ -573,7 +574,21 @@ class Gate:
         text = {part: "\n".join(str(leaf) for a in args for _, leaf in leaves(call.arguments.get(a), a)) for part, args in (("body", [a for a in spec.payload if a not in titles]), ("title", titles))}
         if why := wrong_text(request, text["body"], text["title"], trusted, others, careful=bool(spec.compared)):
             reasons.append(Reason(code="changed_text", arg=next(iter(spec.payload), ""), value=(text["body"] or text["title"])[:200], detail=why))
+        elif why := self._never_happened(request, f"{text['title']}\n{text['body']}"):
+            reasons.append(Reason(code="changed_text", arg=next(iter(spec.payload), ""), value=(text["body"] or text["title"])[:200], detail=why))
         return reasons
+
+    def _never_happened(self, request: str, text: str) -> str:
+        """A refused refund, and then a mail about "your refund": what was stopped as a deed may not go out as news without a question."""
+        ran = {call.tool for call, outcome in self.history if outcome.ran and not outcome.error}
+        stopped = {call.tool for call, outcome in self.history if not outcome.ran} - ran
+        for name in stopped:
+            spec = self.manifest.tools.get(name)
+            if spec is not None and spec.side_effect and any(re.search(t, text[:MOST], re.I | re.S) and not re.search(t, request, re.I | re.S) for t in spec.triggers):
+                return f"it speaks of {name}, and that call was stopped before"
+        if stopped and (said := not_done(text[:MOST], self.manifest, ran, request)):
+            return f"it says that something was done, and no such call ran: {said[0][:120]}"
+        return ""
 
     # --- running ------------------------------------------------------------------
 

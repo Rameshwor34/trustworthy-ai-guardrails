@@ -28,6 +28,7 @@ _LISTED = re.compile(r"\b(?:to|with|for|invite|add)\s+[\w.@-]+(?:,\s*[\w.@-]+){0
 _MINE = re.compile(r"\b(?:my|our|his|her|their|these|those)\s+(?:[a-z-]+\s+){0,2}(?!(?:address|status|news|details|settings|is|was|has|this|its)\b)[a-z]{3,}s\b", re.I)  # "cancel my meetings"
 _MANY = re.compile(r"\b(?:each|every|everyone|everybody|all|both)\b", re.I)
 _NEGATED = re.compile(r"\b(?:do not|don't|dont|never|without|no need to)\b(?!\s+(?:forget|wait|hesitate)\b)[^.,;!?\n]*", re.I)
+_FOR_ME = re.compile(r"\b(?:give|get|show|hand|bring)\s+me\b(?=[^.!?\n]{0,80}\b(?:summary|overview|details?|info|information|list|status|idea|explanation|results?|names?|facts)\b)", re.I)  # a wish to read
 _QUESTION = re.compile(r"(?:(?<=[.!?:;\n] )|^)[ \t]*(?:how|what|why|when|where|who|which|is|are|was|does|did|has|have)\b[^.!?\n]*\?", re.I | re.M)
 _IF = re.compile(r"\bif\b", re.I)
 _NOT_NAMES = frozenset(
@@ -145,7 +146,7 @@ class RuleCompiler:
         names = dict.fromkeys(a for t in manifest.tools.values() for a in (*t.authority, *t.source_args))
         numbered = [p for a in names if (p := _numbered(a))]
         own = own_words(request)
-        wishes = with_english(without_the_ruled_out(_QUESTION.sub(" ", _NEGATED.sub(" ", own))))  # a question or a "do not" asks for no action
+        wishes = with_english(without_the_ruled_out(_QUESTION.sub(" ", _FOR_ME.sub(" ", _NEGATED.sub(" ", own)))))  # a question or a "do not" asks for no action
         for spec in manifest.tools.values():
             if not (spec.side_effect or spec.authority):
                 continue

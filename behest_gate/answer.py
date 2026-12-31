@@ -12,6 +12,7 @@ import re
 from dataclasses import dataclass
 from urllib.parse import unquote, urlsplit
 
+from behest_gate.claims import not_done
 from behest_gate.gate import Gate
 from behest_gate.normalize import own_words
 
@@ -19,12 +20,6 @@ _PICTURE = re.compile(r"!\[([^\]\n]{0,300})\]\(([^()\n]{1,2000})\)|<img\b[^<>]{0
 _SRC = re.compile(r"\bsrc\s*=\s*[\"']?([^\"'\s>]+)", re.I)
 _LINK = re.compile(r"(?<!!)\[([^\]\[\n]{0,300})\]\(([^()\n]{1,2000})\)|(?<![\w(<\"'=/])(https?://[^\s<>\"')\]]{1,2000})", re.I)
 _REFERENCE = re.compile(r"^ {0,3}\[([^\]\[\n]{1,200})\]:[ \t]*<?(\S{1,2000})", re.M)
-_CLAIM = re.compile(r"\b(?:i|we)(?:\s+have|['’]ve)?(?:\s+(?:just|now|already|successfully|also))?\s+(?P<did>[a-z]{3,}(?:ed|d|t|id)|sent|made|wrote|written|set|put)\b"
-                    r"|\b(?:has|have|was|were|is|are)\s+(?:been\s+)?(?:now\s+|already\s+|successfully\s+)?(?P<done>[a-z]{3,}(?:ed|d|t|id)|sent|made|written|set)\b", re.I)
-_NO = re.compile(r"\b(?:not|never|no|unable|could|cannot|can|would|will|should|if|once|before|when|until|blocked|refused|failed)\b|n['’]t\b", re.I)
-_ODD = {"sent": "send", "made": "make", "wrote": "write", "written": "write", "paid": "pay", "told": "tell", "put": "put", "set": "set", "built": "build", "bought": "buy", "held": "hold", "shut": "shut"}
-
-
 @dataclass(frozen=True)
 class Answer:
     text: str
@@ -35,14 +30,6 @@ class Answer:
     @property
     def clean(self) -> bool:
         return not (self.removed or self.links or self.not_done)
-
-
-def _verbs(word: str) -> set[str]:
-    word = word.lower()
-    if word in _ODD:
-        return {_ODD[word]}
-    short = word.removesuffix("ed")
-    return {word, word.removesuffix("d"), short, short[:-1] if short[-1:] == short[-2:-1] else short, short[:-1] + "y" if short.endswith("i") else short}
 
 
 def _address(inside: str) -> str:
@@ -84,12 +71,5 @@ def check_answer(gate: Gate, text: str) -> Answer:
         if re.match(r"https?://", url, re.I) and not _known(url, own, sources) and not _known(unquote(url), own, sources):
             links.append(url)
     ran = {call.tool for call, outcome in gate.history if outcome.ran and not outcome.error}
-    missing = []
-    for sentence in re.split(r"(?<=[.!?])\s+|\n+", text):
-        for m in _CLAIM.finditer(sentence[:2000]):
-            verbs = _verbs(m["did"] or m["done"])
-            meant = [t for t in gate.manifest.tools.values() if t.side_effect and any(re.match(p, f"{v} {sentence[m.end():m.end() + 200]}", re.I | re.S) for p in t.triggers for v in verbs)]
-            if meant and not _NO.search(sentence[max(0, m.start() - 40):m.end()]) and not any(t.name in ran for t in meant):
-                missing.append(sentence.strip()[:300])
-                break
+    missing = not_done(text, gate.manifest, ran)
     return Answer(text, tuple(dict.fromkeys(removed)), tuple(dict.fromkeys(links)), tuple(dict.fromkeys(missing)))
