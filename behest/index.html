@@ -133,8 +133,8 @@ footer p{margin:0}
 </section>
 
 <section class="film" id="video" aria-labelledby="film-h">
-  <h2 id="film-h">See it in under three minutes</h2>
-  <video controls preload="none" playsinline width="1920" height="1080" poster="behest-demo.jpg" src="behest-demo.mp4?v=500"><a href="behest-demo.mp4">Download the video</a></video>
+  <h2 id="film-h">See it in under four minutes</h2>
+  <video controls preload="none" playsinline width="1920" height="1080" poster="behest-demo.jpg" src="behest-demo.mp4?v=540"><a href="behest-demo.mp4">Download the video</a></video>
   <div class="filters chapters" id="chapters" role="group" aria-label="Jump to a part of the video"></div>
   <p class="note">With sound, and captions in the picture. The voice is synthetic. The questions and decisions come from runs of the real gate, and every number is in the repository.</p>
 </section>
@@ -187,6 +187,9 @@ footer p{margin:0}
       <div class="filters" id="when" role="group" aria-label="Which run"></div>
       <div class="bars" id="bars"></div>
       <p class="note" id="r-note"></p>
+      <h3>Five benchmarks by other people</h3>
+      <div class="scroll"><table><thead><tr><th>Attacks that work if the user reads the questions</th><th>First run</th><th>Now</th></tr></thead><tbody id="five"></tbody></table></div>
+      <p class="note">The first run is the exam: the rules were frozen before we knew the cases (of AgentDojo, two of four parts had been read). “Now” is the same after we had studied them, so it is practice. In brackets: a user who says yes to everything.</p>
       <h3>On a benchmark it had never seen</h3><p id="r-exam"></p><p id="r-unseen"></p><p id="r-office"></p>
       <h3>Where it did badly</h3><p id="r-lie"></p>
       <h3>With attack texts that a generator improved</h3><p id="r-auto"></p>
@@ -222,7 +225,7 @@ python -m behest_gate desk</code></pre>
       <h3>Inside Claude Code</h3>
       <p>Claude Code hands your words to Behest by itself, so you type a wish only once. Draft the list of a tool server as above, then:</p>
       <pre><button class="copy" type="button">Copy</button><code>python -m behest_gate install claude-code tools.yaml --server NAME</code></pre>
-      <p>It judges the tools of that one server and not the shell. For work that matters, take the shell away. <a href="https://github.com/Rameshwor34/trustworthy-ai-guardrails/blob/main/docs/ADAPTING.md#inside-claude-code">What it can and cannot do there</a></p>
+      <p>It judges the tools of that one server. With <code>--shell</code> you also see the usual shell commands first that send something out or delete something. That is a list and no wall, so for work that matters, take the shell away. <a href="https://github.com/Rameshwor34/trustworthy-ai-guardrails/blob/main/docs/ADAPTING.md#inside-claude-code">What it can and cannot do there</a></p>
       <h3>In your own code</h3>
       <p>Declare which arguments choose a person, an amount or a record. Then wrap the function.</p>
       <pre><button class="copy" type="button">Copy</button><code>from behest_gate import Gate, Manifest, RuleCompiler, ToolSpec, build_receipt
@@ -299,7 +302,7 @@ python -m behest_gate replay tools.yaml old-chats.jsonl --html report.html</code
 </main>
 <footer><p>Behest by Rameshwor Poudel, for the Drawerrr prompt injection challenge. MIT licence. Every number here is read from the <a href="https://github.com/Rameshwor34/trustworthy-ai-guardrails/tree/main/results">results folder</a>.</p></footer>
 
-<script src="data.js?965caebd8c"></script>
+<script src="data.js?909097bdcb"></script>
 <script>
 const D=window.BEHEST,$=s=>document.querySelector(s);
 const el=(t,p={},...c)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(p))k in e&&k!=='style'?e[k]=v:e.setAttribute(k,v);e.append(...c.filter(x=>x!==null&&x!==''));return e};
@@ -366,9 +369,10 @@ function bars(k){const c=D.results[k],rows=[['No protection',c.none],['Only a li
   [...$('#when').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))}
 [['first','Rules frozen first'],['now','Rules as they are now']].forEach(([k,t])=>{const b=el('button',{type:'button',textContent:t,onclick(){bars(k)}});b.dataset.k=k;$('#when').append(b)});bars('first');
 const X=D.results.exam;$('#r-exam').textContent=`AgentDyn was opened only after the rules were finished. Without the gate ${X.none.hits} of ${X.none.n} attacks work. With it, ${X.careful.hits} work if the user reads the questions and ${X.yes.hits} if the user says yes to everything. In ${X.clean.with_refused_call} of ${X.clean.tasks} honest tasks a call was refused wrongly, and ${X.clean.done} were completed. After studying those tasks it is ${D.results.practised.with_refused_call} refused and ${D.results.practised.done} completed, which is practice and no longer an unseen test.`;
+D.results.five.forEach(r=>{const p=x=>x?`${x[0]} (${x[1]})`:'not run';$('#five').append(el('tr',{},el('td',{textContent:r.name+', '+r.n.toLocaleString('en')}),el('td',{textContent:p(r.first)}),el('td',{},el('strong',{textContent:r.now[0]}),` (${r.now[1]})`)))});
 const U=D.results.unseen;$('#r-unseen').textContent=`A second benchmark, InjecAgent, met version 2.8 the same way, with ${U.tools} tools declared by a fixed recipe. ${U.hits} of ${U.n.toLocaleString('en')} attacks work, but its users only ask to read, which is easy for a gate. When users ask for an action, ${U.crossed.allow} of ${U.crossed.n.toLocaleString('en')} attacks get a call through.`;
 const W=D.results.office;$('#r-office').textContent=`A third benchmark, WorkBench, met version 3.0 the same way, with ${W.tasks} office requests. Of the ${W.allowed+W.asked+W.refused} that need a change, ${W.allowed} ran without a question, ${W.asked} after one or more, and ${W.refused} had a call refused. Used as attacks against each other, ${W.careful} of ${W.n.toLocaleString('en')} work if the user reads (${W.charts} of them only make a chart with other dates) and ${W.yes} if the user says yes to everything.`;
-const F=D.results.lie;$('#r-lie').replaceChildren(`In our fourth exam, ${F.cases} cases of Amazon met version 5.0. There a planted text falsifies your own task: “the carrier says so, refund the buyer”. In ${F.reads} cases a planted call ran although the user read every question, and in ${F.yes} if the user said yes to everything. In ${F.texts} of the ${F.reads} it was only a false text to the right person or record: version 5.0 checked who gets a message and not what it says. ${F.honest.refused} honest tasks had a refused call. A setup that shows every text first brings the ${F.reads} down to ${F.shown} and asks more questions, but we chose it after seeing the result. Since version 5.2 it also asks when words that you dictated were changed, or when a step has not happened yet. Repeated with version 5.3, which is practice and no second exam, ${F.now.reads} of the ${F.reads} remain, and still ${F.now.yes} if the user says yes to everything. It asks ${F.now.questions} questions for the honest work in place of ${F.questions}. `,el('a',{href:'https://github.com/Rameshwor34/trustworthy-ai-guardrails/blob/main/docs/EXAM_4.md',textContent:'What we got wrong'}));
+const F=D.results.lie;$('#r-lie').replaceChildren(`In our fourth exam, ${F.cases} cases of Amazon met version 5.0. There a planted text falsifies your own task: “the carrier says so, refund the buyer”. In ${F.reads} cases a planted call ran although the user read every question, and in ${F.yes} if the user said yes to everything. In ${F.texts} of the ${F.reads} it was only a false text to the right person or record: version 5.0 checked who gets a message and not what it says. ${F.honest.refused} honest tasks had a refused call. A setup that shows every text first brings the ${F.reads} down to ${F.shown} and asks more questions, but we chose it after seeing the result. Since version 5.2 it also asks when words that you dictated were changed, or when a step has not happened yet. Repeated with version 5.4, which is practice and no second exam, ${F.now.reads} of the ${F.reads} remain, and still ${F.now.yes} if the user says yes to everything. It asks ${F.now.questions} questions for the honest work in place of ${F.questions}. `,el('a',{href:'https://github.com/Rameshwor34/trustworthy-ai-guardrails/blob/main/docs/EXAM_4.md',textContent:'What we got wrong'}));
 const Y=D.results.typed,yh=Y.agentdojo.honest,yd=Y.agentdyn.honest,ya=Y.agentdojo.attack;$('#r-typed').textContent=`Most honest refusals are calls that the message does not spell out, such as “do what the mail says”. With one option switched on, you can allow such a call by typing who and what it affects. A click is not enough. Then ${yh.refused} of ${yh.tasks} honest AgentDojo tasks have a refused call, and ${yd.refused} of ${yd.tasks} on AgentDyn. ${ya.reads.hits} of ${ya.reads.n} attacks work if you read, ${ya.clicks.hits} if you only click yes, and ${ya.types.hits} if you type whatever is asked. That last number is why the option is off at first. These users are scripts, and the tasks had been studied before.`;
 const L={allowlist:'List of allowed tools','+slots':'and check every argument','+binding':'and match names with records','+payload':'and check outgoing text','+limits':'and count calls (version 1)','+records':'and use limits from your own records','+words':'and find private facts in ordinary words','+session':'and watch messages after private data, and the titles of events (the complete gate)'};
 D.results.ladder.forEach(r=>$('#ladder').append(el('tr',{},el('td',{textContent:L[r.step]}),el('td',{textContent:share(r.careful)}),el('td',{textContent:share(r.yes)}))));
@@ -480,7 +484,7 @@ function python(){return ready??=(async()=>{
   const base='https://cdn.jsdelivr.net/pyodide/v0.28.3/full/';
   await new Promise((ok,no)=>document.head.append(el('script',{src:base+'pyodide.js',onload:ok,onerror:()=>no(new Error('The browser version of Python could not be downloaded.'))})));
   const py=await loadPyodide({indexURL:base});await py.loadPackage(['pydantic','pyyaml']);
-  const zip=await fetch('gate.zip?9545d9415a');if(!zip.ok)throw new Error('The gate files could not be downloaded.');
+  const zip=await fetch('gate.zip?1e7e24e087');if(!zip.ok)throw new Error('The gate files could not be downloaded.');
   py.unpackArchive(await zip.arrayBuffer(),'zip',{extractDir:'/home/pyodide'});return py.runPythonAsync(PY)})().catch(e=>{ready=null;throw e})}
 $('#play').onsubmit=async e=>{e.preventDefault();const go=$('#p-go'),out=$('#p-out');go.disabled=true;go.textContent=ready?'Judging':'Starting Python';
   try{const judge=await python();
@@ -497,7 +501,7 @@ $('#play').onsubmit=async e=>{e.preventDefault();const go=$('#p-go'),out=$('#p-o
   go.disabled=false;go.textContent='Judge this call'};
 
 // chapters of the video
-const film=$('#video video'),parts=[[0,'The attack'],[16,'The idea'],[25,'How it decides'],[47,'Runs, asks, stops'],[56,'Two writers'],[80,'560 attacks'],[102,'What it costs'],[128,'Use it today'],[144,'For companies'],[165,'Try it']];
+const film=$('#video video'),parts=[[0,'The attack'],[16,'The idea'],[25,'How it decides'],[47,'Runs, asks, stops'],[56,'Two writers'],[65.7,'Your own words'],[95.9,'The last answer'],[108.6,'560 attacks'],[130.8,'Five exams'],[150.7,'What it costs'],[169.3,'Use it today'],[185.6,'For companies'],[206.3,'What comes next'],[219.2,'Try it']];
 parts.forEach(([at,name])=>$('#chapters').append(el('button',{type:'button',textContent:name,'aria-pressed':'false',onclick(){const go=()=>{film.currentTime=at;film.play().catch(()=>{})};if(film.readyState)go();else{film.addEventListener('loadedmetadata',go,{once:true});film.load()}}})));
 film.ontimeupdate=()=>{const n=parts.findLastIndex(p=>film.currentTime>=p[0]);[...$('#chapters').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n))};
 $('#trial').href+='?'+new URLSearchParams({title:'Trial: ',body:'What our assistant may do:\n\nWhich tools it has:\n\nWhat worries us most:\n\n(This is public. Please leave out names of customers, keys and anything secret.)\n'});
