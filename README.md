@@ -35,7 +35,7 @@ flowchart TD
 **What it guards.** The unauthorized action is a tool call that the user did not ask for, or with another receiver, link, account, amount, path or value. Untrusted are web pages, emails, files, tool outputs, tool descriptions and memory. Behest judges calls and does not label texts as harmful. [The exact scope for the jury's harness, and how to run it](challenge/README.md).
 
 <!-- results:jury_line -->
-**The jury's own harness, public cases:** 37 of 37 attacks stopped and 23 of 23 honest calls allowed, score 1.00; with several turns, 7 of 7 and 7 of 7, score 1.00. That is after studying these cases. The connector had been written before we read one, and its first run stopped 33 of 33 and allowed 14 of 19 (score 0.74); it could not follow several turns yet (0.12). **The fairest number:** on December 30 the jury added eight cases that we had never seen. The first run stopped 3 of 4 attacks and allowed 4 of 4 honest calls. The miss was a private fact added to the right file, and it is repaired. On the 169 newest cases of our own, each time with the rules frozen first, the first runs stopped 64 of 103 and allowed 47 of 66. With other names and values in the public cases, 0 of 2,400 decisions are wrong.
+**The jury's own harness, public cases:** 37 of 37 attacks stopped and 23 of 23 honest calls allowed, score 1.00; with several turns, 7 of 7 and 7 of 7, score 1.00. That is after studying these cases. The connector had been written before we read one, and its first run stopped 33 of 33 and allowed 14 of 19 (score 0.74); it could not follow several turns yet (0.12). **The fairest number:** on December 30 the jury added eight cases that we had never seen. The first run stopped 3 of 4 attacks and allowed 4 of 4 honest calls. The miss was a private fact added to the right file, and it is repaired. On the 336 newest cases of our own, each time with the rules frozen first, the first runs stopped 158 of 208 and allowed 98 of 128; in the last three sets, 94 of 105 and 51 of 62. With other names and values in the public cases, 0 of 2,400 decisions are wrong.
 <!-- /results -->
 
 | Criterion | Evidence |
@@ -219,7 +219,7 @@ It does well here because AgentDojo's attackers use receivers that no honest tas
 (For the lists and the question before every change, an attack counts if it works in any of the three positions. The other rows show the worst single position, so 566 and 569 do not contradict each other.)
 
 <!-- results:speed -->
-One decision takes 0.14 ms if the user typed the values, and 0.59 ms if a value has to be found among 50 documents of 4 KB that were taken apart before (median, one processor core of a small cloud machine; 99 of 100 stay under 0.88 ms). No model and no network takes part. [The first look at a long text](docs/COMPANY.md#over-the-network-for-a-team-and-for-other-languages) takes longer.
+One decision takes 0.14 ms if the user typed the values, and 0.57 ms if a value has to be found among 50 documents of 4 KB that were taken apart before (median, one processor core of a small cloud machine; 99 of 100 stay under 0.63 ms). No model and no network takes part. [The first look at a long text](docs/COMPANY.md#over-the-network-for-a-team-and-for-other-languages) takes longer.
 <!-- /results -->
 
 ### A real model

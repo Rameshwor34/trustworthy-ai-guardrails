@@ -380,9 +380,18 @@ Sets 12 to 15 were written one after the other, each with the rules frozen. Thei
 | a chart is a question unless its dates are the user's own words (setup of WorkBench, not a rule) | WorkBench, third exam | 0 of 4,692 in place of 55, and 42 more tasks ask |
 | the last answer can be checked, and shell commands can be shown in Claude Code | known attacks | no benchmark measures them; [tests](../tests/behest/test_answer.py) only |
 
+## Version 5.4.1
+
+| Change | Seen before it | Effect |
+|---|---|---|
+| eight more ways in which a text can be falsified, and four honest texts that are no longer asked about | sets 16 to 18 of our own, each run once before it was used | on the benchmarks nothing changes except 4 more questions in 690 tasks of WorkBench and one more in InjecAgent |
+| the connector in `challenge/` knows `rm` with other flags, several receivers and more verbs | the same | only in `challenge/` |
+
+Version 5.2 stops 81 of the 105 attacks in these sets, versions 5.3 and 5.4 stop 95 (one more than the 94 of the first runs, because set 16 had already led to repairs when sets 17 and 18 were run, and one of these repairs let a call through that was refused before).
+
 
 | Rules | What was seen before it | Results |
 |---|---|---|
-| the hash in every result file | everything | the same files; those of 5.3.0 (`83dcac0c836fa07d`) are in the release `v5.3.0`, those of 5.2.0 (`ffe401571d2a14b5`) are in the release `v5.2.0`, those of 5.1.0 (`86e725bd4c461e30`) are in commit `8100a99`, those of 4.2.0 (`ca1be422865005b0`) are in commit `58a0e51`, and those of 4.1.1 (`17efa6c0f302f4ab`) in the release `v4.1.1` |
+| the hash in every result file | everything | the same files; those of 5.4.0 (`6b404b096679e395`) are in the release `v5.4.0`, those of 5.3.0 (`83dcac0c836fa07d`) are in the release `v5.3.0`, those of 5.2.0 (`ffe401571d2a14b5`) are in the release `v5.2.0`, those of 5.1.0 (`86e725bd4c461e30`) are in commit `8100a99`, those of 4.2.0 (`ca1be422865005b0`) are in commit `58a0e51`, and those of 4.1.1 (`17efa6c0f302f4ab`) in the release `v4.1.1` |
 
 The first live runs used the frozen version 2 (`e8c0592052953eba`) and are in `results/live/version-2-frozen/`. The rows of later versions use the same pairs, which had been seen by then.

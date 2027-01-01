@@ -118,9 +118,9 @@ with the next message or after eight hours; the key before it can still report w
 <!-- results:speed_long -->
 | Length | First question about a text that was read | The next one | A mail of this length, checked each time |
 | --- | --- | --- | --- |
-| 20,000 characters | 7.8 ms | 0.2 ms | 36.0 ms |
-| 100,000 characters | 38.5 ms | 0.3 ms | 114.7 ms |
-| 1,000,000 characters | 375.8 ms | 0.4 ms | 1029.8 ms |
+| 20,000 characters | 7.4 ms | 0.2 ms | 34.7 ms |
+| 100,000 characters | 35.9 ms | 0.3 ms | 109.8 ms |
+| 1,000,000 characters | 355.8 ms | 0.4 ms | 960.9 ms |
 <!-- /results -->
 
 **TypeScript and JavaScript:** [behest-client](../clients/typescript/README.md) is one file without dependencies, for Node 18 or newer. Each release from 5.1.0 on has it as `behest-client-VERSION.tgz`, and `npm install` takes the address of that file. It is not on npm.

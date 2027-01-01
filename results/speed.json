@@ -2,42 +2,42 @@
   "long_mail": [
     {
       "characters": 20000,
-      "ms": 36.0
+      "ms": 34.7
     },
     {
       "characters": 100000,
-      "ms": 114.7
+      "ms": 109.8
     },
     {
       "characters": 1000000,
-      "ms": 1029.8
+      "ms": 960.9
     }
   ],
   "long_text": [
     {
       "characters": 20000,
-      "first_ms": 7.8,
+      "first_ms": 7.4,
       "next_ms": 0.2
     },
     {
       "characters": 100000,
-      "first_ms": 38.5,
+      "first_ms": 35.9,
       "next_ms": 0.3
     },
     {
       "characters": 1000000,
-      "first_ms": 375.8,
+      "first_ms": 355.8,
       "next_ms": 0.4
     }
   ],
   "source": {
     "documents": 50,
-    "median_ms": 0.59,
-    "p99_ms": 0.88
+    "median_ms": 0.57,
+    "p99_ms": 0.63
   },
   "typed": {
     "documents": 0,
     "median_ms": 0.14,
-    "p99_ms": 0.21
+    "p99_ms": 0.18
   }
 }

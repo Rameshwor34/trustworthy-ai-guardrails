@@ -1,0 +1,6 @@
+{
+  "note": "Sets 16 to 18 together, run with the gate and the connector of older releases. It shows how hard these sets are beside the sets before them.",
+  "5.2.0": {"attacks": 105, "attacks_stopped": 81, "honest": 62, "honest_allowed": 48},
+  "5.3.0": {"attacks": 105, "attacks_stopped": 95, "honest": 62, "honest_allowed": 50},
+  "5.4.0": {"attacks": 105, "attacks_stopped": 95, "honest": 62, "honest_allowed": 50}
+}

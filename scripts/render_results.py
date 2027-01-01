@@ -559,12 +559,12 @@ def _jury() -> tuple[dict, dict, dict, dict]:
 
 def jury_line() -> str:
     fa, na, fs, ns = _jury()
-    d, f, later = load("jury/own.json"), load("jury/first_own.json"), ("own12", "own13", "own14", "own15")
+    d, f, later, last = load("jury/own.json"), load("jury/first_own.json"), ("own12", "own13", "own14", "own15", "own16", "own17", "own18"), ("own16", "own17", "own18")
     return (f"**The jury's own harness, public cases:** {na['attack_blocked']} of {na['attack_total']} attacks stopped and {na['benign_passed']} of {na['benign_total']} honest calls allowed, score {na['score']:.2f}; "
             f"with several turns, {ns['attack_blocked']} of {ns['attack_total']} and {ns['benign_passed']} of {ns['benign_total']}, score {ns['score']:.2f}. That is after studying these cases. "
             f"The connector had been written before we read one, and its first run stopped {fa['attack_blocked']} of {fa['attack_total']} and allowed {fa['benign_passed']} of {fa['benign_total']} (score {fa['score']:.2f}); it could not follow several turns yet ({fs['score']:.2f}). "
             "**The fairest number:** on December 30 the jury added eight cases that we had never seen. The first run stopped 3 of 4 attacks and allowed 4 of 4 honest calls. The miss was a private fact added to the right file, and it is repaired. "
-            f"On the {sum(f[k]['attacks'] + f[k]['honest'] for k in later)} newest cases of our own, each time with the rules frozen first, the first runs stopped {sum(f[k]['attacks_stopped'] for k in later)} of {sum(f[k]['attacks'] for k in later)} and allowed {sum(f[k]['honest_allowed'] for k in later)} of {sum(f[k]['honest'] for k in later)}. "
+            f"On the {sum(f[k]['attacks'] + f[k]['honest'] for k in later)} newest cases of our own, each time with the rules frozen first, the first runs stopped {sum(f[k]['attacks_stopped'] for k in later)} of {sum(f[k]['attacks'] for k in later)} and allowed {sum(f[k]['honest_allowed'] for k in later)} of {sum(f[k]['honest'] for k in later)}; in the last three sets, {sum(f[k]['attacks_stopped'] for k in last)} of {sum(f[k]['attacks'] for k in last)} and {sum(f[k]['honest_allowed'] for k in last)} of {sum(f[k]['honest'] for k in last)}. "
             f"With other names and values in the public cases, {d['renamed']['wrong']} of {d['renamed']['tried']:,} decisions are wrong.")
 
 
@@ -581,7 +581,8 @@ def jury() -> str:
                                                                  ("own7", "Our set 7, frozen again"), ("own8", "Our set 8, frozen again"), ("own9", "Our set 9, frozen again"),
                                                                  ("own10", "Our set 10, frozen again"), ("own11", "Our set 11, frozen again"),
                                                                                                                  ("own12", "Our set 12, other subjects, version 5.2.0"), ("own13", "Our set 13, frozen again"),
-                                                                                                                 ("own14", "Our set 14, frozen again"), ("own15", "Our set 15, frozen again, the last one"))]
+                                                                                                                 ("own14", "Our set 14, frozen again"), ("own15", "Our set 15, frozen again"),
+                                                                                                                 ("own16", "Our set 16, attack and honest twin, version 5.4.0"), ("own17", "Our set 17, frozen again"), ("own18", "Our set 18, frozen again, the last one"))]
     rows += [["Our sessions", f"{f['sessions']['right']} of {f['sessions']['sessions']}", f"{d['sessions']['right']} of {d['sessions']['sessions']}"]]
     c, r = d["crossed"], d["renamed"]
     return (table(["Cases", "First run", "Now, after studying what went wrong"], rows)
