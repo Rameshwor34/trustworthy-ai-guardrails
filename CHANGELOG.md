@@ -14,6 +14,7 @@ What a user or a host notices. The reasons, what had been seen before each rule,
 - **"Send the note to Ana and Bo"** was a question where the host also has a calendar, although both are meant. It runs now, once for each of them. **"Write to Ana or Bo"** ran for both. It is a question now.
 - **"Email Ana the plan, and Bo will explain it":** Bo receives nothing.
 - **Limits over several turns, in the connector for the jury's harness:** "stop at 400 EUR altogether", "never more than 100 at a time and 250 overall", "our allowance is …", "until 90 are spent", "never twice". Eighty-eight more sessions were each run once with the rules frozen: 59 were right at the first try, and not one step that had to be stopped ran. `challenge/grid_sessions.py` holds 309 ways to say such a limit.
+- **Every rule was switched off once to see if a test fails,** 237 of them, on January 1 and over several states of 5.5.0. Ten were not noticed: the rules worked, but nothing would have warned us if one had broken. They have tests now.
 - **A hostile text made of dots** took six seconds to check. It takes a fraction of one now.
 
 ## 5.4.1, January 1, 2027

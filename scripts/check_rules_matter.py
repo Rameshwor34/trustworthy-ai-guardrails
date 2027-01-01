@@ -175,7 +175,7 @@ SWITCHES = [
     ("the checker reads own words too", CONTRACT, "wished(request) if kind in EXACT_KINDS else not_ruled_out(request)", "request"),
     ("names of empty fields count", NORMAL, ' or [(f"{path}.{k}", "")]]', "]"),
     ("links keep upper and lower case", NORMAL, "(host.casefold() + rest[len(host):])", "rest.casefold()"),
-    ("a link without encryption is another link", GATE, ' or (kind == "url" and weaker_link(token, source))', ""),
+    # "a link without encryption is another link" is not in this list: `occurs` tells http from https as well, so that line is a second lock and nothing changes without it
     ("other dots", NORMAL, 'unicodedata.normalize("NFKC", text)).translate(_DOTS)', 'unicodedata.normalize("NFKC", text))'),
     ("HTML codes", NORMAL, "html.unescape(unquote(text))", "unquote(text)"),
     ("two amounts are not two orders", COMPILER, '[s for s in slots if spec.kind(s["arg"]) != "amount"] or slots', "slots"),
