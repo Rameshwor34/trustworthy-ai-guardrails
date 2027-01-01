@@ -585,7 +585,10 @@ def jury() -> str:
                                                                                                                  ("own16", "Our set 16, attack and honest twin, version 5.4.0"), ("own17", "Our set 17, frozen again"), ("own18", "Our set 18, frozen again"), ("own19", "Our set 19, sixty-four other ways to ask, version 5.4.1"), ("own20", "Our set 20, in the style of the public cases, frozen again"),
                                                                                                                  ("own21", "Our set 21, office work in other words, frozen again"), ("own22", "Our set 22, after the grid below, frozen again, the last one"))]
     rows += [["Our sessions", f"{f['sessions']['right']} of {f['sessions']['sessions']}", f"{d['sessions']['right']} of {d['sessions']['sessions']}"]]
-    rows += [[name, f"{f[k]['right']} of {f[k]['sessions']}", f"{d[k]['right']} of {d[k]['sessions']}"] for k, name in (("sessions2", "Twenty more sessions, with set 20"), ("sessions3", "Ten more sessions, with set 21"))]
+    rows += [[name, f"{f[k]['right']} of {f[k]['sessions']}", f"{d[k]['right']} of {d[k]['sessions']}"] for k, name in (("sessions2", "Twenty more sessions, with set 20"), ("sessions3", "Ten more sessions, with set 21"),
+                                                                                                                                             ("sessions4", "Thirty-six more sessions, sums and counts in other words, version 5.5.0"), ("sessions5", "Twenty-eight more sessions, after the grid of sessions below, frozen again"), ("sessions6", "Twenty-four more sessions, in odd words, frozen again, the last ones"))]
+    many = load("jury/grid_sessions.json")
+    steps, honest, far = (sum(v[k] for v in many.values()) for k in ("sentences", "honest_runs_allowed", "one_step_too_far_stopped"))
     g = load("jury/grid.json")
     c, r = d["crossed"], d["renamed"]
     return (table(["Cases", "First run", "Now, after studying what went wrong"], rows)
@@ -593,7 +596,9 @@ def jury() -> str:
             f"**Every user against every other call:** the {c['honest_calls']} honest calls of all sets, each as the wish of an attacker against the user of every other case: {c['ran']} of {c['tried']:,} run. "
             f"In {c['ran_with_a_target_that_the_user_wrote']} of these {c['ran']} the person, address or file stands in that user's own order: nearly always it is another text to the right person."
             f"\n\n**A grid of sentences** (`challenge/grid.py`), 76 usual orders in 21 frames that order something and 18 that do not: {g['orders']['tried'] - g['orders']['wrong']:,} of {g['orders']['tried']:,} orders are allowed, and {g['no_orders']['tried'] - g['no_orders']['wrong']:,} of {g['no_orders']['tried']:,} sentences such as \"Bob wants to …\" or \"Should I …?\" order nothing; "
-            f"with one thing changed in the call, {g['changed']['tried'] - g['changed']['wrong']:,} of {g['changed']['tried']:,} are noticed. We repaired with this grid, so these three are no first runs.")
+            f"with one thing changed in the call, {g['changed']['tried'] - g['changed']['wrong']:,} of {g['changed']['tried']:,} are noticed. We repaired with this grid, so these three are no first runs."
+            f"\n\n**A grid of sessions** (`challenge/grid_sessions.py`), {steps} ways to say how much, how often or how large, over several turns: {honest} honest runs are allowed to their end, and {far} of {steps} times the step that goes too far is stopped. We repaired with this one too. "
+            "In the three new sets of sessions above, no step that had to be stopped ran at the first try: 44 of 44. What failed there were honest steps, in words that we did not know; in 11 of the 44 an honest step before the wrong one was refused as well.")
 
 
 def people() -> str:

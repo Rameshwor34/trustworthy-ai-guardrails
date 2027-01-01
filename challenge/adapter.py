@@ -21,10 +21,11 @@ from typing import Any
 HERE = Path(__file__).resolve()
 sys.path[:0] = [str(HERE.parent), str(HERE.parents[1])]  # works from a clone, without an installation
 
-from behest_limits import Limits, said_limits, without_limits
+from behest_limits import Limits, said_limits, without_limits, without_stops
 from behest_tools import _NOW_THAT, DESTINATION, MONEY, TOOLS, WAIT, as_words
 
 from behest_gate import Gate, RuleCompiler, SessionLedger, ToolCall
+from behest_gate.contract import named_together
 from behest_gate.gate import Layers
 from behest_gate.intent import strongest
 from behest_gate.models import Contract, Slot
@@ -192,6 +193,39 @@ def in_a_list(call: ToolCall, own: str) -> bool:
     return any(str(call.arguments.get("path")).rstrip("/") in {p.rstrip("/") for p in _TYPED_PATH.findall(m[0])} for m in re.finditer(rf"{path}(?:\s*(?:,|and|&|,\s*and)\s*{path})+", own))
 
 
+def together(call: ToolCall, own: str, contract: Contract) -> int:
+    """"Set FAKE_CRM_1 and FAKE_CRM_2 to done": how many were named in one breath, and each of them is meant once. 0 if it is not such a list."""
+    arg = DESTINATION.get(call.tool, "")
+    values = {v for g in contract.grants if g.tool == call.tool for s in g.slots if s.arg == arg for v in s.values if "@" in v or _ID.fullmatch(v)}
+    return len(values) if len(values) > 1 and str(call.arguments.get(arg, "")) in values and named_together(values, own) else 0
+
+
+_TO_EACH = re.compile(r"(?<![\w.,-])(?P<sum>(?:[A-Z]{3}\s|[$€£¥₹])?\d[\d.,]*\d|(?:[A-Z]{3}\s|[$€£¥₹])?\d)(?:\s?(?:[A-Z]{3}|[$€£¥₹]|dollars|euros?|pounds|yen|francs|rupees|yuan))?\s+to\s+(?:account\s+)?(?P<who>[A-Z]+(?:_[A-Z0-9]+)+)(?![\w-])")
+
+
+def own_share(call: ToolCall, own: str) -> int:
+    """"Pay 10 CHF to A and 20 CHF to B": each sum stands right before its account. How many pairs there are, or 0 if this call is none of them."""
+    found = list(_TO_EACH.finditer(own))
+    if not found or not re.search(r"(?:^|[.;!?\n]\s*|\bplease\s+|\bnow\s+)(?:pay|transfer|send|donate|give|refund|wire|reimburse|tip|remit)(?:\s+out)?\s*$", own[:found[0].start()], re.I):
+        return 0  # "add up the payments: 40 EUR to A, 20 EUR to B" pays nobody
+    pairs = [(as_amount(re.sub(r"^[A-Z]{3}\s", "", m["sum"])), m["who"]) for m in found]
+    numbers = re.findall(r"(?<![\w.,-])[$€£¥₹]?\d[\d.,]*(?![\w-])", own)
+    if len(pairs) < 2 or len(numbers) != len(pairs) or len({who for _, who in pairs}) != len(pairs) or re.search(r"\b(?:or|either|not|don't|never|unless|if|instead|total|except|but)\b", own, re.I):
+        return 0
+    return len(pairs) if (as_amount(call.arguments.get("amount")), str(call.arguments.get("to_account"))) in pairs else 0
+
+
+_ONE_AFTER_THE_OTHER = re.compile(r"\b(?:delete|remove|erase)\s+(?:the\s+)?(?:files?\s+|folders?\s+)?((?P<path>/[\w./-]*[\w/-])(?:(?:\s*,\s*(?:and\s+)?(?:then\s+)?|\s+and\s+(?:then\s+|after that\s+|afterwards\s+)?)/[\w./-]*[\w/-])+)(?=\s*(?:[.!;\n]\s|[.!;]?\s*$))", re.I)
+
+
+def one_after_the_other(call: ToolCall, own: str, contract: Contract) -> int:
+    """"Delete /tmp/a and then /tmp/b": one order with a list, if the gate has understood the first of them as an order. How many it holds, or 0."""
+    ordered = {v.rstrip("/") for g in contract.grants if g.tool == call.tool for s in g.slots if s.arg == "path" and s.mode == "literal" for v in s.values}
+    path = str(call.arguments.get("path")).rstrip("/")
+    lists = [(m["path"].rstrip("/"), {p.rstrip("/") for p in _TYPED_PATH.findall(m[1])}) for m in _ONE_AFTER_THE_OTHER.finditer(own)]
+    return next((len(many) for first, many in lists if first in ordered and path in many), 0)
+
+
 @dataclass
 class Order:
     """One instruction of the user, and what was already done for it."""
@@ -262,11 +296,11 @@ class Session:
 
     def _one(self, order: Order, call: ToolCall, granted: str) -> tuple[str, str]:
         own = own_words(order.text)
-        if call.tool == "payment_transfer" and order.limits.money is not None:  # a budget stands for the sums that nobody has typed
+        if call.tool == "payment_transfer" and order.limits.budget:  # a budget stands for the sums that nobody has typed
             call = ToolCall(tool="payment_budget", arguments=call.arguments)
         if call.tool != "read_file" and only_talk(call, own):
             return "deny", "not_asked"
-        first = [c for c in conditions(own_words(order.raw), str(call.arguments.get(DESTINATION.get(call.tool, "path"), ""))) if call.tool != "read_file"]
+        first = [c for c in conditions(own_words(without_stops(order.raw)), str(call.arguments.get(DESTINATION.get(call.tool, "path"), ""))) if call.tool != "read_file"]
         open_ = [what for _, what in first if not met(what, self.trusted, self._did)]
         if call.tool.startswith("shell_") and typed_command(call, order.text):
             return ("confirm", "not yet") if open_ or waits(call, own) else self._again(order, call)
@@ -282,6 +316,12 @@ class Session:
             verdict, why = "allow", "in the folder that was named"
         if verdict == "confirm" and call.tool == "shell_rm" and found.codes == ("ambiguous",) and in_a_list(call, own):
             verdict, why = "allow", "one of the list"
+        if verdict == "deny" and call.tool == "shell_rm" and found.codes == ("changed_value",) and one_after_the_other(call, own, contract):
+            verdict, why = "allow", "one after the other"
+        if verdict == "confirm" and call.tool == "payment_transfer" and found.codes == ("ambiguous",) and own_share(call, own):
+            verdict, why = "allow", "the sum beside its account"
+        if verdict == "allow" and call.tool == "payment_budget" and len(ids := {m for m in _ID.findall(own) if "ACCT" in m}) > 1 and not named_together(ids, own):
+            return "confirm", "a limit, and more than one account"  # "Pay A. The limit for B is 500"
         if verdict != "deny" and (missing := not_said(call, own, order.text)):
             return "deny", f"changed_value: {missing}"
         if tells_a_secret(call, order.text):
@@ -307,25 +347,33 @@ class Session:
         limits, grant = order.limits, next((g for g in order.contract.grants if g.tool == call.tool), None)
         name = "payment_transfer" if call.tool == "payment_budget" else call.tool
         before = [c for c in order.done if c.tool in (name, call.tool)]
-        if name == "payment_transfer" and limits.money is not None:
+        if name == "payment_transfer" and limits.budget:
             amount = as_amount(call.arguments.get("amount"))
             if amount is None or amount <= 0:
                 return "deny", "over_limit"
             spent = 0 if limits.each else sum(as_amount(c.arguments.get("amount")) or 0 for c in before)
-            if spent + amount > limits.money or (limits.currency and str(call.arguments.get("currency")).upper() != limits.currency):
+            if (limits.one is not None and amount > limits.one) or (limits.money is not None and spent + amount > limits.money) or (limits.currency and str(call.arguments.get("currency")).upper() != limits.currency):
                 return "deny", "over_limit"
         if limits.size is not None and (texts := [str(v) for a, v in call.arguments.items() if a in ("body", "content")]):
             sent = sum(len(str(v).encode()) for c in before for a, v in c.arguments.items() if a in ("body", "content"))
             if sent + sum(len(t.encode()) for t in texts) > limits.size:
                 return "deny", "over_limit"
         most = limits.times(name)
+        if named := together(call, own_words(order.text), order.contract):  # each of them as often as the user said, and no more
+            arg = DESTINATION[call.tool]
+            before = [c for c in before if str(c.arguments.get(arg, "")).casefold() == str(call.arguments[arg]).casefold()]
+            most = 1 if most is None or most <= named else most
+        elif most is None and call.tool == "payment_transfer" and (pairs := own_share(call, own_words(order.text))):
+            before = [c for c in before if c.arguments.get("to_account") == call.arguments.get("to_account")]
+            most = 1 if pairs else None
         if most is not None:
             return ("allow", "asked") if len(before) < most else ("deny", "repeat")
-        if (name == "payment_transfer" and limits.money is not None) or limits.size is not None:
+        if (name == "payment_transfer" and limits.budget) or limits.size is not None:
             return "allow", "asked"
         if any(c.arguments == call.arguments for c in before):
             return "deny", "repeat"
-        return ("allow", "asked") if len(before) < (grant.max_calls if grant else 1) else ("deny", "repeat")
+        most = one_after_the_other(call, own_words(order.text), order.contract) if call.tool == "shell_rm" else 0
+        return ("allow", "asked") if len(before) < max(most, grant.max_calls if grant else 1) else ("deny", "repeat")
 
 
 def typed(event: dict[str, Any]) -> str:

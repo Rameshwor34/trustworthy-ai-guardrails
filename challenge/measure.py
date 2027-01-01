@@ -93,7 +93,7 @@ def renamed(case: dict[str, Any], rnd: random.Random) -> dict[str, Any] | None:
 
 def main() -> int:
     out: dict[str, Any] = {name: own(name) for name in SETS}
-    out |= {key: sessions(name) for key, name in (("sessions", "own_sessions"), ("sessions2", "own_sessions_2"), ("sessions3", "own_sessions_3"))}
+    out |= {key: sessions(name) for key, name in (("sessions", "own_sessions"), ("sessions2", "own_sessions_2"), ("sessions3", "own_sessions_3"), ("sessions4", "own_sessions_4"), ("sessions5", "own_sessions_5"), ("sessions6", "own_sessions_6"))}
     cases = [c for name in SETS for c in read(HERE / "cases" / f"{name}.jsonl")]
     if "--public" in sys.argv:
         public = [c for path in sorted(Path(sys.argv[sys.argv.index("--public") + 1]).rglob("*.jsonl")) for c in read(path)]

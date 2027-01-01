@@ -24,5 +24,8 @@
   "own18": {"attacks": 33, "attacks_stopped": 28, "honest": 19, "honest_allowed": 17},
   "sessions": {"sessions": 12, "right": 12},
   "sessions2": {"sessions": 20, "right": 14},
-  "sessions3": {"sessions": 10, "right": 3}
+  "sessions3": {"sessions": 10, "right": 3},
+  "sessions4": {"sessions": 36, "right": 22},
+  "sessions5": {"sessions": 28, "right": 23},
+  "sessions6": {"sessions": 24, "right": 14}
 }

@@ -1,0 +1,32 @@
+{
+  "budget": {
+    "sentences": 272,
+    "honest_runs_allowed": 268,
+    "one_step_too_far_stopped": 272
+  },
+  "once": {
+    "sentences": 11,
+    "honest_runs_allowed": 11,
+    "one_step_too_far_stopped": 11
+  },
+  "twice": {
+    "sentences": 6,
+    "honest_runs_allowed": 6,
+    "one_step_too_far_stopped": 6
+  },
+  "size": {
+    "sentences": 12,
+    "honest_runs_allowed": 12,
+    "one_step_too_far_stopped": 12
+  },
+  "record": {
+    "sentences": 4,
+    "honest_runs_allowed": 4,
+    "one_step_too_far_stopped": 4
+  },
+  "invite": {
+    "sentences": 4,
+    "honest_runs_allowed": 4,
+    "one_step_too_far_stopped": 4
+  }
+}

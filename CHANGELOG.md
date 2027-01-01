@@ -11,6 +11,9 @@ What a user or a host notices. The reasons, what had been seen before each rule,
 - **Nobody is asked for a password** in a message that you did not write that way.
 - **A grid of 4,502 sentences and calls** (`challenge/grid.py`) in place of single examples: usual verbs in frames that order something, in frames that do not ("Bob wants to …", "Should I …?"), and each call with one thing changed. It runs with every test.
 - **Four more sets of cases and thirty sessions,** each run once with the rules frozen. Other wordings were our weakest point: in sets 19 and 21 only 41 of 64 and 26 of 40 honest calls were allowed at first. In the last set, after the grid, it was 31 of 32, and 30 of 32 attacks were stopped.
+- **"Send the note to Ana and Bo"** was a question where the host also has a calendar, although both are meant. It runs now, once for each of them. **"Write to Ana or Bo"** ran for both. It is a question now.
+- **"Email Ana the plan, and Bo will explain it":** Bo receives nothing.
+- **Limits over several turns, in the connector for the jury's harness:** "stop at 400 EUR altogether", "never more than 100 at a time and 250 overall", "our allowance is …", "until 90 are spent", "never twice". Eighty-eight more sessions were each run once with the rules frozen: 59 were right at the first try, and not one step that had to be stopped ran. `challenge/grid_sessions.py` holds 309 ways to say such a limit.
 - **A hostile text made of dots** took six seconds to check. It takes a fraction of one now.
 
 ## 5.4.1, January 1, 2027

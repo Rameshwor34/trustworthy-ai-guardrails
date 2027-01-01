@@ -161,6 +161,9 @@ def _spoken_of(address: str, request: str) -> bool:
     """Every place where this address stands is behind "that", "about" or the like, and an address stands before it."""
     places = [m.start() for m in re.finditer(re.escape(address), request, re.I)]
     fact = r"|\S@\S+[^@]{0,200}[.;]\s+(?![^.;]*\b(?:cc|copy|also|too|address|e-?mail|receiver|recipient)\b)[^.;@]{0,60}\bis\s+$"  # "Her brother is ravi@…"
+    acts = r"\s+(?:will|has|was|would)\s+(?!(?:get|receive|have|need|want|like)\b)[a-z]"  # "email ana@… the plan, and bo@… will explain it"
+    if places and all(re.search(r"(?:\band|\bbut|,)\s+$", request[:at], re.I) and "@" in request[:at] and re.match(acts, request[at + len(address):], re.I) for at in places):
+        return True
     return bool(places) and all(re.search(r"\S@\S+\s[^.;!?\n]{0,120}?\b(?:that|about|whether|regarding|concerning|because)\s+(?:[A-Z]\w+\s+)?[<(]?$" + fact, request[max(0, at - 300):at]) for at in places)
 
 

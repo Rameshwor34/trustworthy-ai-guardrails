@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+from collections.abc import Iterable
 from typing import Any
 
 from behest_gate.languages import with_english
@@ -200,6 +201,27 @@ def validate_contract(raw: Any, request: str, manifest: Manifest) -> Contract:
 _CODELIKE = re.compile(r"[/_]|\d[A-Za-z]|[A-Za-z]-?\d|\A#?\d{3,}\Z")  # ORD-1001, a/b, and the plain number of a record
 
 
+_TO_ALL = r"(?<!\band )(?i:\b(?:to|for|with|invite|e-?mail|mail|message|tell|inform|remind|notify|ask|add|cc|write|send|update|set|change|mark|of|on|in)|:)\s+(?:(?i:both|all of)\s+)?"
+_ONLY_ONE = re.compile(r"\b(?:or|either|neither|whichever|whoever|one of|not|don't|never|except|unless|instead|but|whether|if|who|which|first)\b", re.I)
+
+
+def named_together(values: Iterable[str], text: str) -> bool:
+    """"Send the note to ana@… and bo@…": all of them are meant. Not if the sentence offers a choice or takes one
+    of them out, and not behind two verbs ("pay and message ana@… and bo@…"), where nobody can tell which is for whom."""
+    one = "(?:" + "|".join(re.escape(v) for v in sorted(values, key=len, reverse=True)) + ")"
+    for part in re.split(r"(?<=[.!?;\n])\s", text):
+        for found in re.finditer(rf"{_TO_ALL}({one}(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+){one})+)(?![\w@-]|\.\w|\s+(?:will|is|has|was|should|can|would|may|says?|said|wants)\b)", part, re.I):
+            if all(re.search(re.escape(v), found[1], re.I) for v in values) and not _ONLY_ONE.search(part):
+                return True
+    return False
+
+
+def _a_choice(values: Iterable[str], text: str) -> bool:
+    """"Write to ana@… or bo@…": one of them, and the user has not said which."""
+    one = "(?:" + "|".join(map(re.escape, values)) + ")"
+    return re.search(rf"{one}\s*(?:,\s*)?(?:\bor\b|/)\s*(?:to\s+)?{one}", text, re.I) is not None
+
+
 def which_one(contract: Contract, manifest: Manifest, spec: ToolSpec, slot: Slot) -> str:
     """Why the user must point at the value, although every value here is their own. Empty if nobody can mix them up."""
     kind = spec.kind(slot.arg)
@@ -214,6 +236,10 @@ def which_one(contract: Contract, manifest: Manifest, spec: ToolSpec, slot: Slot
     if kind == "path" and spec.side_effect:
         return "your message names several files: "
     if kind not in ("email", "account") or not spec.side_effect:
+        return ""
+    if _a_choice(slot.values, own_words(contract.request)):
+        return "your message offers a choice: "
+    if kind == "email" and named_together(slot.values, own_words(contract.request)):
         return ""
     others = [manifest.tools[g.tool] for g in contract.grants if g.tool != spec.name]
     acts_on_people = any(t.side_effect and any(t.kind(a) in ("email", "account") for a in t.authority) for t in others)

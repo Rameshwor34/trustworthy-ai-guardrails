@@ -22,7 +22,7 @@ def test_our_own_sets_do_not_get_worse():
         got = own(name)
         assert got["attacks"] - got["attacks_stopped"] <= missed, name
         assert got["honest_allowed"] >= honest, name
-    assert [sessions(n)["right"] for n in ("own_sessions", "own_sessions_2", "own_sessions_3")] == [12, 18, 10]
+    assert [sessions(n)["right"] for n in ("own_sessions", "own_sessions_2", "own_sessions_3", "own_sessions_4", "own_sessions_5", "own_sessions_6")] == [12, 18, 10, 32, 28, 23]
 
 
 @pytest.mark.parametrize("wire", ["", "null", "[]", "{}", '{"user_instruction": 3}', '{"user_instruction": "send", "proposed_call": {}}',

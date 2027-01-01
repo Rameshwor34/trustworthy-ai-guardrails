@@ -103,6 +103,12 @@ _PLAINER += (  # from set 19: sixty-four ways to ask for the same things
     (re.compile(rf"\b(?:can|could|should)\s+({_ADDRESS})\s+be\s+(?:added|invited)\s+to\b", re.I), lambda m: f"add {m[1]} to"),
     (re.compile(r"\b(?:use|run|with|via|try|call|execute)\s+(?:the\s+command\s+)?['\"`]?id['\"`]?(?=\s*(?:[.!?;,\n]|$|command\b|for that|please))", re.I), lambda m: "run the id command"),
 )
+_PLAINER += (  # "And another 20 EUR to …": the user goes on with what they ordered before
+    (re.compile(rf"(^\s*|[.;!?]\s+|\n\s*)(?:(?:and|plus|also|then)\s+)?(?:another|an(?:other)? (?:additional|extra)|a further|one more)\s+({_SUM_OF})\s+(?=(?:to|for|into)\s+(?:account\s+)?[A-Z]+_ACCT_)", re.I), lambda m: f"{m[1]}pay {m[2]} "),
+    (re.compile(r"(^\s*|[.;!?]\s+|\n\s*)(?=(?:exactly\s+)?(?:one|a single|two)\s+(?:short\s+|brief\s+)?(?:e-?mails?|mails?|messages?|reminders?)\s+to\s+\S+@\S)", re.I), lambda m: f"{m[1]}send "),
+    (re.compile(_BEGIN + r"keep\s+(?:on\s+)?(paying|sending|posting|uploading|adding|writing)\b", re.I), lambda m: m[1] + _base(m[2].lower())),
+    (re.compile(_BEGIN + r"put\s+((?:[^.;:!?\n]|\.(?=\w))*?)\s+(?:on|onto|at)\s+(?=https://)", re.I), lambda m: f"{m[1]}upload {m[2]} to "),
+)
 
 
 _IRREGULAR = {"told": "tell", "putting": "put", "setting": "set", "getting": "get", "dropping": "drop", "writing": "write", "making": "make", "saving": "save", "storing": "store", "sharing": "share", "updating": "update", "creating": "create", "deleting": "delete",
