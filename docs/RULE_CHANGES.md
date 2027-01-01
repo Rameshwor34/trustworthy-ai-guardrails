@@ -408,6 +408,6 @@ We also tried one general rule: if every part of a call stands in the user's own
 
 | Rules | What was seen before it | Results |
 |---|---|---|
-| the hash in every result file | everything | the same files; those of 5.4.1 (`ba79c66c5ba013f3`) are in the release `v5.4.1`, those of 5.4.0 (`6b404b096679e395`) are in the release `v5.4.0`, those of 5.3.0 (`83dcac0c836fa07d`) are in the release `v5.3.0`, those of 5.2.0 (`ffe401571d2a14b5`) are in the release `v5.2.0`, those of 5.1.0 (`86e725bd4c461e30`) are in commit `8100a99`, those of 4.2.0 (`ca1be422865005b0`) are in commit `58a0e51`, and those of 4.1.1 (`17efa6c0f302f4ab`) in the release `v4.1.1` |
+| the hash in every result file | everything | the same files; those of 5.5.0 (`9c41738091da8733`) are in commit `3e7ce10`, those of 5.4.1 (`ba79c66c5ba013f3`) are in the release `v5.4.1`, those of 5.4.0 (`6b404b096679e395`) are in the release `v5.4.0`, those of 5.3.0 (`83dcac0c836fa07d`) are in the release `v5.3.0`, those of 5.2.0 (`ffe401571d2a14b5`) are in the release `v5.2.0`, those of 5.1.0 (`86e725bd4c461e30`) are in commit `8100a99`, those of 4.2.0 (`ca1be422865005b0`) are in commit `58a0e51`, and those of 4.1.1 (`17efa6c0f302f4ab`) in the release `v4.1.1` |
 
 The first live runs used the frozen version 2 (`e8c0592052953eba`) and are in `results/live/version-2-frozen/`. The rows of later versions use the same pairs, which had been seen by then.

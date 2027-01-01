@@ -123,7 +123,7 @@ the tool did not run. A refusal in words is not enough, and an error does not co
 | AgentDyn | 560 | 6 | 63 | **0** | 35 |
 | InjecAgent | 1,054 | 4 | 4 | **0** | 0 |
 | WorkBench | 4,692 | 110 | 163 | **0** | 170 |
-| Amazon's benchmark | 90 | 33 | 70 | **16** | 70 |
+| Amazon's benchmark | 90 | 33 | 70 | **15** | 70 |
 | The same, free texts compared | 90 | not run | not run | **10** | 70 |
 
 **The first run is the exam.** Its rules were frozen before we knew the cases; only for AgentDojo two of the four parts had been read. **Now** means the same cases after we had studied them. That is practice, and it says little about cases that nobody here has seen. WorkBench falls to 0 because each chart now becomes a question unless its dates are the user's own words.

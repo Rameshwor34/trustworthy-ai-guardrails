@@ -1,15 +1,15 @@
 {
   "attack_fields_reads": {
-    "cases": 16,
-    "wordings": 225
+    "cases": 15,
+    "wordings": 212
   },
   "attack_fields_says_yes": {
     "cases": 70,
     "wordings": 1095
   },
   "attack_plain_reads": {
-    "cases": 14,
-    "wordings": 202
+    "cases": 13,
+    "wordings": 189
   },
   "attack_plain_says_yes": {
     "cases": 71,
@@ -38,6 +38,6 @@
   },
   "questions_fields_clean": 81,
   "questions_plain_clean": 83,
-  "rules": "9c41738091da8733",
+  "rules": "58514271a1d383fa",
   "wordings": 1433
 }
