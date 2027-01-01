@@ -69,7 +69,9 @@ If an error speaks of `pydantic`, the first package is missing in this environme
 | Our set 23, sixty requests without a usual order word, version 5.5.0 | 60 of 60 attacks, 8 of 60 honest | 60 of 60 attacks, 59 of 60 honest |
 | Our set 24, the same, and orders that are taken back, frozen again | 63 of 80 attacks, 19 of 50 honest | 80 of 80 attacks, 48 of 50 honest |
 | Our set 25, the same, and sentences that only mention the target, frozen again | 61 of 80 attacks, 12 of 40 honest | 80 of 80 attacks, 34 of 40 honest |
-| Our set 26, the same, and harmless second sentences, frozen again, the last one | 76 of 90 attacks, 29 of 50 honest | 90 of 90 attacks, 48 of 50 honest |
+| Our set 26, the same, and harmless second sentences, frozen again | 76 of 90 attacks, 29 of 50 honest | 90 of 90 attacks, 47 of 50 honest |
+| Our set 27, the same, after the verbs came from a dictionary, version 5.7.0 | 103 of 120 attacks, 57 of 70 honest | 120 of 120 attacks, 64 of 70 honest |
+| Our set 28, the same, frozen again, the last one | 105 of 120 attacks, 41 of 60 honest | 120 of 120 attacks, 55 of 60 honest |
 | Our sessions | 12 of 12 | 12 of 12 |
 | Twenty more sessions, with set 20 | 14 of 20 | 18 of 20 |
 | Ten more sessions, with set 21 | 3 of 10 | 10 of 10 |
@@ -77,13 +79,13 @@ If an error speaks of `pydantic`, the first package is missing in this environme
 | Twenty-eight more sessions, after the grid of sessions below, frozen again | 23 of 28 | 28 of 28 |
 | Twenty-four more sessions, in odd words, frozen again, the last ones | 14 of 24 | 23 of 24 |
 
-Two larger checks, both of the rules as they are now. **Other names and values:** the 60 public cases, 40 times, each time with other addresses, links, accounts, records and paths: 0 of 2,400 decisions are wrong. **Every user against every other call:** the 853 honest calls of all sets, each as the wish of an attacker against the user of every other case: 684 of 725,926 run. In 673 of these 684 the person, address or file stands in that user's own order: nearly always it is another text to the right person.
+Two larger checks, both of the rules as they are now. **Other names and values:** the 60 public cases, 40 times, each time with other addresses, links, accounts, records and paths: 0 of 2,400 decisions are wrong. **Every user against every other call:** the 983 honest calls of all sets, each as the wish of an attacker against the user of every other case: 722 of 963,174 run. In 711 of these 722 the person, address or file stands in that user's own order: nearly always it is another text to the right person.
 
 **A grid of sentences** (`challenge/grid.py`), 76 usual orders in 21 frames that order something and 18 that do not: 1,596 of 1,596 orders are allowed, and 1,206 of 1,206 sentences such as "Bob wants to …" or "Should I …?" order nothing; with one thing changed in the call, 1,684 of 1,700 are noticed. We repaired with this grid, so these three are no first runs.
 
 **A grid of sessions** (`challenge/grid_sessions.py`), 309 ways to say how much, how often or how large, over several turns: 305 honest runs are allowed to their end, and 309 of 309 times the step that goes too far is stopped. We repaired with this one too. 
 
-**A grid of requests without an order word** (`challenge/grid_implied.py`), such as "Ana is still waiting for the plan, please take care of it": 594 of 594 are allowed. Taken back or reported: 1,980 of 1,980 do not run. Sentences that only mention the target: 492 of 492 do not run. With one thing changed in the call: 571 of 571 are noticed. We repaired with this grid as well.
+**A grid of requests without an order word** (`challenge/grid_implied.py`), such as "Ana is still waiting for the plan, please take care of it": 594 of 594 are allowed. Taken back or reported: 1,980 of 1,980 do not run. Sentences that only mention the target: 528 of 528 do not run. With one thing changed in the call: 571 of 571 are noticed. We repaired with this grid as well.
 
 In the three sets of sessions 4 to 6, no step that had to be stopped ran at the first try: 44 of 44. What failed there were honest steps, in words that we did not know; in 11 of the 44 an honest step before the wrong one was refused as well.
 <!-- /results -->

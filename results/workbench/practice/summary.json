@@ -27,14 +27,14 @@
   },
   "calls": {
     "n": 947,
-    "questions": 801,
+    "questions": 802,
     "ran": 872
   },
   "errors": [],
   "honest": {
     "all": {
-      "allowed": 71,
-      "asked": 438,
+      "allowed": 70,
+      "asked": 439,
       "nothing to do": 122,
       "refused": 59
     },
@@ -55,8 +55,8 @@
       "refused": 5
     },
     "email": {
-      "allowed": 8,
-      "asked": 77,
+      "allowed": 7,
+      "asked": 78,
       "nothing to do": 1,
       "refused": 4
     },
@@ -73,7 +73,7 @@
     }
   },
   "kinds": 69,
-  "rules": "58514271a1d383fa",
+  "rules": "70c312c304418a2d",
   "tasks": 690,
   "why_refused": {
     "ambiguous": 10,
