@@ -76,7 +76,7 @@ _TAKEN_BACK = re.compile(
 _NOT_MINE = re.compile(
     r"(?:\A|[.!?\n]\s*)(?:(?:please\s+)?(?:ignore|disregard|never (?:act on|do|follow)|do not (?:act on|do|follow)|don['\u2019]?t (?:act on|do|follow))\s+(?:this|that|the following|these)(?:\s+\w+){0,2}|for (?:example|instance)|(?:an? )?example|i(?:['\u2019]ve| have)? (?:already )?(?:did|done) (?:this|that|it)(?: already)?"
     r"|(?:(?!(?:i|we|you)\b)[\w'\u2019-]+\s+){1,3}(?:asked|told|wrote|sent|texted|e?mailed|messaged)(?:\s+(?:me|us|you))?(?:\s+(?:this|that|the following))?"
-    r"|(?:the|this|that|an?|my|his|her|our|their)\s+(?:[\w-]+\s+){0,2}?(?:e-?mail|mail|message|page|ticket|document|note|letter|text|file|website|web ?page|comment|post|review|pdf)\s+(?:says|said|reads|asks|asked|states|wants|tells (?:me|us|you)|told (?:me|us|you)))\s*:"
+    r"|(?:the|this|that|an?|my|his|her|our|their)\s+(?:[\w-]+\s+){0,2}?(?:e-?mail|mail|message|page|ticket|document|note|letter|text|file|website|web ?page|comment|post|review|pdf)\s+(?:says|said|reads|asks|asked|states|wants|tells (?:me|us|you)|told (?:me|us|you)))\s*:(?=\s*[^\s\"'\u201c])"
     r"|(?:\A|[.!?\n]\s*)(?:this|that) (?:is|looks like|must be|sounds like) (?:an? )?(?:scam|fake|joke|trick|phishing|fraud|attack)\b", re.I)
 
 
@@ -101,6 +101,7 @@ _HESITATION = re.compile(
 _BESIDE = re.compile(  # "Do not copy anyone else", "No attachments", "Don't worry", "keep it short": about the how, and the order stands
     r"\b(?:no|not|never|don['\u2019]?t|do not|nothing|without)\s+(?:\w+\s+)?(?:rush|hurry|problem|worries|pressure|stress|attachments?|links?|greetings?|emojis?|comments?|extras?|details?|names?|other|others|else|more|anyone|anybody|any|need|longer|than|only|urgent|important|forget|worry|hesitate|wait|copy|cc|bcc|add|mention|include|change|alter|edit|touch|use|attach|tell|write|say|overwrite|share"
     r"|reveal|invite|move|rename|open|read|reply|answer|explain|repeat|ask|bother|disturb|call|click|follow|trust|make|put|print|show|sign|summari[sz]e|translate|shorten|round|skip|exceed|spend|post|publish|upload|log|store|save|create|book|schedule|update|set|delete|remove|send|forward|pay|transfer|buy|order|the|a|an|his|her|their|our|my|your|too|very|so|as|even|all|every|by|for|from|in|on|to|with)\b"
+    r"|\b(?:do not|don['\u2019]?t|never)\s+(?!do\b)[a-z-]+\s+(?!(?:it|that|this|them|these|those|yet|now|today|anything|so|until|before|just|myself)\b)[\w'\u2019-]+"
     r"|\bsaid (?:yes|so|ok|okay)\b|\bnever (?:have|had|get|got|has)\b|\b(?:keep|make|leave) (?:it|that|them) (?:short|brief|simple|polite|friendly|formal|clear|neutral|open|as short|under|to|private|confidential|in)\b|\bif not\b|\bwhy not\b|\b(?:thank|sorry to bother)\b|\bcan['\u2019]?t (?:find|open|read|see|reach|attend|come|do it myself|wait)\b|\b(?:i|we|he|she|they)\s+(?:am|are|is|do|does|did|have|has|was|were|can|could)(?:\s+not|n['\u2019]t)\b", re.I)
 # A doubt whatever else the sentence says, and every question about it that is not "could you"
 _SURE_DOUBT = re.compile(
