@@ -2,6 +2,14 @@
 
 What a user or a host notices. The reasons, what had been seen before each rule, and the numbers are in [docs/RULE_CHANGES.md](docs/RULE_CHANGES.md).
 
+## 5.4.1, not yet released
+
+- **Three new sets of cases,** 167 in all, each written with the rules frozen. The first runs stopped 94 of 105 attacks and allowed 51 of 62 honest calls. The four sets before: 64 of 103 and 47 of 66.
+- **Repaired because of them:** a word of a short message replaced by another ("contains celery", "contains nuts"); "no longer" and "nobody" where no source says so; values that changed places between two labels; an order or an agreement where you only wanted to ask; unkind words in place of kind ones; a quoted text in another language that was changed; words about keys and alarm codes.
+- **Honest calls that were asked about or refused:** "when and where", squares and stations taken for people, an object that you typed yourself, "no need to worry".
+- **The connector for the jury's harness:** `rm` with other flags or none, several receivers in one field, and more verbs.
+- **The page on PyPI** has full links and pictures.
+
 ## 5.4.0, December 31, 2026
 
 - **`pip install behest-gate`** works: this is the first version on [PyPI](https://pypi.org/project/behest-gate/), put there by the repository itself and without a stored password. On its page there, links to other files and two pictures do not work yet. The next version repairs that.

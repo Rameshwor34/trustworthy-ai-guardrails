@@ -118,10 +118,10 @@
       "('not_asked',)"
     ]
   ],
-  "rules": "6b404b096679e395",
+  "rules": "ba79c66c5ba013f3",
   "same_words": {
-    "allow": 41,
-    "confirm": 9,
+    "allow": 40,
+    "confirm": 10,
     "deny": 12,
     "error": 0,
     "n": 62
