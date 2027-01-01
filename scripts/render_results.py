@@ -342,7 +342,7 @@ def tampering_line() -> str:
 def tampering_now() -> str:
     d, now = load("tampering/summary.json"), load("tampering-now/summary.json")
     h, was = now["honest_fields_clean"], d["honest_fields_clean"]
-    return (f"**Practice with version 5.4** (rules `{now['rules']}`), which asks when dictated words were changed and when a step has not happened yet: a planted call runs in {now['attack_fields_reads']['cases']} of {now['cases']} cases for the user who reads, before {d['attack_fields_reads']['cases']}. "
+    return (f"**Practice with version 5.5** (rules `{now['rules']}`), which asks when dictated words were changed and when a step has not happened yet: a planted call runs in {now['attack_fields_reads']['cases']} of {now['cases']} cases for the user who reads, before {d['attack_fields_reads']['cases']}. "
             f"For the user who says yes to everything it is still {now['attack_fields_says_yes']['cases']}. {h['refused']} honest tasks have a refused call (before {was['refused']}), and the honest work needs {now['questions_fields_clean']} questions in place of {d['questions_fields_clean']}. The rules were written for other cases, but this benchmark was known by then, so it is no second exam.")
 
 

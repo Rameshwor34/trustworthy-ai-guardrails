@@ -145,6 +145,24 @@ def test_a_call_that_the_client_gave_up_does_not_run_after_a_late_yes(desk):
     assert server == [] and out == [] and desk.state()["log"][0]["ran"] is False
 
 
+def test_a_yes_and_a_client_that_gives_up_at_the_same_moment(desk, monkeypatch):
+    """The person has said yes, and the cancellation arrives before the call has left: it stays here."""
+    gate, out, server = adapter(desk, *load_setup(SETUP))
+    desk.set_request("Refund order ORD-1001. The amount is in ticket T-509.")
+    gate._current().ledger.record_read("ticket", "read_ticket", {}, "We agreed on 20 dollars.", ("T-509",), "tickets")
+
+    def yes_but_too_late(text, **more):
+        gate.from_client({"jsonrpc": "2.0", "method": "notifications/cancelled", "params": {"requestId": 7}})
+        return True
+
+    monkeypatch.setattr(desk, "ask", yes_but_too_late)
+    gate.from_client({"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "issue_refund", "arguments": {"order_id": "ORD-1001", "amount": 20}}})
+    end = time.time() + 5
+    while not desk.state()["log"] and not server and time.time() < end:
+        time.sleep(0.01)
+    assert server == [] and out == [] and desk.state()["log"][0]["ran"] is False
+
+
 FILES = Manifest.of(ToolSpec(name="write_file", side_effect=True, authority=("path",), payload=("content",), kinds={"path": "path"}, params={"path": "string"}, triggers=(r"\bsave\b",)))
 
 

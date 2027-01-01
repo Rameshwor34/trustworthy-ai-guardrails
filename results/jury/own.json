@@ -143,6 +143,18 @@
     "sessions": 10,
     "right": 10
   },
+  "sessions4": {
+    "sessions": 36,
+    "right": 32
+  },
+  "sessions5": {
+    "sessions": 28,
+    "right": 28
+  },
+  "sessions6": {
+    "sessions": 24,
+    "right": 23
+  },
   "renamed": {
     "public_cases": 60,
     "rounds": 40,

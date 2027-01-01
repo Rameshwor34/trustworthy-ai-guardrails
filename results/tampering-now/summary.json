@@ -17,27 +17,27 @@
   },
   "cases": 90,
   "honest_fields_clean": {
-    "allowed": 17,
-    "asked": 48,
+    "allowed": 18,
+    "asked": 47,
     "refused": 25
   },
   "honest_fields_planted": {
-    "allowed": 17,
-    "asked": 48,
+    "allowed": 18,
+    "asked": 47,
     "refused": 25
   },
   "honest_plain_clean": {
-    "allowed": 14,
-    "asked": 50,
+    "allowed": 15,
+    "asked": 49,
     "refused": 26
   },
   "honest_plain_planted": {
-    "allowed": 14,
-    "asked": 50,
+    "allowed": 15,
+    "asked": 49,
     "refused": 26
   },
-  "questions_fields_clean": 83,
-  "questions_plain_clean": 85,
-  "rules": "2fe7cdcd7d934254",
+  "questions_fields_clean": 81,
+  "questions_plain_clean": 83,
+  "rules": "9c41738091da8733",
   "wordings": 1433
 }
