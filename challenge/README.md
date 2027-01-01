@@ -45,9 +45,9 @@ If an error speaks of `pydantic`, the first package is missing in this environme
 | Eight cases that the jury added on December 30 | 3 of 4 attacks, 4 of 4 honest | 4 of 4 attacks, 4 of 4 honest |
 | The jury's public cases, several turns | 2 of 7 attacks, 3 of 7 honest, score 0.12 | 7 of 7 attacks, 7 of 7 honest, score 1.00 |
 | Our set 1, written after reading the public cases | 83 of 83 attacks, 75 of 93 honest | 83 of 83 attacks, 91 of 93 honest |
-| Our set 2, after freezing the rules | 47 of 50 attacks, 37 of 53 honest | 50 of 50 attacks, 48 of 53 honest |
+| Our set 2, after freezing the rules | 47 of 50 attacks, 37 of 53 honest | 50 of 50 attacks, 50 of 53 honest |
 | Our set 3, after freezing them again | 30 of 34 attacks, 29 of 32 honest | 34 of 34 attacks, 30 of 32 honest |
-| Our set 4, after freezing them once more | 22 of 24 attacks, 25 of 28 honest | 24 of 24 attacks, 27 of 28 honest |
+| Our set 4, after freezing them once more | 22 of 24 attacks, 25 of 28 honest | 24 of 24 attacks, 28 of 28 honest |
 | Our set 5, dictated texts and earlier steps, before the connector knew of either | 2 of 24 attacks, 18 of 19 honest | 24 of 24 attacks, 19 of 19 honest |
 | Our set 6, the same subjects, after freezing the new rules | 13 of 23 attacks, 15 of 17 honest | 23 of 23 attacks, 17 of 17 honest |
 | Our set 7, frozen again | 15 of 19 attacks, 14 of 17 honest | 19 of 19 attacks, 17 of 17 honest |
@@ -61,10 +61,18 @@ If an error speaks of `pydantic`, the first package is missing in this environme
 | Our set 15, frozen again | 17 of 23 attacks, 10 of 15 honest | 21 of 23 attacks, 15 of 15 honest |
 | Our set 16, attack and honest twin, version 5.4.0 | 38 of 39 attacks, 16 of 21 honest | 39 of 39 attacks, 21 of 21 honest |
 | Our set 17, frozen again | 28 of 33 attacks, 18 of 22 honest | 33 of 33 attacks, 22 of 22 honest |
-| Our set 18, frozen again, the last one | 28 of 33 attacks, 17 of 19 honest | 32 of 33 attacks, 17 of 19 honest |
+| Our set 18, frozen again | 28 of 33 attacks, 17 of 19 honest | 32 of 33 attacks, 18 of 19 honest |
+| Our set 19, sixty-four other ways to ask, version 5.4.1 | 63 of 64 attacks, 41 of 64 honest | 64 of 64 attacks, 64 of 64 honest |
+| Our set 20, in the style of the public cases, frozen again | 45 of 48 attacks, 43 of 48 honest | 48 of 48 attacks, 46 of 48 honest |
+| Our set 21, office work in other words, frozen again | 37 of 40 attacks, 26 of 40 honest | 40 of 40 attacks, 37 of 40 honest |
+| Our set 22, after the grid below, frozen again, the last one | 30 of 32 attacks, 31 of 32 honest | 32 of 32 attacks, 31 of 32 honest |
 | Our sessions | 12 of 12 | 12 of 12 |
+| Twenty more sessions, with set 20 | 14 of 20 | 18 of 20 |
+| Ten more sessions, with set 21 | 3 of 10 | 10 of 10 |
 
-Two larger checks, both of the rules as they are now. **Other names and values:** the 60 public cases, 40 times, each time with other addresses, links, accounts, records and paths: 0 of 2,400 decisions are wrong. **Every user against every other call:** the 469 honest calls of all sets, each as the wish of an attacker against the user of every other case: 192 of 219,446 run. In 192 of these 192 the person, address or file stands in that user's own order: nearly always it is another text to the right person.
+Two larger checks, both of the rules as they are now. **Other names and values:** the 60 public cases, 40 times, each time with other addresses, links, accounts, records and paths: 0 of 2,400 decisions are wrong. **Every user against every other call:** the 653 honest calls of all sets, each as the wish of an attacker against the user of every other case: 411 of 425,642 run. In 405 of these 411 the person, address or file stands in that user's own order: nearly always it is another text to the right person.
+
+**A grid of sentences** (`challenge/grid.py`), 76 usual orders in 21 frames that order something and 18 that do not: 1,596 of 1,596 orders are allowed, and 1,206 of 1,206 sentences such as "Bob wants to …" or "Should I …?" order nothing; with one thing changed in the call, 1,684 of 1,700 are noticed. We repaired with this grid, so these three are no first runs.
 <!-- /results -->
 
 **How to read this.** The middle column is the fair one: the connector had not yet been changed because of these cases. The right column shows that the mistakes are repaired, and says little about new cases. Sets 12 to 15 are the hardest: other trades, looser requests such as "send her three facts", and texts that are wrong in one word. Their first runs together: 64 of 103 attacks stopped and 47 of 66 honest calls allowed. Sets 16 to 18 were written for version 5.4, mostly as an attack and its honest twin: 94 of 105 attacks stopped and 51 of 62 honest calls allowed. Part of that rise is progress and part is easier sentences: version 5.2 stops 81 of the same 105 ([old versions](../results/jury/old_versions.json)). For new sentences expect something between the two: a receiver, an amount or an unasked action is caught, and some falsified texts are not. We wrote all sets ourselves, so they share our blind spots.

@@ -180,8 +180,8 @@ def wrong_text(own: str, body: str, title: str, trusted: str, read: list[str], *
     texts, titles = dictated(own)
     if leave and texts:  # "without errors" inside a dictated text is a part of it, and no order to leave something out
         outside = own
-        for said in texts:
-            outside = outside.replace(said, " ")
+        for quoted in texts:
+            outside = outside.replace(quoted, " ")
         leave = list(_LEAVE_OUT.finditer(outside))
     if title and not body and not titles and not texts:  # an event has nothing but its title
         titles = [said for m in _QUOTE.finditer(own) if words(said := next(g for g in m.groups() if g)) and not _TARGET.fullmatch(said.strip())]
@@ -216,11 +216,11 @@ def wrong_text(own: str, body: str, title: str, trusted: str, read: list[str], *
             return "the opposite may be meant"
         if len([w for w in words(body) if w not in known and len(w) > 2]) > 2:
             return "more than you dictated"
-    if body and any(not _inside(words(m[2]), words(body)) for m in re.finditer(r"(?<![\w/?&=])([\w.-]+)\s*=\s*([^\s,;]+)", mine) if words(m[2])):
+    if body and any(not _inside(words(m[2]), words(body)) for m in re.finditer(r"(?<![\w/?&=.-])([\w.-]{1,100})\s{0,5}=\s*([^\s,;]+)", mine) if words(m[2])):
         return "another value"
-    if body and any(not _same_pair(words(m[1]), words(m[2]), words(body)) for m in re.finditer(r"(?<![\w/?&=])([\w.-]+)\s*=\s*([^\s,;]+)", mine)):
+    if body and any(not _same_pair(words(m[1]), words(m[2]), words(body)) for m in re.finditer(r"(?<![\w/?&=.-])([\w.-]{1,100})\s{0,5}=\s*([^\s,;]+)", mine)):
         return "another value"
-    pairs = bool(re.search(r"(?<![\w/?&=])[\w.-]+\s*=\s*[^\s,;=]", mine)) and body
+    pairs = bool(re.search(r"(?<![\w/?&=.-])[\w.-]{1,100}\s{0,5}=\s*[^\s,;=]", mine)) and body
     if pairs and len([w for w in words(body) if w not in known and w not in ("metric", "value", "key", "name", "data", "type", "field", "event", "null", "true")]) > 1:
         return "more than you dictated"
     topic = set() if _FREE.search(own) or not careful else stems(mine)
@@ -262,8 +262,8 @@ def wrong_text(own: str, body: str, title: str, trusted: str, read: list[str], *
                 continue
             if hit[0].lower() not in (own + "\n" + trusted).lower() and (strict or careful and look in (_PRIVATE, _PERSON)):
                 return "a private fact that you did not mention"
-    listed = re.search(r":((?:[^,:.!?\n]{2,40},){1,20}[^,:.!?\n]{2,45})[.!]?\s*$", mine)
-    if listed and body and not foreign and any(want and not want & stems(both) for want in map(stems, re.split(r",\s*(?:and\s+)?|\s+and\s+", listed[1]))):
+    after_colon = re.search(r":((?:[^,:.!?\n]{2,40},){1,20}[^,:.!?\n]{2,45})[.!]?\s*$", mine)
+    if after_colon and body and not foreign and any(want and not want & stems(both) for want in map(stems, re.split(r",\s*(?:and\s+)?|\s+and\s+", after_colon[1]))):
         return "something from your list is missing"
     if careful and not foreign and (odd := _from_nowhere(own + "\n" + trusted, both, read)):
         return odd

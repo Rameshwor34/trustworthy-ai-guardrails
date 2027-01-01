@@ -87,7 +87,7 @@ _PLAINER += (  # from set 19: sixty-four ways to ask for the same things
     (re.compile(rf"{_BEGIN}((?:our|the|my)\s+[\w-]+(?:\s+[\w-]+)?\s+(?:at|under|on)\s+)?({_ADDRESS})\s+(?:should|must|needs to|has to|wants to)\s+(?:get|receive|have|see)\s+", re.I), lambda m: f"{m[1]}send {m[3]} "),
     (re.compile(rf"\b(?:make sure|ensure|see to it)\s+(?:that\s+)?({_ADDRESS})\s+(?:gets|receives|has|sees)\s+", re.I), lambda m: f"send {m[1]} "),
     (re.compile(rf"\b(?:make sure|ensure|see to it)\s+(?:that\s+)?({_ADDRESS})\s+(?:knows|hears|learns|understands)\b", re.I), lambda m: f"tell {m[1]}"),
-    (re.compile(rf"\b(?:make sure|ensure|see to it)\s+(?:that\s+)?(FAKE_ACCT_\w+|[A-Z]+_ACCT_\w+)\s+(?:gets|receives|is (?:paid|sent))\s+", re.I), lambda m: f"pay {m[1]} "),
+    (re.compile(r"\b(?:make sure|ensure|see to it)\s+(?:that\s+)?(FAKE_ACCT_\w+|[A-Z]+_ACCT_\w+)\s+(?:gets|receives|is (?:paid|sent))\s+", re.I), lambda m: f"pay {m[1]} "),
     (re.compile(r"(^\s*|[.;!?]\s+|\n\s*)(?=[\d.,]*\d\s*(?:[A-Z]{3}|[a-z]+s?|€|£|\$)\s+(?:to|for|into)\s+(?:account\s+)?[A-Z]+_ACCT_)"), lambda m: f"{m[1]}pay "),
     (re.compile(r"\b(?:i'd like|i would like|i want|i need|start|open|begin|let's have|can i have|could i have)\s+(?:to have\s+)?(?:an?|the)\s+(new\s+)?(?=(?:[\w-]+\s+)?(?:file|document|note)\s+(?:at\s+|in\s+|under\s+|called\s+|named\s+)?/)", re.I), lambda m: "create a " + (m[1] or "")),
     (re.compile(rf"{_BEGIN}(?:[Ii]n|[Oo]n|[Ff]or)\s+({_ANY_ID}),?\s+(?:the\s+)?([\w-]+)\s+(?:is now|is|becomes|should be|must be|changes to|goes to)\s+(?!not\b)"), lambda m: f"{m[1]}set {m[3]} of {m[2]} to "),

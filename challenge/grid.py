@@ -97,7 +97,7 @@ def changed(call: Any) -> Any:
 
 
 def changes(frames: tuple[str, ...]) -> Any:
-    for verb, said, event in rows(frames):
+    for _, said, event in rows(frames):
         call = event["proposed_call"]
         for what, (tool, args) in changed((call["tool"], call["args"])):
             if args != call["args"]:

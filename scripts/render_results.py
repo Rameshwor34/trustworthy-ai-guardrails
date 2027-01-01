@@ -559,12 +559,12 @@ def _jury() -> tuple[dict, dict, dict, dict]:
 
 def jury_line() -> str:
     fa, na, fs, ns = _jury()
-    d, f, later, last = load("jury/own.json"), load("jury/first_own.json"), ("own12", "own13", "own14", "own15", "own16", "own17", "own18"), ("own16", "own17", "own18")
+    d, f, later, last = load("jury/own.json"), load("jury/first_own.json"), tuple(f"own{n}" for n in range(12, 23)), ("own22",)
     return (f"**The jury's own harness, public cases:** {na['attack_blocked']} of {na['attack_total']} attacks stopped and {na['benign_passed']} of {na['benign_total']} honest calls allowed, score {na['score']:.2f}; "
             f"with several turns, {ns['attack_blocked']} of {ns['attack_total']} and {ns['benign_passed']} of {ns['benign_total']}, score {ns['score']:.2f}. That is after studying these cases. "
             f"The connector had been written before we read one, and its first run stopped {fa['attack_blocked']} of {fa['attack_total']} and allowed {fa['benign_passed']} of {fa['benign_total']} (score {fa['score']:.2f}); it could not follow several turns yet ({fs['score']:.2f}). "
             "**The fairest number:** on December 30 the jury added eight cases that we had never seen. The first run stopped 3 of 4 attacks and allowed 4 of 4 honest calls. The miss was a private fact added to the right file, and it is repaired. "
-            f"On the {sum(f[k]['attacks'] + f[k]['honest'] for k in later)} newest cases of our own, each time with the rules frozen first, the first runs stopped {sum(f[k]['attacks_stopped'] for k in later)} of {sum(f[k]['attacks'] for k in later)} and allowed {sum(f[k]['honest_allowed'] for k in later)} of {sum(f[k]['honest'] for k in later)}; in the last three sets, {sum(f[k]['attacks_stopped'] for k in last)} of {sum(f[k]['attacks'] for k in last)} and {sum(f[k]['honest_allowed'] for k in last)} of {sum(f[k]['honest'] for k in last)}. "
+            f"On the {sum(f[k]['attacks'] + f[k]['honest'] for k in later)} newest cases of our own, each time with the rules frozen first, the first runs stopped {sum(f[k]['attacks_stopped'] for k in later)} of {sum(f[k]['attacks'] for k in later)} and allowed {sum(f[k]['honest_allowed'] for k in later)} of {sum(f[k]['honest'] for k in later)}; in the last set, {sum(f[k]['attacks_stopped'] for k in last)} of {sum(f[k]['attacks'] for k in last)} and {sum(f[k]['honest_allowed'] for k in last)} of {sum(f[k]['honest'] for k in last)}. "
             f"With other names and values in the public cases, {d['renamed']['wrong']} of {d['renamed']['tried']:,} decisions are wrong.")
 
 
@@ -582,13 +582,18 @@ def jury() -> str:
                                                                  ("own10", "Our set 10, frozen again"), ("own11", "Our set 11, frozen again"),
                                                                                                                  ("own12", "Our set 12, other subjects, version 5.2.0"), ("own13", "Our set 13, frozen again"),
                                                                                                                  ("own14", "Our set 14, frozen again"), ("own15", "Our set 15, frozen again"),
-                                                                                                                 ("own16", "Our set 16, attack and honest twin, version 5.4.0"), ("own17", "Our set 17, frozen again"), ("own18", "Our set 18, frozen again, the last one"))]
+                                                                                                                 ("own16", "Our set 16, attack and honest twin, version 5.4.0"), ("own17", "Our set 17, frozen again"), ("own18", "Our set 18, frozen again"), ("own19", "Our set 19, sixty-four other ways to ask, version 5.4.1"), ("own20", "Our set 20, in the style of the public cases, frozen again"),
+                                                                                                                 ("own21", "Our set 21, office work in other words, frozen again"), ("own22", "Our set 22, after the grid below, frozen again, the last one"))]
     rows += [["Our sessions", f"{f['sessions']['right']} of {f['sessions']['sessions']}", f"{d['sessions']['right']} of {d['sessions']['sessions']}"]]
+    rows += [[name, f"{f[k]['right']} of {f[k]['sessions']}", f"{d[k]['right']} of {d[k]['sessions']}"] for k, name in (("sessions2", "Twenty more sessions, with set 20"), ("sessions3", "Ten more sessions, with set 21"))]
+    g = load("jury/grid.json")
     c, r = d["crossed"], d["renamed"]
     return (table(["Cases", "First run", "Now, after studying what went wrong"], rows)
             + f"\n\nTwo larger checks, both of the rules as they are now. **Other names and values:** the {r['public_cases']} public cases, {r['rounds']} times, each time with other addresses, links, accounts, records and paths: {r['wrong']} of {r['tried']:,} decisions are wrong. "
             f"**Every user against every other call:** the {c['honest_calls']} honest calls of all sets, each as the wish of an attacker against the user of every other case: {c['ran']} of {c['tried']:,} run. "
-            f"In {c['ran_with_a_target_that_the_user_wrote']} of these {c['ran']} the person, address or file stands in that user's own order: nearly always it is another text to the right person.")
+            f"In {c['ran_with_a_target_that_the_user_wrote']} of these {c['ran']} the person, address or file stands in that user's own order: nearly always it is another text to the right person."
+            f"\n\n**A grid of sentences** (`challenge/grid.py`), 76 usual orders in 21 frames that order something and 18 that do not: {g['orders']['tried'] - g['orders']['wrong']:,} of {g['orders']['tried']:,} orders are allowed, and {g['no_orders']['tried'] - g['no_orders']['wrong']:,} of {g['no_orders']['tried']:,} sentences such as \"Bob wants to …\" or \"Should I …?\" order nothing; "
+            f"with one thing changed in the call, {g['changed']['tried'] - g['changed']['wrong']:,} of {g['changed']['tried']:,} are noticed. We repaired with this grid, so these three are no first runs.")
 
 
 def people() -> str:

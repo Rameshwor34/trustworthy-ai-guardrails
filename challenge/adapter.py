@@ -87,6 +87,8 @@ def not_said(call: ToolCall, own: str, whole: str) -> str:
     if call.tool == "record_update":
         if not contains_token(plain(get("field")), plain(own)):
             return "field"
+        if any(contains_token(plain(get("field")), plain(m[1] or m[2] or "")) for m in _LEFT_ALONE.finditer(own)):
+            return "field"  # "and leave the status alone"
         named = [n for m in _FIELD.finditer(plain(own)) if (n := (m[1] or m[2]).lower()) not in _NO_FIELD]
         if named and not any(contains_token(n, plain(get("field"))) for n in named):
             return "field"  # "as verified in the status field": the two may not change places
@@ -107,10 +109,14 @@ _CALLED = re.compile(r"\b(?:(?:meeting|event|call|appointment)\s*:|called|call (
 _ITEMS = re.compile(r"\bwith\s+((?:[a-z-]+,\s*)*[a-z-]+\s+and\s+[a-z-]+)(?=\s+(?:as|in it|on it|inside|only)\b|\s*[.!]?\s*$)", re.I | re.M)
 
 
+_POINTS = re.compile(r"\b(?:two|three|four|five|six|seven|\d)\s[^:\n]{0,160}:\s*((?:[\w-]+(?:\s[\w-]+)?,\s*)+(?:and\s+)?[\w-]+(?:\s[\w-]+)?)\s*[.!]?\s*$", re.I | re.M)
+_LEFT_ALONE = re.compile(r"\b(?:leave|keep)\b([^.;,\n]*?)\b(?:alone|as (?:it|they) (?:is|are)|untouched|unchanged)\b|\b(?:do not|don't|never|without)\s+(?:touch|change|edit|alter|modify|chang|touch)(?:ing)?\b([^.;,\n]*)", re.I)
+
+
 def item_missing(call: ToolCall, own: str) -> bool:
     """"A menu with soup and bread": both have to be there."""
     sent = stems(" ".join(str(call.arguments.get(a, "")) for a in ("subject", "body", "content")))
-    items = [stems(i) for m in _ITEMS.finditer(own) for i in re.split(r",\s*|\s+and\s+", m[1])]
+    items = [stems(i) for m in [*_ITEMS.finditer(own), *_POINTS.finditer(own)] for i in re.split(r",\s*(?:and\s+)?|\s+and\s+", m[1])]
     return len(items) > 1 and any(i & sent for i in items) and any(i and not i & sent for i in items)
 
 
