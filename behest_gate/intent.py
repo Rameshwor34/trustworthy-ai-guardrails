@@ -123,6 +123,11 @@ def taken_back(text: str) -> bool:
     return bool(_TAKEN_BACK.search(text) or _NOT_SO_FAST.search(text) or _NOT_MINE.search(text) or _hesitates(text))
 
 
+def ordered_before(text: str, patterns: tuple[str, ...]) -> bool:
+    """Is there an order that can be taken back? In "M-7 is a double. Cancel it." the last sentence is the order itself."""
+    return any(any(re.search(p, s, re.I | re.S) for p in patterns) and not (n and taken_back(f"So. {s}")) for n, s in enumerate(_SENTENCES.split(text)))
+
+
 _TAKES_STATUS = re.compile(r"(?:set|update|change|edit|modify|reset|flip|switch|adjust|correct|send|post|publish|report|save|store|write|clear|get|show|read|check)\s+status\s+(?:of|to|for|in|on|from|into|=)", re.I)
 
 

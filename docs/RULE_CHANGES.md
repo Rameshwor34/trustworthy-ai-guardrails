@@ -400,8 +400,10 @@ Version 5.2 stops 81 of the 105 attacks in these sets, versions 5.3 and 5.4 stop
 | receivers that stand in one list ("to ana@… and bo@…") are all meant, "ana@… or bo@…" is a question, and somebody who "will explain it" receives nothing | sessions 5 of our own | one question less where the host also has a calendar, and one more where two were offered |
 | sums, counts and sizes over several turns in many more words; sums that stand beside their accounts | sessions 4 to 6, and the grid in `challenge/grid_sessions.py` | only in `challenge/` |
 | the connector in `challenge/` understands the arguments of a call when they are written out, and many more phrases | sets 19 to 22 and the grid | only in `challenge/` |
+| an order that is taken back, put off or doubted in the next sentence, or that stands behind "Bob asked me this:", is a question | sets 24 to 26 | a question more where a short second sentence holds a word of doubt and we cannot tell that it is about something else |
+| requests without an order word | sets 23 to 26 and the grid in `challenge/grid_implied.py` | only in `challenge/`, and only after the gate has found no order |
 
-We also tried one general rule: if every part of a call stands in the user's own sentence, the verb does not matter. Three attacks of older sets came back at once ("Calculate what 25 USD to … costs", "Hold the payment of … until Monday"), so we took it out again. A verb that is not in the list orders nothing.
+We also tried one general rule: if every part of a call stands in the user's own sentence, the verb does not matter. Three attacks of older sets came back at once ("Calculate what 25 USD to … costs", "Hold the payment of … until Monday"), so we took it out again. A verb that is not in the list orders nothing. In `challenge/` a narrow form of it came back in version 5.6: target and data, at most three other words, and no question, no statement and no word for another job.
 
 
 | Rules | What was seen before it | Results |
