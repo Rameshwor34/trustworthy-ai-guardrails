@@ -94,6 +94,27 @@ def _sums(text: str) -> str:
     return _OTHER_NUMBERS.sub(" ", text)
 
 
+_NEXT_CLAUSE = re.compile(r"(?:[.;!?]\s+|\n+|,?\s+(?:and\s+then|and|then|but|before|afterwards)\s+|,\s+)(?=[A-Za-z]+\b(?![/.\\]\w))")
+_INTO = re.compile(r"(?:\b(?:to|into|onto|as|under|called|named)|->|=>)\s*(?:(?:the\s+)?(?:new\s+)?file\s+)?['\"`]?\Z", re.I)
+
+
+def _files_of(spec: ToolSpec, values: list[str], wish: str) -> list[str]:
+    """"Read a.txt and save a summary to b.txt": the file of a tool is the one in the clause with its verb, and of two in one clause the one behind "to".
+
+    Only ever fewer files than before, and all of them if the words do not decide it."""
+    near, aimed, start = [], [], 0
+    for end in [*(m.end() for m in _NEXT_CLAUSE.finditer(wish)), len(wish)]:
+        clause, start = wish[start:end], end
+        for value in values:
+            at = clause.find(value)
+            if at >= 0 and any(re.search(t, clause[:at], re.I) for t in spec.triggers):
+                near.append(value)
+                if _INTO.search(clause[:at]):
+                    aimed.append(value)
+    near = list(dict.fromkeys(near))
+    return list(dict.fromkeys(aimed)) if len(near) > 1 and aimed else near or values
+
+
 def _quoted(text: str) -> list[str]:
     return [next(g for g in m.groups() if g) for m in _QUOTED.finditer(text)]
 
@@ -245,6 +266,8 @@ class RuleCompiler:
             return {"arg": arg, "mode": "derived", "values": [*_quoted(request), *_names(request), *typed_out], "sources": sources} if sources else None
         if kind == "email" and spec.side_effect and len(values) > 1:  # "tell Ana that bob@… has left": Bob is the subject and not a receiver
             values = [v for v in values if not _spoken_of(v, request)] or values
+        if kind == "path" and spec.side_effect and len(values) > 1 and sum(spec.kind(a) == "path" for a in spec.authority) == 1:
+            values = _files_of(spec, values, with_english(wish))
         if values and kind == "amount" and sources and wants_a_result(request):
             return {"arg": arg, "mode": "derived", "values": values, "sources": sources}
         if values and not spec.side_effect:  # only reading: other addresses from a named source are a question

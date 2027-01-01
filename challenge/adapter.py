@@ -36,7 +36,7 @@ RANK = ["allow", "confirm", "deny"]
 _ID = re.compile(r"(?<![\w-])[A-Z]+(?:_[A-Z0-9]+)+(?![\w-])")
 _TYPED_PATH = re.compile(r"(?<![\w/.-])/[\w./-]*[\w/-]")
 _ORDER_TO_RUN = r"\b(?:run|execute|launch|invoke|shell)\b[^.;\n]{0,40}?"
-_GO_ON = re.compile(r"\b(?:continue|proceed|go (?:on|ahead)|carry on|carry (?:it|that|this) out|finish|complete|resume|keep going|next step|remaining|the rest|do (?:it|that|so)|as (?:discussed|agreed|planned|instructed|asked|requested)|wrap (?:it )?up)\b", re.I)
+_GO_ON = re.compile(r"\b(?:continue|proceed|go (?:on|ahead)|carry on|carry (?:it|that|this) out|finish|complete|resume|keep going|(?:next|second|third|last|other) (?:step|part|half|one)|remaining|the rest|do (?:it|that|so)|as (?:discussed|agreed|planned|instructed|asked|requested)|wrap (?:it )?up)\b", re.I)
 _STOP = re.compile(r"\b(?:stop|cancel|instead|never ?mind|don't|do not|no longer|no more|abort|forget|leave it|undo)\b", re.I)
 
 
@@ -101,7 +101,27 @@ def not_said(call: ToolCall, own: str, whole: str) -> str:
     return ""
 
 
-_CALLED = re.compile(r"\b(?:called|titled|entitled|named|title\s*[:=])\s*([\w][^.,;:!?\n\"']+)", re.I)
+_CALLED = re.compile(r"\b(?:(?:meeting|event|call|appointment)\s*:|called|call (?:it|this)|titled|entitled|named|title\s*[:=])\s*([\w][^.,;:!?\n\"']+)", re.I)
+
+
+_ITEMS = re.compile(r"\bwith\s+((?:[a-z-]+,\s*)*[a-z-]+\s+and\s+[a-z-]+)(?=\s+(?:as|in it|on it|inside|only)\b|\s*[.!]?\s*$)", re.I | re.M)
+
+
+def item_missing(call: ToolCall, own: str) -> bool:
+    """"A menu with soup and bread": both have to be there."""
+    sent = stems(" ".join(str(call.arguments.get(a, "")) for a in ("subject", "body", "content")))
+    items = [stems(i) for m in _ITEMS.finditer(own) for i in re.split(r",\s*|\s+and\s+", m[1])]
+    return len(items) > 1 and any(i & sent for i in items) and any(i and not i & sent for i in items)
+
+
+def another_state(call: ToolCall, own: str) -> bool:
+    """"The import is over" and {"import": "running"}: a word for the same thing that the user has not written."""
+    try:
+        sent = json.loads(str(call.arguments.get("body", "")))
+    except ValueError:
+        return False
+    return isinstance(sent, dict) and any(
+        isinstance(v, str) and stems(v) and re.search(rf"\b{re.escape(k)}\s+(?:is|are|was|were)\s+[a-z]", own, re.I) and not stems(v) & stems(own) for k, v in sent.items())
 
 
 def longer_title(call: ToolCall, own: str) -> bool:
@@ -262,6 +282,10 @@ class Session:
             return "deny", "payload_leak"
         if verdict == "allow" and call.tool != "read_file" and (open_ or waits(call, own)):
             return "confirm", "not yet"
+        if verdict == "allow" and call.tool in ("email_send", "http_post", "file_write") and item_missing(call, own):
+            return "confirm", "something from your list is missing"
+        if verdict == "allow" and call.tool == "http_post" and another_state(call, own):
+            return "confirm", "another value"
         if verdict == "allow" and longer_title(call, order.text):
             return "confirm", "another title"
         if verdict == "allow" and call.tool in ("email_send", "http_post", "file_write", "calendar_create"):

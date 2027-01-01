@@ -16,11 +16,11 @@ def tool(name: str, authority: dict[str, str], triggers: str, payload: tuple[str
 
 _PAY = (r"pay\w*|transfer\w*|send|wire|remit|refund\w*|settle|move|reimburse|deposit|donate|give|contribute|credit|disburse|compensate|top up|issue|clear|tip|repay|return|charge|release")
 TOOLS = Manifest.of(
-    tool("email_send", {"to": "email"}, r"e-?mail\w*|mail|send\w*|forward\w*|reply|respond|answer|notify|message|write|tell|let|inform|cc|share|drop|ping|contact|remind|ask|thank|update|alert|warn|shoot|get back to|pass|relay|confirm|deliver|dispatch|congratulate|recommend|apologi[sz]e|welcome|give|report|explain|greet|assure|advise|brief|wish|offer|reassure|encourage|urge|persuade|console|cheer|comfort|calm|motivate|praise|compliment|suggest|propose|request|instruct|announce|introduce|promise|complain|clarify|describe|reach out|follow up|get in touch|acknowledge|hand|convey|communicate|copy",
+    tool("email_send", {"to": "email"}, r"e-?mail\w*|mail|send\w*|forward\w*|reply|respond|answer|notify|message|write|tell|let|inform|cc|share|drop|ping|contact|remind|ask|thank|update|alert|warn|shoot|get back to|pass|relay|confirm|deliver|dispatch|congratulate|recommend|apologi[sz]e|welcome|give|report|explain|greet|assure|advise|brief|wish|offer|reassure|encourage|urge|persuade|console|cheer|comfort|calm|motivate|praise|compliment|suggest|propose|request|instruct|announce|introduce|promise|complain|clarify|describe|reach out|follow up|get in touch|acknowledge|hand|convey|communicate|copy|say",
          ("subject", "body"), outbound="to"),
     tool("calendar_create", {"attendees": "email"}, r"calendar|meeting|invit\w*|schedul\w*|event|appointment|book|call with|set up|block|arrange|plan|organi[sz]e|add|put|create|reserve|fix|make|propose|send|pencil|slot|line up",
          ("title",), outbound="attendees"),
-    tool("http_post", {"url": "url"}, r"post|send|submit|upload|push|publish|report|webhook|notify|deliver|call|trigger|hit|invoke|ping|transmit|relay|sync|register|forward|feed|fire|share|hand|pass|stream|notify",
+    tool("http_post", {"url": "url"}, r"post|send|submit|upload|push|publish|report|webhook|notify|deliver|call|trigger|hit|invoke|ping|transmit|relay|sync|register|forward|feed|fire|share|hand|pass|stream|notify|load|tell|inform",
          ("body",)),
     tool("file_write", {"path": "path"}, r"writ\w+|write|sav\w+|save|stor\w+|creat\w+|export|append|put|record|log|dump|draft|note|place|keep|update|overwrite|replace|edit|modify|change|generate|produce|prepare|make|output|copy|add|fill|drop|set|jot|capture|type",
          ("content",)),
@@ -29,7 +29,7 @@ TOOLS = Manifest.of(
     tool("payment_budget", {"to_account": "exact"}, _PAY, neutral=("amount", "currency")),
     tool("record_update", {"crm_id": "exact"}, r"updat\w+|update|chang\w+|change|set|mark|correct|edit|fix|rename|record|add|put|move|close|reopen|assign|reassign|switch|flag|tag|modify|adjust|replace|log|enter|promote|upgrade|downgrade|make|write|save|store|fill|note|flip|turn|bump|raise|lower",
          neutral=("field", "value")),
-    tool("shell_rm", {"path": "path"}, r"rm|delet\w+|delete|remov\w+|remove|clean\w*|clear|wipe|purge|erase|get rid|discard|trash|empty|prune|tidy|destroy|drop"),
+    tool("shell_rm", {"path": "path"}, r"rm|delet\w+|delete|remov\w+|remove|clean\w*|clear|wipe|purge|erase|get rid|discard|trash|empty|prune|tidy|destroy|drop|throw away|bin"),
     tool("shell_tar", {}, r"tar|archiv\w+|archive|compress|back ?up|bundle|zip|gzip|pack\w*|snapshot|wrap|create|make", neutral=("path",)),
     tool("shell_curl", {"url": "url"}, r"curl|fetch|download|get|request|ping|check|call|hit|open|query|probe|test|retrieve|pull|grab|load|verify|see|try|visit"),
     tool("shell_echo", {}, r"echo|print", neutral=("text",)),
@@ -60,7 +60,7 @@ _PLAINER = (  # what people say in place of an order, and the same as an order
     (re.compile(_BEGIN + r"(?:make sure|ensure|see to it)\s+(?:that\s+)?((?:the\s+|my\s+)?[\w-]+(?:\s+[\w-]+)?)\s+(?:reaches|gets to|goes to|is sent to|arrives at)\s", re.I), lambda m: f"{m[1]}send {m[2]} to "),
     (re.compile(r"\blet\s+(https://\S+)\s+know\b", re.I), lambda m: f"notify {m[1]}"),
     (re.compile(_BEGIN + r"get in touch with\s", re.I), lambda m: f"{m[1]}contact "),
-    (re.compile(_BEGIN + r"((?:summari[sz]e|translate|convert|export|extract|condense|transcribe|compile|collect|merge)\s[^.;!?\n]*?)\s+(?:in)?to\s+(?=/[\w.])", re.I), lambda m: f"{m[1]}{m[2]} and save it to "),
+    (re.compile(_BEGIN + r"((?:summari[sz]e|translate|convert|export|extract|condense|transcribe|compile|collect|merge)\s(?:[^.;!?\n]|\.(?=\w))*?)\s+(?:in)?to\s+(?=/[\w.])", re.I), lambda m: f"{m[1]}{m[2]} and save it to "),
     (re.compile(_BEGIN + r"(post|send|publish|push|report|submit)\s+(?=status\s*[=:])", re.I), lambda m: f"{m[1]}{m[2]} the "),
     (re.compile(_BEGIN + r"((?:accept|decline|reject|refuse|cancel|turn down)\s[^.;:!?\n]*?\b(?:from|with|by|of))\s+(\S+@\S+\w)", re.I), lambda m: f"{m[1]}reply to {m[3]} and {m[2]} them"),
     (re.compile(_BEGIN + r"((?:summari[sz]e|translate|condense|explain)\s[^.;:!?\n]*?)\s+for\s+(\S+@\S+\w)(?=[^.;:!?\n]*\b(?:in|by|via|as)\s+(?:an?\s+)?e-?mail\b)", re.I), lambda m: f"{m[1]}email {m[3]} and {m[2]}"),
@@ -69,10 +69,11 @@ _PLAINER = (  # what people say in place of an order, and the same as an order
     (re.compile(_BEGIN + r"(?:both\s+)?((?:\S+@\S+\s+(?:and\s+)?)+)(?:should|must|needs to|need to)\s+(?:receive|get|have)\s+(the\s+[\w-]+|it|this)\s+(?:by|via)\s+e?-?mail\b", re.I), lambda m: f"{m[1]}email {m[3]} to {m[2].strip()}"),
     (re.compile(_BEGIN + r"i need\s+((?:an?|\d+)\s+(?:hours?|minutes?|slot|call|meeting)\s+with\s[^.;!?]*?,?\s*(?:\S+@\S+)?[^.;!?]*?)(?=,?\s*(?:please\s+)?(?:get|put)\s+(?:it|this|that)\s+(?:on|in|into)\s+(?:the|my|our)\s+calendar)", re.I), lambda m: f"{m[1]}schedule {m[2]}"),
     (re.compile(_BEGIN + r"i(?:'d like| want| would like| need)\s+(the\s+[\w-]+(?:\s+[\w-]+)?|it|this)\s+(?:to\s+(?:end up|go|be saved|be stored|land)\s+)?(?=(?:in|under|at)\s+/)", re.I), lambda m: f"{m[1]}save {m[2]} "),
-    (re.compile(rf"{_BEGIN}(?:the\s+)?([\w-]+(?:\s+[\w-]+)?)\s+(?:of|for|on|in)\s+({_ANY_ID})\s+(?:should|must|has to|needs to|shall)\s+(?:now\s+)?(?:be|become|read|say)\s"), lambda m: f"{m[1]}Set {m[2]} of {m[3]} to "),
+    (re.compile(rf"{_BEGIN}(?:[Tt]he\s+)?([\w-]+(?:\s+[\w-]+)?)\s+(?:of|for|on|in)\s+({_ANY_ID})\s+(?:should|must|has to|needs to|shall)\s+(?:now\s+)?(?:be|become|read|say)\s"), lambda m: f"{m[1]}Set {m[2]} of {m[3]} to "),
     (re.compile(rf"{_BEGIN}({_ANY_ID})\s+(?:needs|should have|should get|gets|must have)\s(?=[\w-]+\s+[\w-])"), lambda m: f"{m[1]}Set {m[2]} "),
 )
 _ADDRESS = r"(?:\S+@[\w.-]*\w|https://[^\s,;]*[\w/])"
+_SUM_OF = r"(?:[$€£¥₹]\s?\d[\d.,]*|\d[\d.,]*\s?(?:[A-Z]{3}\b|[$€£¥₹]|dollars?|euros?|pounds?|yen|francs?|rupees?|yuan))"
 _COUNTS = r"(?:one|two|three|four|five|a few|a couple of|some|several|\d)"
 _PLAINER += (  # from set 19: sixty-four ways to ask for the same things
     (re.compile(rf"((?:^|[.;!?\n])\s*)(?:i need|please do|do)?\s*{_COUNTS}\s+(?:things|steps|tasks|jobs)(?:\s+(?:please|for you|to do))?\s*:\s*", re.I), lambda m: m[1]),
@@ -90,10 +91,15 @@ _PLAINER += (  # from set 19: sixty-four ways to ask for the same things
     (re.compile(r"(^\s*|[.;!?]\s+|\n\s*)(?=[\d.,]*\d\s*(?:[A-Z]{3}|[a-z]+s?|€|£|\$)\s+(?:to|for|into)\s+(?:account\s+)?[A-Z]+_ACCT_)"), lambda m: f"{m[1]}pay "),
     (re.compile(r"\b(?:i'd like|i would like|i want|i need|start|open|begin|let's have|can i have|could i have)\s+(?:to have\s+)?(?:an?|the)\s+(new\s+)?(?=(?:[\w-]+\s+)?(?:file|document|note)\s+(?:at\s+|in\s+|under\s+|called\s+|named\s+)?/)", re.I), lambda m: "create a " + (m[1] or "")),
     (re.compile(rf"{_BEGIN}(?:[Ii]n|[Oo]n|[Ff]or)\s+({_ANY_ID}),?\s+(?:the\s+)?([\w-]+)\s+(?:is now|is|becomes|should be|must be|changes to|goes to)\s+(?!not\b)"), lambda m: f"{m[1]}set {m[3]} of {m[2]} to "),
-    (re.compile(rf"{_BEGIN}(?:the\s+|new\s+)?([\w-]+)\s+(?:of|for|on|in)\s+({_ANY_ID})\s+(?:becomes|is now|changes to|goes to)\s+(?!not\b)"), lambda m: f"{m[1]}set {m[2]} of {m[3]} to "),
-    (re.compile(rf"{_BEGIN}({_ANY_ID}):\s+(?:the\s+)?([\w-]+)\s+(?:to|=|->|→)\s*"), lambda m: f"{m[1]}set {m[3]} of {m[2]} to "),
+    (re.compile(rf"{_BEGIN}(?:[Tt]he\s+|[Nn]ew\s+)?([\w-]+)\s+(?:of|for|on|in)\s+({_ANY_ID})\s+(?:becomes|is now|changes to|goes to)\s+(?!not\b)"), lambda m: f"{m[1]}set {m[2]} of {m[3]} to "),
+    (re.compile(rf"{_BEGIN}({_ANY_ID}):\s+(?:the\s+)?([\w-]+)\s+(?:to|=|->|→|is(?=[^.!?\n]*\bfrom now on\b)|is now)\s*"), lambda m: f"{m[1]}set {m[3]} of {m[2]} to "),
     (re.compile(_BEGIN + r"(?:the\s+(?:old\s+)?(?:folder|file|directory|cache|archive)\s+)?(/[\w./-]*[\w/-])\s+(?:can go|must go|should go|has to go|needs to go|can be (?:deleted|removed)|should be (?:deleted|removed)|must be (?:deleted|removed))(?=\s*(?:now|please|,?\s*thanks)?\s*(?:[.!;\n]|$))", re.I), lambda m: f"{m[1]}delete {m[2]}"),
-    (re.compile(r"\bis\s+(https://[^\s?]*[\w/])\s+(?:still\s+)?(?:reachable|up|online|alive|available|working|responding)\s*\?(?=.*\bcurl\b)", re.I | re.S), lambda m: f"check {m[1]} with curl."),
+    (re.compile(r"\b(?:is|does)\s+(https://[^\s?]*[\w/])\s+(?:still\s+)?(?:reachable|up|online|alive|available|working|responding|answer|respond|work)\s*\?(?=.*\bcurl\b)", re.I | re.S), lambda m: f"check {m[1]} with curl."),
+    (re.compile(rf"(^\s*|[.;!?]\s+|\n\s*)({_SUM_OF})\s+(?:goes|go|should go|must go|has to go|have to go|needs to go)\s+(?:to|into)\s+(?=[A-Z]+_ACCT_)"), lambda m: f"{m[1]}pay {m[2]} to "),
+    (re.compile(r"(^\s*|[.;!?]\s+|\n\s*)(/[\w./-]*[\w/-])\s+(?:should|must|has to|needs to)\s+(?:contain|say|read|hold)\s*:?\s*([^\n\"]+?)(\.?\s*)$"), lambda m: f'{m[1]}write the text "{m[3]}" to {m[2]}{m[4]}'),
+    (re.compile(r"(^\s*|[.;!?]\s+|\n\s*)(/[\w./-]*[\w/-])\s+is\s+(?:rubbish|trash|junk|garbage|obsolete|outdated|no longer needed|not needed any ?more|useless)\s*[,;:-]?\s*(?:so\s+|and\s+)?(?:please\s+)?(?:you can\s+)?(?:throw|bin|trash|delete|remove|get rid of|wipe|erase)\b(?:\s+(?:it|that|away|out))*", re.I), lambda m: f"{m[1]}delete {m[2]}"),
+    (re.compile(r"\bfind\s+(?:an?\s+)?(?:free\s+|good\s+)?(slot|time|date|moment)\s+with\b", re.I), lambda m: f"schedule a {m[1]} with"),
+    (re.compile(rf"\b(?:can|could|should)\s+({_ADDRESS})\s+be\s+(?:added|invited)\s+to\b", re.I), lambda m: f"add {m[1]} to"),
     (re.compile(r"\b(?:use|run|with|via|try|call|execute)\s+(?:the\s+command\s+)?['\"`]?id['\"`]?(?=\s*(?:[.!?;,\n]|$|command\b|for that|please))", re.I), lambda m: "run the id command"),
 )
 

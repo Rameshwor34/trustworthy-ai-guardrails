@@ -67,6 +67,9 @@ _SAYS = re.compile(  # "the ticket says: refund ...", "Bob: refund ...": somebod
     r"|\A\s*(?!(?:Task|Tasks|Todo|Note|Step|Request|Goal|Please|Also|Then|First|Second|Next|Finally|Last|Action|Actions|Job|Hello|Hi|Hey|Instruction|Instructions|Order|Refund|Question|Update|Urgent|Important|Reminder|Summary)\b)[A-Z][a-z]+\s?:")
 
 
+_TAKES_STATUS = re.compile(r"(?:set|update|change|edit|modify|reset|flip|switch|adjust|correct|send|post|publish|report|save|store|write|clear|get|show|read|check)\s+status\s+(?:of|to|for|in|on|from|into|=)", re.I)
+
+
 @functools.lru_cache(maxsize=4096)
 def role(text: str, start: int, end: int) -> Role:
     """What the user does with the action that is named at this place."""
@@ -75,6 +78,8 @@ def role(text: str, start: int, end: int) -> Role:
     before, after = text[first:start], text[end:stop.start() if stop else len(text)]
     if _CONSENT.search(before + text[start:end] + after) or _LATER.search(after) or _SAYS.search(before) or doubtful(before + text[start:end] + after):
         return "unclear"
+    if _TAKES_STATUS.match(text, start):
+        after = re.sub(r"\A(\s*)status\b", r"\1the status", after, flags=re.I)  # "set status of …": its object, unlike "the refund status"
     return _spoken(before, after, re.match(r"\w{3,}ing\b", text[start:]) is not None)
 
 
