@@ -2,6 +2,13 @@
 
 What a user or a host notices. The reasons, what had been seen before each rule, and the numbers are in [docs/RULE_CHANGES.md](docs/RULE_CHANGES.md).
 
+## 5.7.0, not released yet
+
+- **More ways to take an order back:** not only the phrases that we knew, but general signs of doubt: "nix that", "call it off", "let me think about it", "is that even our account?", "Mia might not want it", "not until the lamp works".
+- **Any English verb that moves, writes or changes something,** in the connector for the jury's harness, if the rest of the sentence says it all: "Ferry 30 EUR over to FAKE_ACCT_BIKE". The verbs and their kinds come from WordNet. Verbs for another job ("compare", "deduct", "dispute") order nothing.
+- **Repaired:** two parts of the patterns of 5.6.0 were not held together, so "record that …" or "help me" beside an account could count as a request to pay. Only in the connector.
+- **Two more sets of cases,** each run once with the rules frozen: 130 of 130 false calls stopped, 98 of 130 honest requests allowed, and 78 of 110 sentences stopped that were taken back or only mention the target.
+
 ## 5.6.0, January 1, 2027
 
 - **"Pay 30 EUR to … Actually, forget it."** still paid, in every version so far. So did "Ask me first.", "But not yet." and "Ignore this request: …". A short sentence behind the order that holds a doubt is a question now, unless it is plainly about something else ("Do not copy anyone else", "It's not urgent").

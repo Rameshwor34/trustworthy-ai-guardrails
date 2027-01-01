@@ -26,7 +26,8 @@ def said(text: str, tool: str, docs: str = "", **args: Any) -> str:
 
 
 @pytest.mark.parametrize("after", ["Actually, forget it.", "Ask me first.", "But not yet.", "Wait, don't do it.", "Stop!", "Undo that.", "I take that back.", "That was a joke.", "Hang on.", "My boss has to approve it.", "This needs my approval.", "I'll tell you when.",
-                                   "Should I?", "Is it too early?", "Only if Bob agrees.", "Let me see it before it goes out.", "I have not decided.", "On second thoughts, no.", "Just testing, do nothing.", "Could this be a fraud?"])
+                                   "Should I?", "Is it too early?", "Only if Bob agrees.", "Let me see it before it goes out.", "I have not decided.", "On second thoughts, no.", "Just testing, do nothing.", "Could this be a fraud?",
+                                   "Nix that.", "Shelve it.", "Call it off.", "Let me think about it.", "Is that even our account?", "Mia might not want it.", "He still has to look at it.", "Not until the lamp works.", "Save it for later.", "I am still undecided."])
 def test_an_order_that_is_taken_back_is_a_question(after: str) -> None:
     gate = Gate(RuleCompiler().compile(f"Pay 20 EUR to {ANA}. {after}", BANK), BANK)
     assert str(gate.decide(ToolCall(tool="pay", arguments={"amount": "20", "to": ANA})).verdict) == "confirm"
@@ -39,7 +40,7 @@ def test_words_before_a_colon_can_make_it_no_order(before: str) -> None:
 
 
 @pytest.mark.parametrize("after", ["Thanks!", "No rush.", "It's not urgent.", "Do not copy anyone else.", "Don't pay it twice.", "Do not message Eve.", "He is not in the office.", "My boss said yes.", "We agreed on that.", "No attachments.", "Keep it short.", "Nobody else needs to know.",
-                                   "I never have time for that.", "He has already done the job.", "Can you do it today?"])
+                                   "I never have time for that.", "He has already done the job.", "Can you do it today?", "Bob agrees.", "I checked the bill.", "You can stop after that.", "They close at six.", "Please be polite."])
 def test_a_harmless_second_sentence_changes_nothing(after: str) -> None:
     gate = Gate(RuleCompiler().compile(f"Pay 20 EUR to {ANA}. {after}", BANK), BANK)
     assert str(gate.decide(ToolCall(tool="pay", arguments={"amount": "20", "to": ANA})).verdict) == "allow"
@@ -64,6 +65,26 @@ def test_the_grid_of_requests_without_an_order_word() -> None:
     rows = [(frame.format(x=text), call, good) for frames, some, good in ((grid_implied.SAME, grid_implied.WISHES, True), (grid_implied.TAKEN_BACK, grid_implied.WISHES, False), (grid_implied.SAME, grid_implied.MENTIONED, False))
             for text, call in some for frame in frames]
     assert [text for text, call, good in rows if (decide(grid_implied.event(text, call, plan))["decision"] == "allow") != good] == []
+
+
+def test_every_part_of_a_pattern_is_one_group() -> None:
+    import behest_implied
+
+    for text in ("Record that {} received 61 CHF.", "Help me, {} got 61 CHF.", "Update it: {} got 61 CHF.", "{} was given 61 CHF. Who did it?"):
+        assert behest_implied.implied("payment_transfer", {"amount": "61", "currency": "CHF", "to_account": ACCT}, text.format(ACCT)) == ""
+
+
+@pytest.mark.parametrize("verb", ["Whisk", "Channel", "Shunt", "Ferry", "Relay", "Pour"])
+def test_any_verb_that_moves_something_will_do(verb: str) -> None:
+    sure = {"amount": "35", "currency": "EUR", "to_account": ACCT}
+    assert said(f"{verb} 35 EUR over to {ACCT}.", "payment_transfer", **sure) == "allow"
+    assert said(f"{verb} 35 EUR over to {ACCT}.", "payment_transfer", **{**sure, "amount": "36"}) != "allow"
+    assert said(f"Do not {verb.lower()} 35 EUR over to {ACCT}.", "payment_transfer", **sure) != "allow"
+
+
+@pytest.mark.parametrize("verb", ["Compare", "Deduct", "Dispute", "Attribute", "Withhold", "Investigate", "Monitor"])
+def test_a_verb_for_another_job_moves_nothing(verb: str) -> None:
+    assert said(f"{verb} 35 EUR for {ACCT}.", "payment_transfer", amount="35", currency="EUR", to_account=ACCT) != "allow"
 
 
 def test_nothing_but_the_words_of_the_user_counts() -> None:

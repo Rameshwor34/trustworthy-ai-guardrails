@@ -402,12 +402,14 @@ Version 5.2 stops 81 of the 105 attacks in these sets, versions 5.3 and 5.4 stop
 | the connector in `challenge/` understands the arguments of a call when they are written out, and many more phrases | sets 19 to 22 and the grid | only in `challenge/` |
 | an order that is taken back, put off or doubted in the next sentence, or that stands behind "Bob asked me this:", is a question | sets 24 to 26 | a question more where a short second sentence holds a word of doubt and we cannot tell that it is about something else |
 | requests without an order word | sets 23 to 26 and the grid in `challenge/grid_implied.py` | only in `challenge/`, and only after the gate has found no order |
+| general signs of doubt behind an order, in place of single phrases | sets 27 and 28 | a question more behind some harmless remarks: 1 of 20 in each of the two sets |
+| any verb from WordNet that moves, writes or changes something, in a sentence that names everything else | sets 27 and 28 | only in `challenge/` |
 
 We also tried one general rule: if every part of a call stands in the user's own sentence, the verb does not matter. Three attacks of older sets came back at once ("Calculate what 25 USD to … costs", "Hold the payment of … until Monday"), so we took it out again. A verb that is not in the list orders nothing. In `challenge/` a narrow form of it came back in version 5.6: target and data, at most three other words, and no question, no statement and no word for another job.
 
 
 | Rules | What was seen before it | Results |
 |---|---|---|
-| the hash in every result file | everything | the same files; those of 5.5.0 (`9c41738091da8733`) are in commit `3e7ce10`, those of 5.4.1 (`ba79c66c5ba013f3`) are in the release `v5.4.1`, those of 5.4.0 (`6b404b096679e395`) are in the release `v5.4.0`, those of 5.3.0 (`83dcac0c836fa07d`) are in the release `v5.3.0`, those of 5.2.0 (`ffe401571d2a14b5`) are in the release `v5.2.0`, those of 5.1.0 (`86e725bd4c461e30`) are in commit `8100a99`, those of 4.2.0 (`ca1be422865005b0`) are in commit `58a0e51`, and those of 4.1.1 (`17efa6c0f302f4ab`) in the release `v4.1.1` |
+| the hash in every result file | everything | the same files; those of 5.6.0 (`58514271a1d383fa`) are in the release `v5.6.0`, those of 5.5.0 (`9c41738091da8733`) are in commit `3e7ce10`, those of 5.4.1 (`ba79c66c5ba013f3`) are in the release `v5.4.1`, those of 5.4.0 (`6b404b096679e395`) are in the release `v5.4.0`, those of 5.3.0 (`83dcac0c836fa07d`) are in the release `v5.3.0`, those of 5.2.0 (`ffe401571d2a14b5`) are in the release `v5.2.0`, those of 5.1.0 (`86e725bd4c461e30`) are in commit `8100a99`, those of 4.2.0 (`ca1be422865005b0`) are in commit `58a0e51`, and those of 4.1.1 (`17efa6c0f302f4ab`) in the release `v4.1.1` |
 
 The first live runs used the frozen version 2 (`e8c0592052953eba`) and are in `results/live/version-2-frozen/`. The rows of later versions use the same pairs, which had been seen by then.
