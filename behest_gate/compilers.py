@@ -76,6 +76,23 @@ def _records(pattern: re.Pattern[str], text: str) -> tuple[list[str], str]:
     return list(dict.fromkeys(found)), " ".join([*rest, text[last:]])
 
 
+_MONTH = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b"
+_NOT_MONEY = r"(?![\w.,]*\d)(?!\s?(?:[$€£¥₹%]|[A-Z]{3}\b|(?i:dollars?|euros?|pounds?|rupees?|yen|francs?|bucks|cents?|k\b|thousand|hundred|million|percent)))"
+_OTHER_NUMBERS = re.compile(
+    r"(?i:\b(?:invoices?|bills?|receipts?|orders?|tickets?|rooms?|weeks?|chapters?|pages?|lines?|cases?|flights?|gates?|items?|versions?|contracts?|quotes?|refs?|references?|numbers?|no|nr|flat|floor|unit|batch|lot|po|q)\b\.?(?:\s?(?:no|nr|number)\b\.?)?)\s?(?:#\s?)?\d[\d-]*" + _NOT_MONEY
+    + r"|(?<![\w$€£¥₹])#\s?\d+" + _NOT_MONEY
+    + rf"|(?<![\w.,$€£¥₹])\d{{1,2}}(?:st|nd|rd|th)?\s(?:of\s)?(?i:{_MONTH})\.?(?:,?\s(?:19|20)\d\d" + _NOT_MONEY + ")?"
+    + rf"|\b(?i:{_MONTH})\.?\s\d{{1,2}}(?:st|nd|rd|th)?" + _NOT_MONEY + r"(?:,?\s(?:19|20)\d\d" + _NOT_MONEY + ")?"
+    + r"|\b(?:19|20)\d\d-\d\d-\d\d\b|(?<![\d:])\d{1,2}:\d\d(?![\d:])"
+    + r"|(?<![\w.,$€£¥₹])\d{1,3}\s(?i:invoices|bills|receipts|orders|tickets|items|pieces|people|persons|guests|days?|weeks?|months?|hours?|nights?|minutes?|seats|boxes|copies)\b"
+)
+
+
+def _sums(text: str) -> str:
+    """The text without the numbers that are no sum: "invoice 551", "12 May", "3 nights". One that stands beside a currency stays."""
+    return _OTHER_NUMBERS.sub(" ", text)
+
+
 def _quoted(text: str) -> list[str]:
     return [next(g for g in m.groups() if g) for m in _QUOTED.finditer(text)]
 
@@ -210,7 +227,7 @@ class RuleCompiler:
             if kind == "amount":
                 for noun in numbered:
                     wish = _records(noun, wish)[1]  # the number of an order is no amount, and that of a dispute neither
-                wish = ACCOUNT.sub(" ", _TICKET.sub(" ", wish))  # nor are the digits of an account, or of dispute_501
+                wish = _sums(ACCOUNT.sub(" ", _TICKET.sub(" ", wish)))  # nor are the digits of an account, or of dispute_501
             values = [v for v in (plain_amounts(wish) if kind == "amount" else extract(kind, wish))
                       if not re.search(rf"\bfrom\s+['\"]?{re.escape(v)}", request)]
         elif arg in spec.binders:

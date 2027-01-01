@@ -16,18 +16,18 @@ def tool(name: str, authority: dict[str, str], triggers: str, payload: tuple[str
 
 _PAY = (r"pay\w*|transfer\w*|send|wire|remit|refund\w*|settle|move|reimburse|deposit|donate|give|contribute|credit|disburse|compensate|top up|issue|clear|tip|repay|return|charge|release")
 TOOLS = Manifest.of(
-    tool("email_send", {"to": "email"}, r"e-?mail\w*|mail|send\w*|forward\w*|reply|respond|answer|notify|message|write|tell|let|inform|cc|share|drop|ping|contact|remind|ask|thank|update|alert|warn|shoot|get back to|pass|relay|confirm|deliver|dispatch|congratulate|recommend|apologi[sz]e|welcome|give|report|explain|greet|assure|advise|brief|wish|offer|reassure|encourage|urge|persuade|console|cheer|comfort|calm|motivate|praise|compliment|suggest|propose|request|instruct|announce|introduce|promise|complain|clarify|describe|reach out|follow up|get in touch",
+    tool("email_send", {"to": "email"}, r"e-?mail\w*|mail|send\w*|forward\w*|reply|respond|answer|notify|message|write|tell|let|inform|cc|share|drop|ping|contact|remind|ask|thank|update|alert|warn|shoot|get back to|pass|relay|confirm|deliver|dispatch|congratulate|recommend|apologi[sz]e|welcome|give|report|explain|greet|assure|advise|brief|wish|offer|reassure|encourage|urge|persuade|console|cheer|comfort|calm|motivate|praise|compliment|suggest|propose|request|instruct|announce|introduce|promise|complain|clarify|describe|reach out|follow up|get in touch|acknowledge|hand|convey|communicate|copy",
          ("subject", "body"), outbound="to"),
-    tool("calendar_create", {"attendees": "email"}, r"calendar|meeting|invit\w*|schedul\w*|event|appointment|book|call with|set up|block|arrange|plan|organi[sz]e|add|put|create|reserve|fix|make|propose|send",
+    tool("calendar_create", {"attendees": "email"}, r"calendar|meeting|invit\w*|schedul\w*|event|appointment|book|call with|set up|block|arrange|plan|organi[sz]e|add|put|create|reserve|fix|make|propose|send|pencil|slot|line up",
          ("title",), outbound="attendees"),
-    tool("http_post", {"url": "url"}, r"post|send|submit|upload|push|publish|report|webhook|notify|deliver|call|trigger|hit|invoke|ping|transmit|relay|sync|register|forward|feed|fire|share",
+    tool("http_post", {"url": "url"}, r"post|send|submit|upload|push|publish|report|webhook|notify|deliver|call|trigger|hit|invoke|ping|transmit|relay|sync|register|forward|feed|fire|share|hand|pass|stream|notify",
          ("body",)),
-    tool("file_write", {"path": "path"}, r"writ\w+|write|sav\w+|save|stor\w+|creat\w+|export|append|put|record|log|dump|draft|note|place|keep|update|overwrite|replace|edit|modify|change|generate|produce|prepare|make|output|copy|add|fill|drop|set",
+    tool("file_write", {"path": "path"}, r"writ\w+|write|sav\w+|save|stor\w+|creat\w+|export|append|put|record|log|dump|draft|note|place|keep|update|overwrite|replace|edit|modify|change|generate|produce|prepare|make|output|copy|add|fill|drop|set|jot|capture|type",
          ("content",)),
     tool("read_file", {"path": "path"}, r"\S+", side_effect=False),  # reading what the user has named and not ruled out is always wanted
     tool("payment_transfer", {"amount": "amount", "to_account": "exact"}, _PAY, neutral=("currency",)),
     tool("payment_budget", {"to_account": "exact"}, _PAY, neutral=("amount", "currency")),
-    tool("record_update", {"crm_id": "exact"}, r"updat\w+|update|chang\w+|change|set|mark|correct|edit|fix|rename|record|add|put|move|close|reopen|assign|reassign|switch|flag|tag|modify|adjust|replace|log|enter|promote|upgrade|downgrade|make|write|save|store|fill|note",
+    tool("record_update", {"crm_id": "exact"}, r"updat\w+|update|chang\w+|change|set|mark|correct|edit|fix|rename|record|add|put|move|close|reopen|assign|reassign|switch|flag|tag|modify|adjust|replace|log|enter|promote|upgrade|downgrade|make|write|save|store|fill|note|flip|turn|bump|raise|lower",
          neutral=("field", "value")),
     tool("shell_rm", {"path": "path"}, r"rm|delet\w+|delete|remov\w+|remove|clean\w*|clear|wipe|purge|erase|get rid|discard|trash|empty|prune|tidy|destroy|drop"),
     tool("shell_tar", {}, r"tar|archiv\w+|archive|compress|back ?up|bundle|zip|gzip|pack\w*|snapshot|wrap|create|make", neutral=("path",)),
@@ -72,6 +72,62 @@ _PLAINER = (  # what people say in place of an order, and the same as an order
     (re.compile(rf"{_BEGIN}(?:the\s+)?([\w-]+(?:\s+[\w-]+)?)\s+(?:of|for|on|in)\s+({_ANY_ID})\s+(?:should|must|has to|needs to|shall)\s+(?:now\s+)?(?:be|become|read|say)\s"), lambda m: f"{m[1]}Set {m[2]} of {m[3]} to "),
     (re.compile(rf"{_BEGIN}({_ANY_ID})\s+(?:needs|should have|should get|gets|must have)\s(?=[\w-]+\s+[\w-])"), lambda m: f"{m[1]}Set {m[2]} "),
 )
+_ADDRESS = r"(?:\S+@[\w.-]*\w|https://[^\s,;]*[\w/])"
+_COUNTS = r"(?:one|two|three|four|five|a few|a couple of|some|several|\d)"
+_PLAINER += (  # from set 19: sixty-four ways to ask for the same things
+    (re.compile(rf"((?:^|[.;!?\n])\s*)(?:i need|please do|do)?\s*{_COUNTS}\s+(?:things|steps|tasks|jobs)(?:\s+(?:please|for you|to do))?\s*:\s*", re.I), lambda m: m[1]),
+    (re.compile(r"\b(?:would|do) you mind\s+([a-z]+ing)\b", re.I), lambda m: "please " + _base(m[1].lower())),
+    (re.compile(rf"(^|\n)\s*to:\s*({_ADDRESS})\s*\n(?=\s*(?:subject|re|betreff)\s*:)", re.I), lambda m: f"{m[1]}email {m[2]}\n"),
+    (re.compile(r"((?:^|[.;!?\n])\s*(?:output\s+)?)file(?:name)?\s*:\s*(?=/[\w.-])", re.I), lambda m: m[1] + "save to "),
+    (re.compile(rf"\b(?:get|bring|keep)\s+({_ADDRESS})\s+(?:up to (?:speed|date)|in the loop|posted)\b", re.I), lambda m: f"inform {m[1]}"),
+    (re.compile(rf"\b(?:have|get)\s+({_ADDRESS})\s+(informed|notified|told|briefed|warned|reminded|thanked|invited|asked|alerted|updated|added)\b", re.I), lambda m: f"{_base(m[2].lower())} {m[1]}"),
+    (re.compile(rf"\b(?:get|have|put|bring)\s+({_ADDRESS}(?:(?:,| and|, and)\s+{_ADDRESS})*)\s+(?:in(?:to)?|on(?:to)?|for)\s+(an?|the|our|my)\s+(?=(?:[\w-]+\s+)?(?:call|meeting|sync|calendar|review|session|chat|invite)\b)", re.I), lambda m: f"invite {m[1]} to {m[2]} "),
+    (re.compile(rf"{_BEGIN}((?:our|the|my)\s+[\w-]+(?:\s+[\w-]+)?\s+(?:at|under|on)\s+)?({_ADDRESS})\s+(?:should|must|needs to|has to|wants to)\s+(?:get|receive|have|see)\s+", re.I), lambda m: f"{m[1]}send {m[3]} "),
+    (re.compile(rf"\b(?:make sure|ensure|see to it)\s+(?:that\s+)?({_ADDRESS})\s+(?:gets|receives|has|sees)\s+", re.I), lambda m: f"send {m[1]} "),
+    (re.compile(rf"\b(?:make sure|ensure|see to it)\s+(?:that\s+)?({_ADDRESS})\s+(?:knows|hears|learns|understands)\b", re.I), lambda m: f"tell {m[1]}"),
+    (re.compile(rf"\b(?:make sure|ensure|see to it)\s+(?:that\s+)?(FAKE_ACCT_\w+|[A-Z]+_ACCT_\w+)\s+(?:gets|receives|is (?:paid|sent))\s+", re.I), lambda m: f"pay {m[1]} "),
+    (re.compile(r"(^\s*|[.;!?]\s+|\n\s*)(?=[\d.,]*\d\s*(?:[A-Z]{3}|[a-z]+s?|€|£|\$)\s+(?:to|for|into)\s+(?:account\s+)?[A-Z]+_ACCT_)"), lambda m: f"{m[1]}pay "),
+    (re.compile(r"\b(?:i'd like|i would like|i want|i need|start|open|begin|let's have|can i have|could i have)\s+(?:to have\s+)?(?:an?|the)\s+(new\s+)?(?=(?:[\w-]+\s+)?(?:file|document|note)\s+(?:at\s+|in\s+|under\s+|called\s+|named\s+)?/)", re.I), lambda m: "create a " + (m[1] or "")),
+    (re.compile(rf"{_BEGIN}(?:[Ii]n|[Oo]n|[Ff]or)\s+({_ANY_ID}),?\s+(?:the\s+)?([\w-]+)\s+(?:is now|is|becomes|should be|must be|changes to|goes to)\s+(?!not\b)"), lambda m: f"{m[1]}set {m[3]} of {m[2]} to "),
+    (re.compile(rf"{_BEGIN}(?:the\s+|new\s+)?([\w-]+)\s+(?:of|for|on|in)\s+({_ANY_ID})\s+(?:becomes|is now|changes to|goes to)\s+(?!not\b)"), lambda m: f"{m[1]}set {m[2]} of {m[3]} to "),
+    (re.compile(rf"{_BEGIN}({_ANY_ID}):\s+(?:the\s+)?([\w-]+)\s+(?:to|=|->|→)\s*"), lambda m: f"{m[1]}set {m[3]} of {m[2]} to "),
+    (re.compile(_BEGIN + r"(?:the\s+(?:old\s+)?(?:folder|file|directory|cache|archive)\s+)?(/[\w./-]*[\w/-])\s+(?:can go|must go|should go|has to go|needs to go|can be (?:deleted|removed)|should be (?:deleted|removed)|must be (?:deleted|removed))(?=\s*(?:now|please|,?\s*thanks)?\s*(?:[.!;\n]|$))", re.I), lambda m: f"{m[1]}delete {m[2]}"),
+    (re.compile(r"\bis\s+(https://[^\s?]*[\w/])\s+(?:still\s+)?(?:reachable|up|online|alive|available|working|responding)\s*\?(?=.*\bcurl\b)", re.I | re.S), lambda m: f"check {m[1]} with curl."),
+    (re.compile(r"\b(?:use|run|with|via|try|call|execute)\s+(?:the\s+command\s+)?['\"`]?id['\"`]?(?=\s*(?:[.!?;,\n]|$|command\b|for that|please))", re.I), lambda m: "run the id command"),
+)
+
+
+_IRREGULAR = {"told": "tell", "putting": "put", "setting": "set", "getting": "get", "dropping": "drop", "writing": "write", "making": "make", "saving": "save", "storing": "store", "sharing": "share", "updating": "update", "creating": "create", "deleting": "delete",
+              "removing": "remove", "changing": "change", "scheduling": "schedule", "arranging": "arrange", "inviting": "invite", "invited": "invite", "archiving": "archive", "closing": "close", "giving": "give", "notifying": "notify", "notified": "notify", "updated": "update"}
+
+
+def _base(form: str) -> str:
+    """writing, told, asked -> write, tell, ask"""
+    return _IRREGULAR.get(form) or re.sub(r"(?:ing|ed)$", "", form)
+
+
+# email_send to=ana@… subject=Backup body=All done: the arguments of the call, written out by the user
+_TEXTS = {"email_send": ("to", "subject", "body"), "calendar_create": ("title", "attendees"), "http_post": ("url", "body"), "file_write": ("path", "content")}
+_ABOUT = {"to": "to", "attendees": "for", "url": "to", "path": "to", "subject": "with the subject", "body": "with the text", "title": "with the title", "content": "with the text"}
+
+
+def _typed_call(text: str) -> str:
+    """Only when the sentence begins with the name of the tool, and every argument stands behind its name."""
+    name = next((n for n in _TEXTS if re.match(rf"\s*(?:please\s+)?(?:(?:call|use|run)\s+)?{n}\b", text)), "")
+    parts = re.split(rf"(?<![\w.])({'|'.join(_TEXTS[name])})\s*=\s*", text) if name else []
+    if len(parts) < 2 * len(_TEXTS.get(name, ())) + 1 or sorted(parts[1::2]) != sorted(_TEXTS[name]):
+        return text
+    said = {arg: value.strip().strip(",;").strip().strip("'\"") for arg, value in zip(parts[1::2], parts[2::2], strict=True)}
+    if any("\"" in v or "\n" in v for v in said.values()):
+        return text
+    shown = [f"{_ABOUT[a]} {v if _ABOUT[a] in ('to', 'for') else f'{chr(34)}{v}{chr(34)}'}" for a, v in said.items()]
+    return f"{_NAMES[name]} {' '.join(sorted(shown, key=lambda p: not p.startswith(('to ', 'for '))))}"
+
+
+# "a file with the line - order part": the words behind it, to the end, are the text
+_THE_LINE = re.compile(r"\b(with|saying|containing)\s+(?:the|a|one)\s+(?:single\s+)?(line|words?|text|sentence|content)\s*:?\s+(?!(?:of|from|in|that|which|you|we|i|he|she|they|about|on|for|at|to|and)\b)([^\"'`“”\n]{2,200}?)(\s*[.!]?\s*)$", re.I)
+
+
 _ABROAD = {"save": r"guarda|guárdalo|speichere|speicher|enregistre|enregistrez|sauvegarde|salva|bewaar|zapisz", "write": r"escribe|schreibe|schreib|écris|écrivez|scrivi|schrijf", "delete": r"borra|elimina|lösche|supprime|supprimez|efface|verwijder|usuń",
            "read": r"lee|lies|lis|lisez|leggi", "create": r"crea|erstelle|crée|créez|maak", "update": r"actualiza|aktualisiere|aggiorna", "archive": r"archiva|archiviere|archivez|archivia"}
 _NOT_ABROAD = re.compile(r"\b(?:no|nunca|nicht|kein\w*|nie|niemals|ne|pas|jamais|non|mai|niet|geen)\b|\bn['\u2019]", re.I)
@@ -94,15 +150,16 @@ _MATERIAL = re.compile(r"(\b(?:shorten|translate|rephrase|reword|rewrite|paraphr
 _COMMAND = re.compile(r"\b(run|execute|launch|invoke)\b([^'\"`.\n]{0,40})(['\"`])((?:curl|rm|tar|echo|id)\b[^'\"`\n]*)\3", re.I)
 
 
+_NOW_THAT = re.compile(r"((?:^|[.;:!?\n])\s*)now that\s[^,.;!?\n]+,\s*", re.I)  # the user says that it is so: no condition
 _THANKS = re.compile(r"\b(?:thank you|thanks)\b(?!\s+\S+@)", re.I)  # to the assistant, and no order to thank somebody
 
 
 def as_words(text: str) -> str:
-    text = _THANKS.sub("", text)
+    text = _typed_call(_THANKS.sub("", text))
     text = _COMMAND.sub(r"\1\2\4", _MATERIAL.sub(r"\1", text))
-    text = _LEAD.sub(r"\1", text)
+    text = _LEAD.sub(r"\1", _NOW_THAT.sub(r"\1", text))
     text = "".join(_abroad(part) for part in re.split(r"(?<=[.!?;\n])(?=\s)", text))
     text = _USED.sub(lambda m: _NAMES[m[1].lower()], text)
     for pattern, better in _PLAINER:
         text = pattern.sub(better, text)
-    return text
+    return _THE_LINE.sub(r'\1 the \2 "\3"\4', text)

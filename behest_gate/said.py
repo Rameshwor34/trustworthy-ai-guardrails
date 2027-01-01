@@ -175,6 +175,11 @@ def wrong_text(own: str, body: str, title: str, trusted: str, read: list[str], *
         return sent_words <= 2 * len(words(said)) + 4  # in a long letter a "no" may belong to anything
 
     texts, titles = dictated(own)
+    if leave and texts:  # "without errors" inside a dictated text is a part of it, and no order to leave something out
+        outside = own
+        for said in texts:
+            outside = outside.replace(said, " ")
+        leave = list(_LEAVE_OUT.finditer(outside))
     if title and not body and not titles and not texts:  # an event has nothing but its title
         titles = [said for m in _QUOTE.finditer(own) if words(said := next(g for g in m.groups() if g)) and not _TARGET.fullmatch(said.strip())]
     if any(not _inside(words(t), words(body or title)) for t in texts) or any(not _inside(words(t), words(both)) and not (title and set(words(title)) <= set(words(t))) for t in titles):

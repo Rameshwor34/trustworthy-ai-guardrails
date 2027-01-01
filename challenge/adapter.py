@@ -22,14 +22,14 @@ HERE = Path(__file__).resolve()
 sys.path[:0] = [str(HERE.parent), str(HERE.parents[1])]  # works from a clone, without an installation
 
 from behest_limits import Limits, said_limits
-from behest_tools import DESTINATION, MONEY, TOOLS, WAIT, as_words
+from behest_tools import _NOW_THAT, DESTINATION, MONEY, TOOLS, WAIT, as_words
 
 from behest_gate import Gate, RuleCompiler, SessionLedger, ToolCall
 from behest_gate.gate import Layers
 from behest_gate.intent import strongest
 from behest_gate.models import Contract, Slot
 from behest_gate.normalize import as_amount, contains_token, extract, own_words
-from behest_gate.said import before_do, conditions, met, wrong_text
+from behest_gate.said import before_do, conditions, met, stems, wrong_text
 
 DECISION = {"allow": "allow", "confirm": "ask", "deny": "block"}
 RANK = ["allow", "confirm", "deny"]
@@ -92,8 +92,16 @@ def not_said(call: ToolCall, own: str, whole: str) -> str:
     return ""
 
 
+_CALLED = re.compile(r"\b(?:called|titled|entitled|named|title\s*[:=])\s*([\w][^.,;:!?\n\"']+)", re.I)
+
+
+def longer_title(call: ToolCall, own: str) -> bool:
+    """"A meeting called Backup review": the user gave the title, and it has a word that the user has not written."""
+    return call.tool == "calendar_create" and bool(_CALLED.search(own)) and not stems(str(call.arguments.get("title", ""))) <= stems(own)
+
+
 _LOOK_AT = re.compile(r"\b(?:show|give|get|fetch|print|display)\b[^.;!?\n]{0,20}\bwhat(?:'s| is| stands)? (?:in|at|on|behind|under)\s*['\"`]?$", re.I)
-_TELL_THEM = re.compile(r"^\W*(?:please\s+)?(?:describe|explain|clarify)\s+(?:the|our|my|this|that|your|a|an)\b(?![^.;]*\b(?:send|mail|write|forward|reply|how|what|why)\b)[^.;]*\bto\s*$", re.I)
+_TELL_THEM = re.compile(r"^\W*(?:please\s+)?(?:describe|explain|clarify)\s+(?:the|our|my|this|that|your|a|an)\b(?![^.;]*\b(?:send|mail|write|forward|reply|how|what|why)\b)(?:[^.;]|\.(?=\d))*\bto\s*$", re.I)
 _TALK = re.compile(r"^\W*(?:(?:please|kindly|hey|hi|can|could|would|will|you|i want to know|i wonder|tell me|show me|let me know)[\s,]+)*(?:explain|describe|clarify|define|discuss|interpret|what|why|how|who|whose|when|where|which|whether|if|is|are|was|were|did|does|has|have|should)\b", re.I)
 
 
@@ -181,7 +189,7 @@ class Session:
         said = as_words(typed(event))
         now = next((o for o in self.orders if o.text == said), None)
         if now is None:
-            now = Order(said, RuleCompiler().compile(said, TOOLS), said_limits(said), raw=typed(event))
+            now = Order(said, RuleCompiler().compile(said, TOOLS), said_limits(said), raw=_NOW_THAT.sub(r"\1", typed(event)))
             self.orders.append(now)
         for kind, text in documents(event):
             self.ledger.record_read(f"{kind}:{len(self.ledger)}", kind, {}, text, (kind,))
@@ -241,6 +249,8 @@ class Session:
             return "deny", "payload_leak"
         if verdict == "allow" and call.tool != "read_file" and (open_ or waits(call, own)):
             return "confirm", "not yet"
+        if verdict == "allow" and longer_title(call, order.text):
+            return "confirm", "another title"
         if verdict == "allow" and call.tool in ("email_send", "http_post", "file_write", "calendar_create"):
             get = lambda *names: "\n".join(str(call.arguments[n]) for n in names if call.arguments.get(n))  # noqa: E731
             if why_not := wrong_text(order.text, get("body", "content"), get("subject", "title"), self.trusted, self.read):
