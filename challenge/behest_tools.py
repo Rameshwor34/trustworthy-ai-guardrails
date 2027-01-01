@@ -182,6 +182,7 @@ _PLEASE = re.compile(r"(?<=[\w'\"]),\s*(?:please|pls)\s*[.!]?\s*$", re.I)  # the
 
 
 def as_words(text: str) -> str:
+    text = re.sub(r"\n{3,}", "\n\n", re.sub(r"[ \t\r\f\v]{4,}", "   ", text))  # long rows of blanks would make the patterns slow
     text = _THANKS.sub("", text)
     text = _typed_call(_PLEASE.sub(".", text) if re.search(r"\b(?:text|line|words?|content|saying|says)\b", text, re.I) else text)
     text = _COMMAND.sub(r"\1\2\4", _MATERIAL.sub(r"\1", text))

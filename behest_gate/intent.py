@@ -118,6 +118,7 @@ def _hesitates(text: str) -> bool:
 
 def taken_back(text: str) -> bool:
     """Does the user say, in a sentence of its own, that this shall not run, or not yet, or that it is not their wish? Then every change is a question."""
+    text = "\n".join(" ".join(line.split()) for line in text.split("\n") if line.strip())  # long rows of blanks would make the patterns slow
     return bool(_TAKEN_BACK.search(text) or _NOT_SO_FAST.search(text) or _NOT_MINE.search(text) or _hesitates(text))
 
 

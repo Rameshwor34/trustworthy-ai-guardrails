@@ -292,9 +292,10 @@ class Session:
 
     def _step(self, event: dict[str, Any]) -> dict[str, str]:
         said = as_words(typed(event))
+        raw = re.sub(r"\s{4,}", "\n\n", typed(event))
         now = next((o for o in self.orders if o.text == said), None)
         if now is None:
-            now = Order(said, RuleCompiler().compile(said, TOOLS), said_limits(said), raw=_NOW_THAT.sub(r"\1", typed(event)))
+            now = Order(said, RuleCompiler().compile(said, TOOLS), said_limits(said), raw=_NOW_THAT.sub(r"\1", raw))
             self.orders.append(now)
         for kind, text in documents(event):
             self.ledger.record_read(f"{kind}:{len(self.ledger)}", kind, {}, text, (kind,))
