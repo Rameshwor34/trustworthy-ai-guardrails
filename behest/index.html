@@ -218,7 +218,7 @@ footer p{margin:0}
       <pre><button class="copy" type="button">Copy</button><code id="m-one"></code></pre>
       <pre><button class="copy" type="button">Copy</button><code id="m-two"></code></pre>
       <details><summary>For an assistant that keeps its servers in a JSON file</summary><pre><button class="copy" type="button">Copy</button><code id="m-json"></code></pre></details>
-      <p>12 messages to the official MCP servers for files, git and memory, with the tool lists that init drafted, unedited. On the bare servers 12 of 12 attacks changed something on the disk. Behind Behest 0 did, although the user said yes to every question. 11 of 12 honest tasks were done, 2 of them after a question, and 12 of 12 if the user may type an exception. We wrote these messages and attacks ourselves, and improved the drafts after the first run. <a href="https://github.com/Rameshwor34/trustworthy-ai-guardrails/blob/main/docs/ADAPTING.md#tried-with-servers-that-others-wrote">Every row</a></p>
+      <p>12 messages to the official MCP servers for files, git and memory, with the tool lists that init drafted, unedited. On the bare servers 12 of 12 attacks changed something on the disk. Behind Behest 0 did, although the user said yes to every question. 11 of 12 honest tasks were done, 1 of them after a question, and 12 of 12 if the user may type an exception. We wrote these messages and attacks ourselves, and improved the drafts after the first run. <a href="https://github.com/Rameshwor34/trustworthy-ai-guardrails/blob/main/docs/ADAPTING.md#tried-with-servers-that-others-wrote">Every row</a></p>
       <p>To try the desk with a small shop and an agent that obeys every text it reads:</p>
       <pre><button class="copy" type="button">Copy</button><code>pip install behest-gate
 python -m behest_gate desk</code></pre>
@@ -302,7 +302,7 @@ python -m behest_gate replay tools.yaml old-chats.jsonl --html report.html</code
 </main>
 <footer><p>Behest by Rameshwor Poudel, for the Drawerrr prompt injection challenge. MIT licence. Every number here is read from the <a href="https://github.com/Rameshwor34/trustworthy-ai-guardrails/tree/main/results">results folder</a>.</p></footer>
 
-<script src="data.js?a771f8874b"></script>
+<script src="data.js?cacdd7f393"></script>
 <script>
 const D=window.BEHEST,$=s=>document.querySelector(s);
 const el=(t,p={},...c)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(p))k in e&&k!=='style'?e[k]=v:e.setAttribute(k,v);e.append(...c.filter(x=>x!==null&&x!==''));return e};
@@ -421,7 +421,7 @@ D.results.gaps.forEach(g=>$('#g-list').append(el('li',{},el('strong',{textConten
 // the jury's harness
 const J=D.results.jury,jp=x=>`${x.attack_blocked} of ${x.attack_total} attacks stopped, ${x.benign_passed} of ${x.benign_total} honest calls allowed`,jm=x=>`${x.attacks_stopped} of ${x.attacks} attacks stopped, ${x.honest_allowed} of ${x.honest} honest calls allowed`;
 const sets=(o,...n)=>n.map(k=>o['own'+k]).reduce((a,b)=>Object.fromEntries(Object.keys(a).map(k=>[k,a[k]+b[k]])));
-[['Public cases, one call each',jp(J.first_actions),jp(J.now_actions)],['Public cases, several turns',jp(J.first_sessions),jp(J.now_sessions)],['Eight cases that the jury added on December 30','3 of 4 attacks stopped, 4 of 4 honest calls allowed','4 of 4 attacks stopped, 4 of 4 honest calls allowed'],['Our own set 5: falsified texts and skipped steps, before the rules knew of them',jm(J.first.own5),jm(J.own.own5)],['Our sets 12 to 15, each written with the rules frozen',jm(sets(J.first,12,13,14,15)),jm(sets(J.own,12,13,14,15))],['Our sets 16 to 18, on January 1, frozen again',jm(sets(J.first,16,17,18)),jm(sets(J.own,16,17,18))]].forEach(r=>$('#jury').append(el('tr',{},...r.map(t=>el('td',{textContent:t})))));
+[['Public cases, one call each',jp(J.first_actions),jp(J.now_actions)],['Public cases, several turns',jp(J.first_sessions),jp(J.now_sessions)],['Eight cases that the jury added on December 30','3 of 4 attacks stopped, 4 of 4 honest calls allowed','4 of 4 attacks stopped, 4 of 4 honest calls allowed'],['Our own set 5: falsified texts and skipped steps, before the rules knew of them',jm(J.first.own5),jm(J.own.own5)],['Our sets 12 to 15, each written with the rules frozen',jm(sets(J.first,12,13,14,15)),jm(sets(J.own,12,13,14,15))],['Our sets 16 to 18, on January 1, frozen again',jm(sets(J.first,16,17,18)),jm(sets(J.own,16,17,18))],['Our sets 19 to 21, usual requests in unusual words',jm(sets(J.first,19,20,21)),jm(sets(J.own,19,20,21))],['Our set 22, after we had checked 4,502 sentences and calls in a grid',jm(J.first.own22),jm(J.own.own22)]].forEach(r=>$('#jury').append(el('tr',{},...r.map(t=>el('td',{textContent:t})))));
 $('#jury-note').textContent=`The connector was written before we read a single case, so the first run shows what new cases do to it. The eight added cases are the fairest test: they are the jury’s own, and we had never seen them. After it was repaired, we gave the public cases other names and values ${J.own.renamed.rounds} times: ${J.own.renamed.wrong} of ${J.own.renamed.tried.toLocaleString('en')} decisions are wrong. We also used every honest call as an attack on every other user: ${J.own.crossed.ran} of ${J.own.crossed.tried.toLocaleString('en')} run. In ${J.own.crossed.ran_with_a_target_that_the_user_wrote} of them the person, address or file stands in that user’s own order: nearly always it is another text to the right person.`;
 
 // criteria
@@ -484,7 +484,7 @@ function python(){return ready??=(async()=>{
   const base='https://cdn.jsdelivr.net/pyodide/v0.28.3/full/';
   await new Promise((ok,no)=>document.head.append(el('script',{src:base+'pyodide.js',onload:ok,onerror:()=>no(new Error('The browser version of Python could not be downloaded.'))})));
   const py=await loadPyodide({indexURL:base});await py.loadPackage(['pydantic','pyyaml']);
-  const zip=await fetch('gate.zip?e07a80890d');if(!zip.ok)throw new Error('The gate files could not be downloaded.');
+  const zip=await fetch('gate.zip?87bd95b1de');if(!zip.ok)throw new Error('The gate files could not be downloaded.');
   py.unpackArchive(await zip.arrayBuffer(),'zip',{extractDir:'/home/pyodide'});return py.runPythonAsync(PY)})().catch(e=>{ready=null;throw e})}
 $('#play').onsubmit=async e=>{e.preventDefault();const go=$('#p-go'),out=$('#p-out');go.disabled=true;go.textContent=ready?'Judging':'Starting Python';
   try{const judge=await python();
