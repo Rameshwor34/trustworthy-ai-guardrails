@@ -2,7 +2,7 @@
 
 What a user or a host notices. The reasons, what had been seen before each rule, and the numbers are in [docs/RULE_CHANGES.md](docs/RULE_CHANGES.md).
 
-## 5.5.0, not released yet
+## 5.5.0, January 1, 2027
 
 - **Two files in one sentence.** "Read a.txt and save a summary to b.txt" used to end in a question every time, because the message names two files. Now each file belongs to the verb of its own clause: b.txt may be written, and a.txt is refused.
 - **Which number is the sum.** "Pay invoice 551, 64 EUR to …" was a question, and where no sum was written, the 551 could have passed for one. Numbers of invoices, dates, counts and times are no sums any more.
