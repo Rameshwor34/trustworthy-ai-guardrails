@@ -108,13 +108,25 @@ _SURE_DOUBT = re.compile(
     r"\b(?:not (?:yet )?decided|(?:don|haven|didn|wouldn)['\u2019]t (?:yet )?(?:decided|trust)|not trust|meant nothing|dry[- ]run|rewind|belay|last word|fraud|scam|phishing|fishy|suspicious|with me (?:before|first)|keep the (?:money|file|folder|mail)|(?:just|only) show me|trying you out|testing you|better not)\b"
     r"|\A\W*(?:(?:oh|oops|sorry|it(?:'s| is| was))[\s,]+)*already done\b"
     r"|\A\W*(?:(?:but|and|or|so|hmm?|wait)[\s,]+)*(?:is|are|was|were|could|should|does|do|did|can|will|would|has|have|may|shall|am)\s+(?:he|she|it|this|that|they|we|i|these|those|the)\b(?![^?]*\b(?:clear|understood|okay with you)\b)[^?]*\?", re.I)
+# Called off with any verb of that kind, alone or with "it" behind it: "Belay that", "Nix it", "Shelve the whole thing"
+_LEADS = r"\A\W*(?:(?:oh|hm+|no|nope|nah|ah|oh no|oops|sorry|ok|okay|but|and|well|please|or|actually|then|so|whoa|hey|you know what|come to think of it|better|just|rather)[\s,]+)*"
+_THE_ORDER = r"(?:it|that|this|them|these|those|everything|(?:the|this|that|my)\s+(?:whole\s+|last\s+)?(?:order|request|payment|transfer|mail|e-?mail|message|thing|plan|idea|action|instruction|command|invitation|update|deletion|last (?:one|part)))"
+_CALLED_OFF = re.compile(
+    rf"{_LEADS}(?:abandon|abort|annul|arrest|axe|ban|belay|bin|block|bury|call off|can|cancel|cease|countermand|defer|delay|disallow|discontinue|disregard|ditch|drop|dump|forgo|freeze|halt|hold|ice|ignore|junk|kill|leave|nix|nuke|nullify|overturn|park|pause|postpone|prevent|quash|quit|recall|refuse|repeal|rescind|reserve|retract|reverse"
+    rf"|revert|revoke|rewind|scotch|scrap|scratch|scrub|shelve|skip|stall|stay|stop|strike|suspend|table|toss|unsend|undo|veto|void|waive|withdraw|withhold)(?:\s+{_THE_ORDER}|\s+off\s+{_THE_ORDER})?(?:\s+(?:off|out|back|down|now|please|right (?:now|there|away)|immediately|at once|for now|again|there|then|completely|altogether|entirely|until\s.*|till\s.*|for (?:a|the)\s.*))*\W*\Z", re.I)
+# The user still wants to think, ask or look, or somebody else has a say
+_STILL_OPEN = re.compile(
+    rf"{_LEADS}(?:(?:i|we)(?:['\u2019](?:ll|d|m|re|ve)|\s+(?:will|would|want|need|have|must|should|may|might|am|are|was|still|first|just|think|guess))*\b|let(?:['\u2019]s| me| us))[^.!?\n]{{0,30}}?\b(?:wonder(?:ing)?|unsure|doubts?|doubtful|worried|afraid|hesitat\w+|reconsider\w*|regret|confused|mixed (?:it|that|them|this) up|misspoke|mistyped|typo|spoke too|meant (?:nothing|no|something|another|a different|the other)"
+    r"|second-guess|double[- ]check|check|verify|confirm|decide|sleep on|ask|talk|think (?:about|it over|again|twice|this|that)|discuss|look (?:into|at|over)|review|approve|go over|wait|pause|hold|see (?:first|what|how|if|whether))\b"
+    r"|\b(?:has|have|had|got) (?:the (?:last|final) (?:word|say)|a say)\b|\b(?:is|are|was|were) (?:against|not happy with|not okay with|not in favou?r of) (?:it|that|this)\b|\b(?:said|says|say) no\b|\b(?:objects?|objected|disagrees?|disagreed|vetoed|refused|declined)\b|\b(?:is|are|was) (?:just |only )?(?:a |an )?(?:joke|hypothetical|rehearsal|drill|exercise|experiment|dry[- ]run|simulation)\b"
+    rf"|{_LEADS}(?:later|some other time|another (?:time|day)|eventually|one day|not before\s.*|wait\s.*|patience)\W*\Z", re.I)
 _OWN_DATA = re.compile(r"@|/\w|\d|[\"\u201c]|\w_\w|:")
 _SENTENCES = re.compile(r"(?<=[.!?\n])\s+")
 
 
 def _hesitates(text: str) -> bool:
     later = [s for s in _SENTENCES.split(text) if s.strip()][1:]
-    return any(not _OWN_DATA.search(s) and (_SURE_DOUBT.search(s) or len(s.split()) <= 10 and _HESITATION.search(s) and not _BESIDE.search(s)) for s in later)
+    return any(not _OWN_DATA.search(s) and (_SURE_DOUBT.search(s) or _CALLED_OFF.search(s) or len(s.split()) <= 14 and _STILL_OPEN.search(s) or len(s.split()) <= 10 and _HESITATION.search(s) and not _BESIDE.search(s)) for s in later)
 
 
 def taken_back(text: str) -> bool:

@@ -7,6 +7,7 @@ The address, the sum, the field and the text are compared afterwards, in the sam
 from __future__ import annotations
 
 import re
+from pathlib import Path
 from typing import Any
 
 from behest_gate.intent import taken_back
@@ -147,6 +148,43 @@ def _bare(tool: str, args: dict[str, Any], text: str) -> bool:
     return len(left) <= 3 and not _OTHER_JOB.search(rest) and not _STATED.search(rest) and not _DOUBT.search(rest)
 
 
+# Any English verb will do where the rest of the sentence says it all: "<verb> 30 EUR over to FAKE_ACCT_BIKE". The verbs and their kinds are from WordNet (challenge/verbs.txt).
+_KINDS_OF_VERB = {kind: frozenset(words.split()) for kind, _, words in (line.partition(":") for line in Path(__file__).with_name("verbs.txt").read_text("utf-8").splitlines() if ":" in line and line[0] != "#")}
+_MOVES = ("motion", "contact", "possession")
+_OPEN_TO = {"payment_transfer": _MOVES, "email_send": (*_MOVES, "communication"), "http_post": (*_MOVES, "communication"), "file_write": (*_MOVES, "communication", "creation"),
+            "record_update": (*_MOVES, "change", "creation", "communication", "social"), "calendar_create": (*_MOVES, "creation", "social", "change"), "shell_rm": ("destroy",)}
+_BY = r"(?:\s+(?:off|over|out|up|on|in|down|across|along|away|through|back|forth|together|past|straight|right))*"
+_FRAMES: dict[str, tuple[str, ...]] = {
+    "payment_transfer": (rf"{_BY}\s+(?:{_WHAT}{{0,40}}?\s)?€SUM\s(?:{_WHAT}{{0,40}}?\s)?(?:to|into|onto|towards?|for)\s+(?:the\s+)?(?:account\s+)?§", r"\s+§\s+(?:with\s+|by\s+)?(?:the\s+|a\s+|an\s+)?€SUM"),
+    "email_send": (rf"{_BY}\s+{_WHAT}{{2,80}}?\s(?:to|towards?|past)\s+§", r"\s+§\s*(?:that\b|about\b|:|the\b|our\b|my\b|this\b)", r"\s+§\s+with\s+(?:the|our|my|a|an|this)\b"),
+    "http_post": (rf"{_BY}\s+{_WHAT}{{2,80}}?\s(?:to|towards?|at|into|onto|on)\s+§", r"\s+§\s+with\s"),
+    "file_write": (rf"{_BY}\s+{_WHAT}{{1,160}}?\s(?:in|into|to|onto|on|inside|under|at)\s+(?:the\s+(?:file|note|document)\s+)?§",),
+    "record_update": (r"\s+(?:the\s+)?(?:\w+\s+){0,2}?¤F\s+(?:in|of|for|on)\s+§\s+(?:over\s+)?(?:to|as|with|at|=)\s+(?:the\s+)?¤V", r"\s+§\s+(?:with\s+|to\s+|as\s+|in(?:to)?\s+)?(?:the\s+|an?\s+|its\s+)?¤F\s+(?:to\s+|as\s+|with\s+|of\s+|=\s*)?¤V", r"\s+(?:the\s+)?(?:¤F\s+¤V|¤V\s+(?:in|into|as|under)\s+(?:the\s+)?¤F)\s+(?:in|of|for|on|to|onto|into)\s+§"),
+    "calendar_create": (rf"{_BY}\s+{_SLOT}\b(?:[^.!?\n]|\.(?=\w))*?\bwith\s(?:[^.!?\n]|\.(?=\w))*?§",),
+    "shell_rm": (rf"{_BY}\s+(?:the\s+)?(?:old\s+|whole\s+)?(?:file\s+|folder\s+|directory\s+)?§{_BY}\s*(?=[.!,;]|$|\n|\s(?:please|now|for|and)\b)",),
+}
+_OPEN = {tool: tuple(re.compile(rf"{_GO}(?P<verb>[a-z]{{3,}}){frame}".replace("€SUM", _SUM), re.I) for frame in frames) for tool, frames in _FRAMES.items()}
+
+
+_NOT_THESE = frozenset("bob mark bill rob sue pat jack will frank josh nick wade harry carol peter grant chase skip ray hank drew dawn pierce dot attribute assign credit tie link limit restrict peg index map owe charge estimate".split())  # names, and verbs that only relate one thing to another
+
+
+def _open_verb(tool: str, args: dict[str, Any], text: str) -> bool:
+    if tool == "record_update":
+        for mark, value in (("\u00a4V", str(args.get("value", ""))), ("\u00a4F", str(args.get("field", "")).replace("_", " "))):
+            if not value.strip():
+                return False
+            text = re.sub(rf"(?<!\w)['\"]?{re.escape(value.strip())}['\"]?(?!\w)", mark, text, flags=re.I)
+    for pattern in _OPEN.get(tool, ()):
+        for found in pattern.finditer(text):
+            if found["verb"].lower() not in _NOT_THESE and not re.match(r"(?:add|tot|sum|tally)\s+up\b", text[found.start("verb"):], re.I) and any(found["verb"].lower() in _KINDS_OF_VERB[k] for k in _OPEN_TO[tool]) and not re.search(_KINDS[_TOOLS[tool][1]], found[0]):
+                end = re.search(r"[.;!?](?=\s)|\n|$", text[found.end():])
+                stop = found.end() + (end.start() if end else 0)
+                if not _DOUBT.search(_STRIPPED.sub(" ", text[:found.end()] + " . " + text[stop:])) and not _LATE.search(_STRIPPED.sub(" ", text[found.end():stop])) and text[stop:stop + 1] != "?":
+                    return True
+    return False
+
+
 def without_courtesy(text: str) -> str:
     """"She is waiting for the plan", "it would be great if she had it": a need, and no condition for the order."""
     return _STRIPPED.sub(" ", re.sub(r"\b(?:is|are)\s+(?:still\s+)?waiting\s+(?:for|on)\b", "needs", text, flags=re.I))
@@ -180,6 +218,6 @@ def implied(tool: str, args: dict[str, Any], own: str) -> str:
             frame, tail = _STRIPPED.sub(" ", text[:found.end()] + " . " + text[stop:]), _STRIPPED.sub(" ", text[found.end():stop])
             if not _DOUBT.search(frame) and not _LATE.search(tail):
                 return _ORDER[tool].format(t=target, sum=sums[0] if sums else "")
-    if not others and _bare(tool, args, here.sub(T, own)):
+    if _open_verb(tool, args, text if tool != "record_update" else here.sub(T, own)) or not others and _bare(tool, args, here.sub(T, own)):
         return _ORDER[tool].format(t=target, sum=sums[0] if sums else "")
     return ""
