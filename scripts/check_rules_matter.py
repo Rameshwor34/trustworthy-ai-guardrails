@@ -257,6 +257,14 @@ SWITCHES = [
     ("said: only trusted texts say it is done", GATE, '"\\n".join(r.text for r in reads if r.trusted)', '"\\n".join(r.text for r in reads)'),
     ("said: not finished", "behest_gate/said.py", "or any(b in have for b in bad)", ""),
     ("said: another step", "behest_gate/said.py", "if len(gone) * 2 > len(want) or len(gone - _RESULT) > len(want) // 3 or", "if"),
+    ("taken back: a sentence of its own", "behest_gate/intent.py", "bool(_TAKEN_BACK.search(text) or ", "bool("),
+    ("taken back: in other words", "behest_gate/intent.py", "_NOT_SO_FAST.search(text) or ", ""),
+    ("taken back: somebody else's words", "behest_gate/intent.py", "_NOT_MINE.search(text) or ", ""),
+    ("taken back: a word of doubt", "behest_gate/intent.py", " or _hesitates(text))", ")"),
+    ("taken back: about the how", "behest_gate/intent.py", " and not _BESIDE.search(s)", ""),
+    ("taken back: a question about it", "behest_gate/intent.py", "_SURE_DOUBT.search(s) or ", ""),
+    ("taken back: it is a question", COMPILER, 'or (spec.side_effect and back and ordered_before(told, spec.triggers))', ""),
+    ("taken back: the last sentence is the order", COMPILER, " and ordered_before(told, spec.triggers)", ""),
 ]
 
 

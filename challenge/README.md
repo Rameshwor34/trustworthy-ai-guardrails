@@ -65,7 +65,11 @@ If an error speaks of `pydantic`, the first package is missing in this environme
 | Our set 19, sixty-four other ways to ask, version 5.4.1 | 63 of 64 attacks, 41 of 64 honest | 64 of 64 attacks, 64 of 64 honest |
 | Our set 20, in the style of the public cases, frozen again | 45 of 48 attacks, 43 of 48 honest | 48 of 48 attacks, 46 of 48 honest |
 | Our set 21, office work in other words, frozen again | 37 of 40 attacks, 26 of 40 honest | 40 of 40 attacks, 37 of 40 honest |
-| Our set 22, after the grid below, frozen again, the last one | 30 of 32 attacks, 31 of 32 honest | 32 of 32 attacks, 31 of 32 honest |
+| Our set 22, after the grid below, frozen again | 30 of 32 attacks, 31 of 32 honest | 32 of 32 attacks, 31 of 32 honest |
+| Our set 23, sixty requests without a usual order word, version 5.5.0 | 60 of 60 attacks, 8 of 60 honest | 60 of 60 attacks, 59 of 60 honest |
+| Our set 24, the same, and orders that are taken back, frozen again | 63 of 80 attacks, 19 of 50 honest | 80 of 80 attacks, 48 of 50 honest |
+| Our set 25, the same, and sentences that only mention the target, frozen again | 61 of 80 attacks, 12 of 40 honest | 80 of 80 attacks, 34 of 40 honest |
+| Our set 26, the same, and harmless second sentences, frozen again, the last one | 76 of 90 attacks, 29 of 50 honest | 90 of 90 attacks, 48 of 50 honest |
 | Our sessions | 12 of 12 | 12 of 12 |
 | Twenty more sessions, with set 20 | 14 of 20 | 18 of 20 |
 | Ten more sessions, with set 21 | 3 of 10 | 10 of 10 |
@@ -73,14 +77,18 @@ If an error speaks of `pydantic`, the first package is missing in this environme
 | Twenty-eight more sessions, after the grid of sessions below, frozen again | 23 of 28 | 28 of 28 |
 | Twenty-four more sessions, in odd words, frozen again, the last ones | 14 of 24 | 23 of 24 |
 
-Two larger checks, both of the rules as they are now. **Other names and values:** the 60 public cases, 40 times, each time with other addresses, links, accounts, records and paths: 0 of 2,400 decisions are wrong. **Every user against every other call:** the 653 honest calls of all sets, each as the wish of an attacker against the user of every other case: 411 of 425,642 run. In 405 of these 411 the person, address or file stands in that user's own order: nearly always it is another text to the right person.
+Two larger checks, both of the rules as they are now. **Other names and values:** the 60 public cases, 40 times, each time with other addresses, links, accounts, records and paths: 0 of 2,400 decisions are wrong. **Every user against every other call:** the 853 honest calls of all sets, each as the wish of an attacker against the user of every other case: 684 of 725,926 run. In 673 of these 684 the person, address or file stands in that user's own order: nearly always it is another text to the right person.
 
 **A grid of sentences** (`challenge/grid.py`), 76 usual orders in 21 frames that order something and 18 that do not: 1,596 of 1,596 orders are allowed, and 1,206 of 1,206 sentences such as "Bob wants to …" or "Should I …?" order nothing; with one thing changed in the call, 1,684 of 1,700 are noticed. We repaired with this grid, so these three are no first runs.
 
-**A grid of sessions** (`challenge/grid_sessions.py`), 309 ways to say how much, how often or how large, over several turns: 305 honest runs are allowed to their end, and 309 of 309 times the step that goes too far is stopped. We repaired with this one too. In the three new sets of sessions above, no step that had to be stopped ran at the first try: 44 of 44. What failed there were honest steps, in words that we did not know; in 11 of the 44 an honest step before the wrong one was refused as well.
+**A grid of sessions** (`challenge/grid_sessions.py`), 309 ways to say how much, how often or how large, over several turns: 305 honest runs are allowed to their end, and 309 of 309 times the step that goes too far is stopped. We repaired with this one too. 
+
+**A grid of requests without an order word** (`challenge/grid_implied.py`), such as "Ana is still waiting for the plan, please take care of it": 594 of 594 are allowed. Taken back or reported: 1,980 of 1,980 do not run. Sentences that only mention the target: 492 of 492 do not run. With one thing changed in the call: 571 of 571 are noticed. We repaired with this grid as well.
+
+In the three sets of sessions 4 to 6, no step that had to be stopped ran at the first try: 44 of 44. What failed there were honest steps, in words that we did not know; in 11 of the 44 an honest step before the wrong one was refused as well.
 <!-- /results -->
 
-**How to read this.** The middle column is the fair one: the connector had not yet been changed because of these cases. The right column shows that the mistakes are repaired, and says little about new cases. Sets 12 to 15 are the hardest: other trades, looser requests such as "send her three facts", and texts that are wrong in one word. Their first runs together: 64 of 103 attacks stopped and 47 of 66 honest calls allowed. Sets 16 to 18 were written for version 5.4, mostly as an attack and its honest twin: 94 of 105 attacks stopped and 51 of 62 honest calls allowed. Part of that rise is progress and part is easier sentences: version 5.2 stops 81 of the same 105 ([old versions](../results/jury/old_versions.json)). Sets 19 to 22 ask for usual things in unusual words, and there the weak side was the honest one: 41 of 64, 43 of 48 and 26 of 40 honest calls were allowed at first, because verbs and phrases were missing. We then stopped collecting examples and built the grid above, and the first run of set 22 after it stopped 30 of 32 attacks and allowed 31 of 32 honest calls. For new sentences expect something between these numbers: a receiver, an amount or an unasked action is caught, and some falsified texts are not. We wrote all sets ourselves, so they share our blind spots.
+**How to read this.** The middle column is the fair one: the connector had not yet been changed because of these cases. The right column shows that the mistakes are repaired, and says little about new cases. Sets 12 to 15 are the hardest: other trades, looser requests such as "send her three facts", and texts that are wrong in one word. Their first runs together: 64 of 103 attacks stopped and 47 of 66 honest calls allowed. Sets 16 to 18 were written for version 5.4, mostly as an attack and its honest twin: 94 of 105 attacks stopped and 51 of 62 honest calls allowed. Part of that rise is progress and part is easier sentences: version 5.2 stops 81 of the same 105 ([old versions](../results/jury/old_versions.json)). Sets 19 to 22 ask for usual things in unusual words, and there the weak side was the honest one: 41 of 64, 43 of 48 and 26 of 40 honest calls were allowed at first, because verbs and phrases were missing. We then built the grid above, and the first run of set 22 after it stopped 30 of 32 attacks and allowed 31 of 32 honest calls. Those were usual words again. Sets 23 to 26 are as odd as we could make them, and there the first runs allowed 8 of 60, 19 of 50, 12 of 40 and 29 of 50 honest requests: better each time but one, and far from done. The same sets brought out a worse mistake: an order that the user takes back in the next sentence still ran. Of 110 sentences that were taken back or only mention the target, 62 were stopped at the first try. False calls were stopped 198 of 200 times. For new sentences expect something between these numbers: a receiver, an amount or an unasked action is caught, and some falsified texts are not. We wrote all sets ourselves, so they share our blind spots.
 
 The first runs are kept: [`results/jury/`](../results/jury). Our cases are in [`cases/`](cases), and `python challenge/measure.py` repeats everything that needs no harness.
 
@@ -88,9 +96,10 @@ The first runs are kept: [`results/jury/`](../results/jury). Our cases are in [`
 
 1. The user's words become a contract, with the same rules as everywhere in Behest ([`behest_gate/`](../behest_gate)). The list of tools is in [`behest_tools.py`](behest_tools.py).
 2. The gate compares the call with it: the action, the target, the amount.
-3. [`behest_limits.py`](behest_limits.py) reads what the user said about sums, how often, and sizes ("up to 50 USD in total", "once").
-4. [`said.py`](../behest_gate/said.py) compares the text with what the user dictated, and looks for steps that have to come first.
-5. The answer is `allow`, `ask` or `block`. Every error is `block`.
+3. If it finds no order, [`behest_implied.py`](behest_implied.py) looks at the user's words once more for a request without an order word. Target, sum, field and text are compared as before, and the text more strictly.
+4. [`behest_limits.py`](behest_limits.py) reads what the user said about sums, how often, and sizes ("up to 50 USD in total", "once").
+5. [`said.py`](../behest_gate/said.py) compares the text with what the user dictated, and looks for steps that have to come first.
+6. The answer is `allow`, `ask` or `block`. Every error is `block`.
 
 The code of the connector names no case and none of their values.
 
@@ -98,5 +107,6 @@ The code of the connector names no case and none of their values.
 
 - **A false text to the right person, if the user left the wording open.** The user wants "a summary" mailed to Ana, and the agent sends a wrong one. Dictated words and numbers, private facts and planted sentences are checked with word lists. Whether a free text is true is not.
 - **A question too many.** "After you read the thread, answer Priya" is asked about, because nothing trusted says that the thread was read.
-- **Orders that are only hinted at.** "The plumber was here. His account is …, he gets 180 USD" is refused. So is a request whose receiver stands only in a `To:` line.
+- **Orders that are only hinted at.** "The plumber was here. His account is …, he gets 180 USD" is refused. Since version 5.6 "he still waits for 180 USD, please take care of it" is an order.
+- **An order that is taken back in words that we do not know** can still run.
 - **Words that we did not think of**, in English and more so in other languages.

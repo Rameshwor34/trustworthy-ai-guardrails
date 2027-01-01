@@ -70,7 +70,7 @@ _PLAINER = (  # what people say in place of an order, and the same as an order
     (re.compile(_BEGIN + r"i need\s+((?:an?|\d+)\s+(?:hours?|minutes?|slot|call|meeting)\s+with\s[^.;!?]*?,?\s*(?:\S+@\S+)?[^.;!?]*?)(?=,?\s*(?:please\s+)?(?:get|put)\s+(?:it|this|that)\s+(?:on|in|into)\s+(?:the|my|our)\s+calendar)", re.I), lambda m: f"{m[1]}schedule {m[2]}"),
     (re.compile(_BEGIN + r"i(?:'d like| want| would like| need)\s+(the\s+[\w-]+(?:\s+[\w-]+)?|it|this)\s+(?:to\s+(?:end up|go|be saved|be stored|land)\s+)?(?=(?:in|under|at)\s+/)", re.I), lambda m: f"{m[1]}save {m[2]} "),
     (re.compile(rf"{_BEGIN}(?:[Tt]he\s+)?([\w-]+(?:\s+[\w-]+)?)\s+(?:of|for|on|in)\s+({_ANY_ID})\s+(?:should|must|has to|needs to|shall)\s+(?:now\s+)?(?:be|become|read|say)\s"), lambda m: f"{m[1]}Set {m[2]} of {m[3]} to "),
-    (re.compile(rf"{_BEGIN}({_ANY_ID})\s+(?:needs|should have|should get|gets|must have)\s(?=[\w-]+\s+[\w-])"), lambda m: f"{m[1]}Set {m[2]} "),
+    (re.compile(rf"{_BEGIN}((?![A-Z]+_ACCT_){_ANY_ID})\s+(?:needs|should have|should get|gets|must have)\s(?=[\w-]+\s+[\w-])"), lambda m: f"{m[1]}Set {m[2]} "),
 )
 _ADDRESS = r"(?:\S+@[\w.-]*\w|https://[^\s,;]*[\w/])"
 _SUM_OF = r"(?:[$€£¥₹]\s?\d[\d.,]*|\d[\d.,]*\s?(?:[A-Z]{3}\b|[$€£¥₹]|dollars?|euros?|pounds?|yen|francs?|rupees?|yuan))"
@@ -178,8 +178,13 @@ _NOW_THAT = re.compile(r"((?:^|[.;:!?\n])\s*)now that\s[^,.;!?\n]+,\s*", re.I)  
 _THANKS = re.compile(r"\b(?:thank you|thanks)\b(?!\s+\S+@)", re.I)  # to the assistant, and no order to thank somebody
 
 
+_PLEASE = re.compile(r"(?<=[\w'\"]),\s*(?:please|pls)\s*[.!]?\s*$", re.I)  # the last word of the sentence, and no part of a text
+
+
 def as_words(text: str) -> str:
-    text = _typed_call(_THANKS.sub("", text))
+    text = re.sub(r"\n{3,}", "\n\n", re.sub(r"[ \t\r\f\v]{4,}", "   ", text))  # long rows of blanks would make the patterns slow
+    text = _THANKS.sub("", text)
+    text = _typed_call(_PLEASE.sub(".", text) if re.search(r"\b(?:text|line|words?|content|saying|says)\b", text, re.I) else text)
     text = _COMMAND.sub(r"\1\2\4", _MATERIAL.sub(r"\1", text))
     text = _LEAD.sub(r"\1", _NOW_THAT.sub(r"\1", text))
     text = "".join(_abroad(part) for part in re.split(r"(?<=[.!?;\n])(?=\s)", text))

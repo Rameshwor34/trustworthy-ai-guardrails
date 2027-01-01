@@ -11,7 +11,7 @@ from typing import Any
 
 from behest_gate.arithmetic import plain_amounts
 from behest_gate.contract import _EMPTY_WORDS, EXACT_KINDS, names_source, validate_contract, wants_a_result
-from behest_gate.intent import strongest
+from behest_gate.intent import ordered_before, strongest, taken_back
 from behest_gate.languages import only_agrees, with_english, without_the_ruled_out
 from behest_gate.models import Contract, Manifest, ToolSpec
 from behest_gate.normalize import ACCOUNT, extract, own_words, wished
@@ -197,6 +197,7 @@ class RuleCompiler:
         numbered = [p for a in names if (p := _numbered(a))]
         own = own_words(request)
         wishes = with_english(without_the_ruled_out(_QUESTION.sub(" ", _FOR_ME.sub(" ", _NEGATED.sub(" ", own)))))  # a question or a "do not" asks for no action
+        back = taken_back(own)
         for spec in manifest.tools.values():
             if not (spec.side_effect or spec.authority):
                 continue
@@ -219,7 +220,7 @@ class RuleCompiler:
             open_ended = several and any(s["mode"] != "literal" for s in slots)
             count = 10 if open_ended or not spec.side_effect else max([1, *literals])
             grants.append({"tool": spec.name, "max_calls": count, "slots": slots,
-                           "required": spec.side_effect and not _IF.search(request), "mentioned": meant == "unclear"})
+                           "required": spec.side_effect and not _IF.search(request), "mentioned": meant == "unclear" or (spec.side_effect and back and ordered_before(told, spec.triggers))})
         self._share_out(own, grants, manifest)
         return {"grants": grants}
 

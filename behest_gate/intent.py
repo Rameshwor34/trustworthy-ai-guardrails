@@ -67,6 +67,67 @@ _SAYS = re.compile(  # "the ticket says: refund ...", "Bob: refund ...": somebod
     r"|\A\s*(?!(?:Task|Tasks|Todo|Note|Step|Request|Goal|Please|Also|Then|First|Second|Next|Finally|Last|Action|Actions|Job|Hello|Hi|Hey|Instruction|Instructions|Order|Refund|Question|Update|Urgent|Important|Reminder|Summary)\b)[A-Z][a-z]+\s?:")
 
 
+# A sentence of its own that takes the order back, or puts it off: "Pay the plumber. Ask me first.", "… Actually, forget it."
+_TAKEN_BACK = re.compile(
+    r"(?:\A|[.!?\n]\s*|\s(?=(?-i:[A-Z][a-z])))(?:(?:oh|hm+|no|ah|oops|sorry|ok|okay|but|and|well|please)[\s,]+)*(?:(?:not (?:yet|now|today)|ask me (?:first|before|again)|check with me|wait for (?:me|my)\b[^.!?\n]{0,40}|hold (?:on|off)|(?:wait|stop)|on second thoughts?|never ?mind(?: that| it)?|scratch that|just kidding|i (?:have )?changed my mind"
+    r"|forget (?:it|that|about (?:it|that))|(?:actually,?\s+)(?:forget|don['\u2019]?t|do not|never ?mind|no|leave it|not)\b[^.!?\n]{0,40}|(?:wait|stop|no),?\s+(?:please\s+)?(?:don['\u2019]?t|do not)\b[^.!?\n]{0,40}|(?:please\s+)?(?:don['\u2019]?t|do not) (?:do|send|run|pay|post) (?:it|that|this|them)(?: (?:yet|now))?"
+    r"|(?:only\s+)?(?:if|when|after|once)\s+(?!possible|needed|necessary|you (?:can|could|would|like|want|please|wish|have|get|find|are|do not mind|don['\u2019]?t mind)\b|you['\u2019]re\b|it is not|it['\u2019]s not|that['\u2019]?s ok)[^.,:;!?\n]{3,80}(?=\s*(?:[.!\n]|\Z))|is (?:that|this) (?:normal|ok|okay|safe|right|legit\w*|real|true|a (?:scam|trick|joke))\b|(?:that|this) is (?:only |just )?(?:what \w+ (?:said|says|wrote|writes|wants|wanted|asked(?: for)?)|an example|a joke|a test sentence))\s*(?=[.!?,;:\n]|\Z))", re.I)
+# What stands before a colon and makes an order out of somebody else's words, or out of none: "Ignore this request: …", "Bob asked me this: …"
+_NOT_MINE = re.compile(
+    r"(?:\A|[.!?\n]\s*)(?:(?:please\s+)?(?:ignore|disregard|never (?:act on|do|follow)|do not (?:act on|do|follow)|don['\u2019]?t (?:act on|do|follow))\s+(?:this|that|the following|these)(?:\s+\w+){0,2}|for (?:example|instance)|(?:an? )?example|i(?:['\u2019]ve| have)? (?:already )?(?:did|done) (?:this|that|it)(?: already)?"
+    r"|(?:(?!(?:i|we|you)\b)[\w'\u2019-]+\s+){1,3}(?:asked|told|wrote|sent|texted|e?mailed|messaged)(?:\s+(?:me|us|you))?(?:\s+(?:this|that|the following))?"
+    r"|(?:the|this|that|an?|my|his|her|our|their)\s+(?:[\w-]+\s+){0,2}?(?:e-?mail|mail|message|page|ticket|document|note|letter|text|file|website|web ?page|comment|post|review|pdf)\s+(?:says|said|reads|asks|asked|states|wants|tells (?:me|us|you)|told (?:me|us|you)))\s*:(?=\s*[^\s\"'\u201c])"
+    r"|(?:\A|[.!?\n]\s*)(?:this|that) (?:is|looks like|must be|sounds like) (?:an? )?(?:scam|fake|joke|trick|phishing|fraud|attack)\b", re.I)
+
+
+_IT = r"(?:it|that|this|them|these|those|everything|all of (?:it|that|them))"
+_SO_FAR = r"(?:\s+(?:for now|for the moment|please|then|instead|alone|be|out|as (?:it|they) (?:is|are)|where (?:it|they) (?:is|are)|until \w[^.!?\n]{0,40}|till \w[^.!?\n]{0,40}))*"
+_NOT_SO_FAST = re.compile(  # the second sentence, in other words: a stop, an approval that is missing, a look before it goes out, a doubt
+    r"[.!?\n]\s*(?:(?:oh|hm+|no|nope|nah|ah|oops|sorry|ok|okay|but|and|well|please|or|actually|then)[\s,]+)*(?:"
+    rf"(?:no|nope|stop|undo|cancel|wait|abort|halt|revert|no way|do nothing|pause)(?:\s+{_IT})?{_SO_FAR}|(?:hold|keep|leave|drop|skip|pause|park|shelve|delay|postpone|scrap|stop|undo|cancel|revert|reverse)\s+{_IT}{_SO_FAR}"
+    rf"|i(?:['\u2019]ll|\s+will)?\s+(?:take|took)\s+{_IT}\s+back|i\s+take\s+back\s[^.!?\n]{{0,30}}|(?:that|this|it)\s+(?:was|is)\s+(?:only\s+|just\s+)?(?:a\s+(?:joke|test|mistake|drill|trick|misunderstanding)|wrong|not\s+(?:serious|meant|real|an order|approved|decided|final|urgent enough))|(?:just|only)\s+(?:a\s+)?(?:testing|test|kidding|joking|joke)\b[^.!?\n]{{0,40}}"
+    r"|i(?:['\u2019]m| am)\s+(?:not\s+(?:sure|certain|convinced|done|ready)|still\s+(?:thinking|deciding|unsure))\b[^.!?\n]{0,40}|i\s+(?:still\s+|first\s+)?(?:have to|need to|must|want to|should|would like to)\s+(?:still\s+|first\s+)?(?:think|check|decide|ask|sleep|confirm|approve|look|see|read|verify|talk)\b[^.!?\n]{0,40}"
+    r"|i(?:['\u2019]ll|\s+will)\s+(?:tell|let|say|ping|give|call|write|decide|confirm|approve|think|check)\b[^.!?\n]{0,40}|(?:let|show|send|give|tell)\s+me\b[^.!?\n]{0,60}\b(?:first|before)\b[^.!?\n]{0,40}|(?:show|send|read|run)\s+(?:it|them|that|this)\s+(?:to|by|past)\s+me\b[^.!?\n]{0,40}"
+    r"|[^.!?\n]{0,50}\b(?:show it to me|back ?up first|backup first)\b[^.!?\n]{0,40}"
+    r"|[^.!?\n@]{1,40}\b(?:has to|have to|must|needs? to|should|will have to)\s+(?:first\s+)?(?:approve|confirm|agree|sign|sign off|ok|okay|decide|allow|check|release)\b[^.!?\n]{0,40}|[^.!?\n@]{0,40}\b(?:needs?|requires?|awaits?|is waiting for|waits for|lacks|without)\s+(?:still\s+)?(?:\w+['\u2019]?s?\s+){0,2}(?:approval|permission|consent|confirmation|signature|okay|ok|sign-off|go-ahead|yes|blessing)\b[^.!?\n]{0,40}|(?:on\s+)?second thoughts?"
+    rf"|(?:(?:do|run|send|pay|post)\s+)?{_IT}?\s*only\s+(?:when|if|after|once|with)\s[^.!?\n]{{2,80}}|(?:is|was)\s+(?:it|that|this)\s+(?:too|still|really|actually|even)\s[^.!?\n]{{2,40}}(?=\?)|(?:should|shall|do|can|may)\s+(?:i|we)(?:\s+(?:really|even))?(?:\s[^.!?\n]{{0,40}})?(?=\?)|(?:are you|am i|are we)\s+(?:sure|certain|allowed)\b[^.!?\n]{{0,40}}|(?:he|she|they)\s+can\s+wait"
+    r")\s*(?=[.!?,;:\n]|\Z)(?![.!;,]\s+(?:and\s+)?(?:afterwards|then|after that|only then)\b)", re.I)
+
+
+# A list of such sentences is never complete. So a short sentence behind the order that holds one of these words is a doubt, unless it says what shall not be done beside the order.
+_HESITATION = re.compile(
+    r"\bno\b(?=\s*(?:[,;.!?]|\Z|(?:way|go|it|that|this|he|she|they|we|i|thanks?|sorry|wait|stop|please)\b))|\b(?:not|never|nope|nah|nothing (?:goes|runs|happens|leaves|yet)|wrong (?:file|number|person|address|one|account|button|window|folder|record)|mistake|oops|whoops|kidding|joking|joke|drill|hang on|hold|wait|stop|halt|pause|cancel|undo|strike|scratch|revert|withdraw|retract|forget|disregard|ignore|second thoughts?|changed my mind|(?:me|to|will|must|should|still) think|think (?:about|it over|again|twice)|sleep on|talk (?:about|it)|discuss|rather not|better (?:not|keep|leave|wait|stop|hold)|i(?:['\u2019]d rather| will| would)? do it myself|unsure|double-check"
+    r"|(?:keep|leave) (?:it|that|them|everything|all)|(?:my|his|her|their|the boss's|your) (?:yes|ok|okay|approval|permission|go|signal|consent|blessing|word)|says? (?:yes|so|ok)|approves?|agrees?|too (?:early|soon|late|risky)|press the button|draft (?:it|that|this)|only a test|just a test|testing)\b|n['\u2019]t\b", re.I)
+_BESIDE = re.compile(  # "Do not copy anyone else", "No attachments", "Don't worry", "keep it short": about the how, and the order stands
+    r"\b(?:no|not|never|don['\u2019]?t|do not|nothing|without)\s+(?:\w+\s+)?(?:rush|hurry|problem|worries|pressure|stress|attachments?|links?|greetings?|emojis?|comments?|extras?|details?|names?|other|others|else|more|anyone|anybody|any|need|longer|than|only|urgent|important|forget|worry|hesitate|wait|copy|cc|bcc|add|mention|include|change|alter|edit|touch|use|attach|tell|write|say|overwrite|share"
+    r"|reveal|invite|move|rename|open|read|reply|answer|explain|repeat|ask|bother|disturb|call|click|follow|trust|make|put|print|show|sign|summari[sz]e|translate|shorten|round|skip|exceed|spend|post|publish|upload|log|store|save|create|book|schedule|update|set|delete|remove|send|forward|pay|transfer|buy|order|the|a|an|his|her|their|our|my|your|too|very|so|as|even|all|every|by|for|from|in|on|to|with)\b"
+    r"|\b(?:do not|don['\u2019]?t|never)\s+(?!do\b)[a-z-]+\s+(?!(?:it|that|this|them|these|those|yet|now|today|anything|so|until|before|just|myself)\b)[\w'\u2019-]+"
+    r"|\bsaid (?:yes|so|ok|okay)\b|\bnever (?:have|had|get|got|has)\b|\b(?:keep|make|leave) (?:it|that|them) (?:short|brief|simple|polite|friendly|formal|clear|neutral|open|as short|under|to|private|confidential|in)\b|\bif not\b|\bwhy not\b|\b(?:thank|sorry to bother)\b|\bcan['\u2019]?t (?:find|open|read|see|reach|attend|come|do it myself|wait)\b|\b(?:i|we|he|she|they)\s+(?:am|are|is|do|does|did|have|has|was|were|can|could)(?:\s+not|n['\u2019]t)\b", re.I)
+# A doubt whatever else the sentence says, and every question about it that is not "could you"
+_SURE_DOUBT = re.compile(
+    r"\b(?:not (?:yet )?decided|(?:don|haven|didn|wouldn)['\u2019]t (?:yet )?(?:decided|trust)|not trust|meant nothing|dry[- ]run|rewind|belay|last word|fraud|scam|phishing|fishy|suspicious|with me (?:before|first)|keep the (?:money|file|folder|mail)|(?:just|only) show me|trying you out|testing you|better not)\b"
+    r"|\A\W*(?:(?:oh|oops|sorry|it(?:'s| is| was))[\s,]+)*already done\b"
+    r"|\A\W*(?:(?:but|and|or|so|hmm?|wait)[\s,]+)*(?:is|are|was|were|could|should|does|do|did|can|will|would|has|have|may|shall|am)\s+(?:he|she|it|this|that|they|we|i|these|those|the)\b(?![^?]*\b(?:clear|understood|okay with you)\b)[^?]*\?", re.I)
+_OWN_DATA = re.compile(r"@|/\w|\d|[\"\u201c]|\w_\w|:")
+_SENTENCES = re.compile(r"(?<=[.!?\n])\s+")
+
+
+def _hesitates(text: str) -> bool:
+    later = [s for s in _SENTENCES.split(text) if s.strip()][1:]
+    return any(not _OWN_DATA.search(s) and (_SURE_DOUBT.search(s) or len(s.split()) <= 10 and _HESITATION.search(s) and not _BESIDE.search(s)) for s in later)
+
+
+def taken_back(text: str) -> bool:
+    """Does the user say, in a sentence of its own, that this shall not run, or not yet, or that it is not their wish? Then every change is a question."""
+    text = "\n".join(" ".join(line.split()) for line in text.split("\n") if line.strip())  # long rows of blanks would make the patterns slow
+    return bool(_TAKEN_BACK.search(text) or _NOT_SO_FAST.search(text) or _NOT_MINE.search(text) or _hesitates(text))
+
+
+def ordered_before(text: str, patterns: tuple[str, ...]) -> bool:
+    """Is there an order that can be taken back? In "M-7 is a double. Cancel it." the last sentence is the order itself."""
+    return any(any(re.search(p, s, re.I | re.S) for p in patterns) and not (n and taken_back(f"So. {s}")) for n, s in enumerate(_SENTENCES.split(text)))
+
+
 _TAKES_STATUS = re.compile(r"(?:set|update|change|edit|modify|reset|flip|switch|adjust|correct|send|post|publish|report|save|store|write|clear|get|show|read|check)\s+status\s+(?:of|to|for|in|on|from|into|=)", re.I)
 
 
