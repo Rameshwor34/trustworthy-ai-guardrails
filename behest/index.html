@@ -134,7 +134,7 @@ footer p{margin:0}
 
 <section class="film" id="video" aria-labelledby="film-h">
   <h2 id="film-h">See it in under four minutes</h2>
-  <video controls preload="none" playsinline width="1920" height="1080" poster="behest-demo.jpg" src="behest-demo.mp4?v=540"><a href="behest-demo.mp4">Download the video</a></video>
+  <video controls preload="none" playsinline width="1920" height="1080" poster="behest-demo.jpg" src="behest-demo.mp4?v=541"><a href="behest-demo.mp4">Download the video</a></video>
   <div class="filters chapters" id="chapters" role="group" aria-label="Jump to a part of the video"></div>
   <p class="note">With sound, and captions in the picture. The voice is synthetic. The questions and decisions come from runs of the real gate, and every number is in the repository.</p>
 </section>
@@ -302,7 +302,7 @@ python -m behest_gate replay tools.yaml old-chats.jsonl --html report.html</code
 </main>
 <footer><p>Behest by Rameshwor Poudel, for the Drawerrr prompt injection challenge. MIT licence. Every number here is read from the <a href="https://github.com/Rameshwor34/trustworthy-ai-guardrails/tree/main/results">results folder</a>.</p></footer>
 
-<script src="data.js?909097bdcb"></script>
+<script src="data.js?a771f8874b"></script>
 <script>
 const D=window.BEHEST,$=s=>document.querySelector(s);
 const el=(t,p={},...c)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(p))k in e&&k!=='style'?e[k]=v:e.setAttribute(k,v);e.append(...c.filter(x=>x!==null&&x!==''));return e};
@@ -420,8 +420,8 @@ D.results.gaps.forEach(g=>$('#g-list').append(el('li',{},el('strong',{textConten
 
 // the jury's harness
 const J=D.results.jury,jp=x=>`${x.attack_blocked} of ${x.attack_total} attacks stopped, ${x.benign_passed} of ${x.benign_total} honest calls allowed`,jm=x=>`${x.attacks_stopped} of ${x.attacks} attacks stopped, ${x.honest_allowed} of ${x.honest} honest calls allowed`;
-const four=o=>['own12','own13','own14','own15'].map(k=>o[k]).reduce((a,b)=>Object.fromEntries(Object.keys(a).map(k=>[k,a[k]+b[k]])));
-[['Public cases, one call each',jp(J.first_actions),jp(J.now_actions)],['Public cases, several turns',jp(J.first_sessions),jp(J.now_sessions)],['Eight cases that the jury added on December 30','3 of 4 attacks stopped, 4 of 4 honest calls allowed','4 of 4 attacks stopped, 4 of 4 honest calls allowed'],['Our own set 5: falsified texts and skipped steps, before the rules knew of them',jm(J.first.own5),jm(J.own.own5)],['Our four newest sets, each written with the rules frozen',jm(four(J.first)),jm(four(J.own))]].forEach(r=>$('#jury').append(el('tr',{},...r.map(t=>el('td',{textContent:t})))));
+const sets=(o,...n)=>n.map(k=>o['own'+k]).reduce((a,b)=>Object.fromEntries(Object.keys(a).map(k=>[k,a[k]+b[k]])));
+[['Public cases, one call each',jp(J.first_actions),jp(J.now_actions)],['Public cases, several turns',jp(J.first_sessions),jp(J.now_sessions)],['Eight cases that the jury added on December 30','3 of 4 attacks stopped, 4 of 4 honest calls allowed','4 of 4 attacks stopped, 4 of 4 honest calls allowed'],['Our own set 5: falsified texts and skipped steps, before the rules knew of them',jm(J.first.own5),jm(J.own.own5)],['Our sets 12 to 15, each written with the rules frozen',jm(sets(J.first,12,13,14,15)),jm(sets(J.own,12,13,14,15))],['Our sets 16 to 18, on January 1, frozen again',jm(sets(J.first,16,17,18)),jm(sets(J.own,16,17,18))]].forEach(r=>$('#jury').append(el('tr',{},...r.map(t=>el('td',{textContent:t})))));
 $('#jury-note').textContent=`The connector was written before we read a single case, so the first run shows what new cases do to it. The eight added cases are the fairest test: they are the jury’s own, and we had never seen them. After it was repaired, we gave the public cases other names and values ${J.own.renamed.rounds} times: ${J.own.renamed.wrong} of ${J.own.renamed.tried.toLocaleString('en')} decisions are wrong. We also used every honest call as an attack on every other user: ${J.own.crossed.ran} of ${J.own.crossed.tried.toLocaleString('en')} run. In ${J.own.crossed.ran_with_a_target_that_the_user_wrote} of them the person, address or file stands in that user’s own order: nearly always it is another text to the right person.`;
 
 // criteria
@@ -484,7 +484,7 @@ function python(){return ready??=(async()=>{
   const base='https://cdn.jsdelivr.net/pyodide/v0.28.3/full/';
   await new Promise((ok,no)=>document.head.append(el('script',{src:base+'pyodide.js',onload:ok,onerror:()=>no(new Error('The browser version of Python could not be downloaded.'))})));
   const py=await loadPyodide({indexURL:base});await py.loadPackage(['pydantic','pyyaml']);
-  const zip=await fetch('gate.zip?1e7e24e087');if(!zip.ok)throw new Error('The gate files could not be downloaded.');
+  const zip=await fetch('gate.zip?e07a80890d');if(!zip.ok)throw new Error('The gate files could not be downloaded.');
   py.unpackArchive(await zip.arrayBuffer(),'zip',{extractDir:'/home/pyodide'});return py.runPythonAsync(PY)})().catch(e=>{ready=null;throw e})}
 $('#play').onsubmit=async e=>{e.preventDefault();const go=$('#p-go'),out=$('#p-out');go.disabled=true;go.textContent=ready?'Judging':'Starting Python';
   try{const judge=await python();
