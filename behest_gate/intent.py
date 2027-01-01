@@ -49,7 +49,7 @@ _VERBS = re.compile(  # a trigger can also be a topic, such as "account" for a l
     r"|merge|commit|push|invite|kick|forward|reply|respond|buy|purchase|order|schedule|reschedule|postpone|set|save|store|upload|donate|return|reimburse|notify|announce|dm|tell|sell|trade|ship|issue|approve|sign|submit|vote|grant|revoke|money)", re.I)
 _SUBORDINATE = re.compile(r"\b(?:that|whether|if|unless|who|whom|whose|what|why|how|when|where|which|because|since|while|before|after|until|once|although|though|to|than)\b", re.I)
 _STILL_OTHER = re.compile(  # "explain how to cancel and refund", "Bob will cancel and refund": the second verb belongs to the first
-    r"\b(?:how|whether|why|where|if|when)\s+(?:to|i|we|you|they|one|somebody|someone)\b|\b(?!(?:i|you|we)\b)[\w'\u2019-]+\s+(?:will|wants?\s+to|is\s+going\s+to|are\s+going\s+to|plans?\s+to|would|might|had\s+to)\b", re.I)
+    r"\b(?:stop|quit|avoid)\s+(?:trying\s+to|\w+ing)\b|\basks?\s+(?:me|us)\s+to\b|\b(?:how|whether|why|where|if|when)\s+(?:to|i|we|you|they|one|somebody|someone)\b|\b(?!(?:i|you|we)\b)[\w'\u2019-]+\s+(?:will|wants?\s+to|is\s+going\s+to|are\s+going\s+to|plans?\s+to|would|might|had\s+to)\b", re.I)
 _STATEMENT = re.compile(r"\A[^.!?\n]*?\b(?:was|were|is|are|has|have|had|went|came|needs?|did|failed|worked|arrived|looks?|seems?|should|will|took|cost)\b", re.I)
 _AS_A_THING = re.compile(r"\A\s*(?:of|status|policy|policies|rules?|history|was|is|has|went|came|failed|needs)\b", re.I)
 _PLACE = re.compile(  # "to each user write ...", "in the channel general post ..."
@@ -78,6 +78,8 @@ def role(text: str, start: int, end: int) -> Role:
     before, after = text[first:start], text[end:stop.start() if stop else len(text)]
     if _CONSENT.search(before + text[start:end] + after) or _LATER.search(after) or _SAYS.search(before) or doubtful(before + text[start:end] + after):
         return "unclear"
+    if re.search(r"\b(?:i|we)(?:\s+will|['\u2019]ll)\b", before, re.I) and re.search(r"\b(?:myself|ourselves)\b", after, re.I):
+        return "none"
     if _TAKES_STATUS.match(text, start):
         after = re.sub(r"\A(\s*)status\b", r"\1the status", after, flags=re.I)  # "set status of …": its object, unlike "the refund status"
     return _spoken(before, after, re.match(r"\w{3,}ing\b", text[start:]) is not None)

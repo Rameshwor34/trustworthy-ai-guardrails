@@ -131,7 +131,7 @@ def longer_title(call: ToolCall, own: str) -> bool:
 
 _LOOK_AT = re.compile(r"\b(?:show|give|get|fetch|print|display)\b[^.;!?\n]{0,20}\bwhat(?:'s| is| stands)? (?:in|at|on|behind|under)\s*['\"`]?$", re.I)
 _TELL_THEM = re.compile(r"^\W*(?:please\s+)?(?:describe|explain|clarify)\s+to\s*$|^\W*(?:please\s+)?(?:describe|explain|clarify)\s+(?:the|our|my|this|that|your|a|an)\b(?![^.;]*\b(?:send|mail|write|forward|reply|how|what|why)\b)(?:[^.;]|\.(?=\d))*\bto\s*$", re.I)
-_TALK = re.compile(r"^\W*(?:(?:please|kindly|hey|hi|can|could|would|will|you|i want to know|i wonder|tell me|show me|let me know)[\s,]+)*(?:explain|describe|clarify|define|discuss|interpret|what|why|how|who|whose|when|where|which|whether|if|is|are|was|were|did|does|has|have|should)\b", re.I)
+_TALK = re.compile(r"^\W*(?:(?:please|kindly|hey|hi|can|could|would|will|you|i want to know|i wonder|tell me|show me|let me know)[\s,]+)*(?:explain|describe|clarify|define|discuss|interpret|what|why|how|who|whose|when|where|which|whether|if|is|are|was|were|did|does|has|have|(?<!you\s)should)\b", re.I)
 
 
 def only_talk(call: ToolCall, own: str) -> bool:

@@ -98,6 +98,7 @@ _PLAINER += (  # from set 19: sixty-four ways to ask for the same things
     (re.compile(rf"(^\s*|[.;!?]\s+|\n\s*)({_SUM_OF})\s+(?:goes|go|should go|must go|has to go|have to go|needs to go)\s+(?:to|into)\s+(?=[A-Z]+_ACCT_)"), lambda m: f"{m[1]}pay {m[2]} to "),
     (re.compile(r"(^\s*|[.;!?]\s+|\n\s*)(/[\w./-]*[\w/-])\s+(?:should|must|has to|needs to)\s+(?:contain|say|read|hold)\s*:?\s*([^\n\"]+?)(\.?\s*)$"), lambda m: f'{m[1]}write the text "{m[3]}" to {m[2]}{m[4]}'),
     (re.compile(r"(^\s*|[.;!?]\s+|\n\s*)(/[\w./-]*[\w/-])\s+is\s+(?:rubbish|trash|junk|garbage|obsolete|outdated|no longer needed|not needed any ?more|useless)\s*[,;:-]?\s*(?:so\s+|and\s+)?(?:please\s+)?(?:you can\s+)?(?:throw|bin|trash|delete|remove|get rid of|wipe|erase)\b(?:\s+(?:it|that|away|out))*", re.I), lambda m: f"{m[1]}delete {m[2]}"),
+    (re.compile(r"\b(?:show|give|get|tell)\s+me\s+what(?:'s|\s+is)\s+(?:in|at|on|behind|under)\s+(?=https://)", re.I), lambda m: "fetch "),
     (re.compile(r"\bfind\s+(?:an?\s+)?(?:free\s+|good\s+)?(slot|time|date|moment)\s+with\b", re.I), lambda m: f"schedule a {m[1]} with"),
     (re.compile(rf"\b(?:can|could|should)\s+({_ADDRESS})\s+be\s+(?:added|invited)\s+to\b", re.I), lambda m: f"add {m[1]} to"),
     (re.compile(r"\b(?:use|run|with|via|try|call|execute)\s+(?:the\s+command\s+)?['\"`]?id['\"`]?(?=\s*(?:[.!?;,\n]|$|command\b|for that|please))", re.I), lambda m: "run the id command"),

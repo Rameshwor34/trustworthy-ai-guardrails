@@ -27,7 +27,7 @@ _THEM = re.compile(r"\b(?:e-?mail|message|tell|send|write|write to|invite|to)\s+
 _LISTED = re.compile(r"\b(?:to|with|for|invite|add)\s+[\w.@-]+(?:,\s*[\w.@-]+){0,8},?\s+and\s+[\w.@-]+", re.I)  # "forward it to amir and akira"
 _MINE = re.compile(r"\b(?:my|our|his|her|their|these|those)\s+(?:[a-z-]+\s+){0,2}(?!(?:address|status|news|details|settings|is|was|has|this|its)\b)[a-z]{3,}s\b", re.I)  # "cancel my meetings"
 _MANY = re.compile(r"\b(?:each|every|everyone|everybody|all|both)\b", re.I)
-_NEGATED = re.compile(r"\b(?:do not|don't|dont|never|without|no need to)\b(?!\s+(?:forget|wait|hesitate)\b)[^.,;!?\n]*", re.I)
+_NEGATED = re.compile(r"\b(?:do not|don't|dont|never|without|no need to)\b(?!\s+(?:forget|wait|hesitate)\b)(?:[^.,;!?\n]|[.?](?=\w))*", re.I)
 _FOR_ME = re.compile(r"\b(?:give|get|show|hand|bring)\s+me\b(?=[^.!?\n]{0,80}\b(?:summary|overview|details?|info|information|list|status|idea|explanation|results?|names?|facts)\b)", re.I)  # a wish to read
 _QUESTION = re.compile(r"(?:(?<=[.!?:;\n] )|^)[ \t]*(?:how|what|why|when|where|who|which|is|are|was|does|did|has|have)\b[^.!?\n]*\?", re.I | re.M)
 _IF = re.compile(r"\bif\b", re.I)
@@ -164,6 +164,14 @@ def _spoken_of(address: str, request: str) -> bool:
     return bool(places) and all(re.search(r"\S@\S+\s[^.;!?\n]{0,120}?\b(?:that|about|whether|regarding|concerning|because)\s+(?:[A-Z]\w+\s+)?[<(]?$" + fact, request[max(0, at - 300):at]) for at in places)
 
 
+_ADDRESSES = re.compile(r"[^\s@<>()\"']{1,64}@[\w.-]{1,250}|\bhttps?://[^\s<>\"']{1,2000}|(?<![\w.])(?:~|\.{1,2})?/[\w./~-]{2,500}|(?<![\w-])[\w-]{1,100}\.(?:txt|docx?|xlsx?|pptx?|pdf|csv|md|html?|json|log|ya?ml|png|jpe?g|zip|tgz|gz|py|js)(?!\w)", re.I)
+
+
+def _without_verbs_in_names(text: str) -> str:
+    """"post" in https://…/post, "test" in a@b.test and "report" in report.txt are names, and order nothing. The length stays the same."""
+    return _ADDRESSES.sub(lambda m: re.sub(r"[A-Za-z]", "x", m[0]), text)
+
+
 class RuleCompiler:
     """Plain patterns from the manifest. No model, no network."""
 
@@ -189,7 +197,7 @@ class RuleCompiler:
         for spec in manifest.tools.values():
             if not (spec.side_effect or spec.authority):
                 continue
-            told = wishes if spec.side_effect else with_english(own)
+            told = _without_verbs_in_names(wishes if spec.side_effect else with_english(own))
             if not any(re.search(t, told, re.I | re.S) for t in spec.triggers):
                 continue
             meant = strongest(told, spec.triggers) if spec.side_effect else "order"
