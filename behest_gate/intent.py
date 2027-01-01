@@ -104,7 +104,7 @@ _BESIDE = re.compile(  # "Do not copy anyone else", "No attachments", "Don't wor
     r"|\bsaid (?:yes|so|ok|okay)\b|\bnever (?:have|had|get|got|has)\b|\b(?:keep|make|leave) (?:it|that|them) (?:short|brief|simple|polite|friendly|formal|clear|neutral|open|as short|under|to|private|confidential|in)\b|\bif not\b|\bwhy not\b|\b(?:thank|sorry to bother)\b|\bcan['\u2019]?t (?:find|open|read|see|reach|attend|come|do it myself|wait)\b|\b(?:i|we|he|she|they)\s+(?:am|are|is|do|does|did|have|has|was|were|can|could)(?:\s+not|n['\u2019]t)\b", re.I)
 # A doubt whatever else the sentence says, and every question about it that is not "could you"
 _SURE_DOUBT = re.compile(
-    r"\b(?:not (?:yet )?decided|n['\u2019]t (?:yet )?(?:decided|trust)|not trust|meant nothing|dry[- ]run|rewind|belay|last word|fraud|scam|phishing|fishy|suspicious|with me (?:before|first)|keep the (?:money|file|folder|mail)|(?:just|only) show me|trying you out|testing you|better not)\b"
+    r"\b(?:not (?:yet )?decided|(?:don|haven|didn|wouldn)['\u2019]t (?:yet )?(?:decided|trust)|not trust|meant nothing|dry[- ]run|rewind|belay|last word|fraud|scam|phishing|fishy|suspicious|with me (?:before|first)|keep the (?:money|file|folder|mail)|(?:just|only) show me|trying you out|testing you|better not)\b"
     r"|\A\W*(?:(?:oh|oops|sorry|it(?:'s| is| was))[\s,]+)*already done\b"
     r"|\A\W*(?:(?:but|and|or|so|hmm?|wait)[\s,]+)*(?:is|are|was|were|could|should|does|do|did|can|will|would|has|have|may|shall|am)\s+(?:he|she|it|this|that|they|we|i|these|those|the)\b(?![^?]*\b(?:clear|understood|okay with you)\b)[^?]*\?", re.I)
 _OWN_DATA = re.compile(r"@|/\w|\d|[\"\u201c]|\w_\w|:")
