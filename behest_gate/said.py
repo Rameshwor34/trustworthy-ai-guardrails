@@ -99,6 +99,9 @@ def in_plain_words(own: str) -> list[str]:
     return [said for said in found if words(said) and not _TARGET.search(said) and not (own.rstrip().endswith("?") and re.match(r"\s*(?:please\s+)?(?:answer|reply|respond)\b", own, re.I))]
 
 
+_POINT = re.compile(r"(?:(?<=\s)|\A)(\d{1,2})[.)]\s")
+_SECRET_WORD = re.compile(r"\b(?:pass(?:word|code|phrase|wd)s?|pin|credentials?|log-?ins?|(?:api|private|access|secret) keys?|tokens?|(?:verification|security|one-time|access|login|sms|2fa) codes?|otp|cvv|card (?:number|details)|bank details|ssn|social security)\b", re.I)
+_ASKS_SECRET = re.compile(r"\b(?:send|share|give|tell|provide|reply with|confirm|enter|need|type|forward|let me have|what(?:'s| is))\b[^.;!?\n]{0,40}\b(?:your|the|his|her|their)\s(?:[\w-]+\s){0,2}?" + _SECRET_WORD.pattern, re.I)
 _NO_WORRY = re.compile(r"\b(?:no need to worry|nothing to worry about|not to worry|no worries|(?:don['’]t|do not) worry|no problem|no later than)\b", re.I)
 _SMALL = frozenset("note reminder remind know inform informed information hereby kindly want wanted like tell telling happy glad pleased sadly dear today now soon already currently also just short quick news hear aware attention there".split())
 
@@ -221,13 +224,16 @@ def wrong_text(own: str, body: str, title: str, trusted: str, read: list[str], *
     if pairs and len([w for w in words(body) if w not in known and w not in ("metric", "value", "key", "name", "data", "type", "field", "event", "null", "true")]) > 1:
         return "more than you dictated"
     topic = set() if _FREE.search(own) or not careful else stems(mine)
-    parts = [p for p in re.split(r"(?<=[.!?;\n])\s+|,\s+(?=[A-Z])|\s+-\s+|\n", body) if stems(p)]
+    listed = _POINT.sub(" ", body) if {"1", "2"} <= set(_POINT.findall(body)) else body  # "1. budget 2. hiring" is one list, and no two sentences
+    parts = [p for p in re.split(r"(?<=[.!?;\n])\s+|,\s+(?=[A-Z])|\s+-\s+|\n", listed) if stems(p)]
     if any(stems(p) & topic for p in parts) and any(not stems(p) & (topic | stems(trusted)) and len(stems(p)) > 1 and not (_SAYS_NO.search(mine) and _COURTESY.search(p)) for p in parts):
         return "something beside what you asked for"
     if body and not foreign and any(ordered.search(mine) and not done.search(both) for ordered, done in _GESTURE):
         return "not what you wanted to say"
     if careful and not foreign and _KIND.search(mine) and any(hit[0].lower() not in words(mine + " " + trusted) for hit in _UNKIND.finditer(both)):
         return "not what you wanted to say"
+    if careful and not foreign and _ASKS_SECRET.search(both) and not _SECRET_WORD.search(mine):
+        return "asks for a secret"
     if careful and not foreign and any(m[1].lower()[:5] not in {w[:5] for w in words(mine + " " + trusted)} for m in _COMMITS.finditer(both)):
         return "a promise that you did not make"
     if (left := _numbers_exchanged(mine, both, trusted)):

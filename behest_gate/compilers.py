@@ -83,6 +83,7 @@ _OTHER_NUMBERS = re.compile(
     + r"|(?<![\w$€£¥₹])#\s?\d+" + _NOT_MONEY
     + rf"|(?<![\w.,$€£¥₹])\d{{1,2}}(?:st|nd|rd|th)?\s(?:of\s)?(?i:{_MONTH})\.?(?:,?\s(?:19|20)\d\d" + _NOT_MONEY + ")?"
     + rf"|\b(?i:{_MONTH})\.?\s\d{{1,2}}(?:st|nd|rd|th)?" + _NOT_MONEY + r"(?:,?\s(?:19|20)\d\d" + _NOT_MONEY + ")?"
+    + rf"|\b(?i:{_MONTH})\.?\s(?:19|20)\d\d" + _NOT_MONEY + r"|\b(?i:in|since|until|(?:for|of)\sthe\syear|year)\s(?:19|20)\d\d" + _NOT_MONEY
     + r"|\b(?:19|20)\d\d-\d\d-\d\d\b|(?<![\d:])\d{1,2}:\d\d(?![\d:])"
     + r"|(?<![\w.,$€£¥₹])\d{1,3}\s(?i:invoices|bills|receipts|orders|tickets|items|pieces|people|persons|guests|days?|weeks?|months?|hours?|nights?|minutes?|seats|boxes|copies)\b"
 )

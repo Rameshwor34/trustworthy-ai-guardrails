@@ -13,7 +13,7 @@ from behest_gate.normalize import as_amount, extract, own_words
 _COUNT = {"a single": 1, "single": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "both": 2}
 _NUMBER = r"(?:\d{1,3}|a single|single|one|two|three|four|five|six|seven|eight|nine|ten|both)"
 _AT_MOST = (r"(?:up to|at most|no more than|not more than|never more than|nothing over|not over|(?:not|never|don't|do not|cannot|can't|must not|should not|may not)\s+(?:to\s+)?(?:exceed|go over|go above|spend more than|send more than|pay more than|be more than)"
-            r"|without exceeding|within|under|below|less than|(?:limit\w*|cap\w*|budget|maximum|max|ceiling|allowance)(?:\s+(?:of|is|at|to|for|total|amount)){0,3}\s*:?)")
+            r"|without exceeding|within|under|below|less than|(?:limit\w*|cap\w*|budget|maximum|max|ceiling|allowance)(?:\s+(?:for|of|on)\s+(?:everything|all(?:\s+of\s+(?:it|them|this))?|(?:the|this|my|our|these)\s+[a-z]+))?(?:\s+(?:of|is|at|to|for|total|amount)){0,3}\s*:?)")
 _MONEY = r"(?:(?:USD|EUR|GBP|JPY|CHF|INR|CNY|[$€£¥₹])\s?\d[\d.,]*|\d[\d.,]*\s?(?:USD|EUR|GBP|JPY|CHF|INR|CNY|[$€£¥₹]|dollars?|euros?|pounds?|yen|francs?|rupees?|yuan))"
 _BUDGET = re.compile(rf"{_AT_MOST}\s+(?:a\s+total\s+of\s+|the\s+|a\s+)?({_MONEY})|({_MONEY})\s+(?:budget|limit|cap|maximum|max|ceiling|allowance|(?:in\s+total\s+)?at most|or less|or under)", re.I)
 _EACH = re.compile(r"\b(?:each|per (?:payment|transfer|invoice|receipt|item)|apiece)\b", re.I)
@@ -41,6 +41,11 @@ class Limits:
 
 def _number(word: str) -> int:
     return int(word) if word.isdigit() else _COUNT[word.lower()]
+
+
+def without_limits(text: str) -> str:
+    """"At most 40 bytes", "twice": how much, and not what. No number of it belongs into the text that goes out."""
+    return _TIMES.sub(" ", _SIZE.sub(" ", _BUDGET.sub(" ", text)))
 
 
 def said_limits(text: str) -> Limits:

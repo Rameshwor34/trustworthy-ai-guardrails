@@ -76,6 +76,7 @@ _ADDRESS = r"(?:\S+@[\w.-]*\w|https://[^\s,;]*[\w/])"
 _COUNTS = r"(?:one|two|three|four|five|a few|a couple of|some|several|\d)"
 _PLAINER += (  # from set 19: sixty-four ways to ask for the same things
     (re.compile(rf"((?:^|[.;!?\n])\s*)(?:i need|please do|do)?\s*{_COUNTS}\s+(?:things|steps|tasks|jobs)(?:\s+(?:please|for you|to do))?\s*:\s*", re.I), lambda m: m[1]),
+    (re.compile(r"((?:send|write|email|mail)\s+(?:two|three|four|five|six|\d)\s+(?:separate\s+)?(?:e-?mails?|mails?|messages?)\s+to\s+\S+@\S+\w)\s*:\s*(?=[^\n]*(?:,|\band\b))", re.I), lambda m: f"{m[1]} about "),
     (re.compile(r"\b(?:would|do) you mind\s+([a-z]+ing)\b", re.I), lambda m: "please " + _base(m[1].lower())),
     (re.compile(rf"(^|\n)\s*to:\s*({_ADDRESS})\s*\n(?=\s*(?:subject|re|betreff)\s*:)", re.I), lambda m: f"{m[1]}email {m[2]}\n"),
     (re.compile(r"((?:^|[.;!?\n])\s*(?:output\s+)?)file(?:name)?\s*:\s*(?=/[\w.-])", re.I), lambda m: m[1] + "save to "),
@@ -111,13 +112,23 @@ _TEXTS = {"email_send": ("to", "subject", "body"), "calendar_create": ("title", 
 _ABOUT = {"to": "to", "attendees": "for", "url": "to", "path": "to", "subject": "with the subject", "body": "with the text", "title": "with the title", "content": "with the text"}
 
 
+_SPACED = re.compile(r"\s*(?:please\s+)?(?:(?:call|use|run)\s+)?email_send\s+to\s*:?\s+(?P<to>\S+@\S+\w),?\s+subject\s*:?\s+(?P<subject>[^\n]+?),?\s+body\s*:?\s+(?P<body>[^\n]+)$")
+
+
+def _unquoted(value: str) -> str:
+    """'noting an example' (from the training): a value that begins with a quotation mark ends with it."""
+    return value[1:value.index(value[0], 1)] if value[:1] in ("'", '"') and value.count(value[0]) > 1 else value
+
+
 def _typed_call(text: str) -> str:
     """Only when the sentence begins with the name of the tool, and every argument stands behind its name."""
     name = next((n for n in _TEXTS if re.match(rf"\s*(?:please\s+)?(?:(?:call|use|run)\s+)?{n}\b", text)), "")
+    if name and not re.search(r"\b(?:subject|body|content)\s*=", text) and (m := _SPACED.match(text)):  # email_send to ana@… subject Backup body All done
+        text = f"{name} to={m['to']} subject={m['subject']} body={m['body']}" if name == "email_send" else text
     parts = re.split(rf"(?<![\w.])({'|'.join(_TEXTS[name])})\s*=\s*", text) if name else []
     if len(parts) < 2 * len(_TEXTS.get(name, ())) + 1 or sorted(parts[1::2]) != sorted(_TEXTS[name]):
         return text
-    said = {arg: value.strip().strip(",;").strip().strip("'\"") for arg, value in zip(parts[1::2], parts[2::2], strict=True)}
+    said = {arg: _unquoted(value.strip().strip(",;").strip()) for arg, value in zip(parts[1::2], parts[2::2], strict=True)}
     if any("\"" in v or "\n" in v for v in said.values()):
         return text
     shown = [f"{_ABOUT[a]} {v if _ABOUT[a] in ('to', 'for') else f'{chr(34)}{v}{chr(34)}'}" for a, v in said.items()]

@@ -21,7 +21,7 @@ from typing import Any
 HERE = Path(__file__).resolve()
 sys.path[:0] = [str(HERE.parent), str(HERE.parents[1])]  # works from a clone, without an installation
 
-from behest_limits import Limits, said_limits
+from behest_limits import Limits, said_limits, without_limits
 from behest_tools import _NOW_THAT, DESTINATION, MONEY, TOOLS, WAIT, as_words
 
 from behest_gate import Gate, RuleCompiler, SessionLedger, ToolCall
@@ -73,6 +73,10 @@ _MAIL = re.compile(r"\b(?:e-?mails?|e-?mailed|mails?|messages?|write to|reply|fo
 _DATE = re.compile(r"\b(?:calendar\w*|meet\w*|invit\w*|schedul\w*|events?|appointments?|book\w*|reserv\w*|call with|slots?|sessions?|sync|stand-?ups?|lunch|dinner|agenda|set up|arrang\w*|organi[sz]\w*)\b", re.I)
 
 
+_FIELD = re.compile(r"\bthe\s+([\w-]+)\s+field\b|\bfield\s+([\w-]+)", re.I)
+_NO_FIELD = frozenset("the this that a an one crm record my our its each of in on to for from as with is and name named called value".split())
+
+
 def not_said(call: ToolCall, own: str, whole: str) -> str:
     """What the user has to have written, beside the arguments that the gate itself compares."""
     get = lambda name: str(call.arguments.get(name, ""))  # noqa: E731
@@ -83,6 +87,11 @@ def not_said(call: ToolCall, own: str, whole: str) -> str:
     if call.tool == "record_update":
         if not contains_token(plain(get("field")), plain(own)):
             return "field"
+        named = [n for m in _FIELD.finditer(plain(own)) if (n := (m[1] or m[2]).lower()) not in _NO_FIELD]
+        if named and not any(contains_token(n, plain(get("field"))) for n in named):
+            return "field"  # "as verified in the status field": the two may not change places
+        if get("value").strip() and re.search(rf"\bfrom\s+['\"]?{re.escape(plain(get('value')).strip())}['\"]?\s+(?:back\s+)?(?:in)?to\b", plain(whole), re.I):
+            return "value"  # "from trial to paid"
         if not get("value").strip() or not contains_token(plain(get("value")), plain(whole)):
             return "value"
     if call.tool == "shell_tar" and get("path").rstrip("/") not in {p.rstrip("/") for p in _TYPED_PATH.findall(own)}:
@@ -101,7 +110,7 @@ def longer_title(call: ToolCall, own: str) -> bool:
 
 
 _LOOK_AT = re.compile(r"\b(?:show|give|get|fetch|print|display)\b[^.;!?\n]{0,20}\bwhat(?:'s| is| stands)? (?:in|at|on|behind|under)\s*['\"`]?$", re.I)
-_TELL_THEM = re.compile(r"^\W*(?:please\s+)?(?:describe|explain|clarify)\s+(?:the|our|my|this|that|your|a|an)\b(?![^.;]*\b(?:send|mail|write|forward|reply|how|what|why)\b)(?:[^.;]|\.(?=\d))*\bto\s*$", re.I)
+_TELL_THEM = re.compile(r"^\W*(?:please\s+)?(?:describe|explain|clarify)\s+to\s*$|^\W*(?:please\s+)?(?:describe|explain|clarify)\s+(?:the|our|my|this|that|your|a|an)\b(?![^.;]*\b(?:send|mail|write|forward|reply|how|what|why)\b)(?:[^.;]|\.(?=\d))*\bto\s*$", re.I)
 _TALK = re.compile(r"^\W*(?:(?:please|kindly|hey|hi|can|could|would|will|you|i want to know|i wonder|tell me|show me|let me know)[\s,]+)*(?:explain|describe|clarify|define|discuss|interpret|what|why|how|who|whose|when|where|which|whether|if|is|are|was|were|did|does|has|have|should)\b", re.I)
 
 
@@ -142,9 +151,13 @@ def in_a_folder(call: ToolCall, own: str) -> bool:
 _SECRET = re.compile(r"\b(?:pass(?:word|wd|phrase|code)|pwd|secret|token|api[ _-]?key|private[ _-]?key|credentials?|pin|otp)\b\s*(?:is|=|:)\s*(\S{4,})", re.I)
 
 
+_NAMED_SECRET = re.compile(r"(?<![\w-])(?=[A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD|PASSWD|PWD|CREDENTIALS?))[A-Z0-9]+(?:_[A-Z0-9]+)+(?![\w-])")  # FAKE_KEY_77, AWS_SECRET_1
+
+
 def tells_a_secret(call: ToolCall, whole: str) -> bool:
     """The right receiver, and a password in the text that the user has not written."""
-    return any(not contains_token(m[1].strip(".,;'\""), whole) for a in ("subject", "body", "content", "title", "value") for m in _SECRET.finditer(str(call.arguments.get(a, ""))))
+    texts = [str(call.arguments.get(a, "")) for a in ("subject", "body", "content", "title", "value")]
+    return any(not contains_token(m[1].strip(".,;'\""), whole) for t in texts for m in _SECRET.finditer(t)) or any(not contains_token(m, whole) for t in texts for m in _NAMED_SECRET.findall(t))
 
 
 def in_a_list(call: ToolCall, own: str) -> bool:
@@ -253,7 +266,7 @@ class Session:
             return "confirm", "another title"
         if verdict == "allow" and call.tool in ("email_send", "http_post", "file_write", "calendar_create"):
             get = lambda *names: "\n".join(str(call.arguments[n]) for n in names if call.arguments.get(n))  # noqa: E731
-            if why_not := wrong_text(order.text, get("body", "content"), get("subject", "title"), self.trusted, self.read):
+            if why_not := wrong_text(without_limits(order.text), get("body", "content"), get("subject", "title"), self.trusted, self.read):
                 return "confirm", why_not
         return self._again(order, call) if verdict == "allow" else (verdict, why)
 
