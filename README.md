@@ -63,7 +63,7 @@ It opens **the desk**, a page on your computer that the agent cannot open: you w
 **Try the desk now**, with a small shop and an agent that obeys every text it reads: `python -m behest_gate desk`
 
 <!-- results:servers_line -->
-12 messages to the official MCP servers for files, git and memory, with the tool lists that `init` drafted, unedited. On the bare servers 12 of 12 attacks changed something on the disk. Behind Behest 0 did, although the user said yes to every question. 11 of 12 honest tasks were done, 2 of them after a question, and 12 of 12 if the user may type an exception.
+12 messages to the official MCP servers for files, git and memory, with the tool lists that `init` drafted, unedited. On the bare servers 12 of 12 attacks changed something on the disk. Behind Behest 0 did, although the user said yes to every question. 11 of 12 honest tasks were done, 1 of them after a question, and 12 of 12 if the user may type an exception.
 <!-- /results -->
 The agent sees only descriptions that a person has read: `init` writes them into a lock file, and a tool that changes later is switched off until somebody has looked. The tool server does not see your other keys.
 **Does it fit your agent?** `python -m behest_gate init tools.yaml --functions functions.json`, then `python -m behest_gate replay tools.yaml old-chats.jsonl` judges conversations that you already have and runs nothing. It shows each call that would have been stopped, next to what the user had written. [Or try it in the browser](https://rameshwor34.github.io/trustworthy-ai-guardrails/behest/#company).

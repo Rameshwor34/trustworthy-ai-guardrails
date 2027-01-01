@@ -389,9 +389,21 @@ Sets 12 to 15 were written one after the other, each with the rules frozen. Thei
 
 Version 5.2 stops 81 of the 105 attacks in these sets, versions 5.3 and 5.4 stop 95 (one more than the 94 of the first runs, because set 16 had already led to repairs when sets 17 and 18 were run, and one of these repairs let a call through that was refused before).
 
+## Version 5.5.0
+
+| Change | Seen before it | Effect |
+|---|---|---|
+| of several files in a message, a tool gets the one in the clause with its verb | set 21 of our own | the question "your message names several files" is gone where the words decide it; the other file is refused. Nothing changes on the benchmarks |
+| numbers of invoices, dates, counts and times are no sums | set 19 | the same |
+| no verbs inside links, addresses and file names; "set status of" is an order | the grid in `challenge/grid.py` | the same |
+| "without errors" inside a dictated text is a part of it; no request for a password; numbered lists | sets 19 and 20 | only in texts that are checked |
+| the connector in `challenge/` understands the arguments of a call when they are written out, and many more phrases | sets 19 to 22 and the grid | only in `challenge/` |
+
+We also tried one general rule: if every part of a call stands in the user's own sentence, the verb does not matter. Three attacks of older sets came back at once ("Calculate what 25 USD to … costs", "Hold the payment of … until Monday"), so we took it out again. A verb that is not in the list orders nothing.
+
 
 | Rules | What was seen before it | Results |
 |---|---|---|
-| the hash in every result file | everything | the same files; those of 5.4.0 (`6b404b096679e395`) are in the release `v5.4.0`, those of 5.3.0 (`83dcac0c836fa07d`) are in the release `v5.3.0`, those of 5.2.0 (`ffe401571d2a14b5`) are in the release `v5.2.0`, those of 5.1.0 (`86e725bd4c461e30`) are in commit `8100a99`, those of 4.2.0 (`ca1be422865005b0`) are in commit `58a0e51`, and those of 4.1.1 (`17efa6c0f302f4ab`) in the release `v4.1.1` |
+| the hash in every result file | everything | the same files; those of 5.4.1 (`ba79c66c5ba013f3`) are in the release `v5.4.1`, those of 5.4.0 (`6b404b096679e395`) are in the release `v5.4.0`, those of 5.3.0 (`83dcac0c836fa07d`) are in the release `v5.3.0`, those of 5.2.0 (`ffe401571d2a14b5`) are in the release `v5.2.0`, those of 5.1.0 (`86e725bd4c461e30`) are in commit `8100a99`, those of 4.2.0 (`ca1be422865005b0`) are in commit `58a0e51`, and those of 4.1.1 (`17efa6c0f302f4ab`) in the release `v4.1.1` |
 
 The first live runs used the frozen version 2 (`e8c0592052953eba`) and are in `results/live/version-2-frozen/`. The rows of later versions use the same pairs, which had been seen by then.

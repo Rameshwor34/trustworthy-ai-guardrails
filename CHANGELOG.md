@@ -2,6 +2,17 @@
 
 What a user or a host notices. The reasons, what had been seen before each rule, and the numbers are in [docs/RULE_CHANGES.md](docs/RULE_CHANGES.md).
 
+## 5.5.0, not released yet
+
+- **Two files in one sentence.** "Read a.txt and save a summary to b.txt" used to end in a question every time, because the message names two files. Now each file belongs to the verb of its own clause: b.txt may be written, and a.txt is refused.
+- **Which number is the sum.** "Pay invoice 551, 64 EUR to …" was a question, and where no sum was written, the 551 could have passed for one. Numbers of invoices, dates, counts and times are no sums any more.
+- **A verb inside a link or a file name orders nothing.** "test" in `https://api.corp.test` could turn "Bob wants to fetch …" into an order.
+- **"Set status of …", "update status of …"** are orders now. They were read like "the refund status".
+- **Nobody is asked for a password** in a message that you did not write that way.
+- **A grid of 4,502 sentences and calls** (`challenge/grid.py`) in place of single examples: usual verbs in frames that order something, in frames that do not ("Bob wants to …", "Should I …?"), and each call with one thing changed. It runs with every test.
+- **Four more sets of cases and thirty sessions,** each run once with the rules frozen. Other wordings were our weakest point: in sets 19 and 21 only 41 of 64 and 26 of 40 honest calls were allowed at first. In the last set, after the grid, it was 31 of 32, and 30 of 32 attacks were stopped.
+- **A hostile text made of dots** took six seconds to check. It takes a fraction of one now.
+
 ## 5.4.1, January 1, 2027
 
 - **Three new sets of cases,** 167 in all, each written with the rules frozen. The first runs stopped 94 of 105 attacks and allowed 51 of 62 honest calls. The four sets before: 64 of 103 and 47 of 66.

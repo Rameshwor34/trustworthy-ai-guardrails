@@ -19,6 +19,11 @@ DESK, DRAFT, PATHS, SETUP, LINKS, LOG, OWNER, LOGIN, WEB, REMOTE, WORDS = (
     f"behest_gate/{n}.py" for n in ("desk", "draft", "paths", "settings", "links", "audit", "owner", "identity", "service", "remote", "languages"))
 # name, file, the code of the rule, what replaces it
 SWITCHES = [
+    ("which number is the sum", COMPILER, 'return _OTHER_NUMBERS.sub(" ", text)', "return text"),
+    ("which file is meant", COMPILER, "values = _files_of(spec, values, with_english(wish))", "pass"),
+    ("no verb inside a link", COMPILER, 'return _ADDRESSES.sub(lambda m: re.sub(r"[A-Za-z]", "x", m[0]), text)', "return text"),
+    ("nobody is asked for a password", "behest_gate/said.py", "_ASKS_SECRET.search(both) and", "False and"),
+    ("status is the object of set", "behest_gate/intent.py", "if _TAKES_STATUS.match(text, start):", "if False:"),
     ("the stop holds for texts", MCP, "            if self._stopped():\n                self._no(message, \"the user has", "            if False:\n                self._no(message, \"the user has"),
     ("a method that nobody knows", MCP, '            self._no(message, "this method is not known here")', "            self._pass_on(message)"),
     ("a made-up address of a resource", MCP, "and about not in self._offered", "and False"),
