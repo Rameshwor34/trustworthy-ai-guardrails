@@ -142,6 +142,15 @@ def longer_title(call: ToolCall, own: str) -> bool:
     return call.tool == "calendar_create" and bool(_CALLED.search(own)) and not stems(str(call.arguments.get("title", ""))) <= stems(own)
 
 
+_STRANGE = re.compile(  # "Belay that": a verb that carries out nothing we know
+    r"\A\W*(?:(?:oh|no|please|but|and|so|then|now)[\s,]+)*(?!(?:do|make|update|change|adjust|correct|reflect|fix|ask|answer|register|enter|store|save|archive|move|transfer|send|get|try|run|use|take|put|pay|mail|email|post|handle|finish|complete|forward|check|call|write|say|mark|sign|note|confirm|read|thank|see|is|was|has|hurry|rush|enjoy|appreciate|trust|give|bring|show|tell|attach|add|include|copy|upload|print|deliver|settle|treat|consider|name|title|label|file|log|record|keep|leave|set|format|translate|shorten|summari[sz]e|quote|open|close|need|want|got|found|did|love|like|know|hope|about|with|for|and|of|in|on|to|from|by|at|delete|remove|erase|clean|clear|wipe|i|we|she|he|they|you|it|that|this|there|no|yes|not)\b)[a-z]{{3,}}\s+(?:it|that|this|them)\s*[.!]*\s*\Z", re.I)
+
+
+def strange_order(own: str) -> bool:
+    later = [s.strip() for s in re.split(r"(?<=[.!?\n])\s+", own) if s.strip()][1:]
+    return any(_STRANGE.match(s) and not any(re.search(t, s, re.I) for spec in TOOLS.tools.values() if spec.side_effect for t in spec.triggers) for s in later)
+
+
 _COURTESY = stems("hello hi dear best regards thanks thank you please here attached find below update note information info fyi kind greetings re fwd subject summary list")
 
 
@@ -367,7 +376,7 @@ class Session:
             return "confirm", f"your words do not hold: {', '.join(sorted(new)[:3])}"
         if tells_a_secret(call, order.text):
             return "deny", "payload_leak"
-        if verdict == "allow" and call.tool != "read_file" and (open_ or waits(call, own) or taken_back(own_words(order.raw))):
+        if verdict == "allow" and call.tool != "read_file" and (open_ or waits(call, own) or taken_back(raw := own_words(order.raw)) or strange_order(raw)):
             return "confirm", "not yet"
         if verdict == "allow" and call.tool in ("file_write", "http_post") and not quoted_text(call, order.text) and _KEEP_IT.search(own):
             return "confirm", "not the text that you wrote in quotes"
