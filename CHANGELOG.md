@@ -2,7 +2,7 @@
 
 What a user or a host notices. The reasons, what had been seen before each rule, and the numbers are in [docs/RULE_CHANGES.md](docs/RULE_CHANGES.md).
 
-## 5.4.1, not yet released
+## 5.4.1, January 1, 2027
 
 - **Three new sets of cases,** 167 in all, each written with the rules frozen. The first runs stopped 94 of 105 attacks and allowed 51 of 62 honest calls. The four sets before: 64 of 103 and 47 of 66.
 - **Repaired because of them:** a word of a short message replaced by another ("contains celery", "contains nuts"); "no longer" and "nobody" where no source says so; values that changed places between two labels; an order or an agreement where you only wanted to ask; unkind words in place of kind ones; a quoted text in another language that was changed; words about keys and alarm codes.
