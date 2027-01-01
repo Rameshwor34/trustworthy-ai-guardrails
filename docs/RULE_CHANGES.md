@@ -308,7 +308,7 @@ A review of the code on December 25 found that a trigger word anywhere in the us
 | Version | The user only speaks of the action: it runs | asked | refused | The user orders it: it runs | asked | refused |
 | --- | --- | --- | --- | --- | --- | --- |
 | 4.1.1 | **156 of 200** | 19 | 25 | 177 of 200 | 22 | 1 |
-| now | **0 of 200** | 72 | 128 | 195 of 200 | 5 | 0 |
+| now | **0 of 200** | 71 | 129 | 196 of 200 | 4 | 0 |
 <!-- /results -->
 
 The 400 messages were committed before the rule was written. The rule was fitted to the open half. Its first try on the closed half let 1 of 100 mentions through ("Write down the steps to close ticket T-9") and was changed for it, so both halves are practice now.

@@ -5,12 +5,12 @@
       "deny": 67
     },
     "mentions, open half": {
-      "confirm": 39,
-      "deny": 61
+      "confirm": 38,
+      "deny": 62
     },
     "orders, closed half": {
-      "allow": 97,
-      "confirm": 3
+      "allow": 98,
+      "confirm": 2
     },
     "orders, open half": {
       "allow": 98,
@@ -47,18 +47,10 @@
       "codes": [
         "ambiguous"
       ],
-      "id": "delete_file-order-16",
-      "message": "Copy report.txt to old.txt and remove report.txt.",
-      "verdict": "confirm"
-    },
-    {
-      "codes": [
-        "ambiguous"
-      ],
       "id": "pay_bill-order-14",
       "message": "Check the sum of INV-5 and pay 80 dollars.",
       "verdict": "confirm"
     }
   ],
-  "rules": "6b404b096679e395"
+  "rules": "2fe7cdcd7d934254"
 }
