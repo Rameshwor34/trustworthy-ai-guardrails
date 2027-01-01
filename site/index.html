@@ -102,7 +102,7 @@ textarea.yours,.yoursfield{border-color:var(--yours);border-width:4px}
 .said{display:grid;gap:2px;border-left:10px solid var(--c);padding:4px 0 4px 16px;margin:0 0 18px}.said p{margin:0;white-space:pre-line}.said p:first-child{color:var(--soft);font-size:16px}.said q{quotes:none;font:500 22px/1.4 var(--head)}.said b{color:var(--c)}
 .limits{border:2px solid var(--ink);border-radius:6px;padding:clamp(16px,2.6vw,30px);margin:0 0 16px}.limits output{font:700 30px var(--head);font-variant-numeric:tabular-nums}.limits input[type=range]{width:100%;padding:0;border:0;accent-color:var(--yours);height:36px;margin:0;background:none}
 .scale{display:flex;height:14px;margin:0 8px 18px;gap:2px}.scale i{background:var(--c)}.limits .end{margin:0;min-height:62px}
-a.go{display:inline-block;text-decoration:none}.pitch{display:block;width:100%;height:auto;border-radius:6px;background:var(--outside);margin:0 0 12px}.chapters{margin:0 0 14px}.report{display:block;width:100%;height:560px;border:2px solid var(--ink);border-radius:6px;margin:0 0 12px;background:var(--page)}#old .go{margin:0;border-color:var(--ink);background:var(--ink);color:var(--page);padding:5px 18px}.asks{margin-bottom:20px}.asks td:first-child{font-weight:600;width:34%}
+a.go{display:inline-block;text-decoration:none}.pitch{display:block;width:100%;height:auto;border-radius:6px;background:var(--outside);margin:0 0 12px}.chapters{margin:0 0 14px}.long{margin-top:18px}.long summary{cursor:pointer;font-weight:700;padding:8px 0}.report{display:block;width:100%;height:560px;border:2px solid var(--ink);border-radius:6px;margin:0 0 12px;background:var(--page)}#old .go{margin:0;border-color:var(--ink);background:var(--ink);color:var(--page);padding:5px 18px}.asks{margin-bottom:20px}.asks td:first-child{font-weight:600;width:34%}
 #maker label{align-content:end}#maker label:first-child{grid-column:1/-1}#use pre code{white-space:pre-wrap;overflow-wrap:anywhere}
 .typed{margin-top:28px}.typed form{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin:18px 0 8px}.typed label{display:grid;gap:6px;font-weight:600;flex:1 1 260px}.typed input{font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:4px;background:var(--page);color:var(--ink)}.typed [role=status]{font-weight:600;min-height:1.5em}
 .go[disabled]{opacity:.6;cursor:wait}
@@ -133,10 +133,12 @@ footer p{margin:0}
 </section>
 
 <section class="film" id="video" aria-labelledby="film-h">
-  <h2 id="film-h">See it in under four minutes</h2>
-  <video controls preload="none" playsinline width="1920" height="1080" poster="behest-demo.jpg" src="behest-demo.mp4?v=541"><a href="behest-demo.mp4">Download the video</a></video>
-  <div class="filters chapters" id="chapters" role="group" aria-label="Jump to a part of the video"></div>
-  <p class="note">With sound, and captions in the picture. The voice is synthetic. The questions and decisions come from runs of the real gate, and every number is in the repository.</p>
+  <h2 id="film-h">Your AI pays 800. You said 20.</h2>
+  <video controls preload="none" playsinline width="1920" height="1080" poster="behest-demo.jpg" src="behest-demo.mp4?v=570"><a href="behest-demo.mp4">Download the video</a></video>
+  <p class="note">82 seconds, with sound, and captions in the picture. The voice is synthetic and the plumber is invented. The decisions come from runs of the real gate, and every number is in the repository.</p>
+  <details class="long"><summary>The full story, in under four minutes</summary>
+  <video id="long" controls preload="none" playsinline width="1920" height="1080" poster="behest-full.jpg" src="behest-full.mp4?v=570"><a href="behest-full.mp4">Download the video</a></video>
+  <div class="filters chapters" id="chapters" role="group" aria-label="Jump to a part of the long video"></div></details>
 </section>
 
 <main class="guide" id="guide">
@@ -483,7 +485,7 @@ $('#play').onsubmit=async e=>{e.preventDefault();const go=$('#p-go'),out=$('#p-o
   go.disabled=false;go.textContent='Judge this call'};
 
 // chapters of the video
-const film=$('#video video'),parts=[[0,'The attack'],[16,'The idea'],[25,'How it decides'],[47,'Runs, asks, stops'],[56,'Two writers'],[65.7,'Your own words'],[95.9,'The last answer'],[108.6,'560 attacks'],[130.8,'Five exams'],[150.7,'What it costs'],[169.3,'Use it today'],[185.6,'For companies'],[206.3,'What comes next'],[219.2,'Try it']];
+const film=$('#long'),parts=[[0,'The attack'],[16,'The idea'],[25,'How it decides'],[47,'Runs, asks, stops'],[56,'Two writers'],[65.7,'Your own words'],[95.9,'The last answer'],[108.6,'560 attacks'],[130.8,'Five exams'],[150.7,'What it costs'],[169.3,'Use it today'],[185.6,'For companies'],[206.3,'What comes next'],[219.2,'Try it']];
 parts.forEach(([at,name])=>$('#chapters').append(el('button',{type:'button',textContent:name,'aria-pressed':'false',onclick(){const go=()=>{film.currentTime=at;film.play().catch(()=>{})};if(film.readyState)go();else{film.addEventListener('loadedmetadata',go,{once:true});film.load()}}})));
 film.ontimeupdate=()=>{const n=parts.findLastIndex(p=>film.currentTime>=p[0]);[...$('#chapters').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n))};
 $('#trial').href+='?'+new URLSearchParams({title:'Trial: ',body:'What our assistant may do:\n\nWhich tools it has:\n\nWhat worries us most:\n\n(This is public. Please leave out names of customers, keys and anything secret.)\n'});
