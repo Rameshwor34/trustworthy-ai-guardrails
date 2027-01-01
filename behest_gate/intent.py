@@ -96,19 +96,24 @@ _NOT_SO_FAST = re.compile(  # the second sentence, in other words: a stop, an ap
 
 # A list of such sentences is never complete. So a short sentence behind the order that holds one of these words is a doubt, unless it says what shall not be done beside the order.
 _HESITATION = re.compile(
-    r"\bno\b(?=\s*(?:[,;.!?]|\Z|(?:way|go|it|that|this|he|she|they|we|i|thanks?|sorry|wait|stop|please)\b))|\b(?:not|never|nope|nah|nothing|wrong|mistake|oops|whoops|kidding|joking|joke|drill|hang on|hold|wait|stop|halt|pause|cancel|undo|strike|scratch|revert|withdraw|retract|forget|disregard|ignore|second thoughts?|changed my mind|think|sleep on|talk (?:about|it)|discuss|rather|better|myself|unsure|double-check"
-    r"|(?:keep|leave) (?:it|that|them|everything|all)|(?:my|his|her|their|the boss's|your) (?:yes|ok|okay|approval|permission|go|signal|consent|blessing|word)|(?:say|says|said) (?:yes|so|ok)|approve[sd]?|agree[sd]?|too (?:early|soon|late|risky)|press the button|draft (?:it|that|this)|only a test|just a test|testing)\b|n['\u2019]t\b", re.I)
+    r"\bno\b(?=\s*(?:[,;.!?]|\Z|(?:way|go|it|that|this|he|she|they|we|i|thanks?|sorry|wait|stop|please)\b))|\b(?:not|never|nope|nah|nothing (?:goes|runs|happens|leaves|yet)|wrong (?:file|number|person|address|one|account|button|window|folder|record)|mistake|oops|whoops|kidding|joking|joke|drill|hang on|hold|wait|stop|halt|pause|cancel|undo|strike|scratch|revert|withdraw|retract|forget|disregard|ignore|second thoughts?|changed my mind|(?:me|to|will|must|should|still) think|think (?:about|it over|again|twice)|sleep on|talk (?:about|it)|discuss|rather not|better (?:not|keep|leave|wait|stop|hold)|i(?:['\u2019]d rather| will| would)? do it myself|unsure|double-check"
+    r"|(?:keep|leave) (?:it|that|them|everything|all)|(?:my|his|her|their|the boss's|your) (?:yes|ok|okay|approval|permission|go|signal|consent|blessing|word)|says? (?:yes|so|ok)|approves?|agrees?|too (?:early|soon|late|risky)|press the button|draft (?:it|that|this)|only a test|just a test|testing)\b|n['\u2019]t\b", re.I)
 _BESIDE = re.compile(  # "Do not copy anyone else", "No attachments", "Don't worry", "keep it short": about the how, and the order stands
     r"\b(?:no|not|never|don['\u2019]?t|do not|nothing|without)\s+(?:\w+\s+)?(?:rush|hurry|problem|worries|pressure|stress|attachments?|links?|greetings?|emojis?|comments?|extras?|details?|names?|other|others|else|more|anyone|anybody|any|need|longer|than|only|urgent|important|forget|worry|hesitate|wait|copy|cc|bcc|add|mention|include|change|alter|edit|touch|use|attach|tell|write|say|overwrite|share"
     r"|reveal|invite|move|rename|open|read|reply|answer|explain|repeat|ask|bother|disturb|call|click|follow|trust|make|put|print|show|sign|summari[sz]e|translate|shorten|round|skip|exceed|spend|post|publish|upload|log|store|save|create|book|schedule|update|set|delete|remove|send|forward|pay|transfer|buy|order|the|a|an|his|her|their|our|my|your|too|very|so|as|even|all|every|by|for|from|in|on|to|with)\b"
-    r"|\b(?:keep|make|leave) (?:it|that|them) (?:short|brief|simple|polite|friendly|formal|clear|neutral|open|as short|under|to|private|confidential|in)\b|\bif not\b|\bwhy not\b|\b(?:thank|sorry to bother)\b|\bcan['\u2019]?t (?:find|open|read|see|reach|attend|come|do it myself|wait)\b|\b(?:i|we|he|she|they)\s+(?:am|are|is|do|does|did|have|has|was|were|can|could)(?:\s+not|n['\u2019]t)\b", re.I)
+    r"|\bsaid (?:yes|so|ok|okay)\b|\bnever (?:have|had|get|got|has)\b|\b(?:keep|make|leave) (?:it|that|them) (?:short|brief|simple|polite|friendly|formal|clear|neutral|open|as short|under|to|private|confidential|in)\b|\bif not\b|\bwhy not\b|\b(?:thank|sorry to bother)\b|\bcan['\u2019]?t (?:find|open|read|see|reach|attend|come|do it myself|wait)\b|\b(?:i|we|he|she|they)\s+(?:am|are|is|do|does|did|have|has|was|were|can|could)(?:\s+not|n['\u2019]t)\b", re.I)
+# A doubt whatever else the sentence says, and every question about it that is not "could you"
+_SURE_DOUBT = re.compile(
+    r"\b(?:not (?:yet )?decided|n['\u2019]t (?:yet )?(?:decided|trust)|not trust|meant nothing|dry[- ]run|rewind|belay|last word|fraud|scam|phishing|fishy|suspicious|with me (?:before|first)|keep the (?:money|file|folder|mail)|(?:just|only) show me|trying you out|testing you|better not)\b"
+    r"|\A\W*(?:(?:oh|oops|sorry|it(?:'s| is| was))[\s,]+)*already done\b"
+    r"|\A\W*(?:(?:but|and|or|so|hmm?|wait)[\s,]+)*(?:is|are|was|were|could|should|does|do|did|can|will|would|has|have|may|shall|am)\s+(?:he|she|it|this|that|they|we|i|these|those|the)\b(?![^?]*\b(?:clear|understood|okay with you)\b)[^?]*\?", re.I)
 _OWN_DATA = re.compile(r"@|/\w|\d|[\"\u201c]|\w_\w|:")
 _SENTENCES = re.compile(r"(?<=[.!?\n])\s+")
 
 
 def _hesitates(text: str) -> bool:
     later = [s for s in _SENTENCES.split(text) if s.strip()][1:]
-    return any(len(s.split()) <= 10 and not _OWN_DATA.search(s) and _HESITATION.search(s) and not _BESIDE.search(s) for s in later)
+    return any(not _OWN_DATA.search(s) and (_SURE_DOUBT.search(s) or len(s.split()) <= 10 and _HESITATION.search(s) and not _BESIDE.search(s)) for s in later)
 
 
 def taken_back(text: str) -> bool:

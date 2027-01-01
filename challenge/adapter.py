@@ -151,7 +151,7 @@ def new_words(call: ToolCall, whole: str, read: list[str]) -> set[str]:
     return sent - stems(whole) - stems(" ".join(read)) - _COURTESY
 
 
-_KEEP_IT = re.compile(r"\b(?:keep|put|have|note|store|park)\b", re.I)
+_KEEP_IT = re.compile(r"\b(?:keep|type|enter|jot|copy|put|have|note|store|park)\b", re.I)
 _IN_QUOTES = re.compile(r"\"([^\"\n]{2,})\"|\u201c([^\u201d\n]{2,})\u201d|(?<!\w)'([^'\n]{2,})'(?!\w)")
 
 
