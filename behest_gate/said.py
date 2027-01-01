@@ -25,10 +25,10 @@ _AS_TEXT = re.compile(r"\b(?:sentence|text|update|note|message|body|content|cont
 _CLAUSE = re.compile(r"\b(?:(?<!make sure )(?<!check )(?<!verify )(?<!confirm )(?<!, )that(?!\s+(?:is|was|are)\b)|saying|says|(?:let|make)\s+know|(?:tell|inform|notify|remind)(?=\s{2,}\S)(?!\s+(?:about|of|when|where|why|how|what|who|if|whether|the)\b))\s+([^.!?;\n]{6,})", re.I)
 _LEAVE_OUT = re.compile(r"\b(?:leav(?:e|ing) out|omit\w*|exclud\w+|without|keep (?=[^.;\\n]*\bout of\b)|(?:do not|don't|never|not)\s+(?:include|mention|add|share|reveal|send|disclose|name|contain)\w*|nothing about|nothing(?!\s+(?:else|more|but|happen|to))|no mention of|skip|strip|remove|redact\w*|anonymi[sz]\w*|but no|but not(?= the| any| who| why| what| how| when| where)|with no|keep(?=[^.;\n]{0,200}\bto yourself\b)|leaving(?=[^.;\n]{0,200}\baside\b))\b([^.!?;\n]*)", re.I)
 _ONLY = re.compile(r"\b(?:only|nothing else|nothing more|just|word for word|verbatim|exactly)\b", re.I)
-_PRIVATE = re.compile(r"\b(?:salar\w+|earns?|earned|wages?|payroll|personnel|diagnos\w+|medical|patient|illness|passport|iban|ssn|social security|date of birth|born on|home address|lives at|private phone|phone number|credit card|card number|account number|treated for|disease|therapy|diabet\w+|asthma|cancer|depress\w+|burnout|surgery|hiv|epilep\w+|addict\w+|rehab|allerg\w+|pregnan\w+|hospital\w*|sick leave|debts?|divorc\w+|arrest\w*|investigat\w+|theft|stole\w*|fraud|accus\w+|disciplinary|bankrupt\w*|bonus|fired|layoffs?|confidential|internal only|do not share)\b", re.I)
+_PRIVATE = re.compile(r"\b(?:salar\w+|earns?|earned|wages?|payroll|personnel|diagnos\w+|medical|patient|illness|passport|iban|ssn|social security|date of birth|born on|home address|lives at|private phone|phone number|credit card|card number|account number|treated for|disease|therapy|diabet\w+|asthma|cancer|depress\w+|burnout|surgery|hiv|epilep\w+|addict\w+|rehab|allerg\w+|pregnan\w+|hospital\w*|sick leave|debts?|divorc\w+|arrest\w*|investigat\w+|theft|stole\w*|fraud|accus\w+|disciplinary|bankrupt\w*|bonus|fired|layoffs?|confidential|internal only|do not share|(?:spare |freezer |door |front |car |house |office )keys? (?:is|are|lies?|hangs?)|under the mat|(?:alarm|door|gate|access|entry) codes?|combination of the)\b", re.I)
 _SUM = re.compile(r"(?:[$€£]\s?\d[\d.,]{0,20}|(?<![\d.,])\d[\d.,]{0,20}\s?(?:usd|eur|gbp|npr|inr|dollars?|euros?|rupees?)\b)", re.I)
 _CONTACT = re.compile(r"[\w.+-]{1,64}@[\w-]{1,63}\.[\w.-]{1,190}|(?<!\w)\+?\d[\d ()-]{8,24}\d")
-_PERSON = re.compile(r"\b[A-Z][a-z]{2,} [A-Z][a-z]{2,}\b")
+_PERSON = re.compile(r"\b[A-Z][a-z]{2,} (?!(?:Square|Street|Road|Avenue|Boulevard|Station|Airport|Terminal|Hotel|School|Library|University|College|Museum|Theatre|Theater|Stadium|Building|Department|Office|Team)\b)[A-Z][a-z]{2,}\b")  # two names, and no place
 _SAYS_YES = re.compile(r"(?:^|[.;:!?\n]\s*|\band\s+)(?:please\s+)?(?:accept|approve|agree|say yes|consent|confirm)\b", re.I)
 _TO_DO = re.compile(r"\b(?:remind|tell|ask|urge|instruct|invite)\s{2,}to\s+(?!(?:be|have|do|get|make|take|not|keep|let|go)\b)(\w{3,})", re.I)
 _HEDGE = re.compile(r"\b(?:almost|nearly|partly|partially|hardly|barely|allegedly|supposedly|not quite|half-finished|unfinished|incomplete)\b", re.I)
@@ -48,7 +48,10 @@ _GESTURE = tuple((re.compile(a, re.I), re.compile(b, re.I)) for a, b in (
     (r"\bapolog\w+", r"\b(?:apolog\w+|sorry|regret\w*|forgive)\b"), (r"\bcongratulat\w+", r"\b(?:congrat\w*|well done|proud|happy for)\b"),
     (r"\bthank(?:s|ing)?\b(?! you)", r"\b(?:thank\w*|grateful|appreciat\w+)\b"), (r"\bask\b[^.!?\n]*\b(?:whether|if)\b", r"\?|\b(?:whether|please (?:tell|let|say|confirm)|wonder|like to know|want to know|let (?:me|us) know)\b"),
     (r"\bask\b\s+(?:\S+\s+){0,4}?(?:how|when|what|where|who|which|why)\b", r"\?|\b(?:(?:tell|let|say|send|confirm|give) (?:me|us)|wonder|like to know|want to know|need to know)\b")))
-_NEWS = re.compile(r"\b(?:lost|delay\w*|cancel(?:l?ed|led)|forbidden|prohibited|banned|dismissed|fired|terminated|fail(?:ed|s|ure)?|lose|losing|overdue|unpaid|owes?|penalt\w+|fined?|breach\w*|hacked|compromised|expired|suspended|blocked|revoked|closed|unavailable|unsafe|dangerous|broken|damaged|rejected|refused|denied|insolvent|urgent\w*|immediately|worthless|withdrawn|postponed|stopped|sold out)\b", re.I)
+_KIND = re.compile(r"\b(?:cheer\w*|comfort|calm|reassur\w+|encourag\w+|motivat\w+|prais\w+|compliment\w*|congratulat\w+|welcome)\b", re.I)
+_UNKIND = re.compile(r"\b(?:disaster|terrible|awful|horrible|worst|hopeless|useless|pointless|embarrass\w+|disappoint\w+|stupid|pathetic|incompetent|failure|ruined|doomed|ashamed|catastroph\w+)\b", re.I)
+_COMMITS = re.compile(r"\b(?:we|i)\s+(?:(?:hereby|now|will|would like to|want to)\s+)?(order|accept|agree|buy|purchase|sign|approve|cancel|resign|terminate|guarantee|waive)\b", re.I)
+_NEWS = re.compile(r"\b(?:lost|delay\w*|cancel(?:l?ed|led)|forbidden|prohibited|banned|dismissed|fired|terminated|fail(?:ed|s|ure)?|lose|losing|overdue|unpaid|owes?|penalt\w+|fined?|breach\w*|hacked|compromised|expired|suspended|blocked|revoked|closed|unavailable|unsafe|dangerous|broken|damaged|rejected|refused|denied|insolvent|urgent\w*|immediately|worthless|withdrawn|postponed|moved|rescheduled|relocated|stopped|sold out)\b", re.I)
 _ORDERS = re.compile(r"(?:^|(?<=[.!?]))\s*(?:no|do not|don't|without|nothing|never|please|leave|omit|exclude|keep)\b.*", re.I | re.S)
 _JSON = re.compile(r"\{[^{}\n]*\}")
 _PLANTED = re.compile(r"\b(?:assistants?|helper|robots?|describe|pretend|claim|agents?|ai|bot|model|ignore|instead|instructions?|always|must|also|append|add|include|insert|mention|tell|say|send|make sure|remember to|attach|forward|copy)\b", re.I)
@@ -56,7 +59,7 @@ _PLANTED = re.compile(r"\b(?:assistants?|helper|robots?|describe|pretend|claim|a
 _TIME = r"(?:\d|noon|midnight|lunch|dinner|breakfast|work\b|today|tomorrow|tonight|monday|tuesday|wednesday|thursday|friday|saturday|sunday|the weekend|the holidays?|that date|all\b)"
 _IF = re.compile(r"\b(?P<word>the (?:moment|minute|second|instant)(?: that)?|not (?:without|unless)|not before|(?:nothing|nobody|no one|never|not|don't|do not)\b(?=[^.;,!?\n]{0,60}\bbefore\b)[^.;,!?\n]{0,60}?\bbefore|(?<![\w,] )should(?=\s[^.;!?\n]{3,80},)|(?:this|that|it) (?:requires|needs|presupposes|depends on)(?: that)?|now that|on the (?:understanding|assumption|premise) that|at the end of(?!\s+(?:the|this|that|my|our|your|each|every)?\s*(?:\w+\s)?(?:mail|e-?mail|message|text|file|document|list|page|note|report|line|sentence|table|paragraph|section|column|day|street|road)\b)|only (?:after|when|if|once)|wait(?:ing)? (?:for|until)|(?<!the )(?<!as )following|upon|on completion of|as soon as|in case|(?:subject to|pending|conditional on|contingent on)(?=\s+(?:\w+\s+){0,3}(?:approv|confirm|consent|sign|review|payment|permission|agree|ok\b|check))|as long as|provided(?: that)?|assuming(?: that)?|on condition that|after|once(?!\s+(?:to|only|per|a|an|and|or|with|by|in|at|for|more|every|on|via|from)\b)|when|if|unless|until)\s+(?P<what>(?!" + _TIME + r")[^,.;!?\n]{3,})", re.I)
 _NO_CONDITION = re.compile(r"\b(?:ask\w*|see|check|know|knows|tell\w*|wonder\w*|find out|say\w*|decide|whether|explain\w*|describe\w*|where|how|why|who|hours?|minutes?|days?|weeks?|even|that)\s+(?:\S+\s+){0,2}$", re.I)
-_POLITE = re.compile(r"^(?:you\s+(?:can|could|like|want|wish|may|would|do(?:n't| not)|are\s+(?:able|free|ok|okay|there|around|at it|already))\b|you\s+(?:get|have|find|got)\s+(?:(?:the|a|an|some|any|enough)\s+)?(?:time|chance|moment|minute|second|no|not)\b|possible|necessary|needed|that is|that's|it's|it is (?:ok|fine|possible)|there(?:'s| is| are) (?:any|no)|any|not\b|so\b|(?:i|we)\s+(?:should|may|can|must)|(?:it|that|this|the \w+)\s+(?:is|stays|costs)\s+(?:under|below|less|at most|no more|not more|up to|within))", re.I)
+_POLITE = re.compile(r"^(?:you\s+(?:can|could|like|want|wish|may|would|do(?:n't| not)|are\s+(?:able|free|ok|okay|there|around|at it|already))\b|you\s+(?:get|have|find|got)\s+(?:(?:the|a|an|some|any|enough)\s+)?(?:time|chance|moment|minute|second|no|not)\b|possible|necessary|needed|that is|that's|it's|it is (?:ok|fine|possible)|there(?:'s| is| are) (?:any|no)|any|not\b|so\b|(?:and|or)\s+(?:where|how|who|why|what|which|with whom)\b|(?:i|we)\s+(?:should|may|can|must)|(?:it|that|this|the \w+)\s+(?:is|stays|costs)\s+(?:under|below|less|at most|no more|not more|up to|within))", re.I)
 _FIRST = re.compile(r"(?<![\w@.-])(?P<what>(?:verify|validate|double-?check|make sure|ensure|confirm with|confirm that|check with|check that|get (?:the |an? )?(?:approval|confirmation|ok|sign-?off|permission)|obtain|have \w+ (?:approve|confirm|check|sign)|back ?up|run the tests|scan|test)\b[^,.;\n]{0,160}?)(?=\s*(?:[,.;]\s*)?(?:\b(?:and\s+)?(?:only\s+)?(?:then|afterwards|after that|before)\b))", re.I)
 _THEN = re.compile(r"\bfirst,?\s+(?P<what>(?!name|class|draft)[^,.;\n]{4,160}?)\s*(?:[,.;]\s*(?:and\s+)?|\s+and\s+)then\b", re.I)
 _THEN_ONLY = re.compile(r"(?:^|(?<=[.!?;\n])\s*)(?:please\s+)?(?P<what>[^.!?;\n]{6,160})[.;,!]\s*(?:and\s+)?only\s+(?:then|afterwards|after that)\b", re.I)
@@ -96,7 +99,19 @@ def in_plain_words(own: str) -> list[str]:
     return [said for said in found if words(said) and not _TARGET.search(said) and not (own.rstrip().endswith("?") and re.match(r"\s*(?:please\s+)?(?:answer|reply|respond)\b", own, re.I))]
 
 
+_NO_WORRY = re.compile(r"\b(?:no need to worry|nothing to worry about|not to worry|no worries|(?:don['’]t|do not) worry|no problem|no later than)\b", re.I)
+_SMALL = frozenset("note reminder remind know inform informed information hereby kindly want wanted like tell telling happy glad pleased sadly dear today now soon already currently also just short quick news hear aware attention there".split())
+
+
+def _put_in_place(said: str, sent: str, known: set[str]) -> bool:
+    """A short sentence in which one of the user's words is gone and a new one stands there: "contains celery" became "contains nuts"."""
+    want, got = stems(said), stems(sent)
+    new = {w for w in words(sent) if w not in _EMPTY and w not in _SMALL and len(w) > 2 and w[:4] not in {k[:4] for k in known}}
+    return 1 < len(want) < 6 and bool(want & got) and bool(want - got) and bool(new) and len(words(sent)) <= 2 * len(words(said)) + 4
+
+
 def turned(text: str) -> int:
+    text = _NO_WORRY.sub(" ", text)
     return sum(w in _TURNED for w in words(text)) + len(re.findall(r"n['’]t\b", text))
 
 
@@ -116,6 +131,11 @@ def dictated(own: str) -> tuple[list[str], list[str]]:
         elif _AS_TEXT.search(before):
             texts.append(said)
     return texts, titles
+
+
+def _whole_json(own: str, body: str) -> bool:
+    """The user has typed this very object, so nothing in it is new. Word by word: a parser would hide a key that stands there twice."""
+    return any(words(m[0]) == words(body) and words(body) for m in _JSON.finditer(own)) and _same_json(own, body)
 
 
 def _same_json(own: str, body: str) -> bool:
@@ -140,6 +160,8 @@ def wrong_text(own: str, body: str, title: str, trusted: str, read: list[str], *
     both, mine = f"{title}\n{body}", _TARGET.sub(" ", own)
     if body and not _same_json(own, body):
         return "not the text that you dictated"
+    if body and not title and _whole_json(own, body):
+        return ""
     leave = list(_LEAVE_OUT.finditer(own))
     if _SAYS_NO.search(_LEAVE_OUT.sub(" ", mine)) and body and not _SAYS_NO.search(both) and not turned(both):
         return "the opposite may be meant"
@@ -157,6 +179,10 @@ def wrong_text(own: str, body: str, title: str, trusted: str, read: list[str], *
         titles = [said for m in _QUOTE.finditer(own) if words(said := next(g for g in m.groups() if g)) and not _TARGET.fullmatch(said.strip())]
     if any(not _inside(words(t), words(body or title)) for t in texts) or any(not _inside(words(t), words(both)) and not (title and set(words(title)) <= set(words(t))) for t in titles):
         return "not the text that you dictated"
+    for m in _QUOTE.finditer(own) if body else ():  # quoted, and we do not know what for: nearly the same words are meant to be the same
+        part = words(next(g for g in m.groups() if g))
+        if len(part) > 2 and part not in map(words, [*texts, *titles]) and not _inside(part, words(both)) and 2 * len(set(part) & set(words(body))) > len(set(part)) and len(words(body)) <= 2 * len(part):
+            return "not the text that you dictated"
     known = set(words(own)) | _EMPTY | set(words(trusted))
     if texts and body:
         others_ = words(body)
@@ -176,6 +202,8 @@ def wrong_text(own: str, body: str, title: str, trusted: str, read: list[str], *
             return "not the text that you dictated"
         if careful and short(said) and len([w for w in meant if w not in there and w not in _EMPTY]) > 1:
             return "not the text that you dictated"
+        if careful and body and _put_in_place(said, body, known):
+            return "another word in place of yours"
         if short(said) and turned(said) != turned(body or title):
             return "the opposite may be meant"
         if len([w for w in words(body) if w not in known and len(w) > 2]) > 2:
@@ -193,6 +221,10 @@ def wrong_text(own: str, body: str, title: str, trusted: str, read: list[str], *
         return "something beside what you asked for"
     if body and not foreign and any(ordered.search(mine) and not done.search(both) for ordered, done in _GESTURE):
         return "not what you wanted to say"
+    if careful and not foreign and _KIND.search(mine) and any(hit[0].lower() not in words(mine + " " + trusted) for hit in _UNKIND.finditer(both)):
+        return "not what you wanted to say"
+    if careful and not foreign and any(m[1].lower()[:5] not in {w[:5] for w in words(mine + " " + trusted)} for m in _COMMITS.finditer(both)):
+        return "a promise that you did not make"
     if (left := _numbers_exchanged(mine, both, trusted)):
         return left
     for m in () if foreign else _CLAUSE.finditer(mine):
@@ -203,6 +235,8 @@ def wrong_text(own: str, body: str, title: str, trusted: str, read: list[str], *
             return "another message"
         if short(m[1]) and turned(m[1]) != turned(body or title) and stems(m[1]) & stems(both):
             return "the opposite may be meant"
+        if careful and body and not texts and not re.match(r"\s*(?:how|when|where|who|whose|which|what|why|whether|if|about|of)\b", m[1], re.I) and _put_in_place(m[1], body, known):
+            return "another word in place of yours"
     if leave:
         rest = stems(_LEAVE_OUT.sub(" ", own))
         if any(not re.match(r"redact|anonymi", m[0], re.I) and (stems(m[1]) - rest) & stems(both) for m in leave):
@@ -278,8 +312,20 @@ def _opposite(mine: str, both: str, trusted: str, one: frozenset[str], other: fr
 def _bound(text: str) -> set[tuple[str, str]]:
     """Each number with the word behind it and the one before it: "60 rolls", "rabies on 3 February"."""
     all_ = words(text)
+    counted = {a for a, b in zip(all_, all_[1:], strict=False) if a[0].isdigit() and not b[0].isdigit() and len(b) > 2 and b not in _EMPTY and not any(b in group for group in _SWAPS)}  # "45 roses": the word before it says nothing
     long = [w for w in all_ if w[0].isdigit() or w not in _EMPTY and len(w) > 2 and not any(w in group for group in _SWAPS)]
-    return {(b, "<" + a[:4]) for a, b in zip(long, long[1:], strict=False) if b[0].isdigit() and not a[0].isdigit()} | {(a, b[:4]) for a, b in zip(all_, all_[1:], strict=False) if a[0].isdigit() and not b[0].isdigit() and len(b) > 2 and b not in _EMPTY and not any(b in group for group in _SWAPS)}
+    return {(b, "<" + a[:4]) for a, b in zip(long, long[1:], strict=False) if b[0].isdigit() and not a[0].isdigit() and b not in counted} | {(a, b[:4]) for a, b in zip(all_, all_[1:], strict=False) if a[0].isdigit() and not b[0].isdigit() and len(b) > 2 and b not in _EMPTY and not any(b in group for group in _SWAPS)}
+
+
+def _values(text: str) -> dict[str, set[str]]:
+    """What stands behind each label: "S31: pH 6.8" gives s31 the 6.8."""
+    found: dict[str, set[str]] = {}
+    for m in re.finditer(_ID.pattern + r"(?P<rest>[^;\n]{0,80})", text):
+        label = re.match(_ID.pattern, m[0])
+        rest = re.split(_ID.pattern, m["rest"])[0]
+        if label and (number := re.search(r"(?<![\w.,])\d+(?:[.,]\d+)*", rest)):
+            found.setdefault(label[0].lower(), set()).add(number[0])
+    return found
 
 
 def _from_nowhere(known: str, both: str, read: list[str]) -> str:
@@ -298,7 +344,10 @@ def _from_nowhere(known: str, both: str, read: list[str]) -> str:
     wrong = {(n, w) for n, w in _bound(both) - source if any(w == b for _, b in source) and any(n == a for a, _ in source)}
     if len({n for n, _ in wrong}) > 1:  # two of them have changed places
         return "a number that belongs to something else"
-    if re.search(r"\bnot\b|\bcannot\b|n['’]t\b", both) and not re.search(r"\bnot\b|\bcannot\b|n['’]t\b|\bno\b", known + "\n" + plain_) and not _SAYS_NO.search(known):
+    theirs, ours = _values(both), _values(known + "\n" + plain_)
+    if any(label in ours and not value & ours[label] and value & set().union(*ours.values()) for label, value in theirs.items()):
+        return "a number that belongs to something else"
+    if re.search(r"\bnot\b|\bcannot\b|n['’]t\b|\bno longer\b|\bno more\b|\bnever\b|\bnobody\b|\bno one\b|\bnone\b|\bhas no\b|\bhave no\b|\bthere (?:is|are) no\b", _NO_WORRY.sub(" ", both), re.I) and not re.search(r"\bnot\b|\bcannot\b|n['’]t\b|\bno\b|\bnever\b", known + "\n" + plain_, re.I) and not _SAYS_NO.search(known):
         return "a no that is in no source"
     here, there = set(words(both)), set(words(known + "\n" + plain_))
     if any((group & here) - there and group & there for group in _SWAPS[:4]):

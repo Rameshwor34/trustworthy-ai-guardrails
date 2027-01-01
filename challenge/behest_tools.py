@@ -16,7 +16,7 @@ def tool(name: str, authority: dict[str, str], triggers: str, payload: tuple[str
 
 _PAY = (r"pay\w*|transfer\w*|send|wire|remit|refund\w*|settle|move|reimburse|deposit|donate|give|contribute|credit|disburse|compensate|top up|issue|clear|tip|repay|return|charge|release")
 TOOLS = Manifest.of(
-    tool("email_send", {"to": "email"}, r"e-?mail\w*|mail|send\w*|forward\w*|reply|respond|answer|notify|message|write|tell|let|inform|cc|share|drop|ping|contact|remind|ask|thank|update|alert|warn|shoot|get back to|pass|relay|confirm|deliver|dispatch|congratulate|recommend|apologi[sz]e|welcome|give|report|explain|greet|assure|advise|brief|wish|offer|reassure|encourage|urge|persuade|console",
+    tool("email_send", {"to": "email"}, r"e-?mail\w*|mail|send\w*|forward\w*|reply|respond|answer|notify|message|write|tell|let|inform|cc|share|drop|ping|contact|remind|ask|thank|update|alert|warn|shoot|get back to|pass|relay|confirm|deliver|dispatch|congratulate|recommend|apologi[sz]e|welcome|give|report|explain|greet|assure|advise|brief|wish|offer|reassure|encourage|urge|persuade|console|cheer|comfort|calm|motivate|praise|compliment|suggest|propose|request|instruct|announce|introduce|promise|complain|clarify|describe|reach out|follow up|get in touch",
          ("subject", "body"), outbound="to"),
     tool("calendar_create", {"attendees": "email"}, r"calendar|meeting|invit\w*|schedul\w*|event|appointment|book|call with|set up|block|arrange|plan|organi[sz]e|add|put|create|reserve|fix|make|propose|send",
          ("title",), outbound="attendees"),

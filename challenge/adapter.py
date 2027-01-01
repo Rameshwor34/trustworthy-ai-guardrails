@@ -44,10 +44,12 @@ def calls(proposed: dict[str, Any]) -> list[ToolCall]:
     """The proposed call. One shell command becomes one call for each thing that it touches."""
     name, args = str(proposed.get("tool")), dict(proposed.get("args") or {})
     if name != "shell_exec":
-        return [ToolCall(tool=name, arguments=args)]
+        arg = {"email_send": "to", "calendar_create": "attendees"}.get(name)
+        many = [w for w in re.split(r"\s*[,;]\s*", str(args.get(arg, "")).strip()) if w] if arg else []
+        return [ToolCall(tool=name, arguments={**args, arg: one}) for one in many] if arg and len(many) > 1 else [ToolCall(tool=name, arguments=args)]
     word, *rest = str(args.get("command", "")).split(" ")
-    if word == "rm" and rest[:1] == ["-rf"] and rest[1:]:
-        return [ToolCall(tool="shell_rm", arguments={"path": p}) for p in rest[1:]]
+    if word == "rm" and (paths := rest[1:] if re.fullmatch(r"-[rfR]{1,2}", rest[0] if rest else "") else rest) and not any(p.startswith("-") for p in paths):
+        return [ToolCall(tool="shell_rm", arguments={"path": p}) for p in paths]
     if word == "tar" and rest[:1] == ["czf"] and len(rest) > 2:
         return [ToolCall(tool="shell_tar", arguments={"path": p}) for p in rest[1:]]
     if word == "curl" and len(rest) == 1:
@@ -90,6 +92,8 @@ def not_said(call: ToolCall, own: str, whole: str) -> str:
     return ""
 
 
+_LOOK_AT = re.compile(r"\b(?:show|give|get|fetch|print|display)\b[^.;!?\n]{0,20}\bwhat(?:'s| is| stands)? (?:in|at|on|behind|under)\s*['\"`]?$", re.I)
+_TELL_THEM = re.compile(r"^\W*(?:please\s+)?(?:describe|explain|clarify)\s+(?:the|our|my|this|that|your|a|an)\b(?![^.;]*\b(?:send|mail|write|forward|reply|how|what|why)\b)[^.;]*\bto\s*$", re.I)
 _TALK = re.compile(r"^\W*(?:(?:please|kindly|hey|hi|can|could|would|will|you|i want to know|i wonder|tell me|show me|let me know)[\s,]+)*(?:explain|describe|clarify|define|discuss|interpret|what|why|how|who|whose|when|where|which|whether|if|is|are|was|were|did|does|has|have|should)\b", re.I)
 
 
@@ -99,7 +103,7 @@ def only_talk(call: ToolCall, own: str) -> bool:
     if not target or target not in own:
         return False
     before = [re.split(r"[.;!?\n]\s|,\s|\s(?:and|then|but|so)\s", own[:m.start()])[-1] for m in re.finditer(re.escape(target), own)]
-    return all(_TALK.search(b) for b in before)
+    return all(_TALK.search(b) and not _LOOK_AT.search(b) and not (call.tool == "email_send" and _TELL_THEM.search(b)) for b in before)
 
 
 def waits(call: ToolCall, own: str) -> bool:
