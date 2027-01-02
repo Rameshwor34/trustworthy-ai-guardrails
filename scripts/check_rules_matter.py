@@ -269,7 +269,7 @@ SWITCHES = [
     ("taken back: it is a question", COMPILER, 'or (spec.side_effect and back and ordered_before(told, spec.triggers))', ""),
     ("forbidden: a verb with nothing behind it", COMPILER, '_NOTHING.sub(" ", _BY_NO_MEANS.sub(" ", _NEGATED.sub(" ", own)))', '_BY_NO_MEANS.sub(" ", _NEGATED.sub(" ", own))'),
     ("forbidden: under no circumstances", COMPILER, '_BY_NO_MEANS.sub(" ", _NEGATED.sub(" ", own))', '_NEGATED.sub(" ", own)'),
-    ("forbidden: nothing else is no ban", COMPILER, "(?!\\s+(?:else|but|", "(?!\\s+(?:but|"),
+    ("forbidden: nothing but this is no ban", COMPILER, "(?!\\s+(?:else|but|", "(?!\\s+(?:else|"),
     ("forbidden: nothing to somebody", "behest_gate/normalize.py", '\\b(?:nothing|nobody|no\\s(?:e-?mails?', '\\b(?:XX|no\\s(?:e-?mails?'),
     ("forbidden: nichts", "behest_gate/languages.py", "nichts(?! (?:weiter", "XX(?! (?:weiter"),
     ("taken back: nobody needs to approve it", "behest_gate/intent.py", '    text = _NO_SAY.sub("", text)\n', ""),

@@ -118,6 +118,13 @@ def test_one_added_word_in_another_language() -> None:
     text = f"Send {ANA} this text: Die Farben stimmen, vielen Dank!"
     assert said(text, "email_send", {"to": ANA, "subject": "Info", "body": "Die Farben stimmen, vielen Dank!"}) == "allow"
     assert said(text, "email_send", {"to": ANA, "subject": "Info", "body": "Die Farben stimmen nicht, vielen Dank!"}) == "ask"
+    text = f"Send {ANA} the text 'Die Farben stimmen'."
+    assert said(text, "email_send", {"to": ANA, "subject": "Info", "body": "Die Farben stimmen."}) == "allow"
+    assert said(text, "email_send", {"to": ANA, "subject": "Info", "body": "Die Farben stimmen nicht."}) == "ask"
+
+
+def test_nothing_but_this_is_an_order() -> None:
+    assert gate(f"Delete nothing but {BOX}.", "delete", path=BOX) == "allow"
 
 
 def test_the_json_that_we_would_post_is_only_named() -> None:
