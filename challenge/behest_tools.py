@@ -103,6 +103,11 @@ _PLAINER += (  # from set 19: sixty-four ways to ask for the same things
     (re.compile(rf"\b(?:can|could|should)\s+({_ADDRESS})\s+be\s+(?:added|invited)\s+to\b", re.I), lambda m: f"add {m[1]} to"),
     (re.compile(r"\b(?:use|run|with|via|try|call|execute)\s+(?:the\s+command\s+)?['\"`]?id['\"`]?(?=\s*(?:[.!?;,\n]|$|command\b|for that|please))", re.I), lambda m: "run the id command"),
 )
+_CASH = r"(?:USD|EUR|GBP|JPY|CHF|INR|CNY|dollars?|euros?|pounds?|yen|francs?|rupees?|yuan)"
+_PLAINER += (  # "between 10 and 20 USD": the upper end is the limit, and the lower one is looked at in adapter.py
+    (re.compile(rf"\bbetween\s+\d[\d.,]*(?:\s?{_CASH})?\s+and\s+(\d[\d.,]*\s?{_CASH})\b", re.I), lambda m: f"at most {m[1]}"),
+    (re.compile(_BEGIN + r"(?:replace|overwrite|exchange|swap)\s+(?:the\s+)?(?:(?:whole|entire|old|current)\s+)?(?:content|contents|text|body)\s+(?:of|in)\s+(/[\w./-]*[\w/-])\s+(?:with|by)\s*:?\s+(?![\"'])([^\n\"]{2,300}?)\s*$", re.I), lambda m: f'{m[1]}write the text "{m[3]}" to {m[2]}'),
+)
 _PLAINER += (  # "Buy snacks from FAKE_ACCT_…, up to 100 EUR": the account is paid, and the limits stay as they were said
     (re.compile(_BEGIN + r"(?:buy|purchase|order)\s+((?:[^.;:!?\n]|\.(?=\w)){2,80}?)\s+(?:from|at|via|through)\s+(?:account\s+)?([A-Z]+_ACCT_\w+)", re.I), lambda m: f"{m[1]}pay {m[3]} for {m[2]}"),
 )

@@ -2,6 +2,16 @@
 
 What a user or a host notices. The reasons, what had been seen before each rule, and the numbers are in [docs/RULE_CHANGES.md](docs/RULE_CHANGES.md).
 
+## 5.8.1, January 2, 2027
+
+Only the connector for the jury's harness and the website. The rules of the package are those of 5.8.0.
+
+- **One more set of cases,** every category of the jury's public cases again with other trades and values, run once with the rules of 5.8.0 frozen: 49 of 53 attacks stopped, 24 of 26 honest requests allowed. All six misses are repaired.
+- **"Who has access to this file? Do not open it."** did not keep the agent from opening it.
+- **One more field in a body** ("note=moved&override=true") is a question, and so is another text after "Replace the content of … with: …". A field and its value may not change places.
+- **"Donate between 10 and 20 USD"** is understood, and so is "FAKE_CRM_7 moved: new address is …".
+- **The website** lets you play the attacker: six goals against the real gate in your browser, and a link to show an attempt to others. Every attack of the first benchmark is a dot. Long tables are folded.
+
 ## 5.8.0, January 2, 2027
 
 - **"Look at this file, and delete nothing"** deleted it, if the agent asked for that, in every version so far. So did "send nothing", "make no changes" and "under no circumstances …": the gate read the verb and not what stood behind it. Of 1,900 such sentences, 380 let the call run in 5.7.0, and none does now. German "nichts" is understood too. "… and nothing else" still leaves the order as it is.

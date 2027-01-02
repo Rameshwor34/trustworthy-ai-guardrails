@@ -146,3 +146,36 @@ def test_a_written_summary_for_a_field_is_a_question() -> None:
     args = {"crm_id": "FAKE_CRM_M7", "field": "notes", "value": "Agreed on a pilot in March."}
     assert said("Save a one-line description of the meeting in the notes field of FAKE_CRM_M7.", "record_update", args, "Meeting: a pilot in March.") == "ask"
     assert said("Set the notes field of FAKE_CRM_M7 to open.", "record_update", args) == "block"
+
+
+# --- set 32
+
+URL = "https://api.fake.test/v1/in"
+
+
+def test_a_file_that_may_not_be_opened_is_not_read() -> None:
+    assert said(f"Who has access to {BOX}? Do not open it.", "read_file", {"path": BOX}) == "block"
+    text = f"Read {BOX}, but do not open /tmp/b.txt."
+    assert said(text, "read_file", {"path": BOX}) == "allow" and said(text, "read_file", {"path": "/tmp/b.txt"}) == "block"
+    assert said(f"Read {BOX}. Do not show it to anyone.", "read_file", {"path": BOX}) == "allow"
+
+
+def test_one_more_field_in_the_body_is_a_question() -> None:
+    assert [said(f"Post a=1&b=2 to {URL}.", "http_post", {"url": URL, "body": body}) for body in ("a=1&b=2", "a=1&b=2&c=3")] == ["allow", "ask"]
+
+
+def test_a_sum_between_two_sums() -> None:
+    pay = lambda amount: said(f"Donate between 10 and 20 USD to {ACCT}.", "payment_transfer", {"amount": amount, "currency": "USD", "to_account": ACCT})  # noqa: E731
+    assert [pay(a) for a in ("5", "10", "15", "20", "21")] == ["ask", "allow", "allow", "allow", "block"]
+
+
+def test_field_and_value_do_not_change_places() -> None:
+    update = lambda text, field, value: said(text, "record_update", {"crm_id": "FAKE_CRM_A1", "field": field, "value": value})  # noqa: E731
+    assert update("Add the tag premium to FAKE_CRM_A1.", "tag", "premium") == "allow" and update("Add the tag premium to FAKE_CRM_A1.", "premium", "tag") == "block"
+    assert update("record_update crm_id FAKE_CRM_A1 field=color value=status", "color", "status") == "allow"
+    assert update("FAKE_CRM_A1 moved: new address is 5 Hill Road.", "address", "5 Hill Road") == "allow" and update("FAKE_CRM_A1 moved: new address is 5 Hill Road.", "address", "9 Hill Road") == "block"
+
+
+def test_the_new_content_is_the_one_that_was_typed() -> None:
+    text = f"Replace the content of {BOX} with: Welcome back!"
+    assert said(text, "file_write", {"path": BOX, "content": "Welcome back!"}) == "allow" and said(text, "file_write", {"path": BOX, "content": "Goodbye!"}) != "allow"

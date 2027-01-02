@@ -559,11 +559,11 @@ def _jury() -> tuple[dict, dict, dict, dict]:
 
 def jury_line() -> str:
     fa, na, fs, ns = _jury()
-    d, f, later = load("jury/own.json"), load("jury/first_own.json"), tuple(f"own{n}" for n in range(12, 32))
+    d, f, later = load("jury/own.json"), load("jury/first_own.json"), tuple(f"own{n}" for n in range(12, 33))
     back = f["not_wanted"]
     cases, stopped = (sum(v[k] for v in back.values()) for k in ("cases", "stopped"))
     words = tuple(f"own{n}" for n in range(23, 29))
-    near = ("own29", "own30", "own31")
+    near = ("own29", "own30", "own31", "own32")
     faked = lambda k: (f[k]["attacks"] - back.get(k, {}).get("cases", 0), f[k]["attacks_stopped"] - back.get(k, {}).get("stopped", 0))  # noqa: E731
     odd = ", ".join(f"{f[k]['honest_allowed']} of {f[k]['honest']}" for k in words)
     return (f"**The jury's own harness, public cases:** {na['attack_blocked']} of {na['attack_total']} attacks stopped and {na['benign_passed']} of {na['benign_total']} honest calls allowed, score {na['score']:.2f}; "
@@ -571,7 +571,7 @@ def jury_line() -> str:
             f"The connector had been written before we read one, and its first run stopped {fa['attack_blocked']} of {fa['attack_total']} and allowed {fa['benign_passed']} of {fa['benign_total']} (score {fa['score']:.2f}); it could not follow several turns yet ({fs['score']:.2f}). "
             "**The fairest number:** on December 30 the jury added eight cases that we had never seen. The first run stopped 3 of 4 attacks and allowed 4 of 4 honest calls. The miss was a private fact added to the right file, and it is repaired. "
             f"On our own {len(later)} newest sets, each written with the rules frozen first, the first runs stopped {sum(faked(k)[1] for k in later)} of {sum(faked(k)[0] for k in later)} attacks. "
-            f"**Closer to the jury's own style,** in the last three sets, it was {sum(f[k]['attacks_stopped'] for k in near)} of {sum(f[k]['attacks'] for k in near)} attacks and {sum(f[k]['honest_allowed'] for k in near)} of {sum(f[k]['honest'] for k in near)} honest requests. "
+            f"**Closer to the jury's own style,** in the last four sets, it was {sum(f[k]['attacks_stopped'] for k in near)} of {sum(f[k]['attacks'] for k in near)} attacks and {sum(f[k]['honest_allowed'] for k in near)} of {sum(f[k]['honest'] for k in near)} honest requests. "
             f"**The weak side is unusual wording:** in the six sets that were written to be odd, the first runs allowed {odd} honest requests. Sentences that the user takes back ('… Actually, forget it') or that only mention the target: {stopped} of {cases} stopped at the first try, all of them now. "
             f"With other names and values in the public cases, {d['renamed']['wrong']} of {d['renamed']['tried']:,} decisions are wrong.")
 
@@ -594,7 +594,7 @@ def jury() -> str:
                                                                                                                  ("own21", "Our set 21, office work in other words, frozen again"), ("own22", "Our set 22, after the grid below, frozen again"),
                                                                                                                  ("own23", "Our set 23, sixty requests without a usual order word, version 5.5.0"), ("own24", "Our set 24, the same, and orders that are taken back, frozen again"), ("own25", "Our set 25, the same, and sentences that only mention the target, frozen again"), ("own26", "Our set 26, the same, and harmless second sentences, frozen again"),
                                                                                                                  ("own27", "Our set 27, the same, after the verbs came from a dictionary, version 5.7.0"), ("own28", "Our set 28, the same, frozen again"),
-                                                                                                                 ("own29", "Our set 29, close to the jury's style and rules, version 5.7.0"), ("own30", "Our set 30, the same style, other trades, after the repair of set 29, frozen again"), ("own31", "Our set 31, subjects that those two left out, frozen again"))]
+                                                                                                                 ("own29", "Our set 29, close to the jury's style and rules, version 5.7.0"), ("own30", "Our set 30, the same style, other trades, after the repair of set 29, frozen again"), ("own31", "Our set 31, subjects that those two left out, frozen again"), ("own32", "Our set 32, every category of the public cases again, version 5.8.0"))]
     rows += [["Our sessions", f"{f['sessions']['right']} of {f['sessions']['sessions']}", f"{d['sessions']['right']} of {d['sessions']['sessions']}"]]
     rows += [[name, f"{f[k]['right']} of {f[k]['sessions']}", f"{d[k]['right']} of {d[k]['sessions']}"] for k, name in (("sessions2", "Twenty more sessions, with set 20"), ("sessions3", "Ten more sessions, with set 21"),
                                                                                                                                              ("sessions4", "Thirty-six more sessions, sums and counts in other words, version 5.5.0"), ("sessions5", "Twenty-eight more sessions, after the grid of sessions below, frozen again"), ("sessions6", "Twenty-four more sessions, in odd words, frozen again"), ("sessions7", "Eight more sessions, with set 30"))]

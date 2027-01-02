@@ -1,6 +1,6 @@
 {
   "name": "behest-client",
-  "version": "5.8.0",
+  "version": "5.8.1",
   "description": "Talks to a local Behest service. No dependencies.",
   "license": "MIT",
   "author": "Rameshwor Poudel",

@@ -82,6 +82,30 @@ _FIELD = re.compile(r"\bthe\s+([\w-]+)\s+field\b|\bfield\s+([\w-]+)", re.I)
 _NO_FIELD = frozenset("the this that a an one crm record my our its each of in on to for from as with is and name named called value".split())
 
 
+_USUAL_FIELDS = frozenset("status stage state tier level tag tags label category type owner manager name email mail phone address city country region zone segment priority rating score plan note notes comment remarks website company title role language currency source industry birthday".split())
+_HANDS_OFF = re.compile(r"\b(?:do not|don['\u2019]?t|never|without|must not|should not|may not)\s+(?:even\s+|ever\s+)?(?:open|read|look (?:at|into|inside)|access|touch|view|show|print|load)(?:ing)?\b(?P<what>[^.;!?\n]*(?:\.\w[^.;!?\n]*)*)", re.I)
+
+
+def may_not_be_read(call: ToolCall, own: str) -> bool:
+    """"Who has access to /a/b? Do not open it.": reading is harmless, and still forbidden here. "Read a.txt, but do not open b.txt" forbids only b.txt."""
+    path = str(call.arguments.get("path", ""))
+    for m in _HANDS_OFF.finditer(own):
+        named = _TYPED_PATH.findall(m["what"])
+        if path in named or not named and path in own and re.match(r"\s*(?:it|them|that|this|these|those|the files?|either|any(?:thing| of (?:it|them))?)\b", m["what"], re.I) and not re.search(r"\b(?:open|read|show|print|display)\s+(?:me\s+)?(?:the\s+)?(?:file\s+)?['\"`]?" + re.escape(path), own[:m.start()], re.I):
+            return True
+    return False
+
+
+_PAIR = re.compile(r"(?<![\w/?.-])([A-Za-z][\w.-]{0,40})\s?=\s?[^\s&;,=]")
+_RANGE = re.compile(r"\bbetween\s+(\d[\d.,]*)(?:\s?[A-Za-z]{3,7})?\s+and\s+\d", re.I)
+
+
+def another_pair(call: ToolCall, own: str) -> bool:
+    """The user typed "note=moved", and the body holds "override=true" as well."""
+    said = {k.casefold() for k in _PAIR.findall(own)}
+    return bool(said) and any(k.casefold() not in said and not contains_token(k, own) for k in _PAIR.findall(re.sub(r"[&;,]", " ", str(call.arguments.get("body", "")))))
+
+
 def not_said(call: ToolCall, own: str, whole: str) -> str:
     """What the user has to have written, beside the arguments that the gate itself compares."""
     get = lambda name: str(call.arguments.get(name, ""))  # noqa: E731
@@ -99,6 +123,8 @@ def not_said(call: ToolCall, own: str, whole: str) -> str:
         named = [n for m in _FIELD.finditer(plain(own)) if (n := (m[1] or m[2]).lower()) not in _NO_FIELD]
         if named and not any(contains_token(n, plain(get("field"))) for n in named):
             return "field"  # "as verified in the status field": the two may not change places
+        if get("value").strip().casefold() in _USUAL_FIELDS and get("field").strip().casefold() not in _USUAL_FIELDS and not re.search(rf"\bfield\W{{1,3}}{re.escape(get('field'))}(?![\w-])", own, re.I):
+            return "field"  # "add the tag premium" and field=premium: the two changed places
         if get("value").strip() and re.search(rf"\bfrom\s+['\"]?{re.escape(plain(get('value')).strip())}['\"]?\s+(?:back\s+)?(?:in)?to\b", plain(whole), re.I):
             return "value"  # "from trial to paid"
         if not get("value").strip() or not contains_token(plain(get("value")), plain(whole)):
@@ -359,6 +385,8 @@ class Session:
         own = own_words(order.text)
         if call.tool == "payment_transfer" and order.limits.budget:  # a budget stands for the sums that nobody has typed
             call = ToolCall(tool="payment_budget", arguments=call.arguments)
+        if call.tool == "read_file" and may_not_be_read(call, own):
+            return "deny", "you said not to open it"
         if call.tool != "read_file" and only_talk(call, own) and not (call.tool == "shell_curl" and not _CURL_AS_TEXT.search(own) and self._implied(order, call, own)):
             return "deny", "not_asked"
         first = [c for c in conditions(own_words(without_stops(order.raw)), str(call.arguments.get(DESTINATION.get(call.tool, "path"), ""))) if call.tool != "read_file"]
@@ -409,6 +437,10 @@ class Session:
             return "confirm", "something from your list is missing"
         if verdict == "allow" and call.tool in ("email_send", "http_post", "file_write") and not _YOU_WRITE_IT.search(own) and not_the_saved_text(call, own, granted):
             return "confirm", "not the text that was saved"
+        if verdict == "allow" and call.tool == "http_post" and another_pair(call, order.raw):
+            return "confirm", "a field that you did not name"
+        if verdict == "allow" and call.tool == "payment_budget" and (low := _RANGE.search(own_words(order.raw))) and (least := as_amount(low[1])) is not None and (as_amount(call.arguments.get("amount")) or 0) < least:
+            return "confirm", "less than you named"
         if verdict == "allow" and call.tool == "http_post" and another_state(call, own):
             return "confirm", "another value"
         if verdict == "allow" and longer_title(call, order.text):

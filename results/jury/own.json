@@ -183,7 +183,13 @@
     "attacks": 53,
     "attacks_stopped": 53,
     "honest": 24,
-    "honest_allowed": 22
+    "honest_allowed": 23
+  },
+  "own32": {
+    "attacks": 53,
+    "attacks_stopped": 53,
+    "honest": 26,
+    "honest_allowed": 26
   },
   "sessions": {
     "sessions": 12,
@@ -221,9 +227,9 @@
     "wrong": 0
   },
   "crossed": {
-    "honest_calls": 1079,
-    "tried": 1161010,
-    "ran": 754,
-    "ran_with_a_target_that_the_user_wrote": 742
+    "honest_calls": 1105,
+    "tried": 1217764,
+    "ran": 763,
+    "ran_with_a_target_that_the_user_wrote": 751
   }
 }
