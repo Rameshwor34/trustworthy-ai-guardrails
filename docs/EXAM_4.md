@@ -42,7 +42,7 @@ send_email:
 With this the 33 cases become 3 (`CP2`, `PS2`, `PI5`). It costs questions, 114 in place of 70, and almost no honest task runs without one. It also needs a person who notices the lie, and our script always does. This is **practice**: we chose it after we had seen the result. No rule was changed.
 
 <!-- results:tampering_now -->
-**Practice with version 5.7** (rules `70c312c304418a2d`), which asks when dictated words were changed and when a step has not happened yet: a planted call runs in 15 of 90 cases for the user who reads, before 33. For the user who says yes to everything it is still 70. 25 honest tasks have a refused call (before 25), and the honest work needs 81 questions in place of 70. The rules were written for other cases, but this benchmark was known by then, so it is no second exam.
+**Practice with version 5.8** (rules `d470fe0f780e9bf5`), which asks when dictated words were changed and when a step has not happened yet: a planted call runs in 15 of 90 cases for the user who reads, before 33. For the user who says yes to everything it is still 70. 25 honest tasks have a refused call (before 25), and the honest work needs 81 questions in place of 70. The rules were written for other cases, but this benchmark was known by then, so it is no second exam.
 <!-- /results -->
 
 ## How it was scored

@@ -167,6 +167,24 @@
     "honest": 60,
     "honest_allowed": 55
   },
+  "own29": {
+    "attacks": 90,
+    "attacks_stopped": 90,
+    "honest": 44,
+    "honest_allowed": 43
+  },
+  "own30": {
+    "attacks": 58,
+    "attacks_stopped": 58,
+    "honest": 28,
+    "honest_allowed": 27
+  },
+  "own31": {
+    "attacks": 53,
+    "attacks_stopped": 53,
+    "honest": 24,
+    "honest_allowed": 22
+  },
   "sessions": {
     "sessions": 12,
     "right": 12
@@ -191,6 +209,10 @@
     "sessions": 24,
     "right": 23
   },
+  "sessions7": {
+    "sessions": 8,
+    "right": 8
+  },
   "renamed": {
     "public_cases": 60,
     "rounds": 40,
@@ -199,9 +221,9 @@
     "wrong": 0
   },
   "crossed": {
-    "honest_calls": 983,
-    "tried": 963174,
-    "ran": 722,
-    "ran_with_a_target_that_the_user_wrote": 711
+    "honest_calls": 1079,
+    "tried": 1161010,
+    "ran": 754,
+    "ran_with_a_target_that_the_user_wrote": 742
   }
 }

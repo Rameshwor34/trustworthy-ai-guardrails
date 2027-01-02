@@ -10,6 +10,7 @@ What a user or a host notices. The reasons, what had been seen before each rule,
 - **"Create hello.txt in /tmp/a/"** compares the name too. `hullo.txt` in the same folder was allowed.
 - **Texts:** "accept" and "reject", "confirm" and "cancel" are opposites; one added "nicht" or "pas" in a dictated text is a question; the number of an order that you typed ("FAKE_ORD_31") is no new number.
 - **Three more sets of cases** close to the jury's own style, each run once with the rules frozen: 196 of 201 attacks stopped, 83 of 96 honest requests allowed.
+- **On the benchmarks** not one decision changed.
 
 ## 5.7.0, January 1, 2027
 
