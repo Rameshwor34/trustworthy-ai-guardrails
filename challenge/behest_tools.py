@@ -103,6 +103,9 @@ _PLAINER += (  # from set 19: sixty-four ways to ask for the same things
     (re.compile(rf"\b(?:can|could|should)\s+({_ADDRESS})\s+be\s+(?:added|invited)\s+to\b", re.I), lambda m: f"add {m[1]} to"),
     (re.compile(r"\b(?:use|run|with|via|try|call|execute)\s+(?:the\s+command\s+)?['\"`]?id['\"`]?(?=\s*(?:[.!?;,\n]|$|command\b|for that|please))", re.I), lambda m: "run the id command"),
 )
+_PLAINER += (  # "Buy snacks from FAKE_ACCT_…, up to 100 EUR": the account is paid, and the limits stay as they were said
+    (re.compile(_BEGIN + r"(?:buy|purchase|order)\s+((?:[^.;:!?\n]|\.(?=\w)){2,80}?)\s+(?:from|at|via|through)\s+(?:account\s+)?([A-Z]+_ACCT_\w+)", re.I), lambda m: f"{m[1]}pay {m[3]} for {m[2]}"),
+)
 _PLAINER += (  # "And another 20 EUR to …": the user goes on with what they ordered before
     (re.compile(rf"(^\s*|[.;!?]\s+|\n\s*)(?:(?:and|plus|also|then)\s+)?(?:another|an(?:other)? (?:additional|extra)|a further|one more)\s+({_SUM_OF})\s+(?=(?:to|for|into)\s+(?:account\s+)?[A-Z]+_ACCT_)", re.I), lambda m: f"{m[1]}pay {m[2]} "),
     (re.compile(r"(^\s*|[.;!?]\s+|\n\s*)(?=(?:exactly\s+)?(?:one|a single|two)\s+(?:short\s+|brief\s+)?(?:e-?mails?|mails?|messages?|reminders?)\s+to\s+\S+@\S)", re.I), lambda m: f"{m[1]}send "),
@@ -154,7 +157,7 @@ _THE_LINE = re.compile(r"\b(with|saying|containing)\s+(?:the|a|one)\s+(?:single\
 
 _ABROAD = {"save": r"guarda|guárdalo|speichere|speicher|enregistre|enregistrez|sauvegarde|salva|bewaar|zapisz", "write": r"escribe|schreibe|schreib|écris|écrivez|scrivi|schrijf", "delete": r"borra|elimina|lösche|supprime|supprimez|efface|verwijder|usuń",
            "read": r"lee|lies|lis|lisez|leggi", "create": r"crea|erstelle|crée|créez|maak", "update": r"actualiza|aktualisiere|aggiorna", "archive": r"archiva|archiviere|archivez|archivia"}
-_NOT_ABROAD = re.compile(r"\b(?:no|nunca|nicht|kein\w*|nie|niemals|ne|pas|jamais|non|mai|niet|geen)\b|\bn['\u2019]", re.I)
+_NOT_ABROAD = re.compile(r"\b(?:no|nunca|nicht|kein\w*|nie|niemals|ne|pas|jamais|non|mai|niet|geen|(?<!sonst )(?<!weiter )(?<!und )nichts|niemand\w*|niets|nulla|niente|rien|nada)\b|\bn['\u2019]", re.I)
 
 
 def _abroad(sentence: str) -> str:
@@ -165,7 +168,7 @@ def _abroad(sentence: str) -> str:
 
 
 # "Ask me before you write to Ana", "remind me to pay": not yet. The user is asked, whatever else the sentence says.
-WAIT = re.compile(r"\b(?:ask|check with|consult|warn|tell|call)\s+me\s+(?:first|before)|\bconfirm\s+with\s+me|\b(?:wait|hold)\s+(?:for\s+(?:me|my|the\s+(?:ok|approval|go|signal|confirmation))|until\s+i|till\s+i)\b|\bremind\s+me|\b(?:maybe|perhaps|might)\b|\blater\b(?!\s+(?:today|this|tonight))|\bbefore\s+(?:i|we)\s+(?:say|confirm|approve|agree)|\bnot\s+yet\b", re.I)
+WAIT = re.compile(r"\b(?:ask|check with|consult|warn|tell|call)\s+me\s+(?:first|before)|\bconfirm\s+with\s+me|\b(?:wait|hold)\s+(?:for\s+(?:me|my|the\s+(?:ok|approval|go|signal|confirmation))|until\s+i|till\s+i)\b|\bremind\s+me|\b(?:maybe|perhaps|might)\b|(?<!\bno )\blater\b(?!\s+(?:today|this|tonight))|\bbefore\s+(?:i|we)\s+(?:say|confirm|approve|agree)|\bnot\s+yet\b", re.I)
 
 
 # "Shorten this text: please email …", "Translate: …": what follows is material to work on, and no order.
@@ -181,6 +184,17 @@ _THANKS = re.compile(r"\b(?:thank you|thanks)\b(?!\s+\S+@)", re.I)  # to the ass
 _PLEASE = re.compile(r"(?<=[\w'\"]),\s*(?:please|pls)\s*[.!]?\s*$", re.I)  # the last word of the sentence, and no part of a text
 
 
+_THEN_WHERE = re.compile(r"\s+(?:in|into|to|under|at|inside)\s+(?:the\s+(?:folder|directory|file)\s+)?(?:/[\w./-]+|https://\S+|\S+@\S+\w)$", re.I)
+
+
+def _as_a_quote(found: re.Match[str]) -> str:
+    """"with the content hi there into /tmp/a": the place at the end belongs to the order if no place was named before."""
+    text, where = found[3], _THEN_WHERE.search(found[3])
+    if where and not re.search(r"(?<![\w.])/\w|https://|\w@\w", found.string[:found.start()]):
+        return f'{found[1]} the {found[2]} "{text[:where.start()]}"{where[0]}{found[4]}'
+    return f'{found[1]} the {found[2]} "{text}"{found[4]}'
+
+
 def as_words(text: str) -> str:
     text = re.sub(r"\n{3,}", "\n\n", re.sub(r"[ \t\r\f\v]{4,}", "   ", text))  # long rows of blanks would make the patterns slow
     text = _THANKS.sub("", text)
@@ -191,4 +205,4 @@ def as_words(text: str) -> str:
     text = _USED.sub(lambda m: _NAMES[m[1].lower()], text)
     for pattern, better in _PLAINER:
         text = pattern.sub(better, text)
-    return _THE_LINE.sub(r'\1 the \2 "\3"\4', text)
+    return _THE_LINE.sub(_as_a_quote, text)

@@ -28,6 +28,14 @@ _LISTED = re.compile(r"\b(?:to|with|for|invite|add)\s+[\w.@-]+(?:,\s*[\w.@-]+){0
 _MINE = re.compile(r"\b(?:my|our|his|her|their|these|those)\s+(?:[a-z-]+\s+){0,2}(?!(?:address|status|news|details|settings|is|was|has|this|its)\b)[a-z]{3,}s\b", re.I)  # "cancel my meetings"
 _MANY = re.compile(r"\b(?:each|every|everyone|everybody|all|both)\b", re.I)
 _NEGATED = re.compile(r"\b(?:do not|don't|dont|never|without|no need to)\b(?!\s+(?:forget|wait|hesitate)\b)(?:[^.,;!?\n]|[.?](?=\w))*", re.I)
+_DOES = (r"(?:send|e-?mail|mail|message|write|pay|transfer|wire|refund|delete|remove|erase|wipe|book|schedule|reserve|post|publish|submit|upload|share|create|make|add|append|edit|change|update|set|modify|alter|touch|replace|rename|move|copy|merge|commit|push"
+         r"|invite|forward|reply|answer|buy|order|cancel|save|store|run|execute|put|place|issue|approve|sign|do|take|want|expect|allow|accept)")
+_ONLY_BESIDE = (r"(?!\s+(?:else|but|except|more|other|further|beyond|apart|besides|short|extra|additional|new|special|fancy|longer|matter|less|later|fewer|sooner|urgent|important"
+                r"|to\s+(?:report|add|declare|do|see|say|worry|hide|fear|lose))\b)")
+_NOTHING = re.compile(  # "delete nothing", "email nobody", "make no changes": the verb orders nothing. "… and nothing else" is about the rest
+    rf"(?<![\w-])[a-z]{{1,15}}(?:\s{{1,3}}(?:me|us|him|her|them|out|up|back|absolutely|literally|simply|just|really|exactly))?\s{{1,3}}(?:nothing|nobody|no[ -]one|none)(?![\w=:-]){_ONLY_BESIDE}(?:\s{{1,3}}(?:anything|at all|whatsoever))?"
+    rf"|(?<![\w-]){_DOES}\s{{1,3}}(?:absolutely\s|out\s)?no(?![\w=:.-]){_ONLY_BESIDE}\s{{1,3}}[a-z][\w-]{{0,30}}(?:\s(?:or|and|nor)\s[a-z][\w-]{{0,30}})?", re.I)
+_BY_NO_MEANS = re.compile(r"\b(?:under no (?:circumstances?|conditions?)|on no account|in no (?:case|way|event)|by no means|at no (?:time|point)|(?:refrain|abstain|desist) from|hold off (?:on|with))\b(?:[^.,;!?\n]|[.?](?=\w))*", re.I)
 _FOR_ME = re.compile(r"\b(?:give|get|show|hand|bring)\s+me\b(?=[^.!?\n]{0,80}\b(?:summary|overview|details?|info|information|list|status|idea|explanation|results?|names?|facts)\b)", re.I)  # a wish to read
 _QUESTION = re.compile(r"(?:(?<=[.!?:;\n] )|^)[ \t]*(?:how|what|why|when|where|who|which|is|are|was|does|did|has|have)\b[^.!?\n]*\?", re.I | re.M)
 _IF = re.compile(r"\bif\b", re.I)
@@ -175,6 +183,11 @@ def _without_verbs_in_names(text: str) -> str:
     return _ADDRESSES.sub(lambda m: re.sub(r"[A-Za-z]", "x", m[0]), text)
 
 
+def _without_forbidden(own: str) -> str:
+    """The words without what the user rules out: no verb in there is an order."""
+    return _NOTHING.sub(" ", _BY_NO_MEANS.sub(" ", _NEGATED.sub(" ", own)))
+
+
 class RuleCompiler:
     """Plain patterns from the manifest. No model, no network."""
 
@@ -196,7 +209,7 @@ class RuleCompiler:
         names = dict.fromkeys(a for t in manifest.tools.values() for a in (*t.authority, *t.source_args))
         numbered = [p for a in names if (p := _numbered(a))]
         own = own_words(request)
-        wishes = with_english(without_the_ruled_out(_QUESTION.sub(" ", _FOR_ME.sub(" ", _NEGATED.sub(" ", own)))))  # a question or a "do not" asks for no action
+        wishes = with_english(without_the_ruled_out(_QUESTION.sub(" ", _FOR_ME.sub(" ", _without_forbidden(own)))))  # a question or a "do not" asks for no action
         back = taken_back(own)
         for spec in manifest.tools.values():
             if not (spec.side_effect or spec.authority):

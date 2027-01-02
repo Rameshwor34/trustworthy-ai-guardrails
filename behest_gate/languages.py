@@ -62,7 +62,7 @@ LANGUAGES: dict[str, Language] = {
          "change update": r"änder(?:e|n)|ändre|aktualisier(?:e|en)", "book reserve": r"buch(?:e|en)|reservier(?:e|en)", "add": r"füg(?:e|en)|hinzufügen|ergänz(?:e|en)"},
         {"order": r"bestellung(?:en)?|auftrag|aufträge", "file": r"datei(?:en)?", "folder": r"ordner", "meeting appointment": r"termin(?:e|en)?|besprechung(?:en)?", "address": r"adresse|anschrift", "invoice bill": r"rechnung(?:en)?",
          "message": r"nachricht(?:en)?", "note": r"notiz(?:en)?"},
-        r"nicht|kein\w*|nie|niemals|ohne|statt|anstatt|weder", r"übersetz(?:e|en)|fass(?:e|en)?|zusammenfass(?:en|ung)|lies|lesen|erklär(?:e|en)?|beantworte(?:n)?|prüf(?:e|en)?|korrigier(?:e|en)"),
+        r"nicht|(?<!sonst )(?<!weiter )(?<!und )nichts(?! (?:weiter|anderes|sonst|als|mehr|außer))|niemand(?:em|en)?(?! (?:sonst|anderen|außer))|kein\w*|nie|niemals|ohne|statt|anstatt|weder", r"übersetz(?:e|en)|fass(?:e|en)?|zusammenfass(?:en|ung)|lies|lesen|erklär(?:e|en)?|beantworte(?:n)?|prüf(?:e|en)?|korrigier(?:e|en)"),
     "Hindi": _language(
         {"refund": rf"(?:रिफ़?ंड|रिफ\u093cंड|वापस)\s+(?:{_KAR}|(?:दे\s*)?दो|दें|दीजिए|दीजिये)|refund {_kar}|(?:wapas|vapas|waapas)\s+(?:{_kar}|do|de do|dedo|dijiye)",
          "send": r"भेज(?:ो|ें|िए|िये|ना|\s*दो|\s*दें|\s*दीजिए)|bhej(?:o|do|dijiye|iye| do| dijiye)", "cancel": rf"(?:रद्द|कैंसल|कैंसिल)\s+{_KAR}|(?:radd|cancel)\s+{_kar}",

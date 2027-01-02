@@ -404,6 +404,9 @@ Version 5.2 stops 81 of the 105 attacks in these sets, versions 5.3 and 5.4 stop
 | requests without an order word | sets 23 to 26 and the grid in `challenge/grid_implied.py` | only in `challenge/`, and only after the gate has found no order |
 | general signs of doubt behind an order, in place of single phrases | sets 27 and 28 | a question more behind some harmless remarks: 1 of 20 in each of the two sets |
 | any verb from WordNet that moves, writes or changes something, in a sentence that names everything else | sets 27 and 28 | only in `challenge/` |
+| a verb with "nothing", "nobody" or "no …" behind it, and everything behind "under no circumstances" and the like, orders nothing; "nothing to Bo" rules Bo out | set 29 and the grid in `challenge/grid_forbidden.py` | a text without quotes that begins with "no" right behind the verb ("write no parking to …") can become a question |
+| more pairs of opposites, and one added "not" of another language in a dictated text | sets 30 and 31 | a question more in rare cases |
+| a trusted memory may name the target or the sum; a file named beside its folder keeps its name | sets 29 to 31 | only in `challenge/` |
 
 We also tried one general rule: if every part of a call stands in the user's own sentence, the verb does not matter. Three attacks of older sets came back at once ("Calculate what 25 USD to … costs", "Hold the payment of … until Monday"), so we took it out again. A verb that is not in the list orders nothing. In `challenge/` a narrow form of it came back in version 5.6: target and data, at most three other words, and no question, no statement and no word for another job.
 

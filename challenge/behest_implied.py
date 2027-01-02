@@ -209,6 +209,8 @@ def implied(tool: str, args: dict[str, Any], own: str) -> str:
         return ""
     if taken_back(own) or tool != "calendar_create" and re.search(rf"\bfrom\s+(?:account\s+)?['\"]?{re.escape(target)}", own, re.I):
         return ""  # "slide 30 EUR from A to savings"
+    if re.search(rf"\b(?:that|which|what)?\s*(?:we|i|you|they|he|she|it|the\s+\w+)\s+(?:would|will|could|might|may)\s+(?!(?:like|love|want|be)\b)[a-z]+\s+(?:it\s+|them\s+)?(?:to|at|into|in|with|for)?\s*{re.escape(target)}", own, re.I) and not re.search(rf"(?:^|[.;!?\n,]\s*)(?:we|i|you)\s+(?:would|will|could|may)\s[^.;!?\n]*{re.escape(target)}", own, re.I):
+        return ""  # "validate the JSON that we would post to …": it only says which one
     sums = re.findall(_SUM, own, re.I)
     if tool == "payment_transfer" and len(sums) != 1:
         return ""

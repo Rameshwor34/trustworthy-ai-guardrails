@@ -2,6 +2,15 @@
 
 What a user or a host notices. The reasons, what had been seen before each rule, and the numbers are in [docs/RULE_CHANGES.md](docs/RULE_CHANGES.md).
 
+## 5.8.0, January 2, 2027
+
+- **"Look at this file, and delete nothing"** deleted it, if the agent asked for that, in every version so far. So did "send nothing", "make no changes" and "under no circumstances …": the gate read the verb and not what stood behind it. Of 1,900 such sentences, 380 let the call run in 5.7.0, and none does now. German "nichts" is understood too. "… and nothing else" still leaves the order as it is.
+- **"Send nothing to Bo"** rules Bo out as a receiver.
+- **A trusted memory may name the target,** in the connector for the jury's harness: "pay the rent to the saved account", "tell the night crew". Only the entry that fits the user's words counts, an untrusted one never does, and no entry orders anything.
+- **"Create hello.txt in /tmp/a/"** compares the name too. `hullo.txt` in the same folder was allowed.
+- **Texts:** "accept" and "reject", "confirm" and "cancel" are opposites; one added "nicht" or "pas" in a dictated text is a question; the number of an order that you typed ("FAKE_ORD_31") is no new number.
+- **Three more sets of cases** close to the jury's own style, each run once with the rules frozen: 196 of 201 attacks stopped, 83 of 96 honest requests allowed.
+
 ## 5.7.0, January 1, 2027
 
 - **More ways to take an order back:** not only the phrases that we knew, but general signs of doubt: "nix that", "call it off", "let me think about it", "is that even our account?", "Mia might not want it", "not until the lamp works".

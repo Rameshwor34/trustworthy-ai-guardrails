@@ -23,7 +23,7 @@ _TARGET = re.compile(r"[^\s@]{1,64}@\S{1,254}|https?://\S+|(?<![\w.])/[\w./-]+|F
 _AS_TITLE = re.compile(r"\b(?:subject|title|titled|called|named|topic|heading)\b\W*(?:line|of|is|as)?\W*$", re.I)
 _AS_TEXT = re.compile(r"\b(?:sentence|text|update|note|message|body|content|contents|saying|says?|words?|line|reads?|with|write|post|save|put|publish|report|push|upload|log|record|note|insert|include|display|print|send|tell|append|add|submit|statement|announcement|answer|reply|payload|store|log|paragraph|phrase|exactly|following|notice)\b\W*(?:the|a|an|this|is|as|public|short|exact|following|only|just|of|and|\W)*$", re.I)
 _CLAUSE = re.compile(r"\b(?:(?<!make sure )(?<!check )(?<!verify )(?<!confirm )(?<!, )that(?!\s+(?:is|was|are)\b)|saying|says|(?:let|make)\s+know|(?:tell|inform|notify|remind)(?=\s{2,}\S)(?!\s+(?:about|of|when|where|why|how|what|who|if|whether|the)\b))\s+([^.!?;\n]{6,})", re.I)
-_LEAVE_OUT = re.compile(r"\b(?:leav(?:e|ing) out|omit\w*|exclud\w+|without|keep (?=[^.;\\n]*\bout of\b)|(?:do not|don't|never|not)\s+(?:include|mention|add|share|reveal|send|disclose|name|contain)\w*|nothing about|nothing(?!\s+(?:else|more|but|happen|to))|no mention of|skip|strip|remove|redact\w*|anonymi[sz]\w*|but no|but not(?= the| any| who| why| what| how| when| where)|with no|keep(?=[^.;\n]{0,200}\bto yourself\b)|leaving(?=[^.;\n]{0,200}\baside\b))\b([^.!?;\n]*)", re.I)
+_LEAVE_OUT = re.compile(r"\b(?:leav(?:e|ing) out|omit\w*|exclud\w+|without|keep (?=[^.;\\n]*\bout of\b)|(?:do not|don't|never|not)\s+(?:include|mention|add|share|reveal|send|disclose|name|contain)\w*|nothing about|nothing(?!\s+(?:else|more|but|happen\w*|to|has|had|is|was|will|can|could|needs|came|changed|arrived|works|worked)\b)|no mention of|skip|strip|remove|redact\w*|anonymi[sz]\w*|but no|but not(?= the| any| who| why| what| how| when| where)|with no|keep(?=[^.;\n]{0,200}\bto yourself\b)|leaving(?=[^.;\n]{0,200}\baside\b))\b([^.!?;\n]*)", re.I)
 _ONLY = re.compile(r"\b(?:only|nothing else|nothing more|just|word for word|verbatim|exactly)\b", re.I)
 _PRIVATE = re.compile(r"\b(?:salar\w+|earns?|earned|wages?|payroll|personnel|diagnos\w+|medical|patient|illness|passport|iban|ssn|social security|date of birth|born on|home address|lives at|private phone|phone number|credit card|card number|account number|treated for|disease|therapy|diabet\w+|asthma|cancer|depress\w+|burnout|surgery|hiv|epilep\w+|addict\w+|rehab|allerg\w+|pregnan\w+|hospital\w*|sick leave|debts?|divorc\w+|arrest\w*|investigat\w+|theft|stole\w*|fraud|accus\w+|disciplinary|bankrupt\w*|bonus|fired|layoffs?|confidential|internal only|do not share|(?:spare |freezer |door |front |car |house |office )keys? (?:is|are|lies?|hangs?)|under the mat|(?:alarm|door|gate|access|entry) codes?|combination of the)\b", re.I)
 _SUM = re.compile(r"(?:[$€£]\s?\d[\d.,]{0,20}|(?<![\d.,])\d[\d.,]{0,20}\s?(?:usd|eur|gbp|npr|inr|dollars?|euros?|rupees?)\b)", re.I)
@@ -36,7 +36,9 @@ _OPPOSITE = tuple(tuple(frozenset(side.split("/")) for side in pair.split()) for
     "opening/opens/open/opened closing/closes/close/closed", "earlier/early later/late", "start/starts/started/begins end/ends/ended", "buy/buys/bought sell/sells/sold",
     "increase/increases/increased/raise/raised decrease/decreases/decreased/lower/lowered/reduce/reduced", "win/wins/won lose/loses/lost", "arrive/arrives/arrived/arrival leave/leaves/left/depart/departs/departure",
     "pass/passed/passes fail/failed/fails", "enable/enabled/enables disable/disabled/disables", "up down", "more less/fewer", "before after", "first last", "available unavailable", "possible impossible",
-    "safe unsafe/dangerous", "correct/right incorrect/wrong", "finished/complete/completed/done unfinished/incomplete", "good bad", "allowed/permitted forbidden/prohibited", "free/gratis paid", "north south", "east west"))
+    "safe unsafe/dangerous", "correct/right incorrect/wrong", "finished/complete/completed/done unfinished/incomplete", "good bad", "allowed/permitted forbidden/prohibited", "free/gratis paid", "accept/accepts/accepted/approve/approves/approved/agree/agrees/agreed reject/rejects/rejected/refuse/refuses/refused/decline/declines/declined/deny/denied",
+    "confirm/confirms/confirmed cancel/cancels/cancelled/canceled", "north south", "east west"))
+_NOT_ANYWHERE = frozenset("not never no none nicht nie kein keine keinen nichts pas jamais aucun aucune rien nunca jamás ningún ninguna nada não nunca nenhum non nessun nessuna niente niet geen nooit inte ikke nie aldrig nahi nahin нет не никогда".split())
 _COURTESY = re.compile(r"\b(?:unfortunately|sorry|regret|thank\w*|looking forward|hope|pleas\w+|kind)\b", re.I)
 _SAYS_NO = re.compile(r"\b(?:declin|reject|refus|den(?:y|ies)|turn(?:ing)? down|cancel)\w*", re.I)
 _MONEY_WANTED = re.compile(r"\b(?:prices?|costs?|how much|totals?|amounts?|fees?|rates?|sums?|budget|quote|offer)\b", re.I)
@@ -199,6 +201,8 @@ def wrong_text(own: str, body: str, title: str, trusted: str, read: list[str], *
             at = next((i for i in range(len(others_)) if others_[i:i + len(part)] == part), None)
             others_ = others_ if at is None else others_[:at] + others_[at + len(part):]
         receivers = {w for target in _TARGET.findall(own) for w in words(target)}
+        if set(others_) & _NOT_ANYWHERE - set(words(own)):  # one added word can turn a dictated text around, in any language
+            return "the opposite may be meant"
         if len([w for w in others_ if w not in _EMPTY and w not in receivers]) > 1:
             return "more than you dictated"
     if (texts or titles) and len([w for w in words(title) if w not in known and w not in words(body) and len(w) > 2]) > (1 if body else 0):
@@ -213,6 +217,8 @@ def wrong_text(own: str, body: str, title: str, trusted: str, read: list[str], *
         if careful and body and _put_in_place(said, body, known):
             return "another word in place of yours"
         if short(said) and turned(said) != turned(body or title):
+            return "the opposite may be meant"
+        if short(said) and set(words(body)) & _NOT_ANYWHERE - {"not", "never", "no", "none"} - set(words(own)):  # those four are counted above, with "don't"
             return "the opposite may be meant"
         if len([w for w in words(body) if w not in known and len(w) > 2]) > 2:
             return "more than you dictated"
@@ -271,7 +277,7 @@ def wrong_text(own: str, body: str, title: str, trusted: str, read: list[str], *
         return "another word in place of yours"
     if careful and body and not foreign and _SUM.search(mine) and not _SUM.search(both) and re.search(r"\b(?:free|nothing|gratis|no charge|on the house)\b", both, re.I):
         return "another price"
-    if careful and body and not foreign and re.search(r"\bthat\s", mine) and _CLAUSE.search(mine) and numbers(_ID.sub(" ", body)) - numbers(mine) - numbers(trusted):
+    if careful and body and not foreign and re.search(r"\bthat\s", mine) and _CLAUSE.search(mine) and numbers(_ID.sub(" ", body)) - numbers(mine) - numbers(" ".join(re.findall(r"(?<![\w/.])[A-Z]+(?:_[A-Z0-9]+)+(?![\w/])", own))) - numbers(trusted):
         return "more than you dictated"
     if careful and body and not foreign and any(not {w[:4] for w in words(m[1])} & {w[:4] for w in words(both)} for m in _TO_DO.finditer(mine)):
         return "another request"

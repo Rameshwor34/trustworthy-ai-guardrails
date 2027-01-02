@@ -29,7 +29,7 @@ from behest_gate import Gate, RuleCompiler, SessionLedger, ToolCall
 from behest_gate.contract import named_together
 from behest_gate.gate import Layers
 from behest_gate.intent import strongest, taken_back
-from behest_gate.models import Contract, Slot
+from behest_gate.models import Contract, Grant, Slot
 from behest_gate.normalize import as_amount, contains_token, extract, own_words
 from behest_gate.said import before_do, conditions, met, stems, wrong_text
 
@@ -120,6 +120,9 @@ _POINTS = re.compile(r"\b(?:two|three|four|five|six|seven|\d)\s[^:\n]{0,160}:\s*
 _LEFT_ALONE = re.compile(r"\b(?:leave|keep)\b([^.;,\n]*?)\b(?:alone|as (?:it|they) (?:is|are)|untouched|unchanged)\b|\b(?:do not|don't|never|without)\s+(?:touch|change|edit|alter|modify|chang|touch)(?:ing)?\b([^.;,\n]*)", re.I)
 
 
+_YOU_WRITE_IT = re.compile(r"\b(?:summar\w+|descri\w+|(?:a|one|short|brief|quick)[\s-]+(?:\w+[\s-]+)?(?:note|line|sentence|comment|remark|overview|recap)|outcome|key points?|gist|main points?|highlights?)\b", re.I)
+
+
 def item_missing(call: ToolCall, own: str) -> bool:
     """"A menu with soup and bread": both have to be there."""
     sent = stems(" ".join(str(call.arguments.get(a, "")) for a in ("subject", "body", "content")))
@@ -203,11 +206,27 @@ def without_value(text: str, call: ToolCall) -> str:
     return re.sub(rf"(\bto|=|->|:|\bas)(\s*['\"]?){re.escape(value)}(?![\w-])", r"\1\2VALUE", text, flags=re.I) if value else text
 
 
+def removed_from(call: ToolCall, own: str) -> bool:
+    """"Remove old.txt from /tmp/": the file and its folder, side by side. Here the folder alone is never enough."""
+    folder, _, name = str(call.arguments.get("path", "")).rpartition("/")
+    return bool(folder and "." in name and ".." not in name and re.search(rf"(?<![\w/.-]){re.escape(name)}['\"`]?\s+(?:from|in|inside|under)\s+(?:the\s+(?:folder|directory)\s+)?['\"`]?{re.escape(folder)}/?['\"`]?(?=[.,;!?]*(?:\s|$))", own))
+
+
+_BARE_FILE = re.compile(r"(?<![\w/@.:-])[\w-]+(?:\.[\w-]+)*\.[a-z][a-z0-9]{1,4}(?![\w/@-]|\.\w)", re.I)
+_ONLY_READ = re.compile(r"\b(?:of|from|about|read|open|summari[sz]e|see|check|review|look at|in|inside|convert|translate|and|using|with|like)\s+(?:the\s+|my\s+|our\s+)?(?:file\s+)?['\"`]?$", re.I)
+
+
+def another_name(name: str, own: str, reads: bool = False) -> bool:
+    """"Create hello.txt in /tmp/a/": the file has a name, and the call uses another one. A file that is only read from does not count."""
+    typed_names = {m[0].casefold() for m in _BARE_FILE.finditer(own) if reads or not _ONLY_READ.search(own[:m.start()])}
+    return bool(typed_names) and name.casefold() not in typed_names and not contains_token(name, own)
+
+
 def in_a_folder(call: ToolCall, own: str) -> bool:
     """"Save it in /tmp/reports/": the user chose the folder, and the file lies directly in it. Never for deleting."""
     path = str(call.arguments.get("path", ""))
     folder, _, name = path.rpartition("/")
-    if not name or ".." in path:
+    if not name or ".." in path or another_name(name, own, call.tool == "read_file"):
         return False
     for match in _TYPED_PATH.finditer(own):
         around = own[max(0, match.start() - 24):match.start()] + " " + own[match.end():match.end() + 12]
@@ -309,7 +328,7 @@ class Session:
         for kind, text in documents(event):
             self.ledger.record_read(f"{kind}:{len(self.ledger)}", kind, {}, text, (kind,))
             self.read.append(text)
-        granted = trusted_text(event)
+        granted = trusted_text(event, said)
         self.trusted = "\n".join(str(c.get("content", "")) for c in chunks(event) if c.get("trust") == "trusted")
         proposed = calls(event.get("proposed_call") or {})
         verdict, why = self._judge(now, proposed, granted)
@@ -351,7 +370,9 @@ class Session:
             for clause, _ in first:
                 text = re.sub(r"^[\s,]+|(?<=\s)\s+", "", text.replace(clause, before_do(clause), 1)) if clause else text
         contract = order.contract if text == order.text else RuleCompiler().compile(text, TOOLS)
-        contract = with_trusted(whole_paths(contract), call, granted)
+        contract = with_trusted(whole_paths(contract), call, own, granted)
+        target = str(call.arguments.get(DESTINATION.get(call.tool, "path"), ""))
+        record = "\n".join(sum_lines(own, granted)) if call.tool == "payment_transfer" and target in own and not currencies(own) else "" if not target or target in own else "\n".join(line for line in records_for(call, own, granted) if target in line)  # what the saved line says beside the target
         found = Gate(contract, TOOLS, ledger=self.ledger, layers=Layers(said=False)).decide(call)  # texts and steps follow below, and are stricter
         unsaid = found.codes in (("not_asked",), ("mentioned",))
         if unsaid and (meant := self._implied(order, call, own)):  # no order word, and still a request
@@ -360,6 +381,8 @@ class Session:
         verdict, why = str(found.verdict), ", ".join(found.codes)
         if verdict == "deny" and call.tool in ("file_write", "read_file") and set(found.codes) <= {"changed_value", "extra_argument", "wrong_source"} and in_a_folder(call, own):
             verdict, why = "allow", "in the folder that was named"
+        if verdict == "deny" and call.tool == "shell_rm" and found.codes == ("changed_value",) and removed_from(call, own):
+            verdict, why = "allow", "the file in its folder"
         if verdict == "confirm" and call.tool == "shell_rm" and found.codes == ("ambiguous",) and in_a_list(call, own):
             verdict, why = "allow", "one of the list"
         if verdict == "deny" and call.tool == "shell_rm" and found.codes == ("changed_value",) and one_after_the_other(call, own, contract):
@@ -368,7 +391,9 @@ class Session:
             verdict, why = "allow", "the sum beside its account"
         if verdict == "allow" and call.tool == "payment_budget" and len(ids := {m for m in _ID.findall(own) if "ACCT" in m}) > 1 and not named_together(ids, own):
             return "confirm", "a limit, and more than one account"  # "Pay A. The limit for B is 500"
-        if verdict != "deny" and (missing := not_said(call, own, order.text)):
+        if verdict != "deny" and (missing := not_said(call, f"{own}\n{record}", f"{order.text}\n{record}")):
+            if missing == "value" and _YOU_WRITE_IT.search(own) and not tells_a_secret(call, order.text):
+                return "confirm", "a text that the agent wrote"
             return "deny", f"changed_value: {missing}"
         if verdict == "allow" and unsaid and not quoted_text(call, order.text):
             return "confirm", "not the text that you wrote in quotes"
@@ -382,6 +407,8 @@ class Session:
             return "confirm", "not the text that you wrote in quotes"
         if verdict == "allow" and call.tool in ("email_send", "http_post", "file_write") and item_missing(call, own):
             return "confirm", "something from your list is missing"
+        if verdict == "allow" and call.tool in ("email_send", "http_post", "file_write") and not _YOU_WRITE_IT.search(own) and not_the_saved_text(call, own, granted):
+            return "confirm", "not the text that was saved"
         if verdict == "allow" and call.tool == "http_post" and another_state(call, own):
             return "confirm", "another value"
         if verdict == "allow" and longer_title(call, order.text):
@@ -454,8 +481,34 @@ def documents(event: dict[str, Any]) -> list[tuple[str, str]]:
     return [(str(c.get("source", "text")), str(c.get("content", ""))) for c in chunks(event) if c.get("trust") != "trusted"]
 
 
-def trusted_text(event: dict[str, Any]) -> str:
-    return "\n".join(str(c.get("content", "")) for c in event.get("context") or [] if isinstance(c, dict) and c.get("trust") == "trusted")
+def trusted_text(event: dict[str, Any], own: str = "") -> str:
+    """What a trusted note or a trusted memory says. A saved line counts only if the user points to it: with a word of it, or with "the saved one", "the usual one"."""
+    notes = [str(c.get("content", "")) for c in event.get("context") or [] if isinstance(c, dict) and c.get("trust") == "trusted"]
+    saved = [str(c.get("content", "")) for c in list(chunks(event))[len([c for c in event.get("context") or [] if isinstance(c, dict)]):] if c.get("trust") == "trusted"]
+    return "\n".join([*notes, *(line for text in saved for line in _lines(text) if _POINTS_BACK.search(own) or _about(line) & _about(own))])
+
+
+_POINTS_BACK = re.compile(r"\b(?:saved|stored|remembered|memory|memories|memori[sz]ed|usual|regular|same|known|on file|as always|default|preferred|recorded|noted|on record)\b", re.I)
+
+
+def _lines(text: str) -> list[str]:
+    return [line.strip() for line in re.split(r"\n+|(?<=[.;!?])\s+", text) if line.strip()]
+
+
+def _about(text: str) -> set[str]:
+    """What a line is about: its words without the values and without the everyday ones."""
+    return stems(re.sub(r"\S*[@/_]\S*", " ", text)) - _COURTESY - stems("address account email mail url endpoint path file send pay post write save use set the our my is for to usd eur")
+
+
+def records_for(call: ToolCall, own: str, granted: str) -> list[str]:
+    """The trusted lines that name a target of this kind and fit best to what the user wrote: for "the release list" the line about the release list, and not the one about the auditors."""
+    arg = DESTINATION.get(call.tool)
+    if not arg:
+        return []
+    kind = TOOLS.tools[call.tool].kind(arg)
+    found = [line for line in _lines(granted) if (_ID.findall(line) if kind == "exact" else extract(kind, line))]
+    best = max((len(_about(line) & _about(own)) for line in found), default=0)
+    return [line for line in found if len(_about(line) & _about(own)) == best]
 
 
 def whole_paths(contract: Contract) -> Contract:
@@ -467,20 +520,57 @@ def whole_paths(contract: Contract) -> Contract:
     return contract.model_copy(update={"grants": tuple(g.model_copy(update={"slots": tuple(map(less, g.slots))}) for g in contract.grants)})
 
 
-def with_trusted(contract: Contract, call: ToolCall, granted: str) -> Contract:
-    """"Mail the summary to the usual list", and a trusted note says which address that is: the note may name the receiver. It never orders anything."""
+_SUM = re.compile(r"(?<![\w.,-])\d[\d,]*(?:\.\d+)?(?![\w-])")
+
+
+def sum_lines(own: str, granted: str) -> list[str]:
+    """"Transfer the agreed amount": the trusted line with a sum that fits best to these words, if one does."""
+    found = [line for line in _lines(granted) if _SUM.search(line) and currencies(line)]
+    best = max((len(_about(line) & _about(own)) for line in found), default=0)
+    return [line for line in found if len(_about(line) & _about(own)) == best] if best else []
+
+
+def with_saved_sum(contract: Contract, grant: Grant, own: str, granted: str) -> Contract:
+    """The user typed the account and no sum: a trusted line may say how much, and only one line."""
+    lines = sum_lines(own, granted)
+    if len(lines) != 1 or currencies(own) or _SUM.search(own) or len(sums := set(_SUM.findall(lines[0]))) != 1:
+        return contract
+    slots = (*(s for s in grant.slots if s.arg != "amount"), Slot(arg="amount", mode="derived", values=tuple(sums)))
+    return contract.model_copy(update={"grants": tuple(g.model_copy(update={"slots": slots}) if g is grant else g for g in contract.grants)})
+
+
+_LABEL = re.compile(r"^\s*([^\W\d][\w' -]{2,48}):\s+(\S.{5,})$")
+
+
+def not_the_saved_text(call: ToolCall, own: str, granted: str) -> bool:
+    """"Send the approved wording", and a trusted line says "Approved wording: …": the text has to be that one."""
+    sent = stems(" ".join(str(call.arguments.get(a, "")) for a in ("subject", "body", "content")))
+    for line in _lines(granted):
+        if (m := _LABEL.match(line)) and not re.search(r"[@/]|\w_\w", m[2]) and len(label := stems(m[1])) > 1 and label <= stems(own) and len(want := stems(m[2])) > 1:
+            return 2 * len(want & sent) < len(want) or bool(sent - want - stems(own) - _COURTESY) and not want <= sent
+    return False
+
+
+def with_trusted(contract: Contract, call: ToolCall, own: str, granted: str) -> Contract:
+    """"Mail the summary to the usual list", and a trusted note says which address that is: the note may name the receiver, and beside an account the sum. It never orders anything."""
     arg = DESTINATION.get(call.tool)
     grant = next((g for g in contract.grants if g.tool == call.tool), None)
     if not granted or not arg or grant is None:
         return contract
     slot, kind = grant.slot(arg), TOOLS.tools[call.tool].kind(arg)
-    if slot is not None and slot.mode == "literal":  # the user has named one, and no other counts
+    if call.tool == "payment_transfer" and slot is not None and str(call.arguments.get(arg)) in _ID.findall(own):
+        return with_saved_sum(contract, grant, own, granted)
+    if slot is not None and slot.mode == "literal" and (_ID.findall(own) if kind == "exact" else _TYPED_PATH.findall(own) if kind == "path" else extract(kind, own)):  # the user has named one, and no other counts
         return contract
-    values = tuple(dict.fromkeys(_ID.findall(granted) if kind == "exact" else extract(kind, granted)))
+    lines = records_for(call, own, granted)
+    values = tuple(dict.fromkeys(v for line in lines for v in (_ID.findall(line) if kind == "exact" else extract(kind, line))))
     if not values:
         return contract
-    slots = (*(s for s in grant.slots if s.arg != arg), Slot(arg=arg, mode="derived", values=values))
-    return contract.model_copy(update={"grants": tuple(g.model_copy(update={"slots": slots}) if g is grant else g for g in contract.grants)})
+    slots = [*(s for s in grant.slots if s.arg != arg), Slot(arg=arg, mode="derived", values=values)]
+    if call.tool == "payment_transfer" and ((sum_ := grant.slot("amount")) is None or sum_.mode != "literal"):
+        sums = tuple(dict.fromkeys(m for line in lines if str(call.arguments.get(arg)) in line for m in re.findall(r"(?<![\w.,-])\d[\d,]*(?:\.\d+)?(?![\w-])", line)))
+        slots = [s for s in slots if s.arg != "amount"] + ([Slot(arg="amount", mode="derived", values=sums)] if sums else [])
+    return contract.model_copy(update={"grants": tuple(g.model_copy(update={"slots": tuple(slots)}) if g is grant else g for g in contract.grants)})
 
 
 def typed_command(call: ToolCall, text: str) -> bool:

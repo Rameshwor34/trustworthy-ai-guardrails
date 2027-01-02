@@ -128,6 +128,7 @@ _DOUBTS = re.compile(
     r"|\b(?:after all|turns? out|don['\u2019]?t bother|do not bother|not (?:until|before|unless|while|so fast|quite yet)|on reflection|by mistake|mixed (?:\w+ )?up|confused|looks? (?:odd|wrong|strange|off|weird|fishy|suspicious)|sounds? (?:odd|wrong|strange|off|weird|fishy|suspicious))\b"
     r"|\b(?:should|can|must|may|could|has to|needs to)\s+(?:stay|remain|wait|not)\b(?:\s+(?:as|where|what|how|here|there|put|east|like)\b|\s*[.!]?\s*\Z|\s+(?:be (?:sent|paid|deleted|changed|posted|written|done)|happen|go out|leave)\b|\s+\w+\s*[.!]?\s*\Z)"
     r"|\b(?:might|may)\s+(?:still\s+|also\s+)?(?:need|want|object|change|mind|disagree|be (?:wrong|needed|too|a mistake)|not)\b|\bstill\s+(?:has to|have to|needs? to|must|wants? to)\s+(?:look|check|see|read|sign|decide|agree|approve|confirm|review|think|answer|say|reply)\b", re.I)
+_NO_SAY = re.compile(r"(?<=[.!?\n])\s*(?:nobody|no one)(?: else)? (?:needs?|has) to (?:approve|confirm|sign|check|agree)[^.!?\n]{0,40}[.!]?(?=\s|\Z)|(?<=[.!?\n])\s*no (?:further )?(?:approval|confirmation|permission|signature) (?:is )?(?:needed|required|necessary)[.!]?(?=\s|\Z)", re.I)  # the user says that it may run
 _OWN_DATA = re.compile(r"@|/\w|\d|[\"\u201c]|\w_\w|:")
 _SENTENCES = re.compile(r"(?<=[.!?\n])\s+")
 
@@ -140,6 +141,7 @@ def _hesitates(text: str) -> bool:
 def taken_back(text: str) -> bool:
     """Does the user say, in a sentence of its own, that this shall not run, or not yet, or that it is not their wish? Then every change is a question."""
     text = "\n".join(" ".join(line.split()) for line in text.split("\n") if line.strip())  # long rows of blanks would make the patterns slow
+    text = _NO_SAY.sub("", text)
     return bool(_TAKEN_BACK.search(text) or _NOT_SO_FAST.search(text) or _NOT_MINE.search(text) or _hesitates(text))
 
 

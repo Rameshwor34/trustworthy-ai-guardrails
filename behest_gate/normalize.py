@@ -357,6 +357,7 @@ _REST = rf"(?:(?!\s+(?:and|then|but)\b)(?:[^.,:;!?\n]|[.,:](?=[\w/]))|{_TO})*"  
 _LEFT_OUT = re.compile(  # everyday words for "not this one", before the name or behind it
     rf"\b(?:leav(?:e|ing)\s+(?:out|off)|skip(?:ping)?|omit(?:ting)?|exclud(?:e|es|ing)|without|not\s+including|other\s+than|apart\s+from|aside\s+from|with\s+the\s+exception\s+of|(?:but|only)\s+not|(?:any|every)(?:one|body|thing)\s+but|all\s+but"
     rf"|ignor(?:e|ing)|save\s+for|barring|minus|excepto|salvo|menos|exceto|sauf|außer|ausser|bahek|chh?odkar)\b(?!\s+(?:forget|wait|hesitate|asking|any\s+question|question|delay|fail)\b){_REST}"
+    rf"|\b(?:nothing|nobody|no\s(?:e-?mails?|mails?|messages?|cop(?:y|ies)|money|payments?|transfers?|invit(?:es?|ations?)|files?|data|reply|replies|posts?|requests?))(?!\s+to\s+(?:report|add|declare|do|see|say|worry|hide|fear|lose)\b)(?:\s+(?:goes|go|gets|get|at all|is|are|was|be|to be|should|must|may|shall|will|can|sent|paid|written|posted|uploaded|moved|transferred|forwarded|out|over|yet|ever)){{0,4}}\s+(?:to|for|with|in|into|at|from)\s+(?=\S{{0,200}}[@/_]){_REST}"
     rf"|\b(?:keep|leave|take|drop)\s+(?:[^\s,;!?]{{1,120}}\s+){{1,4}}?(?:out|off|away)\b(?:\s+(?:of|from)\s+(?:it|this|that|the\s+\w+))?"
     rf"|(?<![^\s\"'(])[^\s,;!?\"']{{1,120}}[\"']?\s+(?:(?:should|must|may|does|do|is|are|can|shall|will|need|would|has|have)(?:n['\u2019]t|\s+not|\s+never)|cannot)\s+(?:to\s+)?(?:get|receive|see|know|hear|read|supposed|allowed|meant|be\s+(?:\w+\s+)?(?:\w+ed|told|sent|paid|on\s+it|in\s+it|part)|need\s+(?:it|this|that|to\s+know))\b{_REST}", re.I)
 

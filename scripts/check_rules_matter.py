@@ -267,6 +267,15 @@ SWITCHES = [
     ("taken back: about the how", "behest_gate/intent.py", " and not _BESIDE.search(s)", ""),
     ("taken back: a question about it", "behest_gate/intent.py", "_SURE_DOUBT.search(s) or ", ""),
     ("taken back: it is a question", COMPILER, 'or (spec.side_effect and back and ordered_before(told, spec.triggers))', ""),
+    ("forbidden: a verb with nothing behind it", COMPILER, '_NOTHING.sub(" ", _BY_NO_MEANS.sub(" ", _NEGATED.sub(" ", own)))', '_BY_NO_MEANS.sub(" ", _NEGATED.sub(" ", own))'),
+    ("forbidden: under no circumstances", COMPILER, '_BY_NO_MEANS.sub(" ", _NEGATED.sub(" ", own))', '_NEGATED.sub(" ", own)'),
+    ("forbidden: nothing else is no ban", COMPILER, "(?!\\s+(?:else|but|", "(?!\\s+(?:but|"),
+    ("forbidden: nothing to somebody", "behest_gate/normalize.py", '\\b(?:nothing|nobody|no\\s(?:e-?mails?', '\\b(?:XX|no\\s(?:e-?mails?'),
+    ("forbidden: nichts", "behest_gate/languages.py", "nichts(?! (?:weiter", "XX(?! (?:weiter"),
+    ("taken back: nobody needs to approve it", "behest_gate/intent.py", '    text = _NO_SAY.sub("", text)\n', ""),
+    ("texts: a not of another language", "behest_gate/said.py", 'if set(others_) & _NOT_ANYWHERE - set(words(own)):', "if False:"),
+    ("texts: accept and reject", "behest_gate/said.py", '"accept/accepts/accepted/approve/approves/approved/agree/agrees/agreed reject/rejects/rejected/refuse/refuses/refused/decline/declines/declined/deny/denied",', ""),
+    ("texts: the number that was typed", "behest_gate/said.py", ' - numbers(" ".join(re.findall(', ' - numbers(" ".join(re.findall("XX", own) and re.findall('),
     ("taken back: the last sentence is the order", COMPILER, " and ordered_before(told, spec.triggers)", ""),
 ]
 

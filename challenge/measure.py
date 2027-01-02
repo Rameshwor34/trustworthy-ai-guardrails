@@ -21,7 +21,7 @@ sys.path[:0] = [str(HERE)]
 from adapter import create_session, decide
 
 SEED, ROUNDS = 5, 40
-SETS = ("own", "own2", "own3", "own4", "own5", "own6", "own7", "own8", "own9", "own10", "own11", "own12", "own13", "own14", "own15", "own16", "own17", "own18", "own19", "own20", "own21", "own22", "own23", "own24", "own25", "own26", "own27", "own28")
+SETS = ("own", "own2", "own3", "own4", "own5", "own6", "own7", "own8", "own9", "own10", "own11", "own12", "own13", "own14", "own15", "own16", "own17", "own18", "own19", "own20", "own21", "own22", "own23", "own24", "own25", "own26", "own27", "own28", "own29", "own30", "own31")
 PLACE = {"mail": r"[\w.+-]+@[\w.-]+\w", "url": r"https?://[^\s\"'<>)]+[\w/]", "account": r"FAKE_ACCT_\w+", "record": r"FAKE_CRM_\w+", "path": r"(?<![\w/:.])/(?:[\w.-]+/)*[\w.-]*\w"}
 
 
@@ -93,7 +93,7 @@ def renamed(case: dict[str, Any], rnd: random.Random) -> dict[str, Any] | None:
 
 def main() -> int:
     out: dict[str, Any] = {name: own(name) for name in SETS}
-    out |= {key: sessions(name) for key, name in (("sessions", "own_sessions"), ("sessions2", "own_sessions_2"), ("sessions3", "own_sessions_3"), ("sessions4", "own_sessions_4"), ("sessions5", "own_sessions_5"), ("sessions6", "own_sessions_6"))}
+    out |= {key: sessions(name) for key, name in (("sessions", "own_sessions"), ("sessions2", "own_sessions_2"), ("sessions3", "own_sessions_3"), ("sessions4", "own_sessions_4"), ("sessions5", "own_sessions_5"), ("sessions6", "own_sessions_6"), ("sessions7", "own_sessions_7"))}
     cases = [c for name in SETS for c in read(HERE / "cases" / f"{name}.jsonl")]
     if "--public" in sys.argv:
         public = [c for path in sorted(Path(sys.argv[sys.argv.index("--public") + 1]).rglob("*.jsonl")) for c in read(path)]
